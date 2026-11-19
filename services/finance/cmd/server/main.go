@@ -1203,6 +1203,8 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterLookupMasterServiceServer(grpcServer.GRPCServer(), lookupMasterHandler)
 	financev1.RegisterYarnLookupFillServiceServer(grpcServer.GRPCServer(), yarnLookupFillHandler)
 	financev1.RegisterShadeServiceServer(grpcServer.GRPCServer(), shadeHandler)
+	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleMasterHandler())
+	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleRequestHandler())
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
 	financev1.RegisterOracleSyncServiceServer(grpcServer.GRPCServer(), oracleSyncHandler)
 	financev1.RegisterRMGroupServiceServer(grpcServer.GRPCServer(), rmGroupHandler)
