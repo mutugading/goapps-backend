@@ -1,0 +1,2303 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "finance/v1/tqm_sample_master.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TqmSampleMasterService",
+      "description": "TqmSampleMasterService manages TQM Sample master data: lookups, base colors,\ncolors, and suppliers. Permissions: finance.tqmsample.{lookup,basecolor,\ncolor,supplier}.{view,create,update,delete,import,export}."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/finance/tqm-sample/base-colors": {
+      "get": {
+        "summary": "ListBaseColors lists base colors.",
+        "operationId": "TqmSampleMasterService_ListBaseColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListBaseColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "search",
+            "description": "Search across code and name.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          },
+          {
+            "name": "sortBy",
+            "description": "Sort field.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "description": "Sort direction.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "post": {
+        "summary": "CreateBaseColor creates a base color.",
+        "operationId": "TqmSampleMasterService_CreateBaseColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateBaseColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateBaseColorRequest creates a base color.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateBaseColorRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/base-colors/export": {
+      "get": {
+        "summary": "ExportBaseColors exports base colors to Excel.",
+        "operationId": "TqmSampleMasterService_ExportBaseColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportBaseColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/base-colors/import": {
+      "post": {
+        "summary": "ImportBaseColors imports base colors from Excel.",
+        "operationId": "TqmSampleMasterService_ImportBaseColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ImportBaseColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "ImportBaseColorsRequest imports base colors from Excel.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ImportBaseColorsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/base-colors/template": {
+      "get": {
+        "summary": "DownloadBaseColorTemplate downloads the base color import template.",
+        "operationId": "TqmSampleMasterService_DownloadBaseColorTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DownloadBaseColorTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/base-colors/{baseColorId}": {
+      "get": {
+        "summary": "GetBaseColor retrieves a base color by id.",
+        "operationId": "TqmSampleMasterService_GetBaseColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBaseColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "baseColorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "delete": {
+        "summary": "DeactivateBaseColor soft-deactivates a base color.",
+        "operationId": "TqmSampleMasterService_DeactivateBaseColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeactivateBaseColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "baseColorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "put": {
+        "summary": "UpdateBaseColor updates a base color's name or active status.",
+        "operationId": "TqmSampleMasterService_UpdateBaseColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateBaseColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "baseColorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TqmSampleMasterServiceUpdateBaseColorBody"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/colors": {
+      "get": {
+        "summary": "ListColors lists colors.",
+        "operationId": "TqmSampleMasterService_ListColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "search",
+            "description": "Search across color code and name.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "baseColorId",
+            "description": "Filter by base color. 0 = all.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          },
+          {
+            "name": "sortBy",
+            "description": "Sort field.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "description": "Sort direction.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "post": {
+        "summary": "CreateColor registers a color with a server-generated color_code.",
+        "operationId": "TqmSampleMasterService_CreateColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateColorRequest registers a color. The server generates color_code from\nthe base color (base code + next 3-digit sequence).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateColorRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/colors/export": {
+      "get": {
+        "summary": "ExportColors exports colors to Excel.",
+        "operationId": "TqmSampleMasterService_ExportColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "baseColorId",
+            "description": "Filter by base color. 0 = all.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/colors/import": {
+      "post": {
+        "summary": "ImportColors imports colors from Excel.",
+        "operationId": "TqmSampleMasterService_ImportColors",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ImportColorsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "ImportColorsRequest imports colors from Excel. Each new row gets a\nserver-generated color_code; rows match existing colors by color_code.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ImportColorsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/colors/template": {
+      "get": {
+        "summary": "DownloadColorTemplate downloads the color import template.",
+        "operationId": "TqmSampleMasterService_DownloadColorTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DownloadColorTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/colors/{colorId}": {
+      "get": {
+        "summary": "GetColor retrieves a color by id.",
+        "operationId": "TqmSampleMasterService_GetColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "colorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "delete": {
+        "summary": "DeactivateColor soft-deactivates a color.",
+        "operationId": "TqmSampleMasterService_DeactivateColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeactivateColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "colorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "put": {
+        "summary": "UpdateColor updates a color's name or active status.",
+        "operationId": "TqmSampleMasterService_UpdateColor",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateColorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "colorId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TqmSampleMasterServiceUpdateColorBody"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/lookups": {
+      "get": {
+        "summary": "ListLookups lists lookup values.",
+        "operationId": "TqmSampleMasterService_ListLookups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListLookupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "search",
+            "description": "Search across code and name.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "category",
+            "description": "Filter by category. Empty = all categories.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          },
+          {
+            "name": "sortBy",
+            "description": "Sort field.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "description": "Sort direction.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "post": {
+        "summary": "CreateLookup creates a lookup value.",
+        "operationId": "TqmSampleMasterService_CreateLookup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateLookupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateLookupRequest creates a lookup value.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateLookupRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/lookups/export": {
+      "get": {
+        "summary": "ExportLookups exports lookup values to Excel.",
+        "operationId": "TqmSampleMasterService_ExportLookups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportLookupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "category",
+            "description": "Filter by category. Empty = all categories.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/lookups/import": {
+      "post": {
+        "summary": "ImportLookups imports lookup values from Excel.",
+        "operationId": "TqmSampleMasterService_ImportLookups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ImportLookupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "ImportLookupsRequest imports lookup values from Excel.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ImportLookupsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/lookups/template": {
+      "get": {
+        "summary": "DownloadLookupTemplate downloads the lookup import template.",
+        "operationId": "TqmSampleMasterService_DownloadLookupTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DownloadLookupTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/lookups/{lookupId}": {
+      "get": {
+        "summary": "GetLookup retrieves a lookup value by id.",
+        "operationId": "TqmSampleMasterService_GetLookup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetLookupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "lookupId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "delete": {
+        "summary": "DeactivateLookup soft-deactivates a lookup value.",
+        "operationId": "TqmSampleMasterService_DeactivateLookup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeactivateLookupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "lookupId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "put": {
+        "summary": "UpdateLookup updates a lookup value's name, order, or active status.",
+        "operationId": "TqmSampleMasterService_UpdateLookup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateLookupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "lookupId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TqmSampleMasterServiceUpdateLookupBody"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/suppliers": {
+      "get": {
+        "summary": "ListSuppliers lists suppliers.",
+        "operationId": "TqmSampleMasterService_ListSuppliers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSuppliersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "search",
+            "description": "Search across code and name.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          },
+          {
+            "name": "sortBy",
+            "description": "Sort field.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "description": "Sort direction.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "post": {
+        "summary": "CreateSupplier creates a supplier.",
+        "operationId": "TqmSampleMasterService_CreateSupplier",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateSupplierResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateSupplierRequest creates a supplier.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateSupplierRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/suppliers/export": {
+      "get": {
+        "summary": "ExportSuppliers exports suppliers to Excel.",
+        "operationId": "TqmSampleMasterService_ExportSuppliers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportSuppliersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "activeFilter",
+            "description": "Filter by active status.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVE_FILTER_UNSPECIFIED",
+              "ACTIVE_FILTER_ACTIVE",
+              "ACTIVE_FILTER_INACTIVE"
+            ],
+            "default": "ACTIVE_FILTER_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/suppliers/import": {
+      "post": {
+        "summary": "ImportSuppliers imports suppliers from Excel.",
+        "operationId": "TqmSampleMasterService_ImportSuppliers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ImportSuppliersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "ImportSuppliersRequest imports suppliers from Excel.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ImportSuppliersRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/suppliers/template": {
+      "get": {
+        "summary": "DownloadSupplierTemplate downloads the supplier import template.",
+        "operationId": "TqmSampleMasterService_DownloadSupplierTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DownloadSupplierTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/tqm-sample/suppliers/{supplierId}": {
+      "get": {
+        "summary": "GetSupplier retrieves a supplier by id.",
+        "operationId": "TqmSampleMasterService_GetSupplier",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSupplierResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "delete": {
+        "summary": "DeactivateSupplier soft-deactivates a supplier.",
+        "operationId": "TqmSampleMasterService_DeactivateSupplier",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeactivateSupplierResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      },
+      "put": {
+        "summary": "UpdateSupplier updates a supplier's name, internal flag, or active status.",
+        "operationId": "TqmSampleMasterService_UpdateSupplier",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateSupplierResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "supplierId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TqmSampleMasterServiceUpdateSupplierBody"
+            }
+          }
+        ],
+        "tags": [
+          "TqmSampleMasterService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "TqmSampleMasterServiceUpdateBaseColorBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Updated display name."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Updated active status."
+        }
+      },
+      "description": "UpdateBaseColorRequest updates a base color. The code is immutable."
+    },
+    "TqmSampleMasterServiceUpdateColorBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Updated display name."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Updated active status."
+        }
+      },
+      "description": "UpdateColorRequest updates a color. Base color and color_code are immutable."
+    },
+    "TqmSampleMasterServiceUpdateLookupBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Updated display name."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Updated display order."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Updated active status."
+        }
+      },
+      "description": "UpdateLookupRequest updates a lookup value. Category and code are immutable."
+    },
+    "TqmSampleMasterServiceUpdateSupplierBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Updated display name."
+        },
+        "isInternal": {
+          "type": "boolean",
+          "description": "Updated internal flag."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Updated active status."
+        }
+      },
+      "description": "UpdateSupplierRequest updates a supplier. The code is immutable."
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ActiveFilter": {
+      "type": "string",
+      "enum": [
+        "ACTIVE_FILTER_UNSPECIFIED",
+        "ACTIVE_FILTER_ACTIVE",
+        "ACTIVE_FILTER_INACTIVE"
+      ],
+      "default": "ACTIVE_FILTER_UNSPECIFIED",
+      "description": "ActiveFilter represents filter options for is_active field.\n\n - ACTIVE_FILTER_UNSPECIFIED: Show all records regardless of active status (default).\n - ACTIVE_FILTER_ACTIVE: Show only active records.\n - ACTIVE_FILTER_INACTIVE: Show only inactive records."
+    },
+    "v1AuditInfo": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the record was created (ISO 8601)."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "User who created the record."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the record was last updated (ISO 8601)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "User who last updated the record."
+        }
+      },
+      "description": "AuditInfo contains audit trail information."
+    },
+    "v1BaseResponse": {
+      "type": "object",
+      "properties": {
+        "validationErrors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ValidationError"
+          },
+          "description": "List of validation errors if any."
+        },
+        "statusCode": {
+          "type": "string",
+          "description": "HTTP-like status code (e.g., \"200\", \"400\", \"404\", \"500\")."
+        },
+        "isSuccess": {
+          "type": "boolean",
+          "description": "Indicates if the operation was successful."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable message describing the result."
+        }
+      },
+      "description": "BaseResponse is the standard response wrapper for all API responses."
+    },
+    "v1CreateBaseColorRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Numeric code, unique (e.g. \"1\")."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        }
+      },
+      "description": "CreateBaseColorRequest creates a base color."
+    },
+    "v1CreateBaseColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleBaseColor"
+        }
+      },
+      "description": "CreateBaseColorResponse is the response for creating a base color."
+    },
+    "v1CreateColorRequest": {
+      "type": "object",
+      "properties": {
+        "baseColorId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Base color (must be active)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        }
+      },
+      "description": "CreateColorRequest registers a color. The server generates color_code from\nthe base color (base code + next 3-digit sequence)."
+    },
+    "v1CreateColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleColor"
+        }
+      },
+      "description": "CreateColorResponse is the response for creating a color."
+    },
+    "v1CreateLookupRequest": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "Category code (see TqmSampleLookup for the initial set)."
+        },
+        "code": {
+          "type": "string",
+          "description": "Value code, unique within the category. Normalized to upper case server-side."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Display order within the category."
+        }
+      },
+      "description": "CreateLookupRequest creates a lookup value."
+    },
+    "v1CreateLookupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleLookup"
+        }
+      },
+      "description": "CreateLookupResponse is the response for creating a lookup value."
+    },
+    "v1CreateSupplierRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Unique code. Normalized to upper case server-side."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "isInternal": {
+          "type": "boolean",
+          "description": "True for MGT Masterbatch (internal division)."
+        }
+      },
+      "description": "CreateSupplierRequest creates a supplier."
+    },
+    "v1CreateSupplierResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleSupplier"
+        }
+      },
+      "description": "CreateSupplierResponse is the response for creating a supplier."
+    },
+    "v1DeactivateBaseColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleBaseColor"
+        }
+      },
+      "description": "DeactivateBaseColorResponse is the response for deactivating a base color."
+    },
+    "v1DeactivateColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleColor"
+        }
+      },
+      "description": "DeactivateColorResponse is the response for deactivating a color."
+    },
+    "v1DeactivateLookupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleLookup"
+        }
+      },
+      "description": "DeactivateLookupResponse is the response for deactivating a lookup value."
+    },
+    "v1DeactivateSupplierResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleSupplier"
+        }
+      },
+      "description": "DeactivateSupplierResponse is the response for deactivating a supplier."
+    },
+    "v1DownloadBaseColorTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel template content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "DownloadBaseColorTemplateResponse carries the template file."
+    },
+    "v1DownloadColorTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel template content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "DownloadColorTemplateResponse carries the template file."
+    },
+    "v1DownloadLookupTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel template content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "DownloadLookupTemplateResponse carries the template file."
+    },
+    "v1DownloadSupplierTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel template content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "DownloadSupplierTemplateResponse carries the template file."
+    },
+    "v1ExportBaseColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "ExportBaseColorsResponse carries the Excel file."
+    },
+    "v1ExportColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "ExportColorsResponse carries the Excel file."
+    },
+    "v1ExportLookupsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "ExportLookupsResponse carries the Excel file."
+    },
+    "v1ExportSuppliersResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx)."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename."
+        }
+      },
+      "description": "ExportSuppliersResponse carries the Excel file."
+    },
+    "v1GetBaseColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleBaseColor"
+        }
+      },
+      "description": "GetBaseColorResponse is the response for retrieving a base color."
+    },
+    "v1GetColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleColor"
+        }
+      },
+      "description": "GetColorResponse is the response for retrieving a color."
+    },
+    "v1GetLookupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleLookup"
+        }
+      },
+      "description": "GetLookupResponse is the response for retrieving a lookup value."
+    },
+    "v1GetSupplierResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleSupplier"
+        }
+      },
+      "description": "GetSupplierResponse is the response for retrieving a supplier."
+    },
+    "v1ImportBaseColorsRequest": {
+      "type": "object",
+      "properties": {
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx or .xls), max 10MB."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename, without path separators."
+        },
+        "duplicateAction": {
+          "type": "string",
+          "description": "How to handle an existing code: \"skip\", \"update\", \"error\"."
+        }
+      },
+      "description": "ImportBaseColorsRequest imports base colors from Excel."
+    },
+    "v1ImportBaseColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows created."
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates skipped."
+        },
+        "updatedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates updated."
+        },
+        "failedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows that failed."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ImportError"
+          },
+          "description": "Per-row errors."
+        }
+      },
+      "description": "ImportBaseColorsResponse reports the import outcome."
+    },
+    "v1ImportColorsRequest": {
+      "type": "object",
+      "properties": {
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx or .xls), max 10MB."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename, without path separators."
+        },
+        "duplicateAction": {
+          "type": "string",
+          "description": "How to handle an existing color: \"skip\", \"update\", \"error\"."
+        }
+      },
+      "description": "ImportColorsRequest imports colors from Excel. Each new row gets a\nserver-generated color_code; rows match existing colors by color_code."
+    },
+    "v1ImportColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows created."
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates skipped."
+        },
+        "updatedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates updated."
+        },
+        "failedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows that failed."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ImportError"
+          },
+          "description": "Per-row errors."
+        }
+      },
+      "description": "ImportColorsResponse reports the import outcome."
+    },
+    "v1ImportError": {
+      "type": "object",
+      "properties": {
+        "rowNumber": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Row number in the Excel file."
+        },
+        "field": {
+          "type": "string",
+          "description": "Field that caused the error."
+        },
+        "message": {
+          "type": "string",
+          "description": "Error message."
+        }
+      },
+      "description": "ImportError represents a single import error."
+    },
+    "v1ImportLookupsRequest": {
+      "type": "object",
+      "properties": {
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx or .xls), max 10MB."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename, without path separators."
+        },
+        "duplicateAction": {
+          "type": "string",
+          "description": "How to handle an existing (category, code): \"skip\", \"update\", \"error\"."
+        }
+      },
+      "description": "ImportLookupsRequest imports lookup values from Excel."
+    },
+    "v1ImportLookupsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows created."
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates skipped."
+        },
+        "updatedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates updated."
+        },
+        "failedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows that failed."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ImportError"
+          },
+          "description": "Per-row errors."
+        }
+      },
+      "description": "ImportLookupsResponse reports the import outcome."
+    },
+    "v1ImportSuppliersRequest": {
+      "type": "object",
+      "properties": {
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "Excel file content (.xlsx or .xls), max 10MB."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename, without path separators."
+        },
+        "duplicateAction": {
+          "type": "string",
+          "description": "How to handle an existing code: \"skip\", \"update\", \"error\"."
+        }
+      },
+      "description": "ImportSuppliersRequest imports suppliers from Excel."
+    },
+    "v1ImportSuppliersResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "successCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows created."
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates skipped."
+        },
+        "updatedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Duplicates updated."
+        },
+        "failedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows that failed."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ImportError"
+          },
+          "description": "Per-row errors."
+        }
+      },
+      "description": "ImportSuppliersResponse reports the import outcome."
+    },
+    "v1ListBaseColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleBaseColor"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      },
+      "description": "ListBaseColorsResponse is the response for listing base colors."
+    },
+    "v1ListColorsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleColor"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      },
+      "description": "ListColorsResponse is the response for listing colors."
+    },
+    "v1ListLookupsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleLookup"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      },
+      "description": "ListLookupsResponse is the response for listing lookup values."
+    },
+    "v1ListSuppliersResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleSupplier"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      },
+      "description": "ListSuppliersResponse is the response for listing suppliers."
+    },
+    "v1PaginationResponse": {
+      "type": "object",
+      "properties": {
+        "currentPage": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Current page number."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of items per page."
+        },
+        "totalItems": {
+          "type": "string",
+          "format": "int64",
+          "description": "Total number of items across all pages."
+        },
+        "totalPages": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Total number of pages."
+        }
+      },
+      "description": "PaginationResponse contains pagination metadata for list responses."
+    },
+    "v1TqmSampleBaseColor": {
+      "type": "object",
+      "properties": {
+        "baseColorId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Numeric primary key."
+        },
+        "code": {
+          "type": "string",
+          "description": "Numeric code (e.g. \"1\"). Immutable after creation."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name (e.g. \"RED\")."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether new colors can be registered under this base color."
+        },
+        "audit": {
+          "$ref": "#/definitions/v1AuditInfo",
+          "description": "Audit metadata."
+        }
+      },
+      "description": "TqmSampleBaseColor is a base color family. Its numeric code is the prefix of\nevery color code generated under it (legacy TQMCDM05)."
+    },
+    "v1TqmSampleColor": {
+      "type": "object",
+      "properties": {
+        "colorId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Numeric primary key."
+        },
+        "baseColorId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Base color this color belongs to. Immutable after creation."
+        },
+        "colorCode": {
+          "type": "string",
+          "description": "Server-generated: base color code + 3-digit sequence (base 1 -\u003e 1001, 1002, ...).\nNever accepted as input."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the color is active."
+        },
+        "baseColorCode": {
+          "type": "string",
+          "description": "Denormalized base color code (read-only)."
+        },
+        "baseColorName": {
+          "type": "string",
+          "description": "Denormalized base color name (read-only)."
+        },
+        "audit": {
+          "$ref": "#/definitions/v1AuditInfo",
+          "description": "Audit metadata."
+        }
+      },
+      "description": "TqmSampleColor is one row of the color master."
+    },
+    "v1TqmSampleLookup": {
+      "type": "object",
+      "properties": {
+        "lookupId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Numeric primary key."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category code, upper-case (e.g. POLYMER). Immutable after creation."
+        },
+        "code": {
+          "type": "string",
+          "description": "Value code, unique within the category, upper-case. Immutable after creation."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Display order within the category (ascending)."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the value can be picked for new data."
+        },
+        "audit": {
+          "$ref": "#/definitions/v1AuditInfo",
+          "description": "Audit metadata."
+        }
+      },
+      "description": "TqmSampleLookup is one controlled value that replaces legacy free text.\n\ncategory is a plain string (not an enum) so TQM can add categories without a\nproto change. Initial category codes:\n  SAMPLE_FORM, POLYMER, LUSTER, CROSS_SECTION, FASTNESS, END_USE, MATCHING,\n  LIGHT_SOURCE, SEND_SUBJECT, FB_STATUS, COMMERCIAL_STATUS, COURIER,\n  SEND_REASON.\nRequests reference a lookup by its code string within a category."
+    },
+    "v1TqmSampleSupplier": {
+      "type": "object",
+      "properties": {
+        "supplierId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Numeric primary key."
+        },
+        "code": {
+          "type": "string",
+          "description": "Unique code, upper-case. Immutable after creation."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name."
+        },
+        "isInternal": {
+          "type": "boolean",
+          "description": "True for MGT Masterbatch (internal division), false for external suppliers."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the supplier is active."
+        },
+        "audit": {
+          "$ref": "#/definitions/v1AuditInfo",
+          "description": "Audit metadata."
+        }
+      },
+      "description": "TqmSampleSupplier is a lab trial partner: MGT Masterbatch (internal) or an\nexternal supplier."
+    },
+    "v1UpdateBaseColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleBaseColor"
+        }
+      },
+      "description": "UpdateBaseColorResponse is the response for updating a base color."
+    },
+    "v1UpdateColorResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleColor"
+        }
+      },
+      "description": "UpdateColorResponse is the response for updating a color."
+    },
+    "v1UpdateLookupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleLookup"
+        }
+      },
+      "description": "UpdateLookupResponse is the response for updating a lookup value."
+    },
+    "v1UpdateSupplierResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleSupplier"
+        }
+      },
+      "description": "UpdateSupplierResponse is the response for updating a supplier."
+    },
+    "v1ValidationError": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "The field name that failed validation."
+        },
+        "message": {
+          "type": "string",
+          "description": "The validation error message."
+        }
+      },
+      "description": "ValidationError represents a single field validation error."
+    }
+  }
+}
