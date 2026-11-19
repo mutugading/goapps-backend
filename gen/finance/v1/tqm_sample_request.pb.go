@@ -30,9 +30,9 @@ type TqmSampleRequestType int32
 const (
 	// Unspecified — "no filter" in list requests.
 	TqmSampleRequestType_TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED TqmSampleRequestType = 0
-	// Color development (detail = ColorDetail).
+	// Color development (detail = TqmSampleColorDetail).
 	TqmSampleRequestType_TQM_SAMPLE_REQUEST_TYPE_COLOR TqmSampleRequestType = 1
-	// Sample (market advice, detail = AdviceDetail).
+	// Sample (market advice, detail = TqmSampleAdviceDetail).
 	TqmSampleRequestType_TQM_SAMPLE_REQUEST_TYPE_SAMPLE TqmSampleRequestType = 2
 )
 
@@ -166,10 +166,10 @@ func (TqmSampleRequestStatus) EnumDescriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{1}
 }
 
-// ColorDetail is the COLOR-specific part of a request (legacy TQMCDM04):
+// TqmSampleColorDetail is the COLOR-specific part of a request (legacy TQMCDM04):
 // customer spec and MGT spec side by side, plus reference, priority,
 // potential, and notes. Also used as input on Create/Update (replaced whole).
-type ColorDetail struct {
+type TqmSampleColorDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Product description.
 	Product string `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
@@ -229,20 +229,20 @@ type ColorDetail struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ColorDetail) Reset() {
-	*x = ColorDetail{}
+func (x *TqmSampleColorDetail) Reset() {
+	*x = TqmSampleColorDetail{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ColorDetail) String() string {
+func (x *TqmSampleColorDetail) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ColorDetail) ProtoMessage() {}
+func (*TqmSampleColorDetail) ProtoMessage() {}
 
-func (x *ColorDetail) ProtoReflect() protoreflect.Message {
+func (x *TqmSampleColorDetail) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -254,204 +254,204 @@ func (x *ColorDetail) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ColorDetail.ProtoReflect.Descriptor instead.
-func (*ColorDetail) Descriptor() ([]byte, []int) {
+// Deprecated: Use TqmSampleColorDetail.ProtoReflect.Descriptor instead.
+func (*TqmSampleColorDetail) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ColorDetail) GetProduct() string {
+func (x *TqmSampleColorDetail) GetProduct() string {
 	if x != nil {
 		return x.Product
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetSampleForm() string {
+func (x *TqmSampleColorDetail) GetSampleForm() string {
 	if x != nil {
 		return x.SampleForm
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerPolymer() string {
+func (x *TqmSampleColorDetail) GetCustomerPolymer() string {
 	if x != nil {
 		return x.CustomerPolymer
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtPolymer() string {
+func (x *TqmSampleColorDetail) GetMgtPolymer() string {
 	if x != nil {
 		return x.MgtPolymer
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerLuster() string {
+func (x *TqmSampleColorDetail) GetCustomerLuster() string {
 	if x != nil {
 		return x.CustomerLuster
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtLuster() string {
+func (x *TqmSampleColorDetail) GetMgtLuster() string {
 	if x != nil {
 		return x.MgtLuster
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerCrossSection() string {
+func (x *TqmSampleColorDetail) GetCustomerCrossSection() string {
 	if x != nil {
 		return x.CustomerCrossSection
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtCrossSection() string {
+func (x *TqmSampleColorDetail) GetMgtCrossSection() string {
 	if x != nil {
 		return x.MgtCrossSection
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerDenier() string {
+func (x *TqmSampleColorDetail) GetCustomerDenier() string {
 	if x != nil {
 		return x.CustomerDenier
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtDenier() string {
+func (x *TqmSampleColorDetail) GetMgtDenier() string {
 	if x != nil {
 		return x.MgtDenier
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerFastness() string {
+func (x *TqmSampleColorDetail) GetCustomerFastness() string {
 	if x != nil {
 		return x.CustomerFastness
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtFastness() string {
+func (x *TqmSampleColorDetail) GetMgtFastness() string {
 	if x != nil {
 		return x.MgtFastness
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerEndUse() string {
+func (x *TqmSampleColorDetail) GetCustomerEndUse() string {
 	if x != nil {
 		return x.CustomerEndUse
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtEndUse() string {
+func (x *TqmSampleColorDetail) GetMgtEndUse() string {
 	if x != nil {
 		return x.MgtEndUse
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerMatching() string {
+func (x *TqmSampleColorDetail) GetCustomerMatching() string {
 	if x != nil {
 		return x.CustomerMatching
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtMatching() string {
+func (x *TqmSampleColorDetail) GetMgtMatching() string {
 	if x != nil {
 		return x.MgtMatching
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerLightSource() string {
+func (x *TqmSampleColorDetail) GetCustomerLightSource() string {
 	if x != nil {
 		return x.CustomerLightSource
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtLightSource() string {
+func (x *TqmSampleColorDetail) GetMgtLightSource() string {
 	if x != nil {
 		return x.MgtLightSource
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetCustomerDosing() string {
+func (x *TqmSampleColorDetail) GetCustomerDosing() string {
 	if x != nil {
 		return x.CustomerDosing
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetMgtDosing() string {
+func (x *TqmSampleColorDetail) GetMgtDosing() string {
 	if x != nil {
 		return x.MgtDosing
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetPriority() string {
+func (x *TqmSampleColorDetail) GetPriority() string {
 	if x != nil {
 		return x.Priority
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetReference() string {
+func (x *TqmSampleColorDetail) GetReference() string {
 	if x != nil {
 		return x.Reference
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetPotential() string {
+func (x *TqmSampleColorDetail) GetPotential() string {
 	if x != nil {
 		return x.Potential
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetNotes() string {
+func (x *TqmSampleColorDetail) GetNotes() string {
 	if x != nil {
 		return x.Notes
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetShadeId() int64 {
+func (x *TqmSampleColorDetail) GetShadeId() int64 {
 	if x != nil && x.ShadeId != nil {
 		return *x.ShadeId
 	}
 	return 0
 }
 
-func (x *ColorDetail) GetShadeCode() string {
+func (x *TqmSampleColorDetail) GetShadeCode() string {
 	if x != nil {
 		return x.ShadeCode
 	}
 	return ""
 }
 
-func (x *ColorDetail) GetShadeName() string {
+func (x *TqmSampleColorDetail) GetShadeName() string {
 	if x != nil {
 		return x.ShadeName
 	}
 	return ""
 }
 
-// AdviceItem is one product line of a SAMPLE request (legacy MGT_SMA_ITEM),
+// TqmSampleAdviceItem is one product line of a SAMPLE request (legacy MGT_SMA_ITEM),
 // with the K7 technical properties (legacy MGT_SMA_ITEM_DETAIL). Measured
 // properties are free strings because legacy values carry units and ranges.
-type AdviceItem struct {
+type TqmSampleAdviceItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Item id. Output; on Update, > 0 keeps an existing item, 0 adds a new one,
 	// and existing items left out are removed. Ids stay stable so later phases
@@ -519,20 +519,20 @@ type AdviceItem struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AdviceItem) Reset() {
-	*x = AdviceItem{}
+func (x *TqmSampleAdviceItem) Reset() {
+	*x = TqmSampleAdviceItem{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AdviceItem) String() string {
+func (x *TqmSampleAdviceItem) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AdviceItem) ProtoMessage() {}
+func (*TqmSampleAdviceItem) ProtoMessage() {}
 
-func (x *AdviceItem) ProtoReflect() protoreflect.Message {
+func (x *TqmSampleAdviceItem) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -544,224 +544,224 @@ func (x *AdviceItem) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AdviceItem.ProtoReflect.Descriptor instead.
-func (*AdviceItem) Descriptor() ([]byte, []int) {
+// Deprecated: Use TqmSampleAdviceItem.ProtoReflect.Descriptor instead.
+func (*TqmSampleAdviceItem) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *AdviceItem) GetItemId() int64 {
+func (x *TqmSampleAdviceItem) GetItemId() int64 {
 	if x != nil {
 		return x.ItemId
 	}
 	return 0
 }
 
-func (x *AdviceItem) GetLineNo() int32 {
+func (x *TqmSampleAdviceItem) GetLineNo() int32 {
 	if x != nil {
 		return x.LineNo
 	}
 	return 0
 }
 
-func (x *AdviceItem) GetProductName() string {
+func (x *TqmSampleAdviceItem) GetProductName() string {
 	if x != nil {
 		return x.ProductName
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetDenier() string {
+func (x *TqmSampleAdviceItem) GetDenier() string {
 	if x != nil {
 		return x.Denier
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetFilament() string {
+func (x *TqmSampleAdviceItem) GetFilament() string {
 	if x != nil {
 		return x.Filament
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetQty() string {
+func (x *TqmSampleAdviceItem) GetQty() string {
 	if x != nil {
 		return x.Qty
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetQtyUom() string {
+func (x *TqmSampleAdviceItem) GetQtyUom() string {
 	if x != nil {
 		return x.QtyUom
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetPrice() string {
+func (x *TqmSampleAdviceItem) GetPrice() string {
 	if x != nil {
 		return x.Price
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetHsCode() string {
+func (x *TqmSampleAdviceItem) GetHsCode() string {
 	if x != nil {
 		return x.HsCode
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetNetWeightKg() string {
+func (x *TqmSampleAdviceItem) GetNetWeightKg() string {
 	if x != nil {
 		return x.NetWeightKg
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetShadeId() int64 {
+func (x *TqmSampleAdviceItem) GetShadeId() int64 {
 	if x != nil && x.ShadeId != nil {
 		return *x.ShadeId
 	}
 	return 0
 }
 
-func (x *AdviceItem) GetShadeCode() string {
+func (x *TqmSampleAdviceItem) GetShadeCode() string {
 	if x != nil {
 		return x.ShadeCode
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetShadeName() string {
+func (x *TqmSampleAdviceItem) GetShadeName() string {
 	if x != nil {
 		return x.ShadeName
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetNotes() string {
+func (x *TqmSampleAdviceItem) GetNotes() string {
 	if x != nil {
 		return x.Notes
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetBws() string {
+func (x *TqmSampleAdviceItem) GetBws() string {
 	if x != nil {
 		return x.Bws
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetContraction() string {
+func (x *TqmSampleAdviceItem) GetContraction() string {
 	if x != nil {
 		return x.Contraction
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetElongation() string {
+func (x *TqmSampleAdviceItem) GetElongation() string {
 	if x != nil {
 		return x.Elongation
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetEntanglement() string {
+func (x *TqmSampleAdviceItem) GetEntanglement() string {
 	if x != nil {
 		return x.Entanglement
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetFiberShrinkage() string {
+func (x *TqmSampleAdviceItem) GetFiberShrinkage() string {
 	if x != nil {
 		return x.FiberShrinkage
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetKnotRetention_1St() string {
+func (x *TqmSampleAdviceItem) GetKnotRetention_1St() string {
 	if x != nil {
 		return x.KnotRetention_1St
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetKnotRetention_2Nd() string {
+func (x *TqmSampleAdviceItem) GetKnotRetention_2Nd() string {
 	if x != nil {
 		return x.KnotRetention_2Nd
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetModulus() string {
+func (x *TqmSampleAdviceItem) GetModulus() string {
 	if x != nil {
 		return x.Modulus
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetOpu() string {
+func (x *TqmSampleAdviceItem) GetOpu() string {
 	if x != nil {
 		return x.Opu
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetPaperTube() string {
+func (x *TqmSampleAdviceItem) GetPaperTube() string {
 	if x != nil {
 		return x.PaperTube
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetStability() string {
+func (x *TqmSampleAdviceItem) GetStability() string {
 	if x != nil {
 		return x.Stability
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetTenacity() string {
+func (x *TqmSampleAdviceItem) GetTenacity() string {
 	if x != nil {
 		return x.Tenacity
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetTorque() string {
+func (x *TqmSampleAdviceItem) GetTorque() string {
 	if x != nil {
 		return x.Torque
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetTotalRecovery() string {
+func (x *TqmSampleAdviceItem) GetTotalRecovery() string {
 	if x != nil {
 		return x.TotalRecovery
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetTwistDirection() string {
+func (x *TqmSampleAdviceItem) GetTwistDirection() string {
 	if x != nil {
 		return x.TwistDirection
 	}
 	return ""
 }
 
-func (x *AdviceItem) GetTwistPerM() string {
+func (x *TqmSampleAdviceItem) GetTwistPerM() string {
 	if x != nil {
 		return x.TwistPerM
 	}
 	return ""
 }
 
-// AdviceDetail is the SAMPLE-specific part of a request (legacy MGT_SMA_HEAD):
+// TqmSampleAdviceDetail is the SAMPLE-specific part of a request (legacy MGT_SMA_HEAD):
 // shipping header plus items. Also used as input on Create/Update.
-type AdviceDetail struct {
+type TqmSampleAdviceDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Issuing department, free text (legacy SMAH_DEPT: TQM, TQM/TWT, TQM/TFO).
 	Dept string `protobuf:"bytes,1,opt,name=dept,proto3" json:"dept,omitempty"`
@@ -787,25 +787,25 @@ type AdviceDetail struct {
 	// Remarks.
 	Remarks string `protobuf:"bytes,11,opt,name=remarks,proto3" json:"remarks,omitempty"`
 	// Product lines.
-	Items         []*AdviceItem `protobuf:"bytes,21,rep,name=items,proto3" json:"items,omitempty"`
+	Items         []*TqmSampleAdviceItem `protobuf:"bytes,21,rep,name=items,proto3" json:"items,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AdviceDetail) Reset() {
-	*x = AdviceDetail{}
+func (x *TqmSampleAdviceDetail) Reset() {
+	*x = TqmSampleAdviceDetail{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AdviceDetail) String() string {
+func (x *TqmSampleAdviceDetail) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AdviceDetail) ProtoMessage() {}
+func (*TqmSampleAdviceDetail) ProtoMessage() {}
 
-func (x *AdviceDetail) ProtoReflect() protoreflect.Message {
+func (x *TqmSampleAdviceDetail) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -817,97 +817,97 @@ func (x *AdviceDetail) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AdviceDetail.ProtoReflect.Descriptor instead.
-func (*AdviceDetail) Descriptor() ([]byte, []int) {
+// Deprecated: Use TqmSampleAdviceDetail.ProtoReflect.Descriptor instead.
+func (*TqmSampleAdviceDetail) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *AdviceDetail) GetDept() string {
+func (x *TqmSampleAdviceDetail) GetDept() string {
 	if x != nil {
 		return x.Dept
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetAgent() string {
+func (x *TqmSampleAdviceDetail) GetAgent() string {
 	if x != nil {
 		return x.Agent
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetContactPerson() string {
+func (x *TqmSampleAdviceDetail) GetContactPerson() string {
 	if x != nil {
 		return x.ContactPerson
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetCountry() string {
+func (x *TqmSampleAdviceDetail) GetCountry() string {
 	if x != nil {
 		return x.Country
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetShipAddress() string {
+func (x *TqmSampleAdviceDetail) GetShipAddress() string {
 	if x != nil {
 		return x.ShipAddress
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetSendReason() string {
+func (x *TqmSampleAdviceDetail) GetSendReason() string {
 	if x != nil {
 		return x.SendReason
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetInsuranceCost() string {
+func (x *TqmSampleAdviceDetail) GetInsuranceCost() string {
 	if x != nil {
 		return x.InsuranceCost
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetDomesticCost() string {
+func (x *TqmSampleAdviceDetail) GetDomesticCost() string {
 	if x != nil {
 		return x.DomesticCost
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetEstimatedSellingPrice() string {
+func (x *TqmSampleAdviceDetail) GetEstimatedSellingPrice() string {
 	if x != nil {
 		return x.EstimatedSellingPrice
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetTotalInvoiceUsd() string {
+func (x *TqmSampleAdviceDetail) GetTotalInvoiceUsd() string {
 	if x != nil {
 		return x.TotalInvoiceUsd
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetRemarks() string {
+func (x *TqmSampleAdviceDetail) GetRemarks() string {
 	if x != nil {
 		return x.Remarks
 	}
 	return ""
 }
 
-func (x *AdviceDetail) GetItems() []*AdviceItem {
+func (x *TqmSampleAdviceDetail) GetItems() []*TqmSampleAdviceItem {
 	if x != nil {
 		return x.Items
 	}
 	return nil
 }
 
-// DevelopmentRequest is a TQM Sample development request (COLOR or SAMPLE).
-type DevelopmentRequest struct {
+// TqmSampleRequest is a TQM Sample development request (COLOR or SAMPLE).
+type TqmSampleRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Numeric primary key.
 	RequestId int64 `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -947,27 +947,27 @@ type DevelopmentRequest struct {
 	//
 	// Types that are valid to be assigned to Detail:
 	//
-	//	*DevelopmentRequest_Color
-	//	*DevelopmentRequest_Advice
-	Detail        isDevelopmentRequest_Detail `protobuf_oneof:"detail"`
+	//	*TqmSampleRequest_Color
+	//	*TqmSampleRequest_Advice
+	Detail        isTqmSampleRequest_Detail `protobuf_oneof:"detail"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DevelopmentRequest) Reset() {
-	*x = DevelopmentRequest{}
+func (x *TqmSampleRequest) Reset() {
+	*x = TqmSampleRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DevelopmentRequest) String() string {
+func (x *TqmSampleRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DevelopmentRequest) ProtoMessage() {}
+func (*TqmSampleRequest) ProtoMessage() {}
 
-func (x *DevelopmentRequest) ProtoReflect() protoreflect.Message {
+func (x *TqmSampleRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -979,168 +979,168 @@ func (x *DevelopmentRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DevelopmentRequest.ProtoReflect.Descriptor instead.
-func (*DevelopmentRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use TqmSampleRequest.ProtoReflect.Descriptor instead.
+func (*TqmSampleRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *DevelopmentRequest) GetRequestId() int64 {
+func (x *TqmSampleRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequest) GetType() TqmSampleRequestType {
+func (x *TqmSampleRequest) GetType() TqmSampleRequestType {
 	if x != nil {
 		return x.Type
 	}
 	return TqmSampleRequestType_TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED
 }
 
-func (x *DevelopmentRequest) GetRequestNo() string {
+func (x *TqmSampleRequest) GetRequestNo() string {
 	if x != nil {
 		return x.RequestNo
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetStatus() TqmSampleRequestStatus {
+func (x *TqmSampleRequest) GetStatus() TqmSampleRequestStatus {
 	if x != nil {
 		return x.Status
 	}
 	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
-func (x *DevelopmentRequest) GetRevision() int32 {
+func (x *TqmSampleRequest) GetRevision() int32 {
 	if x != nil {
 		return x.Revision
 	}
 	return 0
 }
 
-func (x *DevelopmentRequest) GetCustomerCode() string {
+func (x *TqmSampleRequest) GetCustomerCode() string {
 	if x != nil {
 		return x.CustomerCode
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetCustomerName() string {
+func (x *TqmSampleRequest) GetCustomerName() string {
 	if x != nil {
 		return x.CustomerName
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetIsProspect() bool {
+func (x *TqmSampleRequest) GetIsProspect() bool {
 	if x != nil {
 		return x.IsProspect
 	}
 	return false
 }
 
-func (x *DevelopmentRequest) GetParentId() int64 {
+func (x *TqmSampleRequest) GetParentId() int64 {
 	if x != nil {
 		return x.ParentId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequest) GetSourceRequestId() int64 {
+func (x *TqmSampleRequest) GetSourceRequestId() int64 {
 	if x != nil {
 		return x.SourceRequestId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequest) GetSourceVariantId() int64 {
+func (x *TqmSampleRequest) GetSourceVariantId() int64 {
 	if x != nil {
 		return x.SourceVariantId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequest) GetRequester() string {
+func (x *TqmSampleRequest) GetRequester() string {
 	if x != nil {
 		return x.Requester
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetRequesterName() string {
+func (x *TqmSampleRequest) GetRequesterName() string {
 	if x != nil {
 		return x.RequesterName
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetApprover() string {
+func (x *TqmSampleRequest) GetApprover() string {
 	if x != nil {
 		return x.Approver
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetApproverName() string {
+func (x *TqmSampleRequest) GetApproverName() string {
 	if x != nil {
 		return x.ApproverName
 	}
 	return ""
 }
 
-func (x *DevelopmentRequest) GetAudit() *v1.AuditInfo {
+func (x *TqmSampleRequest) GetAudit() *v1.AuditInfo {
 	if x != nil {
 		return x.Audit
 	}
 	return nil
 }
 
-func (x *DevelopmentRequest) GetDetail() isDevelopmentRequest_Detail {
+func (x *TqmSampleRequest) GetDetail() isTqmSampleRequest_Detail {
 	if x != nil {
 		return x.Detail
 	}
 	return nil
 }
 
-func (x *DevelopmentRequest) GetColor() *ColorDetail {
+func (x *TqmSampleRequest) GetColor() *TqmSampleColorDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*DevelopmentRequest_Color); ok {
+		if x, ok := x.Detail.(*TqmSampleRequest_Color); ok {
 			return x.Color
 		}
 	}
 	return nil
 }
 
-func (x *DevelopmentRequest) GetAdvice() *AdviceDetail {
+func (x *TqmSampleRequest) GetAdvice() *TqmSampleAdviceDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*DevelopmentRequest_Advice); ok {
+		if x, ok := x.Detail.(*TqmSampleRequest_Advice); ok {
 			return x.Advice
 		}
 	}
 	return nil
 }
 
-type isDevelopmentRequest_Detail interface {
-	isDevelopmentRequest_Detail()
+type isTqmSampleRequest_Detail interface {
+	isTqmSampleRequest_Detail()
 }
 
-type DevelopmentRequest_Color struct {
+type TqmSampleRequest_Color struct {
 	// COLOR detail.
-	Color *ColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
+	Color *TqmSampleColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
 }
 
-type DevelopmentRequest_Advice struct {
+type TqmSampleRequest_Advice struct {
 	// SAMPLE detail.
-	Advice *AdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
+	Advice *TqmSampleAdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
 }
 
-func (*DevelopmentRequest_Color) isDevelopmentRequest_Detail() {}
+func (*TqmSampleRequest_Color) isTqmSampleRequest_Detail() {}
 
-func (*DevelopmentRequest_Advice) isDevelopmentRequest_Detail() {}
+func (*TqmSampleRequest_Advice) isTqmSampleRequest_Detail() {}
 
-// DevelopmentRequestHistoryEntry records one status transition.
-type DevelopmentRequestHistoryEntry struct {
+// TqmSampleRequestHistoryEntry records one status transition.
+type TqmSampleRequestHistoryEntry struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Numeric primary key.
 	HistoryId int64 `protobuf:"varint,1,opt,name=history_id,json=historyId,proto3" json:"history_id,omitempty"`
@@ -1167,20 +1167,20 @@ type DevelopmentRequestHistoryEntry struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DevelopmentRequestHistoryEntry) Reset() {
-	*x = DevelopmentRequestHistoryEntry{}
+func (x *TqmSampleRequestHistoryEntry) Reset() {
+	*x = TqmSampleRequestHistoryEntry{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DevelopmentRequestHistoryEntry) String() string {
+func (x *TqmSampleRequestHistoryEntry) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DevelopmentRequestHistoryEntry) ProtoMessage() {}
+func (*TqmSampleRequestHistoryEntry) ProtoMessage() {}
 
-func (x *DevelopmentRequestHistoryEntry) ProtoReflect() protoreflect.Message {
+func (x *TqmSampleRequestHistoryEntry) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1192,85 +1192,85 @@ func (x *DevelopmentRequestHistoryEntry) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DevelopmentRequestHistoryEntry.ProtoReflect.Descriptor instead.
-func (*DevelopmentRequestHistoryEntry) Descriptor() ([]byte, []int) {
+// Deprecated: Use TqmSampleRequestHistoryEntry.ProtoReflect.Descriptor instead.
+func (*TqmSampleRequestHistoryEntry) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetHistoryId() int64 {
+func (x *TqmSampleRequestHistoryEntry) GetHistoryId() int64 {
 	if x != nil {
 		return x.HistoryId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetRequestId() int64 {
+func (x *TqmSampleRequestHistoryEntry) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetAction() string {
+func (x *TqmSampleRequestHistoryEntry) GetAction() string {
 	if x != nil {
 		return x.Action
 	}
 	return ""
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetFromStatus() TqmSampleRequestStatus {
+func (x *TqmSampleRequestHistoryEntry) GetFromStatus() TqmSampleRequestStatus {
 	if x != nil {
 		return x.FromStatus
 	}
 	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetToStatus() TqmSampleRequestStatus {
+func (x *TqmSampleRequestHistoryEntry) GetToStatus() TqmSampleRequestStatus {
 	if x != nil {
 		return x.ToStatus
 	}
 	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetRevision() int32 {
+func (x *TqmSampleRequestHistoryEntry) GetRevision() int32 {
 	if x != nil {
 		return x.Revision
 	}
 	return 0
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetActorUserId() string {
+func (x *TqmSampleRequestHistoryEntry) GetActorUserId() string {
 	if x != nil {
 		return x.ActorUserId
 	}
 	return ""
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetActorName() string {
+func (x *TqmSampleRequestHistoryEntry) GetActorName() string {
 	if x != nil {
 		return x.ActorName
 	}
 	return ""
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetNote() string {
+func (x *TqmSampleRequestHistoryEntry) GetNote() string {
 	if x != nil {
 		return x.Note
 	}
 	return ""
 }
 
-func (x *DevelopmentRequestHistoryEntry) GetCreatedAt() string {
+func (x *TqmSampleRequestHistoryEntry) GetCreatedAt() string {
 	if x != nil {
 		return x.CreatedAt
 	}
 	return ""
 }
 
-// CreateRequestRequest creates a DRAFT request. The type is derived from the
+// CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the
 // detail that is set. request_no is never accepted (K5); requester is the
 // caller. parent_id / source_* are set only by dedicated actions (later phases).
-type CreateRequestRequest struct {
+type CreateTqmSampleRequestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Customer code from the finance customer master. Empty = prospect.
 	CustomerCode string `protobuf:"bytes,1,opt,name=customer_code,json=customerCode,proto3" json:"customer_code,omitempty"`
@@ -1280,27 +1280,27 @@ type CreateRequestRequest struct {
 	//
 	// Types that are valid to be assigned to Detail:
 	//
-	//	*CreateRequestRequest_Color
-	//	*CreateRequestRequest_Advice
-	Detail        isCreateRequestRequest_Detail `protobuf_oneof:"detail"`
+	//	*CreateTqmSampleRequestRequest_Color
+	//	*CreateTqmSampleRequestRequest_Advice
+	Detail        isCreateTqmSampleRequestRequest_Detail `protobuf_oneof:"detail"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateRequestRequest) Reset() {
-	*x = CreateRequestRequest{}
+func (x *CreateTqmSampleRequestRequest) Reset() {
+	*x = CreateTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateRequestRequest) String() string {
+func (x *CreateTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateRequestRequest) ProtoMessage() {}
+func (*CreateTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *CreateRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1312,91 +1312,91 @@ func (x *CreateRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateRequestRequest.ProtoReflect.Descriptor instead.
-func (*CreateRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *CreateRequestRequest) GetCustomerCode() string {
+func (x *CreateTqmSampleRequestRequest) GetCustomerCode() string {
 	if x != nil {
 		return x.CustomerCode
 	}
 	return ""
 }
 
-func (x *CreateRequestRequest) GetCustomerName() string {
+func (x *CreateTqmSampleRequestRequest) GetCustomerName() string {
 	if x != nil {
 		return x.CustomerName
 	}
 	return ""
 }
 
-func (x *CreateRequestRequest) GetDetail() isCreateRequestRequest_Detail {
+func (x *CreateTqmSampleRequestRequest) GetDetail() isCreateTqmSampleRequestRequest_Detail {
 	if x != nil {
 		return x.Detail
 	}
 	return nil
 }
 
-func (x *CreateRequestRequest) GetColor() *ColorDetail {
+func (x *CreateTqmSampleRequestRequest) GetColor() *TqmSampleColorDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*CreateRequestRequest_Color); ok {
+		if x, ok := x.Detail.(*CreateTqmSampleRequestRequest_Color); ok {
 			return x.Color
 		}
 	}
 	return nil
 }
 
-func (x *CreateRequestRequest) GetAdvice() *AdviceDetail {
+func (x *CreateTqmSampleRequestRequest) GetAdvice() *TqmSampleAdviceDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*CreateRequestRequest_Advice); ok {
+		if x, ok := x.Detail.(*CreateTqmSampleRequestRequest_Advice); ok {
 			return x.Advice
 		}
 	}
 	return nil
 }
 
-type isCreateRequestRequest_Detail interface {
-	isCreateRequestRequest_Detail()
+type isCreateTqmSampleRequestRequest_Detail interface {
+	isCreateTqmSampleRequestRequest_Detail()
 }
 
-type CreateRequestRequest_Color struct {
+type CreateTqmSampleRequestRequest_Color struct {
 	// Creates a COLOR request.
-	Color *ColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
+	Color *TqmSampleColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
 }
 
-type CreateRequestRequest_Advice struct {
+type CreateTqmSampleRequestRequest_Advice struct {
 	// Creates a SAMPLE request.
-	Advice *AdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
+	Advice *TqmSampleAdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
 }
 
-func (*CreateRequestRequest_Color) isCreateRequestRequest_Detail() {}
+func (*CreateTqmSampleRequestRequest_Color) isCreateTqmSampleRequestRequest_Detail() {}
 
-func (*CreateRequestRequest_Advice) isCreateRequestRequest_Detail() {}
+func (*CreateTqmSampleRequestRequest_Advice) isCreateTqmSampleRequestRequest_Detail() {}
 
-// CreateRequestResponse is the response for creating a request.
-type CreateRequestResponse struct {
+// CreateTqmSampleRequestResponse is the response for creating a request.
+type CreateTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateRequestResponse) Reset() {
-	*x = CreateRequestResponse{}
+func (x *CreateTqmSampleRequestResponse) Reset() {
+	*x = CreateTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateRequestResponse) String() string {
+func (x *CreateTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateRequestResponse) ProtoMessage() {}
+func (*CreateTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *CreateRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1408,47 +1408,47 @@ func (x *CreateRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateRequestResponse.ProtoReflect.Descriptor instead.
-func (*CreateRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *CreateRequestResponse) GetBase() *v1.BaseResponse {
+func (x *CreateTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CreateRequestResponse) GetData() *DevelopmentRequest {
+func (x *CreateTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// GetRequestRequest retrieves a request by id.
-type GetRequestRequest struct {
+// GetTqmSampleRequestRequest retrieves a request by id.
+type GetTqmSampleRequestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetRequestRequest) Reset() {
-	*x = GetRequestRequest{}
+func (x *GetTqmSampleRequestRequest) Reset() {
+	*x = GetTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetRequestRequest) String() string {
+func (x *GetTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetRequestRequest) ProtoMessage() {}
+func (*GetTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *GetRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1460,41 +1460,41 @@ func (x *GetRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetRequestRequest.ProtoReflect.Descriptor instead.
-func (*GetRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetRequestRequest) GetRequestId() int64 {
+func (x *GetTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-// GetRequestResponse is the response for retrieving a request.
-type GetRequestResponse struct {
+// GetTqmSampleRequestResponse is the response for retrieving a request.
+type GetTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetRequestResponse) Reset() {
-	*x = GetRequestResponse{}
+func (x *GetTqmSampleRequestResponse) Reset() {
+	*x = GetTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetRequestResponse) String() string {
+func (x *GetTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetRequestResponse) ProtoMessage() {}
+func (*GetTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *GetRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1506,29 +1506,29 @@ func (x *GetRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetRequestResponse.ProtoReflect.Descriptor instead.
-func (*GetRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *GetRequestResponse) GetBase() *v1.BaseResponse {
+func (x *GetTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *GetRequestResponse) GetData() *DevelopmentRequest {
+func (x *GetTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// UpdateRequestRequest updates a DRAFT request. Unset fields are unchanged; a
+// UpdateTqmSampleRequestRequest updates a DRAFT request. Unset fields are unchanged; a
 // set detail replaces the whole detail and must match the request type.
 // Type and request_no cannot be changed.
-type UpdateRequestRequest struct {
+type UpdateTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Updated customer code. Empty = prospect.
@@ -1539,27 +1539,27 @@ type UpdateRequestRequest struct {
 	//
 	// Types that are valid to be assigned to Detail:
 	//
-	//	*UpdateRequestRequest_Color
-	//	*UpdateRequestRequest_Advice
-	Detail        isUpdateRequestRequest_Detail `protobuf_oneof:"detail"`
+	//	*UpdateTqmSampleRequestRequest_Color
+	//	*UpdateTqmSampleRequestRequest_Advice
+	Detail        isUpdateTqmSampleRequestRequest_Detail `protobuf_oneof:"detail"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateRequestRequest) Reset() {
-	*x = UpdateRequestRequest{}
+func (x *UpdateTqmSampleRequestRequest) Reset() {
+	*x = UpdateTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateRequestRequest) String() string {
+func (x *UpdateTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateRequestRequest) ProtoMessage() {}
+func (*UpdateTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *UpdateRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1571,98 +1571,98 @@ func (x *UpdateRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateRequestRequest.ProtoReflect.Descriptor instead.
-func (*UpdateRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *UpdateRequestRequest) GetRequestId() int64 {
+func (x *UpdateTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *UpdateRequestRequest) GetCustomerCode() string {
+func (x *UpdateTqmSampleRequestRequest) GetCustomerCode() string {
 	if x != nil && x.CustomerCode != nil {
 		return *x.CustomerCode
 	}
 	return ""
 }
 
-func (x *UpdateRequestRequest) GetCustomerName() string {
+func (x *UpdateTqmSampleRequestRequest) GetCustomerName() string {
 	if x != nil && x.CustomerName != nil {
 		return *x.CustomerName
 	}
 	return ""
 }
 
-func (x *UpdateRequestRequest) GetDetail() isUpdateRequestRequest_Detail {
+func (x *UpdateTqmSampleRequestRequest) GetDetail() isUpdateTqmSampleRequestRequest_Detail {
 	if x != nil {
 		return x.Detail
 	}
 	return nil
 }
 
-func (x *UpdateRequestRequest) GetColor() *ColorDetail {
+func (x *UpdateTqmSampleRequestRequest) GetColor() *TqmSampleColorDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*UpdateRequestRequest_Color); ok {
+		if x, ok := x.Detail.(*UpdateTqmSampleRequestRequest_Color); ok {
 			return x.Color
 		}
 	}
 	return nil
 }
 
-func (x *UpdateRequestRequest) GetAdvice() *AdviceDetail {
+func (x *UpdateTqmSampleRequestRequest) GetAdvice() *TqmSampleAdviceDetail {
 	if x != nil {
-		if x, ok := x.Detail.(*UpdateRequestRequest_Advice); ok {
+		if x, ok := x.Detail.(*UpdateTqmSampleRequestRequest_Advice); ok {
 			return x.Advice
 		}
 	}
 	return nil
 }
 
-type isUpdateRequestRequest_Detail interface {
-	isUpdateRequestRequest_Detail()
+type isUpdateTqmSampleRequestRequest_Detail interface {
+	isUpdateTqmSampleRequestRequest_Detail()
 }
 
-type UpdateRequestRequest_Color struct {
+type UpdateTqmSampleRequestRequest_Color struct {
 	// Replacement COLOR detail.
-	Color *ColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
+	Color *TqmSampleColorDetail `protobuf:"bytes,21,opt,name=color,proto3,oneof"`
 }
 
-type UpdateRequestRequest_Advice struct {
+type UpdateTqmSampleRequestRequest_Advice struct {
 	// Replacement SAMPLE detail.
-	Advice *AdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
+	Advice *TqmSampleAdviceDetail `protobuf:"bytes,22,opt,name=advice,proto3,oneof"`
 }
 
-func (*UpdateRequestRequest_Color) isUpdateRequestRequest_Detail() {}
+func (*UpdateTqmSampleRequestRequest_Color) isUpdateTqmSampleRequestRequest_Detail() {}
 
-func (*UpdateRequestRequest_Advice) isUpdateRequestRequest_Detail() {}
+func (*UpdateTqmSampleRequestRequest_Advice) isUpdateTqmSampleRequestRequest_Detail() {}
 
-// UpdateRequestResponse is the response for updating a request.
-type UpdateRequestResponse struct {
+// UpdateTqmSampleRequestResponse is the response for updating a request.
+type UpdateTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateRequestResponse) Reset() {
-	*x = UpdateRequestResponse{}
+func (x *UpdateTqmSampleRequestResponse) Reset() {
+	*x = UpdateTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateRequestResponse) String() string {
+func (x *UpdateTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateRequestResponse) ProtoMessage() {}
+func (*UpdateTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *UpdateRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1674,27 +1674,27 @@ func (x *UpdateRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateRequestResponse.ProtoReflect.Descriptor instead.
-func (*UpdateRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *UpdateRequestResponse) GetBase() *v1.BaseResponse {
+func (x *UpdateTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *UpdateRequestResponse) GetData() *DevelopmentRequest {
+func (x *UpdateTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ListRequestsRequest lists requests with filters, search, and pagination.
-type ListRequestsRequest struct {
+// ListTqmSampleRequestsRequest lists requests with filters, search, and pagination.
+type ListTqmSampleRequestsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Page and page size.
 	Pagination *v1.PaginationRequest `protobuf:"bytes,1,opt,name=pagination,proto3" json:"pagination,omitempty"`
@@ -1718,20 +1718,20 @@ type ListRequestsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListRequestsRequest) Reset() {
-	*x = ListRequestsRequest{}
+func (x *ListTqmSampleRequestsRequest) Reset() {
+	*x = ListTqmSampleRequestsRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListRequestsRequest) String() string {
+func (x *ListTqmSampleRequestsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListRequestsRequest) ProtoMessage() {}
+func (*ListTqmSampleRequestsRequest) ProtoMessage() {}
 
-func (x *ListRequestsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleRequestsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1743,98 +1743,98 @@ func (x *ListRequestsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListRequestsRequest.ProtoReflect.Descriptor instead.
-func (*ListRequestsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleRequestsRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleRequestsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *ListRequestsRequest) GetPagination() *v1.PaginationRequest {
+func (x *ListTqmSampleRequestsRequest) GetPagination() *v1.PaginationRequest {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-func (x *ListRequestsRequest) GetSearch() string {
+func (x *ListTqmSampleRequestsRequest) GetSearch() string {
 	if x != nil {
 		return x.Search
 	}
 	return ""
 }
 
-func (x *ListRequestsRequest) GetType() TqmSampleRequestType {
+func (x *ListTqmSampleRequestsRequest) GetType() TqmSampleRequestType {
 	if x != nil {
 		return x.Type
 	}
 	return TqmSampleRequestType_TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED
 }
 
-func (x *ListRequestsRequest) GetStatus() TqmSampleRequestStatus {
+func (x *ListTqmSampleRequestsRequest) GetStatus() TqmSampleRequestStatus {
 	if x != nil {
 		return x.Status
 	}
 	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
-func (x *ListRequestsRequest) GetCustomerCode() string {
+func (x *ListTqmSampleRequestsRequest) GetCustomerCode() string {
 	if x != nil {
 		return x.CustomerCode
 	}
 	return ""
 }
 
-func (x *ListRequestsRequest) GetDateFrom() string {
+func (x *ListTqmSampleRequestsRequest) GetDateFrom() string {
 	if x != nil {
 		return x.DateFrom
 	}
 	return ""
 }
 
-func (x *ListRequestsRequest) GetDateTo() string {
+func (x *ListTqmSampleRequestsRequest) GetDateTo() string {
 	if x != nil {
 		return x.DateTo
 	}
 	return ""
 }
 
-func (x *ListRequestsRequest) GetSortBy() string {
+func (x *ListTqmSampleRequestsRequest) GetSortBy() string {
 	if x != nil {
 		return x.SortBy
 	}
 	return ""
 }
 
-func (x *ListRequestsRequest) GetSortOrder() string {
+func (x *ListTqmSampleRequestsRequest) GetSortOrder() string {
 	if x != nil {
 		return x.SortOrder
 	}
 	return ""
 }
 
-// ListRequestsResponse is the response for listing requests.
-type ListRequestsResponse struct {
+// ListTqmSampleRequestsResponse is the response for listing requests.
+type ListTqmSampleRequestsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          []*DevelopmentRequest  `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+	Data          []*TqmSampleRequest    `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
 	Pagination    *v1.PaginationResponse `protobuf:"bytes,3,opt,name=pagination,proto3" json:"pagination,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListRequestsResponse) Reset() {
-	*x = ListRequestsResponse{}
+func (x *ListTqmSampleRequestsResponse) Reset() {
+	*x = ListTqmSampleRequestsResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListRequestsResponse) String() string {
+func (x *ListTqmSampleRequestsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListRequestsResponse) ProtoMessage() {}
+func (*ListTqmSampleRequestsResponse) ProtoMessage() {}
 
-func (x *ListRequestsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleRequestsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1846,55 +1846,55 @@ func (x *ListRequestsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListRequestsResponse.ProtoReflect.Descriptor instead.
-func (*ListRequestsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleRequestsResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleRequestsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{12}
 }
 
-func (x *ListRequestsResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleRequestsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListRequestsResponse) GetData() []*DevelopmentRequest {
+func (x *ListTqmSampleRequestsResponse) GetData() []*TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *ListRequestsResponse) GetPagination() *v1.PaginationResponse {
+func (x *ListTqmSampleRequestsResponse) GetPagination() *v1.PaginationResponse {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-// SubmitRequestRequest submits a DRAFT request; the system issues request_no
+// SubmitTqmSampleRequestRequest submits a DRAFT request; the system issues request_no
 // on the first submit.
-type SubmitRequestRequest struct {
+type SubmitTqmSampleRequestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SubmitRequestRequest) Reset() {
-	*x = SubmitRequestRequest{}
+func (x *SubmitTqmSampleRequestRequest) Reset() {
+	*x = SubmitTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SubmitRequestRequest) String() string {
+func (x *SubmitTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SubmitRequestRequest) ProtoMessage() {}
+func (*SubmitTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *SubmitRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *SubmitTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1906,41 +1906,41 @@ func (x *SubmitRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SubmitRequestRequest.ProtoReflect.Descriptor instead.
-func (*SubmitRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SubmitTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*SubmitTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *SubmitRequestRequest) GetRequestId() int64 {
+func (x *SubmitTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-// SubmitRequestResponse is the response for submitting a request.
-type SubmitRequestResponse struct {
+// SubmitTqmSampleRequestResponse is the response for submitting a request.
+type SubmitTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SubmitRequestResponse) Reset() {
-	*x = SubmitRequestResponse{}
+func (x *SubmitTqmSampleRequestResponse) Reset() {
+	*x = SubmitTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SubmitRequestResponse) String() string {
+func (x *SubmitTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SubmitRequestResponse) ProtoMessage() {}
+func (*SubmitTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *SubmitRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *SubmitTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1952,27 +1952,27 @@ func (x *SubmitRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SubmitRequestResponse.ProtoReflect.Descriptor instead.
-func (*SubmitRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use SubmitTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*SubmitTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *SubmitRequestResponse) GetBase() *v1.BaseResponse {
+func (x *SubmitTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *SubmitRequestResponse) GetData() *DevelopmentRequest {
+func (x *SubmitTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ApproveRequestRequest approves a SUBMITTED request (Head of TQM, K6).
-type ApproveRequestRequest struct {
+// ApproveTqmSampleRequestRequest approves a SUBMITTED request (Head of TQM, K6).
+type ApproveTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional approval note.
@@ -1981,20 +1981,20 @@ type ApproveRequestRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ApproveRequestRequest) Reset() {
-	*x = ApproveRequestRequest{}
+func (x *ApproveTqmSampleRequestRequest) Reset() {
+	*x = ApproveTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ApproveRequestRequest) String() string {
+func (x *ApproveTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ApproveRequestRequest) ProtoMessage() {}
+func (*ApproveTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *ApproveRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *ApproveTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2006,48 +2006,48 @@ func (x *ApproveRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ApproveRequestRequest.ProtoReflect.Descriptor instead.
-func (*ApproveRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ApproveTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*ApproveTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *ApproveRequestRequest) GetRequestId() int64 {
+func (x *ApproveTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *ApproveRequestRequest) GetNote() string {
+func (x *ApproveTqmSampleRequestRequest) GetNote() string {
 	if x != nil {
 		return x.Note
 	}
 	return ""
 }
 
-// ApproveRequestResponse is the response for approving a request.
-type ApproveRequestResponse struct {
+// ApproveTqmSampleRequestResponse is the response for approving a request.
+type ApproveTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ApproveRequestResponse) Reset() {
-	*x = ApproveRequestResponse{}
+func (x *ApproveTqmSampleRequestResponse) Reset() {
+	*x = ApproveTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ApproveRequestResponse) String() string {
+func (x *ApproveTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ApproveRequestResponse) ProtoMessage() {}
+func (*ApproveTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *ApproveRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *ApproveTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2059,27 +2059,27 @@ func (x *ApproveRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ApproveRequestResponse.ProtoReflect.Descriptor instead.
-func (*ApproveRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ApproveTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*ApproveTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *ApproveRequestResponse) GetBase() *v1.BaseResponse {
+func (x *ApproveTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ApproveRequestResponse) GetData() *DevelopmentRequest {
+func (x *ApproveTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// RejectRequestRequest rejects a SUBMITTED request (Head of TQM, K6).
-type RejectRequestRequest struct {
+// RejectTqmSampleRequestRequest rejects a SUBMITTED request (Head of TQM, K6).
+type RejectTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Rejection reason (required).
@@ -2088,20 +2088,20 @@ type RejectRequestRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RejectRequestRequest) Reset() {
-	*x = RejectRequestRequest{}
+func (x *RejectTqmSampleRequestRequest) Reset() {
+	*x = RejectTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RejectRequestRequest) String() string {
+func (x *RejectTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RejectRequestRequest) ProtoMessage() {}
+func (*RejectTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *RejectRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *RejectTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2113,48 +2113,48 @@ func (x *RejectRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RejectRequestRequest.ProtoReflect.Descriptor instead.
-func (*RejectRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use RejectTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*RejectTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *RejectRequestRequest) GetRequestId() int64 {
+func (x *RejectTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *RejectRequestRequest) GetReason() string {
+func (x *RejectTqmSampleRequestRequest) GetReason() string {
 	if x != nil {
 		return x.Reason
 	}
 	return ""
 }
 
-// RejectRequestResponse is the response for rejecting a request.
-type RejectRequestResponse struct {
+// RejectTqmSampleRequestResponse is the response for rejecting a request.
+type RejectTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RejectRequestResponse) Reset() {
-	*x = RejectRequestResponse{}
+func (x *RejectTqmSampleRequestResponse) Reset() {
+	*x = RejectTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RejectRequestResponse) String() string {
+func (x *RejectTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RejectRequestResponse) ProtoMessage() {}
+func (*RejectTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *RejectRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *RejectTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2166,28 +2166,28 @@ func (x *RejectRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RejectRequestResponse.ProtoReflect.Descriptor instead.
-func (*RejectRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use RejectTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*RejectTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *RejectRequestResponse) GetBase() *v1.BaseResponse {
+func (x *RejectTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *RejectRequestResponse) GetData() *DevelopmentRequest {
+func (x *RejectTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ReviseRequestRequest moves a request back to DRAFT with revision + 1,
+// ReviseTqmSampleRequestRequest moves a request back to DRAFT with revision + 1,
 // keeping a snapshot of the previous version in history.
-type ReviseRequestRequest struct {
+type ReviseTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional revision note.
@@ -2196,20 +2196,20 @@ type ReviseRequestRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ReviseRequestRequest) Reset() {
-	*x = ReviseRequestRequest{}
+func (x *ReviseTqmSampleRequestRequest) Reset() {
+	*x = ReviseTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ReviseRequestRequest) String() string {
+func (x *ReviseTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ReviseRequestRequest) ProtoMessage() {}
+func (*ReviseTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *ReviseRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *ReviseTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2221,48 +2221,48 @@ func (x *ReviseRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ReviseRequestRequest.ProtoReflect.Descriptor instead.
-func (*ReviseRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ReviseTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*ReviseTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *ReviseRequestRequest) GetRequestId() int64 {
+func (x *ReviseTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *ReviseRequestRequest) GetNote() string {
+func (x *ReviseTqmSampleRequestRequest) GetNote() string {
 	if x != nil {
 		return x.Note
 	}
 	return ""
 }
 
-// ReviseRequestResponse is the response for revising a request.
-type ReviseRequestResponse struct {
+// ReviseTqmSampleRequestResponse is the response for revising a request.
+type ReviseTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ReviseRequestResponse) Reset() {
-	*x = ReviseRequestResponse{}
+func (x *ReviseTqmSampleRequestResponse) Reset() {
+	*x = ReviseTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ReviseRequestResponse) String() string {
+func (x *ReviseTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ReviseRequestResponse) ProtoMessage() {}
+func (*ReviseTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *ReviseRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *ReviseTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2274,27 +2274,27 @@ func (x *ReviseRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ReviseRequestResponse.ProtoReflect.Descriptor instead.
-func (*ReviseRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ReviseTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*ReviseTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *ReviseRequestResponse) GetBase() *v1.BaseResponse {
+func (x *ReviseTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ReviseRequestResponse) GetData() *DevelopmentRequest {
+func (x *ReviseTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// CancelRequestRequest cancels a request. A used number is never reused.
-type CancelRequestRequest struct {
+// CancelTqmSampleRequestRequest cancels a request. A used number is never reused.
+type CancelTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Cancellation reason (required).
@@ -2303,20 +2303,20 @@ type CancelRequestRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CancelRequestRequest) Reset() {
-	*x = CancelRequestRequest{}
+func (x *CancelTqmSampleRequestRequest) Reset() {
+	*x = CancelTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CancelRequestRequest) String() string {
+func (x *CancelTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CancelRequestRequest) ProtoMessage() {}
+func (*CancelTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *CancelRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *CancelTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2328,48 +2328,48 @@ func (x *CancelRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CancelRequestRequest.ProtoReflect.Descriptor instead.
-func (*CancelRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CancelTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*CancelTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *CancelRequestRequest) GetRequestId() int64 {
+func (x *CancelTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-func (x *CancelRequestRequest) GetReason() string {
+func (x *CancelTqmSampleRequestRequest) GetReason() string {
 	if x != nil {
 		return x.Reason
 	}
 	return ""
 }
 
-// CancelRequestResponse is the response for cancelling a request.
-type CancelRequestResponse struct {
+// CancelTqmSampleRequestResponse is the response for cancelling a request.
+type CancelTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CancelRequestResponse) Reset() {
-	*x = CancelRequestResponse{}
+func (x *CancelTqmSampleRequestResponse) Reset() {
+	*x = CancelTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CancelRequestResponse) String() string {
+func (x *CancelTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CancelRequestResponse) ProtoMessage() {}
+func (*CancelTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *CancelRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *CancelTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2381,48 +2381,48 @@ func (x *CancelRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CancelRequestResponse.ProtoReflect.Descriptor instead.
-func (*CancelRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CancelTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*CancelTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *CancelRequestResponse) GetBase() *v1.BaseResponse {
+func (x *CancelTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CancelRequestResponse) GetData() *DevelopmentRequest {
+func (x *CancelTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// DuplicateRequestRequest copies a request into a new DRAFT (no number,
+// DuplicateTqmSampleRequestRequest copies a request into a new DRAFT (no number,
 // revision 0, requester = caller) (F2.5).
-type DuplicateRequestRequest struct {
+type DuplicateTqmSampleRequestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DuplicateRequestRequest) Reset() {
-	*x = DuplicateRequestRequest{}
+func (x *DuplicateTqmSampleRequestRequest) Reset() {
+	*x = DuplicateTqmSampleRequestRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DuplicateRequestRequest) String() string {
+func (x *DuplicateTqmSampleRequestRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DuplicateRequestRequest) ProtoMessage() {}
+func (*DuplicateTqmSampleRequestRequest) ProtoMessage() {}
 
-func (x *DuplicateRequestRequest) ProtoReflect() protoreflect.Message {
+func (x *DuplicateTqmSampleRequestRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2434,41 +2434,41 @@ func (x *DuplicateRequestRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DuplicateRequestRequest.ProtoReflect.Descriptor instead.
-func (*DuplicateRequestRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DuplicateTqmSampleRequestRequest.ProtoReflect.Descriptor instead.
+func (*DuplicateTqmSampleRequestRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{23}
 }
 
-func (x *DuplicateRequestRequest) GetRequestId() int64 {
+func (x *DuplicateTqmSampleRequestRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-// DuplicateRequestResponse returns the new DRAFT request.
-type DuplicateRequestResponse struct {
+// DuplicateTqmSampleRequestResponse returns the new DRAFT request.
+type DuplicateTqmSampleRequestResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          *DevelopmentRequest    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Data          *TqmSampleRequest      `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DuplicateRequestResponse) Reset() {
-	*x = DuplicateRequestResponse{}
+func (x *DuplicateTqmSampleRequestResponse) Reset() {
+	*x = DuplicateTqmSampleRequestResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DuplicateRequestResponse) String() string {
+func (x *DuplicateTqmSampleRequestResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DuplicateRequestResponse) ProtoMessage() {}
+func (*DuplicateTqmSampleRequestResponse) ProtoMessage() {}
 
-func (x *DuplicateRequestResponse) ProtoReflect() protoreflect.Message {
+func (x *DuplicateTqmSampleRequestResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2480,47 +2480,47 @@ func (x *DuplicateRequestResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DuplicateRequestResponse.ProtoReflect.Descriptor instead.
-func (*DuplicateRequestResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DuplicateTqmSampleRequestResponse.ProtoReflect.Descriptor instead.
+func (*DuplicateTqmSampleRequestResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{24}
 }
 
-func (x *DuplicateRequestResponse) GetBase() *v1.BaseResponse {
+func (x *DuplicateTqmSampleRequestResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DuplicateRequestResponse) GetData() *DevelopmentRequest {
+func (x *DuplicateTqmSampleRequestResponse) GetData() *TqmSampleRequest {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ListRequestHistoryRequest lists the status history of a request.
-type ListRequestHistoryRequest struct {
+// ListTqmSampleRequestHistoryRequest lists the status history of a request.
+type ListTqmSampleRequestHistoryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListRequestHistoryRequest) Reset() {
-	*x = ListRequestHistoryRequest{}
+func (x *ListTqmSampleRequestHistoryRequest) Reset() {
+	*x = ListTqmSampleRequestHistoryRequest{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListRequestHistoryRequest) String() string {
+func (x *ListTqmSampleRequestHistoryRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListRequestHistoryRequest) ProtoMessage() {}
+func (*ListTqmSampleRequestHistoryRequest) ProtoMessage() {}
 
-func (x *ListRequestHistoryRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleRequestHistoryRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2532,41 +2532,41 @@ func (x *ListRequestHistoryRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListRequestHistoryRequest.ProtoReflect.Descriptor instead.
-func (*ListRequestHistoryRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleRequestHistoryRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleRequestHistoryRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{25}
 }
 
-func (x *ListRequestHistoryRequest) GetRequestId() int64 {
+func (x *ListTqmSampleRequestHistoryRequest) GetRequestId() int64 {
 	if x != nil {
 		return x.RequestId
 	}
 	return 0
 }
 
-// ListRequestHistoryResponse returns the history, oldest first.
-type ListRequestHistoryResponse struct {
-	state         protoimpl.MessageState            `protogen:"open.v1"`
-	Base          *v1.BaseResponse                  `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Data          []*DevelopmentRequestHistoryEntry `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+// ListTqmSampleRequestHistoryResponse returns the history, oldest first.
+type ListTqmSampleRequestHistoryResponse struct {
+	state         protoimpl.MessageState          `protogen:"open.v1"`
+	Base          *v1.BaseResponse                `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          []*TqmSampleRequestHistoryEntry `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListRequestHistoryResponse) Reset() {
-	*x = ListRequestHistoryResponse{}
+func (x *ListTqmSampleRequestHistoryResponse) Reset() {
+	*x = ListTqmSampleRequestHistoryResponse{}
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListRequestHistoryResponse) String() string {
+func (x *ListTqmSampleRequestHistoryResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListRequestHistoryResponse) ProtoMessage() {}
+func (*ListTqmSampleRequestHistoryResponse) ProtoMessage() {}
 
-func (x *ListRequestHistoryResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleRequestHistoryResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_request_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2578,19 +2578,19 @@ func (x *ListRequestHistoryResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListRequestHistoryResponse.ProtoReflect.Descriptor instead.
-func (*ListRequestHistoryResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleRequestHistoryResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleRequestHistoryResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_request_proto_rawDescGZIP(), []int{26}
 }
 
-func (x *ListRequestHistoryResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleRequestHistoryResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListRequestHistoryResponse) GetData() []*DevelopmentRequestHistoryEntry {
+func (x *ListTqmSampleRequestHistoryResponse) GetData() []*TqmSampleRequestHistoryEntry {
 	if x != nil {
 		return x.Data
 	}
@@ -2602,8 +2602,8 @@ var File_finance_v1_tqm_sample_request_proto protoreflect.FileDescriptor
 const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\n" +
 	"#finance/v1/tqm_sample_request.proto\x12\n" +
-	"finance.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\x1a\x1cgoogle/api/annotations.proto\"\xe7\t\n" +
-	"\vColorDetail\x12\"\n" +
+	"finance.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\x1a\x1cgoogle/api/annotations.proto\"\xf0\t\n" +
+	"\x14TqmSampleColorDetail\x12\"\n" +
 	"\aproduct\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\aproduct\x12(\n" +
 	"\vsample_form\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\n" +
 	"sampleForm\x122\n" +
@@ -2639,10 +2639,9 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"shade_code\x18\x1a \x01(\tB\a\xbaH\x04r\x02\x18<R\tshadeCode\x12'\n" +
 	"\n" +
 	"shade_name\x18\x1b \x01(\tB\b\xbaH\x05r\x03\x18\xac\x02R\tshadeNameB\v\n" +
-	"\t_shade_id\"\x94\n" +
+	"\t_shade_id\"\x9d\n" +
 	"\n" +
-	"\n" +
-	"AdviceItem\x12 \n" +
+	"\x13TqmSampleAdviceItem\x12 \n" +
 	"\aitem_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x06itemId\x12 \n" +
 	"\aline_no\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x06lineNo\x12-\n" +
 	"\fproduct_name\x18\x03 \x01(\tB\n" +
@@ -2680,8 +2679,8 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x0etotal_recovery\x18\" \x01(\tB\a\xbaH\x04r\x02\x182R\rtotalRecovery\x120\n" +
 	"\x0ftwist_direction\x18# \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x0etwistDirection\x12'\n" +
 	"\vtwist_per_m\x18$ \x01(\tB\a\xbaH\x04r\x02\x182R\ttwistPerMB\v\n" +
-	"\t_shade_id\"\x8a\x05\n" +
-	"\fAdviceDetail\x12\x1b\n" +
+	"\t_shade_id\"\x9c\x05\n" +
+	"\x15TqmSampleAdviceDetail\x12\x1b\n" +
 	"\x04dept\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\x12\x1e\n" +
 	"\x05agent\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x05agent\x12/\n" +
 	"\x0econtact_person\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\rcontactPerson\x12!\n" +
@@ -2694,9 +2693,9 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x17estimated_selling_price\x18\t \x01(\tB(\xbaH%r#\x18\x1e2\x1f^$|^[0-9]{1,12}(\\.[0-9]{1,6})?$R\x15estimatedSellingPrice\x123\n" +
 	"\x11total_invoice_usd\x18\n" +
 	" \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x0ftotalInvoiceUsd\x12\"\n" +
-	"\aremarks\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xa0\x1fR\aremarks\x127\n" +
-	"\x05items\x18\x15 \x03(\v2\x16.finance.v1.AdviceItemB\t\xbaH\x06\x92\x01\x03\x10\xc8\x01R\x05items\"\xe1\x05\n" +
-	"\x12DevelopmentRequest\x12\x1d\n" +
+	"\aremarks\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xa0\x1fR\aremarks\x12@\n" +
+	"\x05items\x18\x15 \x03(\v2\x1f.finance.v1.TqmSampleAdviceItemB\t\xbaH\x06\x92\x01\x03\x10\xc8\x01R\x05items\"\xf1\x05\n" +
+	"\x10TqmSampleRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03R\trequestId\x124\n" +
 	"\x04type\x18\x02 \x01(\x0e2 .finance.v1.TqmSampleRequestTypeR\x04type\x12\x1d\n" +
@@ -2716,11 +2715,11 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x0erequester_name\x18\r \x01(\tR\rrequesterName\x12\x1a\n" +
 	"\bapprover\x18\x0e \x01(\tR\bapprover\x12#\n" +
 	"\rapprover_name\x18\x0f \x01(\tR\fapproverName\x12*\n" +
-	"\x05audit\x18\x10 \x01(\v2\x14.common.v1.AuditInfoR\x05audit\x12/\n" +
-	"\x05color\x18\x15 \x01(\v2\x17.finance.v1.ColorDetailH\x00R\x05color\x122\n" +
-	"\x06advice\x18\x16 \x01(\v2\x18.finance.v1.AdviceDetailH\x00R\x06adviceB\b\n" +
-	"\x06detail\"\x8e\x03\n" +
-	"\x1eDevelopmentRequestHistoryEntry\x12\x1d\n" +
+	"\x05audit\x18\x10 \x01(\v2\x14.common.v1.AuditInfoR\x05audit\x128\n" +
+	"\x05color\x18\x15 \x01(\v2 .finance.v1.TqmSampleColorDetailH\x00R\x05color\x12;\n" +
+	"\x06advice\x18\x16 \x01(\v2!.finance.v1.TqmSampleAdviceDetailH\x00R\x06adviceB\b\n" +
+	"\x06detail\"\x8c\x03\n" +
+	"\x1cTqmSampleRequestHistoryEntry\x12\x1d\n" +
 	"\n" +
 	"history_id\x18\x01 \x01(\x03R\thistoryId\x12\x1d\n" +
 	"\n" +
@@ -2736,38 +2735,38 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x04note\x18\t \x01(\tR\x04note\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\n" +
-	" \x01(\tR\tcreatedAt\"\xeb\x01\n" +
-	"\x14CreateRequestRequest\x12,\n" +
+	" \x01(\tR\tcreatedAt\"\x86\x02\n" +
+	"\x1dCreateTqmSampleRequestRequest\x12,\n" +
 	"\rcustomer_code\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\fcustomerCode\x12/\n" +
 	"\rcustomer_name\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\fcustomerName\x12/\n" +
-	"\x05color\x18\x15 \x01(\v2\x17.finance.v1.ColorDetailH\x00R\x05color\x122\n" +
-	"\x06advice\x18\x16 \x01(\v2\x18.finance.v1.AdviceDetailH\x00R\x06adviceB\x0f\n" +
-	"\x06detail\x12\x05\xbaH\x02\b\x01\"x\n" +
-	"\x15CreateRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\";\n" +
-	"\x11GetRequestRequest\x12&\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\fcustomerName\x128\n" +
+	"\x05color\x18\x15 \x01(\v2 .finance.v1.TqmSampleColorDetailH\x00R\x05color\x12;\n" +
+	"\x06advice\x18\x16 \x01(\v2!.finance.v1.TqmSampleAdviceDetailH\x00R\x06adviceB\x0f\n" +
+	"\x06detail\x12\x05\xbaH\x02\b\x01\"\x7f\n" +
+	"\x1eCreateTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"D\n" +
+	"\x1aGetTqmSampleRequestRequest\x12&\n" +
 	"\n" +
-	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"u\n" +
-	"\x12GetRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"\xba\x02\n" +
-	"\x14UpdateRequestRequest\x12&\n" +
+	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"|\n" +
+	"\x1bGetTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"\xd5\x02\n" +
+	"\x1dUpdateTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x121\n" +
 	"\rcustomer_code\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18\x1eH\x01R\fcustomerCode\x88\x01\x01\x124\n" +
 	"\rcustomer_name\x18\x03 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xc8\x01H\x02R\fcustomerName\x88\x01\x01\x12/\n" +
-	"\x05color\x18\x15 \x01(\v2\x17.finance.v1.ColorDetailH\x00R\x05color\x122\n" +
-	"\x06advice\x18\x16 \x01(\v2\x18.finance.v1.AdviceDetailH\x00R\x06adviceB\b\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01H\x02R\fcustomerName\x88\x01\x01\x128\n" +
+	"\x05color\x18\x15 \x01(\v2 .finance.v1.TqmSampleColorDetailH\x00R\x05color\x12;\n" +
+	"\x06advice\x18\x16 \x01(\v2!.finance.v1.TqmSampleAdviceDetailH\x00R\x06adviceB\b\n" +
 	"\x06detailB\x10\n" +
 	"\x0e_customer_codeB\x10\n" +
-	"\x0e_customer_name\"x\n" +
-	"\x15UpdateRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"\xab\x04\n" +
-	"\x13ListRequestsRequest\x12<\n" +
+	"\x0e_customer_name\"\x7f\n" +
+	"\x1eUpdateTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"\xb4\x04\n" +
+	"\x1cListTqmSampleRequestsRequest\x12<\n" +
 	"\n" +
 	"pagination\x18\x01 \x01(\v2\x1c.common.v1.PaginationRequestR\n" +
 	"pagination\x12\x1f\n" +
@@ -2782,61 +2781,61 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"created_atR\n" +
 	"updated_atR\x06sortBy\x121\n" +
 	"\n" +
-	"sort_order\x18\t \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb6\x01\n" +
-	"\x14ListRequestsResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x03(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\x12=\n" +
+	"sort_order\x18\t \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xbd\x01\n" +
+	"\x1dListTqmSampleRequestsResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x03(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\">\n" +
-	"\x14SubmitRequestRequest\x12&\n" +
+	"pagination\"G\n" +
+	"\x1dSubmitTqmSampleRequestRequest\x12&\n" +
 	"\n" +
-	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"x\n" +
-	"\x15SubmitRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"]\n" +
-	"\x15ApproveRequestRequest\x12&\n" +
+	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"\x7f\n" +
+	"\x1eSubmitTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"f\n" +
+	"\x1eApproveTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\x1c\n" +
-	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\"y\n" +
-	"\x16ApproveRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"b\n" +
-	"\x14RejectRequestRequest\x12&\n" +
+	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\"\x80\x01\n" +
+	"\x1fApproveTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"k\n" +
+	"\x1dRejectTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\"\n" +
 	"\x06reason\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"x\n" +
-	"\x15RejectRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"\\\n" +
-	"\x14ReviseRequestRequest\x12&\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"\x7f\n" +
+	"\x1eRejectTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"e\n" +
+	"\x1dReviseTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\x1c\n" +
-	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\"x\n" +
-	"\x15ReviseRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"b\n" +
-	"\x14CancelRequestRequest\x12&\n" +
+	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\"\x7f\n" +
+	"\x1eReviseTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"k\n" +
+	"\x1dCancelTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\"\n" +
 	"\x06reason\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"x\n" +
-	"\x15CancelRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"A\n" +
-	"\x17DuplicateRequestRequest\x12&\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"\x7f\n" +
+	"\x1eCancelTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"J\n" +
+	" DuplicateTqmSampleRequestRequest\x12&\n" +
 	"\n" +
-	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"{\n" +
-	"\x18DuplicateRequestResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.DevelopmentRequestR\x04data\"C\n" +
-	"\x19ListRequestHistoryRequest\x12&\n" +
+	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"\x82\x01\n" +
+	"!DuplicateTqmSampleRequestResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"L\n" +
+	"\"ListTqmSampleRequestHistoryRequest\x12&\n" +
 	"\n" +
-	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"\x89\x01\n" +
-	"\x1aListRequestHistoryResponse\x12+\n" +
-	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12>\n" +
-	"\x04data\x18\x02 \x03(\v2*.finance.v1.DevelopmentRequestHistoryEntryR\x04data*\x86\x01\n" +
+	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\"\x90\x01\n" +
+	"#ListTqmSampleRequestHistoryResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12<\n" +
+	"\x04data\x18\x02 \x03(\v2(.finance.v1.TqmSampleRequestHistoryEntryR\x04data*\x86\x01\n" +
 	"\x14TqmSampleRequestType\x12'\n" +
 	"#TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dTQM_SAMPLE_REQUEST_TYPE_COLOR\x10\x01\x12\"\n" +
@@ -2854,20 +2853,19 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\"TQM_SAMPLE_REQUEST_STATUS_FEEDBACK\x10\t\x12$\n" +
 	" TQM_SAMPLE_REQUEST_STATUS_CLOSED\x10\n" +
 	"\x12'\n" +
-	"#TQM_SAMPLE_REQUEST_STATUS_CANCELLED\x10\v2\x96\r\n" +
-	"\x17TqmSampleRequestService\x12\x84\x01\n" +
-	"\rCreateRequest\x12 .finance.v1.CreateRequestRequest\x1a!.finance.v1.CreateRequestResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/finance/tqm-sample/requests\x12\x85\x01\n" +
-	"\n" +
-	"GetRequest\x12\x1d.finance.v1.GetRequestRequest\x1a\x1e.finance.v1.GetRequestResponse\"8\x82\xd3\xe4\x93\x022\x120/api/v1/finance/tqm-sample/requests/{request_id}\x12\x91\x01\n" +
-	"\rUpdateRequest\x12 .finance.v1.UpdateRequestRequest\x1a!.finance.v1.UpdateRequestResponse\";\x82\xd3\xe4\x93\x025:\x01*\x1a0/api/v1/finance/tqm-sample/requests/{request_id}\x12~\n" +
-	"\fListRequests\x12\x1f.finance.v1.ListRequestsRequest\x1a .finance.v1.ListRequestsResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/finance/tqm-sample/requests\x12\x98\x01\n" +
-	"\rSubmitRequest\x12 .finance.v1.SubmitRequestRequest\x1a!.finance.v1.SubmitRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/submit\x12\x9c\x01\n" +
-	"\x0eApproveRequest\x12!.finance.v1.ApproveRequestRequest\x1a\".finance.v1.ApproveRequestResponse\"C\x82\xd3\xe4\x93\x02=:\x01*\"8/api/v1/finance/tqm-sample/requests/{request_id}/approve\x12\x98\x01\n" +
-	"\rRejectRequest\x12 .finance.v1.RejectRequestRequest\x1a!.finance.v1.RejectRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/reject\x12\x98\x01\n" +
-	"\rReviseRequest\x12 .finance.v1.ReviseRequestRequest\x1a!.finance.v1.ReviseRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/revise\x12\x98\x01\n" +
-	"\rCancelRequest\x12 .finance.v1.CancelRequestRequest\x1a!.finance.v1.CancelRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/cancel\x12\xa4\x01\n" +
-	"\x10DuplicateRequest\x12#.finance.v1.DuplicateRequestRequest\x1a$.finance.v1.DuplicateRequestResponse\"E\x82\xd3\xe4\x93\x02?:\x01*\":/api/v1/finance/tqm-sample/requests/{request_id}/duplicate\x12\xa5\x01\n" +
-	"\x12ListRequestHistory\x12%.finance.v1.ListRequestHistoryRequest\x1a&.finance.v1.ListRequestHistoryResponse\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/finance/tqm-sample/requests/{request_id}/historyB\xaf\x01\n" +
+	"#TQM_SAMPLE_REQUEST_STATUS_CANCELLED\x10\v2\xc0\x0f\n" +
+	"\x17TqmSampleRequestService\x12\x9f\x01\n" +
+	"\x16CreateTqmSampleRequest\x12).finance.v1.CreateTqmSampleRequestRequest\x1a*.finance.v1.CreateTqmSampleRequestResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/finance/tqm-sample/requests\x12\xa0\x01\n" +
+	"\x13GetTqmSampleRequest\x12&.finance.v1.GetTqmSampleRequestRequest\x1a'.finance.v1.GetTqmSampleRequestResponse\"8\x82\xd3\xe4\x93\x022\x120/api/v1/finance/tqm-sample/requests/{request_id}\x12\xac\x01\n" +
+	"\x16UpdateTqmSampleRequest\x12).finance.v1.UpdateTqmSampleRequestRequest\x1a*.finance.v1.UpdateTqmSampleRequestResponse\";\x82\xd3\xe4\x93\x025:\x01*\x1a0/api/v1/finance/tqm-sample/requests/{request_id}\x12\x99\x01\n" +
+	"\x15ListTqmSampleRequests\x12(.finance.v1.ListTqmSampleRequestsRequest\x1a).finance.v1.ListTqmSampleRequestsResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/finance/tqm-sample/requests\x12\xb3\x01\n" +
+	"\x16SubmitTqmSampleRequest\x12).finance.v1.SubmitTqmSampleRequestRequest\x1a*.finance.v1.SubmitTqmSampleRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/submit\x12\xb7\x01\n" +
+	"\x17ApproveTqmSampleRequest\x12*.finance.v1.ApproveTqmSampleRequestRequest\x1a+.finance.v1.ApproveTqmSampleRequestResponse\"C\x82\xd3\xe4\x93\x02=:\x01*\"8/api/v1/finance/tqm-sample/requests/{request_id}/approve\x12\xb3\x01\n" +
+	"\x16RejectTqmSampleRequest\x12).finance.v1.RejectTqmSampleRequestRequest\x1a*.finance.v1.RejectTqmSampleRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/reject\x12\xb3\x01\n" +
+	"\x16ReviseTqmSampleRequest\x12).finance.v1.ReviseTqmSampleRequestRequest\x1a*.finance.v1.ReviseTqmSampleRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/revise\x12\xb3\x01\n" +
+	"\x16CancelTqmSampleRequest\x12).finance.v1.CancelTqmSampleRequestRequest\x1a*.finance.v1.CancelTqmSampleRequestResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/tqm-sample/requests/{request_id}/cancel\x12\xbf\x01\n" +
+	"\x19DuplicateTqmSampleRequest\x12,.finance.v1.DuplicateTqmSampleRequestRequest\x1a-.finance.v1.DuplicateTqmSampleRequestResponse\"E\x82\xd3\xe4\x93\x02?:\x01*\":/api/v1/finance/tqm-sample/requests/{request_id}/duplicate\x12\xc0\x01\n" +
+	"\x1bListTqmSampleRequestHistory\x12..finance.v1.ListTqmSampleRequestHistoryRequest\x1a/.finance.v1.ListTqmSampleRequestHistoryResponse\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/finance/tqm-sample/requests/{request_id}/historyB\xaf\x01\n" +
 	"\x0ecom.finance.v1B\x15TqmSampleRequestProtoP\x01Z=github.com/mutugading/goapps-backend/gen/finance/v1;financev1\xa2\x02\x03FXX\xaa\x02\n" +
 	"Finance.V1\xca\x02\n" +
 	"Finance\\V1\xe2\x02\x16Finance\\V1\\GPBMetadata\xea\x02\vFinance::V1b\x06proto3"
@@ -2887,101 +2885,101 @@ func file_finance_v1_tqm_sample_request_proto_rawDescGZIP() []byte {
 var file_finance_v1_tqm_sample_request_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_finance_v1_tqm_sample_request_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_finance_v1_tqm_sample_request_proto_goTypes = []any{
-	(TqmSampleRequestType)(0),              // 0: finance.v1.TqmSampleRequestType
-	(TqmSampleRequestStatus)(0),            // 1: finance.v1.TqmSampleRequestStatus
-	(*ColorDetail)(nil),                    // 2: finance.v1.ColorDetail
-	(*AdviceItem)(nil),                     // 3: finance.v1.AdviceItem
-	(*AdviceDetail)(nil),                   // 4: finance.v1.AdviceDetail
-	(*DevelopmentRequest)(nil),             // 5: finance.v1.DevelopmentRequest
-	(*DevelopmentRequestHistoryEntry)(nil), // 6: finance.v1.DevelopmentRequestHistoryEntry
-	(*CreateRequestRequest)(nil),           // 7: finance.v1.CreateRequestRequest
-	(*CreateRequestResponse)(nil),          // 8: finance.v1.CreateRequestResponse
-	(*GetRequestRequest)(nil),              // 9: finance.v1.GetRequestRequest
-	(*GetRequestResponse)(nil),             // 10: finance.v1.GetRequestResponse
-	(*UpdateRequestRequest)(nil),           // 11: finance.v1.UpdateRequestRequest
-	(*UpdateRequestResponse)(nil),          // 12: finance.v1.UpdateRequestResponse
-	(*ListRequestsRequest)(nil),            // 13: finance.v1.ListRequestsRequest
-	(*ListRequestsResponse)(nil),           // 14: finance.v1.ListRequestsResponse
-	(*SubmitRequestRequest)(nil),           // 15: finance.v1.SubmitRequestRequest
-	(*SubmitRequestResponse)(nil),          // 16: finance.v1.SubmitRequestResponse
-	(*ApproveRequestRequest)(nil),          // 17: finance.v1.ApproveRequestRequest
-	(*ApproveRequestResponse)(nil),         // 18: finance.v1.ApproveRequestResponse
-	(*RejectRequestRequest)(nil),           // 19: finance.v1.RejectRequestRequest
-	(*RejectRequestResponse)(nil),          // 20: finance.v1.RejectRequestResponse
-	(*ReviseRequestRequest)(nil),           // 21: finance.v1.ReviseRequestRequest
-	(*ReviseRequestResponse)(nil),          // 22: finance.v1.ReviseRequestResponse
-	(*CancelRequestRequest)(nil),           // 23: finance.v1.CancelRequestRequest
-	(*CancelRequestResponse)(nil),          // 24: finance.v1.CancelRequestResponse
-	(*DuplicateRequestRequest)(nil),        // 25: finance.v1.DuplicateRequestRequest
-	(*DuplicateRequestResponse)(nil),       // 26: finance.v1.DuplicateRequestResponse
-	(*ListRequestHistoryRequest)(nil),      // 27: finance.v1.ListRequestHistoryRequest
-	(*ListRequestHistoryResponse)(nil),     // 28: finance.v1.ListRequestHistoryResponse
-	(*v1.AuditInfo)(nil),                   // 29: common.v1.AuditInfo
-	(*v1.BaseResponse)(nil),                // 30: common.v1.BaseResponse
-	(*v1.PaginationRequest)(nil),           // 31: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),          // 32: common.v1.PaginationResponse
+	(TqmSampleRequestType)(0),                   // 0: finance.v1.TqmSampleRequestType
+	(TqmSampleRequestStatus)(0),                 // 1: finance.v1.TqmSampleRequestStatus
+	(*TqmSampleColorDetail)(nil),                // 2: finance.v1.TqmSampleColorDetail
+	(*TqmSampleAdviceItem)(nil),                 // 3: finance.v1.TqmSampleAdviceItem
+	(*TqmSampleAdviceDetail)(nil),               // 4: finance.v1.TqmSampleAdviceDetail
+	(*TqmSampleRequest)(nil),                    // 5: finance.v1.TqmSampleRequest
+	(*TqmSampleRequestHistoryEntry)(nil),        // 6: finance.v1.TqmSampleRequestHistoryEntry
+	(*CreateTqmSampleRequestRequest)(nil),       // 7: finance.v1.CreateTqmSampleRequestRequest
+	(*CreateTqmSampleRequestResponse)(nil),      // 8: finance.v1.CreateTqmSampleRequestResponse
+	(*GetTqmSampleRequestRequest)(nil),          // 9: finance.v1.GetTqmSampleRequestRequest
+	(*GetTqmSampleRequestResponse)(nil),         // 10: finance.v1.GetTqmSampleRequestResponse
+	(*UpdateTqmSampleRequestRequest)(nil),       // 11: finance.v1.UpdateTqmSampleRequestRequest
+	(*UpdateTqmSampleRequestResponse)(nil),      // 12: finance.v1.UpdateTqmSampleRequestResponse
+	(*ListTqmSampleRequestsRequest)(nil),        // 13: finance.v1.ListTqmSampleRequestsRequest
+	(*ListTqmSampleRequestsResponse)(nil),       // 14: finance.v1.ListTqmSampleRequestsResponse
+	(*SubmitTqmSampleRequestRequest)(nil),       // 15: finance.v1.SubmitTqmSampleRequestRequest
+	(*SubmitTqmSampleRequestResponse)(nil),      // 16: finance.v1.SubmitTqmSampleRequestResponse
+	(*ApproveTqmSampleRequestRequest)(nil),      // 17: finance.v1.ApproveTqmSampleRequestRequest
+	(*ApproveTqmSampleRequestResponse)(nil),     // 18: finance.v1.ApproveTqmSampleRequestResponse
+	(*RejectTqmSampleRequestRequest)(nil),       // 19: finance.v1.RejectTqmSampleRequestRequest
+	(*RejectTqmSampleRequestResponse)(nil),      // 20: finance.v1.RejectTqmSampleRequestResponse
+	(*ReviseTqmSampleRequestRequest)(nil),       // 21: finance.v1.ReviseTqmSampleRequestRequest
+	(*ReviseTqmSampleRequestResponse)(nil),      // 22: finance.v1.ReviseTqmSampleRequestResponse
+	(*CancelTqmSampleRequestRequest)(nil),       // 23: finance.v1.CancelTqmSampleRequestRequest
+	(*CancelTqmSampleRequestResponse)(nil),      // 24: finance.v1.CancelTqmSampleRequestResponse
+	(*DuplicateTqmSampleRequestRequest)(nil),    // 25: finance.v1.DuplicateTqmSampleRequestRequest
+	(*DuplicateTqmSampleRequestResponse)(nil),   // 26: finance.v1.DuplicateTqmSampleRequestResponse
+	(*ListTqmSampleRequestHistoryRequest)(nil),  // 27: finance.v1.ListTqmSampleRequestHistoryRequest
+	(*ListTqmSampleRequestHistoryResponse)(nil), // 28: finance.v1.ListTqmSampleRequestHistoryResponse
+	(*v1.AuditInfo)(nil),                        // 29: common.v1.AuditInfo
+	(*v1.BaseResponse)(nil),                     // 30: common.v1.BaseResponse
+	(*v1.PaginationRequest)(nil),                // 31: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),               // 32: common.v1.PaginationResponse
 }
 var file_finance_v1_tqm_sample_request_proto_depIdxs = []int32{
-	3,  // 0: finance.v1.AdviceDetail.items:type_name -> finance.v1.AdviceItem
-	0,  // 1: finance.v1.DevelopmentRequest.type:type_name -> finance.v1.TqmSampleRequestType
-	1,  // 2: finance.v1.DevelopmentRequest.status:type_name -> finance.v1.TqmSampleRequestStatus
-	29, // 3: finance.v1.DevelopmentRequest.audit:type_name -> common.v1.AuditInfo
-	2,  // 4: finance.v1.DevelopmentRequest.color:type_name -> finance.v1.ColorDetail
-	4,  // 5: finance.v1.DevelopmentRequest.advice:type_name -> finance.v1.AdviceDetail
-	1,  // 6: finance.v1.DevelopmentRequestHistoryEntry.from_status:type_name -> finance.v1.TqmSampleRequestStatus
-	1,  // 7: finance.v1.DevelopmentRequestHistoryEntry.to_status:type_name -> finance.v1.TqmSampleRequestStatus
-	2,  // 8: finance.v1.CreateRequestRequest.color:type_name -> finance.v1.ColorDetail
-	4,  // 9: finance.v1.CreateRequestRequest.advice:type_name -> finance.v1.AdviceDetail
-	30, // 10: finance.v1.CreateRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 11: finance.v1.CreateRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 12: finance.v1.GetRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 13: finance.v1.GetRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	2,  // 14: finance.v1.UpdateRequestRequest.color:type_name -> finance.v1.ColorDetail
-	4,  // 15: finance.v1.UpdateRequestRequest.advice:type_name -> finance.v1.AdviceDetail
-	30, // 16: finance.v1.UpdateRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 17: finance.v1.UpdateRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	31, // 18: finance.v1.ListRequestsRequest.pagination:type_name -> common.v1.PaginationRequest
-	0,  // 19: finance.v1.ListRequestsRequest.type:type_name -> finance.v1.TqmSampleRequestType
-	1,  // 20: finance.v1.ListRequestsRequest.status:type_name -> finance.v1.TqmSampleRequestStatus
-	30, // 21: finance.v1.ListRequestsResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 22: finance.v1.ListRequestsResponse.data:type_name -> finance.v1.DevelopmentRequest
-	32, // 23: finance.v1.ListRequestsResponse.pagination:type_name -> common.v1.PaginationResponse
-	30, // 24: finance.v1.SubmitRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 25: finance.v1.SubmitRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 26: finance.v1.ApproveRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 27: finance.v1.ApproveRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 28: finance.v1.RejectRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 29: finance.v1.RejectRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 30: finance.v1.ReviseRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 31: finance.v1.ReviseRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 32: finance.v1.CancelRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 33: finance.v1.CancelRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 34: finance.v1.DuplicateRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 35: finance.v1.DuplicateRequestResponse.data:type_name -> finance.v1.DevelopmentRequest
-	30, // 36: finance.v1.ListRequestHistoryResponse.base:type_name -> common.v1.BaseResponse
-	6,  // 37: finance.v1.ListRequestHistoryResponse.data:type_name -> finance.v1.DevelopmentRequestHistoryEntry
-	7,  // 38: finance.v1.TqmSampleRequestService.CreateRequest:input_type -> finance.v1.CreateRequestRequest
-	9,  // 39: finance.v1.TqmSampleRequestService.GetRequest:input_type -> finance.v1.GetRequestRequest
-	11, // 40: finance.v1.TqmSampleRequestService.UpdateRequest:input_type -> finance.v1.UpdateRequestRequest
-	13, // 41: finance.v1.TqmSampleRequestService.ListRequests:input_type -> finance.v1.ListRequestsRequest
-	15, // 42: finance.v1.TqmSampleRequestService.SubmitRequest:input_type -> finance.v1.SubmitRequestRequest
-	17, // 43: finance.v1.TqmSampleRequestService.ApproveRequest:input_type -> finance.v1.ApproveRequestRequest
-	19, // 44: finance.v1.TqmSampleRequestService.RejectRequest:input_type -> finance.v1.RejectRequestRequest
-	21, // 45: finance.v1.TqmSampleRequestService.ReviseRequest:input_type -> finance.v1.ReviseRequestRequest
-	23, // 46: finance.v1.TqmSampleRequestService.CancelRequest:input_type -> finance.v1.CancelRequestRequest
-	25, // 47: finance.v1.TqmSampleRequestService.DuplicateRequest:input_type -> finance.v1.DuplicateRequestRequest
-	27, // 48: finance.v1.TqmSampleRequestService.ListRequestHistory:input_type -> finance.v1.ListRequestHistoryRequest
-	8,  // 49: finance.v1.TqmSampleRequestService.CreateRequest:output_type -> finance.v1.CreateRequestResponse
-	10, // 50: finance.v1.TqmSampleRequestService.GetRequest:output_type -> finance.v1.GetRequestResponse
-	12, // 51: finance.v1.TqmSampleRequestService.UpdateRequest:output_type -> finance.v1.UpdateRequestResponse
-	14, // 52: finance.v1.TqmSampleRequestService.ListRequests:output_type -> finance.v1.ListRequestsResponse
-	16, // 53: finance.v1.TqmSampleRequestService.SubmitRequest:output_type -> finance.v1.SubmitRequestResponse
-	18, // 54: finance.v1.TqmSampleRequestService.ApproveRequest:output_type -> finance.v1.ApproveRequestResponse
-	20, // 55: finance.v1.TqmSampleRequestService.RejectRequest:output_type -> finance.v1.RejectRequestResponse
-	22, // 56: finance.v1.TqmSampleRequestService.ReviseRequest:output_type -> finance.v1.ReviseRequestResponse
-	24, // 57: finance.v1.TqmSampleRequestService.CancelRequest:output_type -> finance.v1.CancelRequestResponse
-	26, // 58: finance.v1.TqmSampleRequestService.DuplicateRequest:output_type -> finance.v1.DuplicateRequestResponse
-	28, // 59: finance.v1.TqmSampleRequestService.ListRequestHistory:output_type -> finance.v1.ListRequestHistoryResponse
+	3,  // 0: finance.v1.TqmSampleAdviceDetail.items:type_name -> finance.v1.TqmSampleAdviceItem
+	0,  // 1: finance.v1.TqmSampleRequest.type:type_name -> finance.v1.TqmSampleRequestType
+	1,  // 2: finance.v1.TqmSampleRequest.status:type_name -> finance.v1.TqmSampleRequestStatus
+	29, // 3: finance.v1.TqmSampleRequest.audit:type_name -> common.v1.AuditInfo
+	2,  // 4: finance.v1.TqmSampleRequest.color:type_name -> finance.v1.TqmSampleColorDetail
+	4,  // 5: finance.v1.TqmSampleRequest.advice:type_name -> finance.v1.TqmSampleAdviceDetail
+	1,  // 6: finance.v1.TqmSampleRequestHistoryEntry.from_status:type_name -> finance.v1.TqmSampleRequestStatus
+	1,  // 7: finance.v1.TqmSampleRequestHistoryEntry.to_status:type_name -> finance.v1.TqmSampleRequestStatus
+	2,  // 8: finance.v1.CreateTqmSampleRequestRequest.color:type_name -> finance.v1.TqmSampleColorDetail
+	4,  // 9: finance.v1.CreateTqmSampleRequestRequest.advice:type_name -> finance.v1.TqmSampleAdviceDetail
+	30, // 10: finance.v1.CreateTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 11: finance.v1.CreateTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 12: finance.v1.GetTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 13: finance.v1.GetTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	2,  // 14: finance.v1.UpdateTqmSampleRequestRequest.color:type_name -> finance.v1.TqmSampleColorDetail
+	4,  // 15: finance.v1.UpdateTqmSampleRequestRequest.advice:type_name -> finance.v1.TqmSampleAdviceDetail
+	30, // 16: finance.v1.UpdateTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 17: finance.v1.UpdateTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	31, // 18: finance.v1.ListTqmSampleRequestsRequest.pagination:type_name -> common.v1.PaginationRequest
+	0,  // 19: finance.v1.ListTqmSampleRequestsRequest.type:type_name -> finance.v1.TqmSampleRequestType
+	1,  // 20: finance.v1.ListTqmSampleRequestsRequest.status:type_name -> finance.v1.TqmSampleRequestStatus
+	30, // 21: finance.v1.ListTqmSampleRequestsResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 22: finance.v1.ListTqmSampleRequestsResponse.data:type_name -> finance.v1.TqmSampleRequest
+	32, // 23: finance.v1.ListTqmSampleRequestsResponse.pagination:type_name -> common.v1.PaginationResponse
+	30, // 24: finance.v1.SubmitTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 25: finance.v1.SubmitTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 26: finance.v1.ApproveTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 27: finance.v1.ApproveTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 28: finance.v1.RejectTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 29: finance.v1.RejectTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 30: finance.v1.ReviseTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 31: finance.v1.ReviseTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 32: finance.v1.CancelTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 33: finance.v1.CancelTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 34: finance.v1.DuplicateTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 35: finance.v1.DuplicateTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 36: finance.v1.ListTqmSampleRequestHistoryResponse.base:type_name -> common.v1.BaseResponse
+	6,  // 37: finance.v1.ListTqmSampleRequestHistoryResponse.data:type_name -> finance.v1.TqmSampleRequestHistoryEntry
+	7,  // 38: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:input_type -> finance.v1.CreateTqmSampleRequestRequest
+	9,  // 39: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:input_type -> finance.v1.GetTqmSampleRequestRequest
+	11, // 40: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:input_type -> finance.v1.UpdateTqmSampleRequestRequest
+	13, // 41: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:input_type -> finance.v1.ListTqmSampleRequestsRequest
+	15, // 42: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:input_type -> finance.v1.SubmitTqmSampleRequestRequest
+	17, // 43: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:input_type -> finance.v1.ApproveTqmSampleRequestRequest
+	19, // 44: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:input_type -> finance.v1.RejectTqmSampleRequestRequest
+	21, // 45: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:input_type -> finance.v1.ReviseTqmSampleRequestRequest
+	23, // 46: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:input_type -> finance.v1.CancelTqmSampleRequestRequest
+	25, // 47: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:input_type -> finance.v1.DuplicateTqmSampleRequestRequest
+	27, // 48: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:input_type -> finance.v1.ListTqmSampleRequestHistoryRequest
+	8,  // 49: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:output_type -> finance.v1.CreateTqmSampleRequestResponse
+	10, // 50: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:output_type -> finance.v1.GetTqmSampleRequestResponse
+	12, // 51: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:output_type -> finance.v1.UpdateTqmSampleRequestResponse
+	14, // 52: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:output_type -> finance.v1.ListTqmSampleRequestsResponse
+	16, // 53: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:output_type -> finance.v1.SubmitTqmSampleRequestResponse
+	18, // 54: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:output_type -> finance.v1.ApproveTqmSampleRequestResponse
+	20, // 55: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:output_type -> finance.v1.RejectTqmSampleRequestResponse
+	22, // 56: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:output_type -> finance.v1.ReviseTqmSampleRequestResponse
+	24, // 57: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:output_type -> finance.v1.CancelTqmSampleRequestResponse
+	26, // 58: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:output_type -> finance.v1.DuplicateTqmSampleRequestResponse
+	28, // 59: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:output_type -> finance.v1.ListTqmSampleRequestHistoryResponse
 	49, // [49:60] is the sub-list for method output_type
 	38, // [38:49] is the sub-list for method input_type
 	38, // [38:38] is the sub-list for extension type_name
@@ -2997,16 +2995,16 @@ func file_finance_v1_tqm_sample_request_proto_init() {
 	file_finance_v1_tqm_sample_request_proto_msgTypes[0].OneofWrappers = []any{}
 	file_finance_v1_tqm_sample_request_proto_msgTypes[1].OneofWrappers = []any{}
 	file_finance_v1_tqm_sample_request_proto_msgTypes[3].OneofWrappers = []any{
-		(*DevelopmentRequest_Color)(nil),
-		(*DevelopmentRequest_Advice)(nil),
+		(*TqmSampleRequest_Color)(nil),
+		(*TqmSampleRequest_Advice)(nil),
 	}
 	file_finance_v1_tqm_sample_request_proto_msgTypes[5].OneofWrappers = []any{
-		(*CreateRequestRequest_Color)(nil),
-		(*CreateRequestRequest_Advice)(nil),
+		(*CreateTqmSampleRequestRequest_Color)(nil),
+		(*CreateTqmSampleRequestRequest_Advice)(nil),
 	}
 	file_finance_v1_tqm_sample_request_proto_msgTypes[9].OneofWrappers = []any{
-		(*UpdateRequestRequest_Color)(nil),
-		(*UpdateRequestRequest_Advice)(nil),
+		(*UpdateTqmSampleRequestRequest_Color)(nil),
+		(*UpdateTqmSampleRequestRequest_Advice)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

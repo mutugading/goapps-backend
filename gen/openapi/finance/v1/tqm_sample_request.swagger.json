@@ -19,13 +19,13 @@
   "paths": {
     "/api/v1/finance/tqm-sample/requests": {
       "get": {
-        "summary": "ListRequests lists requests with filters and pagination.",
-        "operationId": "TqmSampleRequestService_ListRequests",
+        "summary": "ListTqmSampleRequests lists requests with filters and pagination.",
+        "operationId": "TqmSampleRequestService_ListTqmSampleRequests",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListRequestsResponse"
+              "$ref": "#/definitions/v1ListTqmSampleRequestsResponse"
             }
           },
           "default": {
@@ -61,7 +61,7 @@
           },
           {
             "name": "type",
-            "description": "Filter by type. UNSPECIFIED = all.\n\n - TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED: Unspecified — \"no filter\" in list requests.\n - TQM_SAMPLE_REQUEST_TYPE_COLOR: Color development (detail = ColorDetail).\n - TQM_SAMPLE_REQUEST_TYPE_SAMPLE: Sample (market advice, detail = AdviceDetail).",
+            "description": "Filter by type. UNSPECIFIED = all.\n\n - TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED: Unspecified — \"no filter\" in list requests.\n - TQM_SAMPLE_REQUEST_TYPE_COLOR: Color development (detail = TqmSampleColorDetail).\n - TQM_SAMPLE_REQUEST_TYPE_SAMPLE: Sample (market advice, detail = TqmSampleAdviceDetail).",
             "in": "query",
             "required": false,
             "type": "string",
@@ -135,13 +135,13 @@
         ]
       },
       "post": {
-        "summary": "CreateRequest creates a DRAFT request.",
-        "operationId": "TqmSampleRequestService_CreateRequest",
+        "summary": "CreateTqmSampleRequest creates a DRAFT request.",
+        "operationId": "TqmSampleRequestService_CreateTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1CreateRequestResponse"
+              "$ref": "#/definitions/v1CreateTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -154,11 +154,11 @@
         "parameters": [
           {
             "name": "body",
-            "description": "CreateRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases).",
+            "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases).",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1CreateRequestRequest"
+              "$ref": "#/definitions/v1CreateTqmSampleRequestRequest"
             }
           }
         ],
@@ -169,13 +169,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}": {
       "get": {
-        "summary": "GetRequest retrieves a request by id.",
-        "operationId": "TqmSampleRequestService_GetRequest",
+        "summary": "GetTqmSampleRequest retrieves a request by id.",
+        "operationId": "TqmSampleRequestService_GetTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1GetRequestResponse"
+              "$ref": "#/definitions/v1GetTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -199,13 +199,13 @@
         ]
       },
       "put": {
-        "summary": "UpdateRequest updates a DRAFT request.",
-        "operationId": "TqmSampleRequestService_UpdateRequest",
+        "summary": "UpdateTqmSampleRequest updates a DRAFT request.",
+        "operationId": "TqmSampleRequestService_UpdateTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1UpdateRequestResponse"
+              "$ref": "#/definitions/v1UpdateTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -228,7 +228,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceUpdateRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceUpdateTqmSampleRequestBody"
             }
           }
         ],
@@ -239,13 +239,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/approve": {
       "post": {
-        "summary": "ApproveRequest approves a SUBMITTED request.",
-        "operationId": "TqmSampleRequestService_ApproveRequest",
+        "summary": "ApproveTqmSampleRequest approves a SUBMITTED request.",
+        "operationId": "TqmSampleRequestService_ApproveTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ApproveRequestResponse"
+              "$ref": "#/definitions/v1ApproveTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -268,7 +268,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceApproveRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceApproveTqmSampleRequestBody"
             }
           }
         ],
@@ -279,13 +279,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/cancel": {
       "post": {
-        "summary": "CancelRequest cancels a request with a reason.",
-        "operationId": "TqmSampleRequestService_CancelRequest",
+        "summary": "CancelTqmSampleRequest cancels a request with a reason.",
+        "operationId": "TqmSampleRequestService_CancelTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1CancelRequestResponse"
+              "$ref": "#/definitions/v1CancelTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -308,7 +308,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceCancelRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceCancelTqmSampleRequestBody"
             }
           }
         ],
@@ -319,13 +319,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/duplicate": {
       "post": {
-        "summary": "DuplicateRequest copies a request into a new DRAFT.",
-        "operationId": "TqmSampleRequestService_DuplicateRequest",
+        "summary": "DuplicateTqmSampleRequest copies a request into a new DRAFT.",
+        "operationId": "TqmSampleRequestService_DuplicateTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1DuplicateRequestResponse"
+              "$ref": "#/definitions/v1DuplicateTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -348,7 +348,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceDuplicateRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceDuplicateTqmSampleRequestBody"
             }
           }
         ],
@@ -359,13 +359,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/history": {
       "get": {
-        "summary": "ListRequestHistory lists the status history of a request.",
-        "operationId": "TqmSampleRequestService_ListRequestHistory",
+        "summary": "ListTqmSampleRequestHistory lists the status history of a request.",
+        "operationId": "TqmSampleRequestService_ListTqmSampleRequestHistory",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListRequestHistoryResponse"
+              "$ref": "#/definitions/v1ListTqmSampleRequestHistoryResponse"
             }
           },
           "default": {
@@ -391,13 +391,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/reject": {
       "post": {
-        "summary": "RejectRequest rejects a SUBMITTED request with a reason.",
-        "operationId": "TqmSampleRequestService_RejectRequest",
+        "summary": "RejectTqmSampleRequest rejects a SUBMITTED request with a reason.",
+        "operationId": "TqmSampleRequestService_RejectTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1RejectRequestResponse"
+              "$ref": "#/definitions/v1RejectTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -420,7 +420,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceRejectRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceRejectTqmSampleRequestBody"
             }
           }
         ],
@@ -431,13 +431,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/revise": {
       "post": {
-        "summary": "ReviseRequest moves a request back to DRAFT with revision + 1.",
-        "operationId": "TqmSampleRequestService_ReviseRequest",
+        "summary": "ReviseTqmSampleRequest moves a request back to DRAFT with revision + 1.",
+        "operationId": "TqmSampleRequestService_ReviseTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ReviseRequestResponse"
+              "$ref": "#/definitions/v1ReviseTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -460,7 +460,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceReviseRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceReviseTqmSampleRequestBody"
             }
           }
         ],
@@ -471,13 +471,13 @@
     },
     "/api/v1/finance/tqm-sample/requests/{requestId}/submit": {
       "post": {
-        "summary": "SubmitRequest submits a DRAFT request and issues its number.",
-        "operationId": "TqmSampleRequestService_SubmitRequest",
+        "summary": "SubmitTqmSampleRequest submits a DRAFT request and issues its number.",
+        "operationId": "TqmSampleRequestService_SubmitTqmSampleRequest",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1SubmitRequestResponse"
+              "$ref": "#/definitions/v1SubmitTqmSampleRequestResponse"
             }
           },
           "default": {
@@ -500,7 +500,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/TqmSampleRequestServiceSubmitRequestBody"
+              "$ref": "#/definitions/TqmSampleRequestServiceSubmitTqmSampleRequestBody"
             }
           }
         ],
@@ -511,7 +511,7 @@
     }
   },
   "definitions": {
-    "TqmSampleRequestServiceApproveRequestBody": {
+    "TqmSampleRequestServiceApproveTqmSampleRequestBody": {
       "type": "object",
       "properties": {
         "note": {
@@ -519,9 +519,9 @@
           "description": "Optional approval note."
         }
       },
-      "description": "ApproveRequestRequest approves a SUBMITTED request (Head of TQM, K6)."
+      "description": "ApproveTqmSampleRequestRequest approves a SUBMITTED request (Head of TQM, K6)."
     },
-    "TqmSampleRequestServiceCancelRequestBody": {
+    "TqmSampleRequestServiceCancelTqmSampleRequestBody": {
       "type": "object",
       "properties": {
         "reason": {
@@ -529,13 +529,13 @@
           "description": "Cancellation reason (required)."
         }
       },
-      "description": "CancelRequestRequest cancels a request. A used number is never reused."
+      "description": "CancelTqmSampleRequestRequest cancels a request. A used number is never reused."
     },
-    "TqmSampleRequestServiceDuplicateRequestBody": {
+    "TqmSampleRequestServiceDuplicateTqmSampleRequestBody": {
       "type": "object",
-      "description": "DuplicateRequestRequest copies a request into a new DRAFT (no number,\nrevision 0, requester = caller) (F2.5)."
+      "description": "DuplicateTqmSampleRequestRequest copies a request into a new DRAFT (no number,\nrevision 0, requester = caller) (F2.5)."
     },
-    "TqmSampleRequestServiceRejectRequestBody": {
+    "TqmSampleRequestServiceRejectTqmSampleRequestBody": {
       "type": "object",
       "properties": {
         "reason": {
@@ -543,9 +543,9 @@
           "description": "Rejection reason (required)."
         }
       },
-      "description": "RejectRequestRequest rejects a SUBMITTED request (Head of TQM, K6)."
+      "description": "RejectTqmSampleRequestRequest rejects a SUBMITTED request (Head of TQM, K6)."
     },
-    "TqmSampleRequestServiceReviseRequestBody": {
+    "TqmSampleRequestServiceReviseTqmSampleRequestBody": {
       "type": "object",
       "properties": {
         "note": {
@@ -553,13 +553,13 @@
           "description": "Optional revision note."
         }
       },
-      "description": "ReviseRequestRequest moves a request back to DRAFT with revision + 1,\nkeeping a snapshot of the previous version in history."
+      "description": "ReviseTqmSampleRequestRequest moves a request back to DRAFT with revision + 1,\nkeeping a snapshot of the previous version in history."
     },
-    "TqmSampleRequestServiceSubmitRequestBody": {
+    "TqmSampleRequestServiceSubmitTqmSampleRequestBody": {
       "type": "object",
-      "description": "SubmitRequestRequest submits a DRAFT request; the system issues request_no\non the first submit."
+      "description": "SubmitTqmSampleRequestRequest submits a DRAFT request; the system issues request_no\non the first submit."
     },
-    "TqmSampleRequestServiceUpdateRequestBody": {
+    "TqmSampleRequestServiceUpdateTqmSampleRequestBody": {
       "type": "object",
       "properties": {
         "customerCode": {
@@ -571,15 +571,15 @@
           "description": "Updated customer name."
         },
         "color": {
-          "$ref": "#/definitions/v1ColorDetail",
+          "$ref": "#/definitions/v1TqmSampleColorDetail",
           "description": "Replacement COLOR detail."
         },
         "advice": {
-          "$ref": "#/definitions/v1AdviceDetail",
+          "$ref": "#/definitions/v1TqmSampleAdviceDetail",
           "description": "Replacement SAMPLE detail."
         }
       },
-      "description": "UpdateRequestRequest updates a DRAFT request. Unset fields are unchanged; a\nset detail replaces the whole detail and must match the request type.\nType and request_no cannot be changed."
+      "description": "UpdateTqmSampleRequestRequest updates a DRAFT request. Unset fields are unchanged; a\nset detail replaces the whole detail and must match the request type.\nType and request_no cannot be changed."
     },
     "protobufAny": {
       "type": "object",
@@ -609,7 +609,250 @@
         }
       }
     },
-    "v1AdviceDetail": {
+    "v1ApproveTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "ApproveTqmSampleRequestResponse is the response for approving a request."
+    },
+    "v1AuditInfo": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the record was created (ISO 8601)."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "User who created the record."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the record was last updated (ISO 8601)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "User who last updated the record."
+        }
+      },
+      "description": "AuditInfo contains audit trail information."
+    },
+    "v1BaseResponse": {
+      "type": "object",
+      "properties": {
+        "validationErrors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ValidationError"
+          },
+          "description": "List of validation errors if any."
+        },
+        "statusCode": {
+          "type": "string",
+          "description": "HTTP-like status code (e.g., \"200\", \"400\", \"404\", \"500\")."
+        },
+        "isSuccess": {
+          "type": "boolean",
+          "description": "Indicates if the operation was successful."
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable message describing the result."
+        }
+      },
+      "description": "BaseResponse is the standard response wrapper for all API responses."
+    },
+    "v1CancelTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "CancelTqmSampleRequestResponse is the response for cancelling a request."
+    },
+    "v1CreateTqmSampleRequestRequest": {
+      "type": "object",
+      "properties": {
+        "customerCode": {
+          "type": "string",
+          "description": "Customer code from the finance customer master. Empty = prospect."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer name (master snapshot or prospect name)."
+        },
+        "color": {
+          "$ref": "#/definitions/v1TqmSampleColorDetail",
+          "description": "Creates a COLOR request."
+        },
+        "advice": {
+          "$ref": "#/definitions/v1TqmSampleAdviceDetail",
+          "description": "Creates a SAMPLE request."
+        }
+      },
+      "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases)."
+    },
+    "v1CreateTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "CreateTqmSampleRequestResponse is the response for creating a request."
+    },
+    "v1DuplicateTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "DuplicateTqmSampleRequestResponse returns the new DRAFT request."
+    },
+    "v1GetTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "GetTqmSampleRequestResponse is the response for retrieving a request."
+    },
+    "v1ListTqmSampleRequestHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleRequestHistoryEntry"
+          }
+        }
+      },
+      "description": "ListTqmSampleRequestHistoryResponse returns the history, oldest first."
+    },
+    "v1ListTqmSampleRequestsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TqmSampleRequest"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      },
+      "description": "ListTqmSampleRequestsResponse is the response for listing requests."
+    },
+    "v1PaginationRequest": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Page number (1-indexed)."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of items per page."
+        }
+      },
+      "description": "PaginationRequest contains pagination parameters for list requests."
+    },
+    "v1PaginationResponse": {
+      "type": "object",
+      "properties": {
+        "currentPage": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Current page number."
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of items per page."
+        },
+        "totalItems": {
+          "type": "string",
+          "format": "int64",
+          "description": "Total number of items across all pages."
+        },
+        "totalPages": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Total number of pages."
+        }
+      },
+      "description": "PaginationResponse contains pagination metadata for list responses."
+    },
+    "v1RejectTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "RejectTqmSampleRequestResponse is the response for rejecting a request."
+    },
+    "v1ReviseTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "ReviseTqmSampleRequestResponse is the response for revising a request."
+    },
+    "v1SubmitTqmSampleRequestResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1TqmSampleRequest"
+        }
+      },
+      "description": "SubmitTqmSampleRequestResponse is the response for submitting a request."
+    },
+    "v1TqmSampleAdviceDetail": {
       "type": "object",
       "properties": {
         "dept": {
@@ -660,14 +903,14 @@
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1AdviceItem"
+            "$ref": "#/definitions/v1TqmSampleAdviceItem"
           },
           "description": "Product lines."
         }
       },
-      "description": "AdviceDetail is the SAMPLE-specific part of a request (legacy MGT_SMA_HEAD):\nshipping header plus items. Also used as input on Create/Update."
+      "description": "TqmSampleAdviceDetail is the SAMPLE-specific part of a request (legacy MGT_SMA_HEAD):\nshipping header plus items. Also used as input on Create/Update."
     },
-    "v1AdviceItem": {
+    "v1TqmSampleAdviceItem": {
       "type": "object",
       "properties": {
         "itemId": {
@@ -794,81 +1037,9 @@
           "description": "Twists per metre."
         }
       },
-      "description": "AdviceItem is one product line of a SAMPLE request (legacy MGT_SMA_ITEM),\nwith the K7 technical properties (legacy MGT_SMA_ITEM_DETAIL). Measured\nproperties are free strings because legacy values carry units and ranges."
+      "description": "TqmSampleAdviceItem is one product line of a SAMPLE request (legacy MGT_SMA_ITEM),\nwith the K7 technical properties (legacy MGT_SMA_ITEM_DETAIL). Measured\nproperties are free strings because legacy values carry units and ranges."
     },
-    "v1ApproveRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "ApproveRequestResponse is the response for approving a request."
-    },
-    "v1AuditInfo": {
-      "type": "object",
-      "properties": {
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the record was created (ISO 8601)."
-        },
-        "createdBy": {
-          "type": "string",
-          "description": "User who created the record."
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the record was last updated (ISO 8601)."
-        },
-        "updatedBy": {
-          "type": "string",
-          "description": "User who last updated the record."
-        }
-      },
-      "description": "AuditInfo contains audit trail information."
-    },
-    "v1BaseResponse": {
-      "type": "object",
-      "properties": {
-        "validationErrors": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v1ValidationError"
-          },
-          "description": "List of validation errors if any."
-        },
-        "statusCode": {
-          "type": "string",
-          "description": "HTTP-like status code (e.g., \"200\", \"400\", \"404\", \"500\")."
-        },
-        "isSuccess": {
-          "type": "boolean",
-          "description": "Indicates if the operation was successful."
-        },
-        "message": {
-          "type": "string",
-          "description": "Human-readable message describing the result."
-        }
-      },
-      "description": "BaseResponse is the standard response wrapper for all API responses."
-    },
-    "v1CancelRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "CancelRequestResponse is the response for cancelling a request."
-    },
-    "v1ColorDetail": {
+    "v1TqmSampleColorDetail": {
       "type": "object",
       "properties": {
         "product": {
@@ -981,43 +1152,9 @@
           "description": "Shade name (master name or typed text)."
         }
       },
-      "description": "ColorDetail is the COLOR-specific part of a request (legacy TQMCDM04):\ncustomer spec and MGT spec side by side, plus reference, priority,\npotential, and notes. Also used as input on Create/Update (replaced whole)."
+      "description": "TqmSampleColorDetail is the COLOR-specific part of a request (legacy TQMCDM04):\ncustomer spec and MGT spec side by side, plus reference, priority,\npotential, and notes. Also used as input on Create/Update (replaced whole)."
     },
-    "v1CreateRequestRequest": {
-      "type": "object",
-      "properties": {
-        "customerCode": {
-          "type": "string",
-          "description": "Customer code from the finance customer master. Empty = prospect."
-        },
-        "customerName": {
-          "type": "string",
-          "description": "Customer name (master snapshot or prospect name)."
-        },
-        "color": {
-          "$ref": "#/definitions/v1ColorDetail",
-          "description": "Creates a COLOR request."
-        },
-        "advice": {
-          "$ref": "#/definitions/v1AdviceDetail",
-          "description": "Creates a SAMPLE request."
-        }
-      },
-      "description": "CreateRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases)."
-    },
-    "v1CreateRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "CreateRequestResponse is the response for creating a request."
-    },
-    "v1DevelopmentRequest": {
+    "v1TqmSampleRequest": {
       "type": "object",
       "properties": {
         "requestId": {
@@ -1090,17 +1227,17 @@
           "description": "Audit metadata."
         },
         "color": {
-          "$ref": "#/definitions/v1ColorDetail",
+          "$ref": "#/definitions/v1TqmSampleColorDetail",
           "description": "COLOR detail."
         },
         "advice": {
-          "$ref": "#/definitions/v1AdviceDetail",
+          "$ref": "#/definitions/v1TqmSampleAdviceDetail",
           "description": "SAMPLE detail."
         }
       },
-      "description": "DevelopmentRequest is a TQM Sample development request (COLOR or SAMPLE)."
+      "description": "TqmSampleRequest is a TQM Sample development request (COLOR or SAMPLE)."
     },
-    "v1DevelopmentRequestHistoryEntry": {
+    "v1TqmSampleRequestHistoryEntry": {
       "type": "object",
       "properties": {
         "historyId": {
@@ -1147,144 +1284,7 @@
           "description": "Transition timestamp (ISO 8601)."
         }
       },
-      "description": "DevelopmentRequestHistoryEntry records one status transition."
-    },
-    "v1DuplicateRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "DuplicateRequestResponse returns the new DRAFT request."
-    },
-    "v1GetRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "GetRequestResponse is the response for retrieving a request."
-    },
-    "v1ListRequestHistoryResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v1DevelopmentRequestHistoryEntry"
-          }
-        }
-      },
-      "description": "ListRequestHistoryResponse returns the history, oldest first."
-    },
-    "v1ListRequestsResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/v1DevelopmentRequest"
-          }
-        },
-        "pagination": {
-          "$ref": "#/definitions/v1PaginationResponse"
-        }
-      },
-      "description": "ListRequestsResponse is the response for listing requests."
-    },
-    "v1PaginationRequest": {
-      "type": "object",
-      "properties": {
-        "page": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Page number (1-indexed)."
-        },
-        "pageSize": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Number of items per page."
-        }
-      },
-      "description": "PaginationRequest contains pagination parameters for list requests."
-    },
-    "v1PaginationResponse": {
-      "type": "object",
-      "properties": {
-        "currentPage": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Current page number."
-        },
-        "pageSize": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Number of items per page."
-        },
-        "totalItems": {
-          "type": "string",
-          "format": "int64",
-          "description": "Total number of items across all pages."
-        },
-        "totalPages": {
-          "type": "integer",
-          "format": "int32",
-          "description": "Total number of pages."
-        }
-      },
-      "description": "PaginationResponse contains pagination metadata for list responses."
-    },
-    "v1RejectRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "RejectRequestResponse is the response for rejecting a request."
-    },
-    "v1ReviseRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "ReviseRequestResponse is the response for revising a request."
-    },
-    "v1SubmitRequestResponse": {
-      "type": "object",
-      "properties": {
-        "base": {
-          "$ref": "#/definitions/v1BaseResponse"
-        },
-        "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
-        }
-      },
-      "description": "SubmitRequestResponse is the response for submitting a request."
+      "description": "TqmSampleRequestHistoryEntry records one status transition."
     },
     "v1TqmSampleRequestStatus": {
       "type": "string",
@@ -1313,19 +1313,19 @@
         "TQM_SAMPLE_REQUEST_TYPE_SAMPLE"
       ],
       "default": "TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED",
-      "description": "TqmSampleRequestType distinguishes the two request flows.\n\n - TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED: Unspecified — \"no filter\" in list requests.\n - TQM_SAMPLE_REQUEST_TYPE_COLOR: Color development (detail = ColorDetail).\n - TQM_SAMPLE_REQUEST_TYPE_SAMPLE: Sample (market advice, detail = AdviceDetail)."
+      "description": "TqmSampleRequestType distinguishes the two request flows.\n\n - TQM_SAMPLE_REQUEST_TYPE_UNSPECIFIED: Unspecified — \"no filter\" in list requests.\n - TQM_SAMPLE_REQUEST_TYPE_COLOR: Color development (detail = TqmSampleColorDetail).\n - TQM_SAMPLE_REQUEST_TYPE_SAMPLE: Sample (market advice, detail = TqmSampleAdviceDetail)."
     },
-    "v1UpdateRequestResponse": {
+    "v1UpdateTqmSampleRequestResponse": {
       "type": "object",
       "properties": {
         "base": {
           "$ref": "#/definitions/v1BaseResponse"
         },
         "data": {
-          "$ref": "#/definitions/v1DevelopmentRequest"
+          "$ref": "#/definitions/v1TqmSampleRequest"
         }
       },
-      "description": "UpdateRequestResponse is the response for updating a request."
+      "description": "UpdateTqmSampleRequestResponse is the response for updating a request."
     },
     "v1ValidationError": {
       "type": "object",

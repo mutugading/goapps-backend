@@ -19,17 +19,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TqmSampleRequestService_CreateRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/CreateRequest"
-	TqmSampleRequestService_GetRequest_FullMethodName         = "/finance.v1.TqmSampleRequestService/GetRequest"
-	TqmSampleRequestService_UpdateRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/UpdateRequest"
-	TqmSampleRequestService_ListRequests_FullMethodName       = "/finance.v1.TqmSampleRequestService/ListRequests"
-	TqmSampleRequestService_SubmitRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/SubmitRequest"
-	TqmSampleRequestService_ApproveRequest_FullMethodName     = "/finance.v1.TqmSampleRequestService/ApproveRequest"
-	TqmSampleRequestService_RejectRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/RejectRequest"
-	TqmSampleRequestService_ReviseRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/ReviseRequest"
-	TqmSampleRequestService_CancelRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/CancelRequest"
-	TqmSampleRequestService_DuplicateRequest_FullMethodName   = "/finance.v1.TqmSampleRequestService/DuplicateRequest"
-	TqmSampleRequestService_ListRequestHistory_FullMethodName = "/finance.v1.TqmSampleRequestService/ListRequestHistory"
+	TqmSampleRequestService_CreateTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/CreateTqmSampleRequest"
+	TqmSampleRequestService_GetTqmSampleRequest_FullMethodName         = "/finance.v1.TqmSampleRequestService/GetTqmSampleRequest"
+	TqmSampleRequestService_UpdateTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/UpdateTqmSampleRequest"
+	TqmSampleRequestService_ListTqmSampleRequests_FullMethodName       = "/finance.v1.TqmSampleRequestService/ListTqmSampleRequests"
+	TqmSampleRequestService_SubmitTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/SubmitTqmSampleRequest"
+	TqmSampleRequestService_ApproveTqmSampleRequest_FullMethodName     = "/finance.v1.TqmSampleRequestService/ApproveTqmSampleRequest"
+	TqmSampleRequestService_RejectTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/RejectTqmSampleRequest"
+	TqmSampleRequestService_ReviseTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/ReviseTqmSampleRequest"
+	TqmSampleRequestService_CancelTqmSampleRequest_FullMethodName      = "/finance.v1.TqmSampleRequestService/CancelTqmSampleRequest"
+	TqmSampleRequestService_DuplicateTqmSampleRequest_FullMethodName   = "/finance.v1.TqmSampleRequestService/DuplicateTqmSampleRequest"
+	TqmSampleRequestService_ListTqmSampleRequestHistory_FullMethodName = "/finance.v1.TqmSampleRequestService/ListTqmSampleRequestHistory"
 )
 
 // TqmSampleRequestServiceClient is the client API for TqmSampleRequestService service.
@@ -40,28 +40,28 @@ const (
 // Permissions: finance.tqmsample.request.{view,create,update,submit,approve,
 // reject,revise,cancel,duplicate}.
 type TqmSampleRequestServiceClient interface {
-	// CreateRequest creates a DRAFT request.
-	CreateRequest(ctx context.Context, in *CreateRequestRequest, opts ...grpc.CallOption) (*CreateRequestResponse, error)
-	// GetRequest retrieves a request by id.
-	GetRequest(ctx context.Context, in *GetRequestRequest, opts ...grpc.CallOption) (*GetRequestResponse, error)
-	// UpdateRequest updates a DRAFT request.
-	UpdateRequest(ctx context.Context, in *UpdateRequestRequest, opts ...grpc.CallOption) (*UpdateRequestResponse, error)
-	// ListRequests lists requests with filters and pagination.
-	ListRequests(ctx context.Context, in *ListRequestsRequest, opts ...grpc.CallOption) (*ListRequestsResponse, error)
-	// SubmitRequest submits a DRAFT request and issues its number.
-	SubmitRequest(ctx context.Context, in *SubmitRequestRequest, opts ...grpc.CallOption) (*SubmitRequestResponse, error)
-	// ApproveRequest approves a SUBMITTED request.
-	ApproveRequest(ctx context.Context, in *ApproveRequestRequest, opts ...grpc.CallOption) (*ApproveRequestResponse, error)
-	// RejectRequest rejects a SUBMITTED request with a reason.
-	RejectRequest(ctx context.Context, in *RejectRequestRequest, opts ...grpc.CallOption) (*RejectRequestResponse, error)
-	// ReviseRequest moves a request back to DRAFT with revision + 1.
-	ReviseRequest(ctx context.Context, in *ReviseRequestRequest, opts ...grpc.CallOption) (*ReviseRequestResponse, error)
-	// CancelRequest cancels a request with a reason.
-	CancelRequest(ctx context.Context, in *CancelRequestRequest, opts ...grpc.CallOption) (*CancelRequestResponse, error)
-	// DuplicateRequest copies a request into a new DRAFT.
-	DuplicateRequest(ctx context.Context, in *DuplicateRequestRequest, opts ...grpc.CallOption) (*DuplicateRequestResponse, error)
-	// ListRequestHistory lists the status history of a request.
-	ListRequestHistory(ctx context.Context, in *ListRequestHistoryRequest, opts ...grpc.CallOption) (*ListRequestHistoryResponse, error)
+	// CreateTqmSampleRequest creates a DRAFT request.
+	CreateTqmSampleRequest(ctx context.Context, in *CreateTqmSampleRequestRequest, opts ...grpc.CallOption) (*CreateTqmSampleRequestResponse, error)
+	// GetTqmSampleRequest retrieves a request by id.
+	GetTqmSampleRequest(ctx context.Context, in *GetTqmSampleRequestRequest, opts ...grpc.CallOption) (*GetTqmSampleRequestResponse, error)
+	// UpdateTqmSampleRequest updates a DRAFT request.
+	UpdateTqmSampleRequest(ctx context.Context, in *UpdateTqmSampleRequestRequest, opts ...grpc.CallOption) (*UpdateTqmSampleRequestResponse, error)
+	// ListTqmSampleRequests lists requests with filters and pagination.
+	ListTqmSampleRequests(ctx context.Context, in *ListTqmSampleRequestsRequest, opts ...grpc.CallOption) (*ListTqmSampleRequestsResponse, error)
+	// SubmitTqmSampleRequest submits a DRAFT request and issues its number.
+	SubmitTqmSampleRequest(ctx context.Context, in *SubmitTqmSampleRequestRequest, opts ...grpc.CallOption) (*SubmitTqmSampleRequestResponse, error)
+	// ApproveTqmSampleRequest approves a SUBMITTED request.
+	ApproveTqmSampleRequest(ctx context.Context, in *ApproveTqmSampleRequestRequest, opts ...grpc.CallOption) (*ApproveTqmSampleRequestResponse, error)
+	// RejectTqmSampleRequest rejects a SUBMITTED request with a reason.
+	RejectTqmSampleRequest(ctx context.Context, in *RejectTqmSampleRequestRequest, opts ...grpc.CallOption) (*RejectTqmSampleRequestResponse, error)
+	// ReviseTqmSampleRequest moves a request back to DRAFT with revision + 1.
+	ReviseTqmSampleRequest(ctx context.Context, in *ReviseTqmSampleRequestRequest, opts ...grpc.CallOption) (*ReviseTqmSampleRequestResponse, error)
+	// CancelTqmSampleRequest cancels a request with a reason.
+	CancelTqmSampleRequest(ctx context.Context, in *CancelTqmSampleRequestRequest, opts ...grpc.CallOption) (*CancelTqmSampleRequestResponse, error)
+	// DuplicateTqmSampleRequest copies a request into a new DRAFT.
+	DuplicateTqmSampleRequest(ctx context.Context, in *DuplicateTqmSampleRequestRequest, opts ...grpc.CallOption) (*DuplicateTqmSampleRequestResponse, error)
+	// ListTqmSampleRequestHistory lists the status history of a request.
+	ListTqmSampleRequestHistory(ctx context.Context, in *ListTqmSampleRequestHistoryRequest, opts ...grpc.CallOption) (*ListTqmSampleRequestHistoryResponse, error)
 }
 
 type tqmSampleRequestServiceClient struct {
@@ -72,110 +72,110 @@ func NewTqmSampleRequestServiceClient(cc grpc.ClientConnInterface) TqmSampleRequ
 	return &tqmSampleRequestServiceClient{cc}
 }
 
-func (c *tqmSampleRequestServiceClient) CreateRequest(ctx context.Context, in *CreateRequestRequest, opts ...grpc.CallOption) (*CreateRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) CreateTqmSampleRequest(ctx context.Context, in *CreateTqmSampleRequestRequest, opts ...grpc.CallOption) (*CreateTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_CreateRequest_FullMethodName, in, out, cOpts...)
+	out := new(CreateTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_CreateTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) GetRequest(ctx context.Context, in *GetRequestRequest, opts ...grpc.CallOption) (*GetRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) GetTqmSampleRequest(ctx context.Context, in *GetTqmSampleRequestRequest, opts ...grpc.CallOption) (*GetTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_GetRequest_FullMethodName, in, out, cOpts...)
+	out := new(GetTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_GetTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) UpdateRequest(ctx context.Context, in *UpdateRequestRequest, opts ...grpc.CallOption) (*UpdateRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) UpdateTqmSampleRequest(ctx context.Context, in *UpdateTqmSampleRequestRequest, opts ...grpc.CallOption) (*UpdateTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_UpdateRequest_FullMethodName, in, out, cOpts...)
+	out := new(UpdateTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_UpdateTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) ListRequests(ctx context.Context, in *ListRequestsRequest, opts ...grpc.CallOption) (*ListRequestsResponse, error) {
+func (c *tqmSampleRequestServiceClient) ListTqmSampleRequests(ctx context.Context, in *ListTqmSampleRequestsRequest, opts ...grpc.CallOption) (*ListTqmSampleRequestsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListRequestsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_ListRequests_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleRequestsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_ListTqmSampleRequests_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) SubmitRequest(ctx context.Context, in *SubmitRequestRequest, opts ...grpc.CallOption) (*SubmitRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) SubmitTqmSampleRequest(ctx context.Context, in *SubmitTqmSampleRequestRequest, opts ...grpc.CallOption) (*SubmitTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SubmitRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_SubmitRequest_FullMethodName, in, out, cOpts...)
+	out := new(SubmitTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_SubmitTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) ApproveRequest(ctx context.Context, in *ApproveRequestRequest, opts ...grpc.CallOption) (*ApproveRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) ApproveTqmSampleRequest(ctx context.Context, in *ApproveTqmSampleRequestRequest, opts ...grpc.CallOption) (*ApproveTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ApproveRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_ApproveRequest_FullMethodName, in, out, cOpts...)
+	out := new(ApproveTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_ApproveTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) RejectRequest(ctx context.Context, in *RejectRequestRequest, opts ...grpc.CallOption) (*RejectRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) RejectTqmSampleRequest(ctx context.Context, in *RejectTqmSampleRequestRequest, opts ...grpc.CallOption) (*RejectTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RejectRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_RejectRequest_FullMethodName, in, out, cOpts...)
+	out := new(RejectTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_RejectTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) ReviseRequest(ctx context.Context, in *ReviseRequestRequest, opts ...grpc.CallOption) (*ReviseRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) ReviseTqmSampleRequest(ctx context.Context, in *ReviseTqmSampleRequestRequest, opts ...grpc.CallOption) (*ReviseTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReviseRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_ReviseRequest_FullMethodName, in, out, cOpts...)
+	out := new(ReviseTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_ReviseTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) CancelRequest(ctx context.Context, in *CancelRequestRequest, opts ...grpc.CallOption) (*CancelRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) CancelTqmSampleRequest(ctx context.Context, in *CancelTqmSampleRequestRequest, opts ...grpc.CallOption) (*CancelTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_CancelRequest_FullMethodName, in, out, cOpts...)
+	out := new(CancelTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_CancelTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) DuplicateRequest(ctx context.Context, in *DuplicateRequestRequest, opts ...grpc.CallOption) (*DuplicateRequestResponse, error) {
+func (c *tqmSampleRequestServiceClient) DuplicateTqmSampleRequest(ctx context.Context, in *DuplicateTqmSampleRequestRequest, opts ...grpc.CallOption) (*DuplicateTqmSampleRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DuplicateRequestResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_DuplicateRequest_FullMethodName, in, out, cOpts...)
+	out := new(DuplicateTqmSampleRequestResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_DuplicateTqmSampleRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleRequestServiceClient) ListRequestHistory(ctx context.Context, in *ListRequestHistoryRequest, opts ...grpc.CallOption) (*ListRequestHistoryResponse, error) {
+func (c *tqmSampleRequestServiceClient) ListTqmSampleRequestHistory(ctx context.Context, in *ListTqmSampleRequestHistoryRequest, opts ...grpc.CallOption) (*ListTqmSampleRequestHistoryResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListRequestHistoryResponse)
-	err := c.cc.Invoke(ctx, TqmSampleRequestService_ListRequestHistory_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleRequestHistoryResponse)
+	err := c.cc.Invoke(ctx, TqmSampleRequestService_ListTqmSampleRequestHistory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -190,28 +190,28 @@ func (c *tqmSampleRequestServiceClient) ListRequestHistory(ctx context.Context, 
 // Permissions: finance.tqmsample.request.{view,create,update,submit,approve,
 // reject,revise,cancel,duplicate}.
 type TqmSampleRequestServiceServer interface {
-	// CreateRequest creates a DRAFT request.
-	CreateRequest(context.Context, *CreateRequestRequest) (*CreateRequestResponse, error)
-	// GetRequest retrieves a request by id.
-	GetRequest(context.Context, *GetRequestRequest) (*GetRequestResponse, error)
-	// UpdateRequest updates a DRAFT request.
-	UpdateRequest(context.Context, *UpdateRequestRequest) (*UpdateRequestResponse, error)
-	// ListRequests lists requests with filters and pagination.
-	ListRequests(context.Context, *ListRequestsRequest) (*ListRequestsResponse, error)
-	// SubmitRequest submits a DRAFT request and issues its number.
-	SubmitRequest(context.Context, *SubmitRequestRequest) (*SubmitRequestResponse, error)
-	// ApproveRequest approves a SUBMITTED request.
-	ApproveRequest(context.Context, *ApproveRequestRequest) (*ApproveRequestResponse, error)
-	// RejectRequest rejects a SUBMITTED request with a reason.
-	RejectRequest(context.Context, *RejectRequestRequest) (*RejectRequestResponse, error)
-	// ReviseRequest moves a request back to DRAFT with revision + 1.
-	ReviseRequest(context.Context, *ReviseRequestRequest) (*ReviseRequestResponse, error)
-	// CancelRequest cancels a request with a reason.
-	CancelRequest(context.Context, *CancelRequestRequest) (*CancelRequestResponse, error)
-	// DuplicateRequest copies a request into a new DRAFT.
-	DuplicateRequest(context.Context, *DuplicateRequestRequest) (*DuplicateRequestResponse, error)
-	// ListRequestHistory lists the status history of a request.
-	ListRequestHistory(context.Context, *ListRequestHistoryRequest) (*ListRequestHistoryResponse, error)
+	// CreateTqmSampleRequest creates a DRAFT request.
+	CreateTqmSampleRequest(context.Context, *CreateTqmSampleRequestRequest) (*CreateTqmSampleRequestResponse, error)
+	// GetTqmSampleRequest retrieves a request by id.
+	GetTqmSampleRequest(context.Context, *GetTqmSampleRequestRequest) (*GetTqmSampleRequestResponse, error)
+	// UpdateTqmSampleRequest updates a DRAFT request.
+	UpdateTqmSampleRequest(context.Context, *UpdateTqmSampleRequestRequest) (*UpdateTqmSampleRequestResponse, error)
+	// ListTqmSampleRequests lists requests with filters and pagination.
+	ListTqmSampleRequests(context.Context, *ListTqmSampleRequestsRequest) (*ListTqmSampleRequestsResponse, error)
+	// SubmitTqmSampleRequest submits a DRAFT request and issues its number.
+	SubmitTqmSampleRequest(context.Context, *SubmitTqmSampleRequestRequest) (*SubmitTqmSampleRequestResponse, error)
+	// ApproveTqmSampleRequest approves a SUBMITTED request.
+	ApproveTqmSampleRequest(context.Context, *ApproveTqmSampleRequestRequest) (*ApproveTqmSampleRequestResponse, error)
+	// RejectTqmSampleRequest rejects a SUBMITTED request with a reason.
+	RejectTqmSampleRequest(context.Context, *RejectTqmSampleRequestRequest) (*RejectTqmSampleRequestResponse, error)
+	// ReviseTqmSampleRequest moves a request back to DRAFT with revision + 1.
+	ReviseTqmSampleRequest(context.Context, *ReviseTqmSampleRequestRequest) (*ReviseTqmSampleRequestResponse, error)
+	// CancelTqmSampleRequest cancels a request with a reason.
+	CancelTqmSampleRequest(context.Context, *CancelTqmSampleRequestRequest) (*CancelTqmSampleRequestResponse, error)
+	// DuplicateTqmSampleRequest copies a request into a new DRAFT.
+	DuplicateTqmSampleRequest(context.Context, *DuplicateTqmSampleRequestRequest) (*DuplicateTqmSampleRequestResponse, error)
+	// ListTqmSampleRequestHistory lists the status history of a request.
+	ListTqmSampleRequestHistory(context.Context, *ListTqmSampleRequestHistoryRequest) (*ListTqmSampleRequestHistoryResponse, error)
 	mustEmbedUnimplementedTqmSampleRequestServiceServer()
 }
 
@@ -222,38 +222,38 @@ type TqmSampleRequestServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedTqmSampleRequestServiceServer struct{}
 
-func (UnimplementedTqmSampleRequestServiceServer) CreateRequest(context.Context, *CreateRequestRequest) (*CreateRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) CreateTqmSampleRequest(context.Context, *CreateTqmSampleRequestRequest) (*CreateTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) GetRequest(context.Context, *GetRequestRequest) (*GetRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) GetTqmSampleRequest(context.Context, *GetTqmSampleRequestRequest) (*GetTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) UpdateRequest(context.Context, *UpdateRequestRequest) (*UpdateRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) UpdateTqmSampleRequest(context.Context, *UpdateTqmSampleRequestRequest) (*UpdateTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) ListRequests(context.Context, *ListRequestsRequest) (*ListRequestsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListRequests not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) ListTqmSampleRequests(context.Context, *ListTqmSampleRequestsRequest) (*ListTqmSampleRequestsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleRequests not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) SubmitRequest(context.Context, *SubmitRequestRequest) (*SubmitRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SubmitRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) SubmitTqmSampleRequest(context.Context, *SubmitTqmSampleRequestRequest) (*SubmitTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) ApproveRequest(context.Context, *ApproveRequestRequest) (*ApproveRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ApproveRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) ApproveTqmSampleRequest(context.Context, *ApproveTqmSampleRequestRequest) (*ApproveTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApproveTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) RejectRequest(context.Context, *RejectRequestRequest) (*RejectRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RejectRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) RejectTqmSampleRequest(context.Context, *RejectTqmSampleRequestRequest) (*RejectTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RejectTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) ReviseRequest(context.Context, *ReviseRequestRequest) (*ReviseRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReviseRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) ReviseTqmSampleRequest(context.Context, *ReviseTqmSampleRequestRequest) (*ReviseTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReviseTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) CancelRequest(context.Context, *CancelRequestRequest) (*CancelRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) CancelTqmSampleRequest(context.Context, *CancelTqmSampleRequestRequest) (*CancelTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) DuplicateRequest(context.Context, *DuplicateRequestRequest) (*DuplicateRequestResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DuplicateRequest not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) DuplicateTqmSampleRequest(context.Context, *DuplicateTqmSampleRequestRequest) (*DuplicateTqmSampleRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DuplicateTqmSampleRequest not implemented")
 }
-func (UnimplementedTqmSampleRequestServiceServer) ListRequestHistory(context.Context, *ListRequestHistoryRequest) (*ListRequestHistoryResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListRequestHistory not implemented")
+func (UnimplementedTqmSampleRequestServiceServer) ListTqmSampleRequestHistory(context.Context, *ListTqmSampleRequestHistoryRequest) (*ListTqmSampleRequestHistoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleRequestHistory not implemented")
 }
 func (UnimplementedTqmSampleRequestServiceServer) mustEmbedUnimplementedTqmSampleRequestServiceServer() {
 }
@@ -277,200 +277,200 @@ func RegisterTqmSampleRequestServiceServer(s grpc.ServiceRegistrar, srv TqmSampl
 	s.RegisterService(&TqmSampleRequestService_ServiceDesc, srv)
 }
 
-func _TqmSampleRequestService_CreateRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateRequestRequest)
+func _TqmSampleRequestService_CreateTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).CreateRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).CreateTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_CreateRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_CreateTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).CreateRequest(ctx, req.(*CreateRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).CreateTqmSampleRequest(ctx, req.(*CreateTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_GetRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetRequestRequest)
+func _TqmSampleRequestService_GetTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).GetRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).GetTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_GetRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_GetTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).GetRequest(ctx, req.(*GetRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).GetTqmSampleRequest(ctx, req.(*GetTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_UpdateRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateRequestRequest)
+func _TqmSampleRequestService_UpdateTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).UpdateRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).UpdateTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_UpdateRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_UpdateTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).UpdateRequest(ctx, req.(*UpdateRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).UpdateTqmSampleRequest(ctx, req.(*UpdateTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_ListRequests_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListRequestsRequest)
+func _TqmSampleRequestService_ListTqmSampleRequests_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleRequestsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).ListRequests(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).ListTqmSampleRequests(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_ListRequests_FullMethodName,
+		FullMethod: TqmSampleRequestService_ListTqmSampleRequests_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).ListRequests(ctx, req.(*ListRequestsRequest))
+		return srv.(TqmSampleRequestServiceServer).ListTqmSampleRequests(ctx, req.(*ListTqmSampleRequestsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_SubmitRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SubmitRequestRequest)
+func _TqmSampleRequestService_SubmitTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).SubmitRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).SubmitTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_SubmitRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_SubmitTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).SubmitRequest(ctx, req.(*SubmitRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).SubmitTqmSampleRequest(ctx, req.(*SubmitTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_ApproveRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ApproveRequestRequest)
+func _TqmSampleRequestService_ApproveTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApproveTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).ApproveRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).ApproveTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_ApproveRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_ApproveTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).ApproveRequest(ctx, req.(*ApproveRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).ApproveTqmSampleRequest(ctx, req.(*ApproveTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_RejectRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RejectRequestRequest)
+func _TqmSampleRequestService_RejectTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RejectTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).RejectRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).RejectTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_RejectRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_RejectTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).RejectRequest(ctx, req.(*RejectRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).RejectTqmSampleRequest(ctx, req.(*RejectTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_ReviseRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReviseRequestRequest)
+func _TqmSampleRequestService_ReviseTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviseTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).ReviseRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).ReviseTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_ReviseRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_ReviseTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).ReviseRequest(ctx, req.(*ReviseRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).ReviseTqmSampleRequest(ctx, req.(*ReviseTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_CancelRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelRequestRequest)
+func _TqmSampleRequestService_CancelTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).CancelRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).CancelTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_CancelRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_CancelTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).CancelRequest(ctx, req.(*CancelRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).CancelTqmSampleRequest(ctx, req.(*CancelTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_DuplicateRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DuplicateRequestRequest)
+func _TqmSampleRequestService_DuplicateTqmSampleRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DuplicateTqmSampleRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).DuplicateRequest(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).DuplicateTqmSampleRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_DuplicateRequest_FullMethodName,
+		FullMethod: TqmSampleRequestService_DuplicateTqmSampleRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).DuplicateRequest(ctx, req.(*DuplicateRequestRequest))
+		return srv.(TqmSampleRequestServiceServer).DuplicateTqmSampleRequest(ctx, req.(*DuplicateTqmSampleRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleRequestService_ListRequestHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListRequestHistoryRequest)
+func _TqmSampleRequestService_ListTqmSampleRequestHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleRequestHistoryRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleRequestServiceServer).ListRequestHistory(ctx, in)
+		return srv.(TqmSampleRequestServiceServer).ListTqmSampleRequestHistory(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleRequestService_ListRequestHistory_FullMethodName,
+		FullMethod: TqmSampleRequestService_ListTqmSampleRequestHistory_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleRequestServiceServer).ListRequestHistory(ctx, req.(*ListRequestHistoryRequest))
+		return srv.(TqmSampleRequestServiceServer).ListTqmSampleRequestHistory(ctx, req.(*ListTqmSampleRequestHistoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -483,48 +483,48 @@ var TqmSampleRequestService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*TqmSampleRequestServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "CreateRequest",
-			Handler:    _TqmSampleRequestService_CreateRequest_Handler,
+			MethodName: "CreateTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_CreateTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "GetRequest",
-			Handler:    _TqmSampleRequestService_GetRequest_Handler,
+			MethodName: "GetTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_GetTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "UpdateRequest",
-			Handler:    _TqmSampleRequestService_UpdateRequest_Handler,
+			MethodName: "UpdateTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_UpdateTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "ListRequests",
-			Handler:    _TqmSampleRequestService_ListRequests_Handler,
+			MethodName: "ListTqmSampleRequests",
+			Handler:    _TqmSampleRequestService_ListTqmSampleRequests_Handler,
 		},
 		{
-			MethodName: "SubmitRequest",
-			Handler:    _TqmSampleRequestService_SubmitRequest_Handler,
+			MethodName: "SubmitTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_SubmitTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "ApproveRequest",
-			Handler:    _TqmSampleRequestService_ApproveRequest_Handler,
+			MethodName: "ApproveTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_ApproveTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "RejectRequest",
-			Handler:    _TqmSampleRequestService_RejectRequest_Handler,
+			MethodName: "RejectTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_RejectTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "ReviseRequest",
-			Handler:    _TqmSampleRequestService_ReviseRequest_Handler,
+			MethodName: "ReviseTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_ReviseTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "CancelRequest",
-			Handler:    _TqmSampleRequestService_CancelRequest_Handler,
+			MethodName: "CancelTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_CancelTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "DuplicateRequest",
-			Handler:    _TqmSampleRequestService_DuplicateRequest_Handler,
+			MethodName: "DuplicateTqmSampleRequest",
+			Handler:    _TqmSampleRequestService_DuplicateTqmSampleRequest_Handler,
 		},
 		{
-			MethodName: "ListRequestHistory",
-			Handler:    _TqmSampleRequestService_ListRequestHistory_Handler,
+			MethodName: "ListTqmSampleRequestHistory",
+			Handler:    _TqmSampleRequestService_ListTqmSampleRequestHistory_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

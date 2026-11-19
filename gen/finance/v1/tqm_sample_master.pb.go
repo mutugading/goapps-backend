@@ -418,8 +418,8 @@ func (x *TqmSampleSupplier) GetAudit() *v1.AuditInfo {
 	return nil
 }
 
-// ListLookupsRequest lists lookup values with search, filter, and pagination.
-type ListLookupsRequest struct {
+// ListTqmSampleLookupsRequest lists lookup values with search, filter, and pagination.
+type ListTqmSampleLookupsRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Page     int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
 	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -437,20 +437,20 @@ type ListLookupsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListLookupsRequest) Reset() {
-	*x = ListLookupsRequest{}
+func (x *ListTqmSampleLookupsRequest) Reset() {
+	*x = ListTqmSampleLookupsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListLookupsRequest) String() string {
+func (x *ListTqmSampleLookupsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListLookupsRequest) ProtoMessage() {}
+func (*ListTqmSampleLookupsRequest) ProtoMessage() {}
 
-func (x *ListLookupsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleLookupsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -462,62 +462,62 @@ func (x *ListLookupsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListLookupsRequest.ProtoReflect.Descriptor instead.
-func (*ListLookupsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleLookupsRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleLookupsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *ListLookupsRequest) GetPage() int32 {
+func (x *ListTqmSampleLookupsRequest) GetPage() int32 {
 	if x != nil {
 		return x.Page
 	}
 	return 0
 }
 
-func (x *ListLookupsRequest) GetPageSize() int32 {
+func (x *ListTqmSampleLookupsRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *ListLookupsRequest) GetSearch() string {
+func (x *ListTqmSampleLookupsRequest) GetSearch() string {
 	if x != nil {
 		return x.Search
 	}
 	return ""
 }
 
-func (x *ListLookupsRequest) GetCategory() string {
+func (x *ListTqmSampleLookupsRequest) GetCategory() string {
 	if x != nil {
 		return x.Category
 	}
 	return ""
 }
 
-func (x *ListLookupsRequest) GetActiveFilter() ActiveFilter {
+func (x *ListTqmSampleLookupsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-func (x *ListLookupsRequest) GetSortBy() string {
+func (x *ListTqmSampleLookupsRequest) GetSortBy() string {
 	if x != nil {
 		return x.SortBy
 	}
 	return ""
 }
 
-func (x *ListLookupsRequest) GetSortOrder() string {
+func (x *ListTqmSampleLookupsRequest) GetSortOrder() string {
 	if x != nil {
 		return x.SortOrder
 	}
 	return ""
 }
 
-// ListLookupsResponse is the response for listing lookup values.
-type ListLookupsResponse struct {
+// ListTqmSampleLookupsResponse is the response for listing lookup values.
+type ListTqmSampleLookupsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          []*TqmSampleLookup     `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
@@ -526,20 +526,20 @@ type ListLookupsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListLookupsResponse) Reset() {
-	*x = ListLookupsResponse{}
+func (x *ListTqmSampleLookupsResponse) Reset() {
+	*x = ListTqmSampleLookupsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListLookupsResponse) String() string {
+func (x *ListTqmSampleLookupsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListLookupsResponse) ProtoMessage() {}
+func (*ListTqmSampleLookupsResponse) ProtoMessage() {}
 
-func (x *ListLookupsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleLookupsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -551,54 +551,54 @@ func (x *ListLookupsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListLookupsResponse.ProtoReflect.Descriptor instead.
-func (*ListLookupsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleLookupsResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleLookupsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *ListLookupsResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleLookupsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListLookupsResponse) GetData() []*TqmSampleLookup {
+func (x *ListTqmSampleLookupsResponse) GetData() []*TqmSampleLookup {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *ListLookupsResponse) GetPagination() *v1.PaginationResponse {
+func (x *ListTqmSampleLookupsResponse) GetPagination() *v1.PaginationResponse {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-// GetLookupRequest retrieves a lookup value by id.
-type GetLookupRequest struct {
+// GetTqmSampleLookupRequest retrieves a lookup value by id.
+type GetTqmSampleLookupRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	LookupId      int64                  `protobuf:"varint,1,opt,name=lookup_id,json=lookupId,proto3" json:"lookup_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetLookupRequest) Reset() {
-	*x = GetLookupRequest{}
+func (x *GetTqmSampleLookupRequest) Reset() {
+	*x = GetTqmSampleLookupRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetLookupRequest) String() string {
+func (x *GetTqmSampleLookupRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetLookupRequest) ProtoMessage() {}
+func (*GetTqmSampleLookupRequest) ProtoMessage() {}
 
-func (x *GetLookupRequest) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleLookupRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -610,20 +610,20 @@ func (x *GetLookupRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetLookupRequest.ProtoReflect.Descriptor instead.
-func (*GetLookupRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleLookupRequest.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleLookupRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *GetLookupRequest) GetLookupId() int64 {
+func (x *GetTqmSampleLookupRequest) GetLookupId() int64 {
 	if x != nil {
 		return x.LookupId
 	}
 	return 0
 }
 
-// GetLookupResponse is the response for retrieving a lookup value.
-type GetLookupResponse struct {
+// GetTqmSampleLookupResponse is the response for retrieving a lookup value.
+type GetTqmSampleLookupResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleLookup       `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -631,20 +631,20 @@ type GetLookupResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetLookupResponse) Reset() {
-	*x = GetLookupResponse{}
+func (x *GetTqmSampleLookupResponse) Reset() {
+	*x = GetTqmSampleLookupResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetLookupResponse) String() string {
+func (x *GetTqmSampleLookupResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetLookupResponse) ProtoMessage() {}
+func (*GetTqmSampleLookupResponse) ProtoMessage() {}
 
-func (x *GetLookupResponse) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleLookupResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -656,27 +656,27 @@ func (x *GetLookupResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetLookupResponse.ProtoReflect.Descriptor instead.
-func (*GetLookupResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleLookupResponse.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleLookupResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetLookupResponse) GetBase() *v1.BaseResponse {
+func (x *GetTqmSampleLookupResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *GetLookupResponse) GetData() *TqmSampleLookup {
+func (x *GetTqmSampleLookupResponse) GetData() *TqmSampleLookup {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// CreateLookupRequest creates a lookup value.
-type CreateLookupRequest struct {
+// CreateTqmSampleLookupRequest creates a lookup value.
+type CreateTqmSampleLookupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Category code (see TqmSampleLookup for the initial set).
 	Category string `protobuf:"bytes,1,opt,name=category,proto3" json:"category,omitempty"`
@@ -690,20 +690,20 @@ type CreateLookupRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateLookupRequest) Reset() {
-	*x = CreateLookupRequest{}
+func (x *CreateTqmSampleLookupRequest) Reset() {
+	*x = CreateTqmSampleLookupRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateLookupRequest) String() string {
+func (x *CreateTqmSampleLookupRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateLookupRequest) ProtoMessage() {}
+func (*CreateTqmSampleLookupRequest) ProtoMessage() {}
 
-func (x *CreateLookupRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleLookupRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -715,41 +715,41 @@ func (x *CreateLookupRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateLookupRequest.ProtoReflect.Descriptor instead.
-func (*CreateLookupRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleLookupRequest.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleLookupRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *CreateLookupRequest) GetCategory() string {
+func (x *CreateTqmSampleLookupRequest) GetCategory() string {
 	if x != nil {
 		return x.Category
 	}
 	return ""
 }
 
-func (x *CreateLookupRequest) GetCode() string {
+func (x *CreateTqmSampleLookupRequest) GetCode() string {
 	if x != nil {
 		return x.Code
 	}
 	return ""
 }
 
-func (x *CreateLookupRequest) GetName() string {
+func (x *CreateTqmSampleLookupRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *CreateLookupRequest) GetSortOrder() int32 {
+func (x *CreateTqmSampleLookupRequest) GetSortOrder() int32 {
 	if x != nil {
 		return x.SortOrder
 	}
 	return 0
 }
 
-// CreateLookupResponse is the response for creating a lookup value.
-type CreateLookupResponse struct {
+// CreateTqmSampleLookupResponse is the response for creating a lookup value.
+type CreateTqmSampleLookupResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleLookup       `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -757,20 +757,20 @@ type CreateLookupResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateLookupResponse) Reset() {
-	*x = CreateLookupResponse{}
+func (x *CreateTqmSampleLookupResponse) Reset() {
+	*x = CreateTqmSampleLookupResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateLookupResponse) String() string {
+func (x *CreateTqmSampleLookupResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateLookupResponse) ProtoMessage() {}
+func (*CreateTqmSampleLookupResponse) ProtoMessage() {}
 
-func (x *CreateLookupResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleLookupResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -782,27 +782,27 @@ func (x *CreateLookupResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateLookupResponse.ProtoReflect.Descriptor instead.
-func (*CreateLookupResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleLookupResponse.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleLookupResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *CreateLookupResponse) GetBase() *v1.BaseResponse {
+func (x *CreateTqmSampleLookupResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CreateLookupResponse) GetData() *TqmSampleLookup {
+func (x *CreateTqmSampleLookupResponse) GetData() *TqmSampleLookup {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// UpdateLookupRequest updates a lookup value. Category and code are immutable.
-type UpdateLookupRequest struct {
+// UpdateTqmSampleLookupRequest updates a lookup value. Category and code are immutable.
+type UpdateTqmSampleLookupRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	LookupId int64                  `protobuf:"varint,1,opt,name=lookup_id,json=lookupId,proto3" json:"lookup_id,omitempty"`
 	// Updated display name.
@@ -815,20 +815,20 @@ type UpdateLookupRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateLookupRequest) Reset() {
-	*x = UpdateLookupRequest{}
+func (x *UpdateTqmSampleLookupRequest) Reset() {
+	*x = UpdateTqmSampleLookupRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateLookupRequest) String() string {
+func (x *UpdateTqmSampleLookupRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateLookupRequest) ProtoMessage() {}
+func (*UpdateTqmSampleLookupRequest) ProtoMessage() {}
 
-func (x *UpdateLookupRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleLookupRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -840,41 +840,41 @@ func (x *UpdateLookupRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateLookupRequest.ProtoReflect.Descriptor instead.
-func (*UpdateLookupRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleLookupRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleLookupRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *UpdateLookupRequest) GetLookupId() int64 {
+func (x *UpdateTqmSampleLookupRequest) GetLookupId() int64 {
 	if x != nil {
 		return x.LookupId
 	}
 	return 0
 }
 
-func (x *UpdateLookupRequest) GetName() string {
+func (x *UpdateTqmSampleLookupRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
 	}
 	return ""
 }
 
-func (x *UpdateLookupRequest) GetSortOrder() int32 {
+func (x *UpdateTqmSampleLookupRequest) GetSortOrder() int32 {
 	if x != nil && x.SortOrder != nil {
 		return *x.SortOrder
 	}
 	return 0
 }
 
-func (x *UpdateLookupRequest) GetIsActive() bool {
+func (x *UpdateTqmSampleLookupRequest) GetIsActive() bool {
 	if x != nil && x.IsActive != nil {
 		return *x.IsActive
 	}
 	return false
 }
 
-// UpdateLookupResponse is the response for updating a lookup value.
-type UpdateLookupResponse struct {
+// UpdateTqmSampleLookupResponse is the response for updating a lookup value.
+type UpdateTqmSampleLookupResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleLookup       `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -882,20 +882,20 @@ type UpdateLookupResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateLookupResponse) Reset() {
-	*x = UpdateLookupResponse{}
+func (x *UpdateTqmSampleLookupResponse) Reset() {
+	*x = UpdateTqmSampleLookupResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateLookupResponse) String() string {
+func (x *UpdateTqmSampleLookupResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateLookupResponse) ProtoMessage() {}
+func (*UpdateTqmSampleLookupResponse) ProtoMessage() {}
 
-func (x *UpdateLookupResponse) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleLookupResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -907,47 +907,47 @@ func (x *UpdateLookupResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateLookupResponse.ProtoReflect.Descriptor instead.
-func (*UpdateLookupResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleLookupResponse.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleLookupResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *UpdateLookupResponse) GetBase() *v1.BaseResponse {
+func (x *UpdateTqmSampleLookupResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *UpdateLookupResponse) GetData() *TqmSampleLookup {
+func (x *UpdateTqmSampleLookupResponse) GetData() *TqmSampleLookup {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// DeactivateLookupRequest soft-deactivates a lookup value.
-type DeactivateLookupRequest struct {
+// DeactivateTqmSampleLookupRequest soft-deactivates a lookup value.
+type DeactivateTqmSampleLookupRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	LookupId      int64                  `protobuf:"varint,1,opt,name=lookup_id,json=lookupId,proto3" json:"lookup_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateLookupRequest) Reset() {
-	*x = DeactivateLookupRequest{}
+func (x *DeactivateTqmSampleLookupRequest) Reset() {
+	*x = DeactivateTqmSampleLookupRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateLookupRequest) String() string {
+func (x *DeactivateTqmSampleLookupRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateLookupRequest) ProtoMessage() {}
+func (*DeactivateTqmSampleLookupRequest) ProtoMessage() {}
 
-func (x *DeactivateLookupRequest) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleLookupRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -959,20 +959,20 @@ func (x *DeactivateLookupRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateLookupRequest.ProtoReflect.Descriptor instead.
-func (*DeactivateLookupRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleLookupRequest.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleLookupRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{12}
 }
 
-func (x *DeactivateLookupRequest) GetLookupId() int64 {
+func (x *DeactivateTqmSampleLookupRequest) GetLookupId() int64 {
 	if x != nil {
 		return x.LookupId
 	}
 	return 0
 }
 
-// DeactivateLookupResponse is the response for deactivating a lookup value.
-type DeactivateLookupResponse struct {
+// DeactivateTqmSampleLookupResponse is the response for deactivating a lookup value.
+type DeactivateTqmSampleLookupResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleLookup       `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -980,20 +980,20 @@ type DeactivateLookupResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateLookupResponse) Reset() {
-	*x = DeactivateLookupResponse{}
+func (x *DeactivateTqmSampleLookupResponse) Reset() {
+	*x = DeactivateTqmSampleLookupResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateLookupResponse) String() string {
+func (x *DeactivateTqmSampleLookupResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateLookupResponse) ProtoMessage() {}
+func (*DeactivateTqmSampleLookupResponse) ProtoMessage() {}
 
-func (x *DeactivateLookupResponse) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleLookupResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1005,27 +1005,27 @@ func (x *DeactivateLookupResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateLookupResponse.ProtoReflect.Descriptor instead.
-func (*DeactivateLookupResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleLookupResponse.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleLookupResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *DeactivateLookupResponse) GetBase() *v1.BaseResponse {
+func (x *DeactivateTqmSampleLookupResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DeactivateLookupResponse) GetData() *TqmSampleLookup {
+func (x *DeactivateTqmSampleLookupResponse) GetData() *TqmSampleLookup {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ExportLookupsRequest exports lookup values to Excel (no pagination).
-type ExportLookupsRequest struct {
+// ExportTqmSampleLookupsRequest exports lookup values to Excel (no pagination).
+type ExportTqmSampleLookupsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter by category. Empty = all categories.
 	Category string `protobuf:"bytes,1,opt,name=category,proto3" json:"category,omitempty"`
@@ -1035,20 +1035,20 @@ type ExportLookupsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportLookupsRequest) Reset() {
-	*x = ExportLookupsRequest{}
+func (x *ExportTqmSampleLookupsRequest) Reset() {
+	*x = ExportTqmSampleLookupsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportLookupsRequest) String() string {
+func (x *ExportTqmSampleLookupsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportLookupsRequest) ProtoMessage() {}
+func (*ExportTqmSampleLookupsRequest) ProtoMessage() {}
 
-func (x *ExportLookupsRequest) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleLookupsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1060,27 +1060,27 @@ func (x *ExportLookupsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportLookupsRequest.ProtoReflect.Descriptor instead.
-func (*ExportLookupsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleLookupsRequest.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleLookupsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *ExportLookupsRequest) GetCategory() string {
+func (x *ExportTqmSampleLookupsRequest) GetCategory() string {
 	if x != nil {
 		return x.Category
 	}
 	return ""
 }
 
-func (x *ExportLookupsRequest) GetActiveFilter() ActiveFilter {
+func (x *ExportTqmSampleLookupsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-// ExportLookupsResponse carries the Excel file.
-type ExportLookupsResponse struct {
+// ExportTqmSampleLookupsResponse carries the Excel file.
+type ExportTqmSampleLookupsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel file content (.xlsx).
@@ -1091,20 +1091,20 @@ type ExportLookupsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportLookupsResponse) Reset() {
-	*x = ExportLookupsResponse{}
+func (x *ExportTqmSampleLookupsResponse) Reset() {
+	*x = ExportTqmSampleLookupsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportLookupsResponse) String() string {
+func (x *ExportTqmSampleLookupsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportLookupsResponse) ProtoMessage() {}
+func (*ExportTqmSampleLookupsResponse) ProtoMessage() {}
 
-func (x *ExportLookupsResponse) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleLookupsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1116,34 +1116,34 @@ func (x *ExportLookupsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportLookupsResponse.ProtoReflect.Descriptor instead.
-func (*ExportLookupsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleLookupsResponse.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleLookupsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *ExportLookupsResponse) GetBase() *v1.BaseResponse {
+func (x *ExportTqmSampleLookupsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ExportLookupsResponse) GetFileContent() []byte {
+func (x *ExportTqmSampleLookupsResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ExportLookupsResponse) GetFileName() string {
+func (x *ExportTqmSampleLookupsResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ImportLookupsRequest imports lookup values from Excel.
-type ImportLookupsRequest struct {
+// ImportTqmSampleLookupsRequest imports lookup values from Excel.
+type ImportTqmSampleLookupsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Excel file content (.xlsx or .xls), max 10MB.
 	FileContent []byte `protobuf:"bytes,1,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
@@ -1155,20 +1155,20 @@ type ImportLookupsRequest struct {
 	sizeCache       protoimpl.SizeCache
 }
 
-func (x *ImportLookupsRequest) Reset() {
-	*x = ImportLookupsRequest{}
+func (x *ImportTqmSampleLookupsRequest) Reset() {
+	*x = ImportTqmSampleLookupsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportLookupsRequest) String() string {
+func (x *ImportTqmSampleLookupsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportLookupsRequest) ProtoMessage() {}
+func (*ImportTqmSampleLookupsRequest) ProtoMessage() {}
 
-func (x *ImportLookupsRequest) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleLookupsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1180,34 +1180,34 @@ func (x *ImportLookupsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportLookupsRequest.ProtoReflect.Descriptor instead.
-func (*ImportLookupsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleLookupsRequest.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleLookupsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *ImportLookupsRequest) GetFileContent() []byte {
+func (x *ImportTqmSampleLookupsRequest) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ImportLookupsRequest) GetFileName() string {
+func (x *ImportTqmSampleLookupsRequest) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *ImportLookupsRequest) GetDuplicateAction() string {
+func (x *ImportTqmSampleLookupsRequest) GetDuplicateAction() string {
 	if x != nil {
 		return x.DuplicateAction
 	}
 	return ""
 }
 
-// ImportLookupsResponse reports the import outcome.
-type ImportLookupsResponse struct {
+// ImportTqmSampleLookupsResponse reports the import outcome.
+type ImportTqmSampleLookupsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Rows created.
@@ -1224,20 +1224,20 @@ type ImportLookupsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ImportLookupsResponse) Reset() {
-	*x = ImportLookupsResponse{}
+func (x *ImportTqmSampleLookupsResponse) Reset() {
+	*x = ImportTqmSampleLookupsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportLookupsResponse) String() string {
+func (x *ImportTqmSampleLookupsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportLookupsResponse) ProtoMessage() {}
+func (*ImportTqmSampleLookupsResponse) ProtoMessage() {}
 
-func (x *ImportLookupsResponse) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleLookupsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1249,74 +1249,74 @@ func (x *ImportLookupsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportLookupsResponse.ProtoReflect.Descriptor instead.
-func (*ImportLookupsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleLookupsResponse.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleLookupsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{17}
 }
 
-func (x *ImportLookupsResponse) GetBase() *v1.BaseResponse {
+func (x *ImportTqmSampleLookupsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ImportLookupsResponse) GetSuccessCount() int32 {
+func (x *ImportTqmSampleLookupsResponse) GetSuccessCount() int32 {
 	if x != nil {
 		return x.SuccessCount
 	}
 	return 0
 }
 
-func (x *ImportLookupsResponse) GetSkippedCount() int32 {
+func (x *ImportTqmSampleLookupsResponse) GetSkippedCount() int32 {
 	if x != nil {
 		return x.SkippedCount
 	}
 	return 0
 }
 
-func (x *ImportLookupsResponse) GetUpdatedCount() int32 {
+func (x *ImportTqmSampleLookupsResponse) GetUpdatedCount() int32 {
 	if x != nil {
 		return x.UpdatedCount
 	}
 	return 0
 }
 
-func (x *ImportLookupsResponse) GetFailedCount() int32 {
+func (x *ImportTqmSampleLookupsResponse) GetFailedCount() int32 {
 	if x != nil {
 		return x.FailedCount
 	}
 	return 0
 }
 
-func (x *ImportLookupsResponse) GetErrors() []*ImportError {
+func (x *ImportTqmSampleLookupsResponse) GetErrors() []*ImportError {
 	if x != nil {
 		return x.Errors
 	}
 	return nil
 }
 
-// DownloadLookupTemplateRequest requests the blank lookup import template.
-type DownloadLookupTemplateRequest struct {
+// DownloadTqmSampleLookupTemplateRequest requests the blank lookup import template.
+type DownloadTqmSampleLookupTemplateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadLookupTemplateRequest) Reset() {
-	*x = DownloadLookupTemplateRequest{}
+func (x *DownloadTqmSampleLookupTemplateRequest) Reset() {
+	*x = DownloadTqmSampleLookupTemplateRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadLookupTemplateRequest) String() string {
+func (x *DownloadTqmSampleLookupTemplateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadLookupTemplateRequest) ProtoMessage() {}
+func (*DownloadTqmSampleLookupTemplateRequest) ProtoMessage() {}
 
-func (x *DownloadLookupTemplateRequest) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleLookupTemplateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1328,13 +1328,13 @@ func (x *DownloadLookupTemplateRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadLookupTemplateRequest.ProtoReflect.Descriptor instead.
-func (*DownloadLookupTemplateRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleLookupTemplateRequest.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleLookupTemplateRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{18}
 }
 
-// DownloadLookupTemplateResponse carries the template file.
-type DownloadLookupTemplateResponse struct {
+// DownloadTqmSampleLookupTemplateResponse carries the template file.
+type DownloadTqmSampleLookupTemplateResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel template content (.xlsx).
@@ -1345,20 +1345,20 @@ type DownloadLookupTemplateResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadLookupTemplateResponse) Reset() {
-	*x = DownloadLookupTemplateResponse{}
+func (x *DownloadTqmSampleLookupTemplateResponse) Reset() {
+	*x = DownloadTqmSampleLookupTemplateResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadLookupTemplateResponse) String() string {
+func (x *DownloadTqmSampleLookupTemplateResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadLookupTemplateResponse) ProtoMessage() {}
+func (*DownloadTqmSampleLookupTemplateResponse) ProtoMessage() {}
 
-func (x *DownloadLookupTemplateResponse) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleLookupTemplateResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1370,34 +1370,34 @@ func (x *DownloadLookupTemplateResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadLookupTemplateResponse.ProtoReflect.Descriptor instead.
-func (*DownloadLookupTemplateResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleLookupTemplateResponse.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleLookupTemplateResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *DownloadLookupTemplateResponse) GetBase() *v1.BaseResponse {
+func (x *DownloadTqmSampleLookupTemplateResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DownloadLookupTemplateResponse) GetFileContent() []byte {
+func (x *DownloadTqmSampleLookupTemplateResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *DownloadLookupTemplateResponse) GetFileName() string {
+func (x *DownloadTqmSampleLookupTemplateResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ListBaseColorsRequest lists base colors with search, filter, and pagination.
-type ListBaseColorsRequest struct {
+// ListTqmSampleBaseColorsRequest lists base colors with search, filter, and pagination.
+type ListTqmSampleBaseColorsRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Page     int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
 	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1413,20 +1413,20 @@ type ListBaseColorsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListBaseColorsRequest) Reset() {
-	*x = ListBaseColorsRequest{}
+func (x *ListTqmSampleBaseColorsRequest) Reset() {
+	*x = ListTqmSampleBaseColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListBaseColorsRequest) String() string {
+func (x *ListTqmSampleBaseColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListBaseColorsRequest) ProtoMessage() {}
+func (*ListTqmSampleBaseColorsRequest) ProtoMessage() {}
 
-func (x *ListBaseColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1438,55 +1438,55 @@ func (x *ListBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListBaseColorsRequest.ProtoReflect.Descriptor instead.
-func (*ListBaseColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleBaseColorsRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleBaseColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *ListBaseColorsRequest) GetPage() int32 {
+func (x *ListTqmSampleBaseColorsRequest) GetPage() int32 {
 	if x != nil {
 		return x.Page
 	}
 	return 0
 }
 
-func (x *ListBaseColorsRequest) GetPageSize() int32 {
+func (x *ListTqmSampleBaseColorsRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *ListBaseColorsRequest) GetSearch() string {
+func (x *ListTqmSampleBaseColorsRequest) GetSearch() string {
 	if x != nil {
 		return x.Search
 	}
 	return ""
 }
 
-func (x *ListBaseColorsRequest) GetActiveFilter() ActiveFilter {
+func (x *ListTqmSampleBaseColorsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-func (x *ListBaseColorsRequest) GetSortBy() string {
+func (x *ListTqmSampleBaseColorsRequest) GetSortBy() string {
 	if x != nil {
 		return x.SortBy
 	}
 	return ""
 }
 
-func (x *ListBaseColorsRequest) GetSortOrder() string {
+func (x *ListTqmSampleBaseColorsRequest) GetSortOrder() string {
 	if x != nil {
 		return x.SortOrder
 	}
 	return ""
 }
 
-// ListBaseColorsResponse is the response for listing base colors.
-type ListBaseColorsResponse struct {
+// ListTqmSampleBaseColorsResponse is the response for listing base colors.
+type ListTqmSampleBaseColorsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          []*TqmSampleBaseColor  `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
@@ -1495,20 +1495,20 @@ type ListBaseColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListBaseColorsResponse) Reset() {
-	*x = ListBaseColorsResponse{}
+func (x *ListTqmSampleBaseColorsResponse) Reset() {
+	*x = ListTqmSampleBaseColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListBaseColorsResponse) String() string {
+func (x *ListTqmSampleBaseColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListBaseColorsResponse) ProtoMessage() {}
+func (*ListTqmSampleBaseColorsResponse) ProtoMessage() {}
 
-func (x *ListBaseColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1520,54 +1520,54 @@ func (x *ListBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListBaseColorsResponse.ProtoReflect.Descriptor instead.
-func (*ListBaseColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleBaseColorsResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleBaseColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *ListBaseColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleBaseColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListBaseColorsResponse) GetData() []*TqmSampleBaseColor {
+func (x *ListTqmSampleBaseColorsResponse) GetData() []*TqmSampleBaseColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *ListBaseColorsResponse) GetPagination() *v1.PaginationResponse {
+func (x *ListTqmSampleBaseColorsResponse) GetPagination() *v1.PaginationResponse {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-// GetBaseColorRequest retrieves a base color by id.
-type GetBaseColorRequest struct {
+// GetTqmSampleBaseColorRequest retrieves a base color by id.
+type GetTqmSampleBaseColorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BaseColorId   int64                  `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetBaseColorRequest) Reset() {
-	*x = GetBaseColorRequest{}
+func (x *GetTqmSampleBaseColorRequest) Reset() {
+	*x = GetTqmSampleBaseColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetBaseColorRequest) String() string {
+func (x *GetTqmSampleBaseColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetBaseColorRequest) ProtoMessage() {}
+func (*GetTqmSampleBaseColorRequest) ProtoMessage() {}
 
-func (x *GetBaseColorRequest) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleBaseColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1579,20 +1579,20 @@ func (x *GetBaseColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetBaseColorRequest.ProtoReflect.Descriptor instead.
-func (*GetBaseColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleBaseColorRequest.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleBaseColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *GetBaseColorRequest) GetBaseColorId() int64 {
+func (x *GetTqmSampleBaseColorRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-// GetBaseColorResponse is the response for retrieving a base color.
-type GetBaseColorResponse struct {
+// GetTqmSampleBaseColorResponse is the response for retrieving a base color.
+type GetTqmSampleBaseColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleBaseColor    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -1600,20 +1600,20 @@ type GetBaseColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetBaseColorResponse) Reset() {
-	*x = GetBaseColorResponse{}
+func (x *GetTqmSampleBaseColorResponse) Reset() {
+	*x = GetTqmSampleBaseColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetBaseColorResponse) String() string {
+func (x *GetTqmSampleBaseColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetBaseColorResponse) ProtoMessage() {}
+func (*GetTqmSampleBaseColorResponse) ProtoMessage() {}
 
-func (x *GetBaseColorResponse) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleBaseColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1625,27 +1625,27 @@ func (x *GetBaseColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetBaseColorResponse.ProtoReflect.Descriptor instead.
-func (*GetBaseColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleBaseColorResponse.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleBaseColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{23}
 }
 
-func (x *GetBaseColorResponse) GetBase() *v1.BaseResponse {
+func (x *GetTqmSampleBaseColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *GetBaseColorResponse) GetData() *TqmSampleBaseColor {
+func (x *GetTqmSampleBaseColorResponse) GetData() *TqmSampleBaseColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// CreateBaseColorRequest creates a base color.
-type CreateBaseColorRequest struct {
+// CreateTqmSampleBaseColorRequest creates a base color.
+type CreateTqmSampleBaseColorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Numeric code, unique (e.g. "1").
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -1655,20 +1655,20 @@ type CreateBaseColorRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateBaseColorRequest) Reset() {
-	*x = CreateBaseColorRequest{}
+func (x *CreateTqmSampleBaseColorRequest) Reset() {
+	*x = CreateTqmSampleBaseColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateBaseColorRequest) String() string {
+func (x *CreateTqmSampleBaseColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateBaseColorRequest) ProtoMessage() {}
+func (*CreateTqmSampleBaseColorRequest) ProtoMessage() {}
 
-func (x *CreateBaseColorRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleBaseColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1680,27 +1680,27 @@ func (x *CreateBaseColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateBaseColorRequest.ProtoReflect.Descriptor instead.
-func (*CreateBaseColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleBaseColorRequest.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleBaseColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{24}
 }
 
-func (x *CreateBaseColorRequest) GetCode() string {
+func (x *CreateTqmSampleBaseColorRequest) GetCode() string {
 	if x != nil {
 		return x.Code
 	}
 	return ""
 }
 
-func (x *CreateBaseColorRequest) GetName() string {
+func (x *CreateTqmSampleBaseColorRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-// CreateBaseColorResponse is the response for creating a base color.
-type CreateBaseColorResponse struct {
+// CreateTqmSampleBaseColorResponse is the response for creating a base color.
+type CreateTqmSampleBaseColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleBaseColor    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -1708,20 +1708,20 @@ type CreateBaseColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateBaseColorResponse) Reset() {
-	*x = CreateBaseColorResponse{}
+func (x *CreateTqmSampleBaseColorResponse) Reset() {
+	*x = CreateTqmSampleBaseColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateBaseColorResponse) String() string {
+func (x *CreateTqmSampleBaseColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateBaseColorResponse) ProtoMessage() {}
+func (*CreateTqmSampleBaseColorResponse) ProtoMessage() {}
 
-func (x *CreateBaseColorResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleBaseColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1733,27 +1733,27 @@ func (x *CreateBaseColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateBaseColorResponse.ProtoReflect.Descriptor instead.
-func (*CreateBaseColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleBaseColorResponse.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleBaseColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{25}
 }
 
-func (x *CreateBaseColorResponse) GetBase() *v1.BaseResponse {
+func (x *CreateTqmSampleBaseColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CreateBaseColorResponse) GetData() *TqmSampleBaseColor {
+func (x *CreateTqmSampleBaseColorResponse) GetData() *TqmSampleBaseColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// UpdateBaseColorRequest updates a base color. The code is immutable.
-type UpdateBaseColorRequest struct {
+// UpdateTqmSampleBaseColorRequest updates a base color. The code is immutable.
+type UpdateTqmSampleBaseColorRequest struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	BaseColorId int64                  `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
 	// Updated display name.
@@ -1764,20 +1764,20 @@ type UpdateBaseColorRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateBaseColorRequest) Reset() {
-	*x = UpdateBaseColorRequest{}
+func (x *UpdateTqmSampleBaseColorRequest) Reset() {
+	*x = UpdateTqmSampleBaseColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateBaseColorRequest) String() string {
+func (x *UpdateTqmSampleBaseColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateBaseColorRequest) ProtoMessage() {}
+func (*UpdateTqmSampleBaseColorRequest) ProtoMessage() {}
 
-func (x *UpdateBaseColorRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleBaseColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1789,34 +1789,34 @@ func (x *UpdateBaseColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateBaseColorRequest.ProtoReflect.Descriptor instead.
-func (*UpdateBaseColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleBaseColorRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleBaseColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{26}
 }
 
-func (x *UpdateBaseColorRequest) GetBaseColorId() int64 {
+func (x *UpdateTqmSampleBaseColorRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-func (x *UpdateBaseColorRequest) GetName() string {
+func (x *UpdateTqmSampleBaseColorRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
 	}
 	return ""
 }
 
-func (x *UpdateBaseColorRequest) GetIsActive() bool {
+func (x *UpdateTqmSampleBaseColorRequest) GetIsActive() bool {
 	if x != nil && x.IsActive != nil {
 		return *x.IsActive
 	}
 	return false
 }
 
-// UpdateBaseColorResponse is the response for updating a base color.
-type UpdateBaseColorResponse struct {
+// UpdateTqmSampleBaseColorResponse is the response for updating a base color.
+type UpdateTqmSampleBaseColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleBaseColor    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -1824,20 +1824,20 @@ type UpdateBaseColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateBaseColorResponse) Reset() {
-	*x = UpdateBaseColorResponse{}
+func (x *UpdateTqmSampleBaseColorResponse) Reset() {
+	*x = UpdateTqmSampleBaseColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateBaseColorResponse) String() string {
+func (x *UpdateTqmSampleBaseColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateBaseColorResponse) ProtoMessage() {}
+func (*UpdateTqmSampleBaseColorResponse) ProtoMessage() {}
 
-func (x *UpdateBaseColorResponse) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleBaseColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1849,47 +1849,47 @@ func (x *UpdateBaseColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateBaseColorResponse.ProtoReflect.Descriptor instead.
-func (*UpdateBaseColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleBaseColorResponse.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleBaseColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{27}
 }
 
-func (x *UpdateBaseColorResponse) GetBase() *v1.BaseResponse {
+func (x *UpdateTqmSampleBaseColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *UpdateBaseColorResponse) GetData() *TqmSampleBaseColor {
+func (x *UpdateTqmSampleBaseColorResponse) GetData() *TqmSampleBaseColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// DeactivateBaseColorRequest soft-deactivates a base color.
-type DeactivateBaseColorRequest struct {
+// DeactivateTqmSampleBaseColorRequest soft-deactivates a base color.
+type DeactivateTqmSampleBaseColorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BaseColorId   int64                  `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateBaseColorRequest) Reset() {
-	*x = DeactivateBaseColorRequest{}
+func (x *DeactivateTqmSampleBaseColorRequest) Reset() {
+	*x = DeactivateTqmSampleBaseColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateBaseColorRequest) String() string {
+func (x *DeactivateTqmSampleBaseColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateBaseColorRequest) ProtoMessage() {}
+func (*DeactivateTqmSampleBaseColorRequest) ProtoMessage() {}
 
-func (x *DeactivateBaseColorRequest) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleBaseColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1901,20 +1901,20 @@ func (x *DeactivateBaseColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateBaseColorRequest.ProtoReflect.Descriptor instead.
-func (*DeactivateBaseColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleBaseColorRequest.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleBaseColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{28}
 }
 
-func (x *DeactivateBaseColorRequest) GetBaseColorId() int64 {
+func (x *DeactivateTqmSampleBaseColorRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-// DeactivateBaseColorResponse is the response for deactivating a base color.
-type DeactivateBaseColorResponse struct {
+// DeactivateTqmSampleBaseColorResponse is the response for deactivating a base color.
+type DeactivateTqmSampleBaseColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleBaseColor    `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -1922,20 +1922,20 @@ type DeactivateBaseColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateBaseColorResponse) Reset() {
-	*x = DeactivateBaseColorResponse{}
+func (x *DeactivateTqmSampleBaseColorResponse) Reset() {
+	*x = DeactivateTqmSampleBaseColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateBaseColorResponse) String() string {
+func (x *DeactivateTqmSampleBaseColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateBaseColorResponse) ProtoMessage() {}
+func (*DeactivateTqmSampleBaseColorResponse) ProtoMessage() {}
 
-func (x *DeactivateBaseColorResponse) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleBaseColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1947,27 +1947,27 @@ func (x *DeactivateBaseColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateBaseColorResponse.ProtoReflect.Descriptor instead.
-func (*DeactivateBaseColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleBaseColorResponse.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleBaseColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{29}
 }
 
-func (x *DeactivateBaseColorResponse) GetBase() *v1.BaseResponse {
+func (x *DeactivateTqmSampleBaseColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DeactivateBaseColorResponse) GetData() *TqmSampleBaseColor {
+func (x *DeactivateTqmSampleBaseColorResponse) GetData() *TqmSampleBaseColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ExportBaseColorsRequest exports base colors to Excel (no pagination).
-type ExportBaseColorsRequest struct {
+// ExportTqmSampleBaseColorsRequest exports base colors to Excel (no pagination).
+type ExportTqmSampleBaseColorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter by active status.
 	ActiveFilter  ActiveFilter `protobuf:"varint,1,opt,name=active_filter,json=activeFilter,proto3,enum=finance.v1.ActiveFilter" json:"active_filter,omitempty"`
@@ -1975,20 +1975,20 @@ type ExportBaseColorsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportBaseColorsRequest) Reset() {
-	*x = ExportBaseColorsRequest{}
+func (x *ExportTqmSampleBaseColorsRequest) Reset() {
+	*x = ExportTqmSampleBaseColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportBaseColorsRequest) String() string {
+func (x *ExportTqmSampleBaseColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportBaseColorsRequest) ProtoMessage() {}
+func (*ExportTqmSampleBaseColorsRequest) ProtoMessage() {}
 
-func (x *ExportBaseColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2000,20 +2000,20 @@ func (x *ExportBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportBaseColorsRequest.ProtoReflect.Descriptor instead.
-func (*ExportBaseColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleBaseColorsRequest.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleBaseColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{30}
 }
 
-func (x *ExportBaseColorsRequest) GetActiveFilter() ActiveFilter {
+func (x *ExportTqmSampleBaseColorsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-// ExportBaseColorsResponse carries the Excel file.
-type ExportBaseColorsResponse struct {
+// ExportTqmSampleBaseColorsResponse carries the Excel file.
+type ExportTqmSampleBaseColorsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel file content (.xlsx).
@@ -2024,20 +2024,20 @@ type ExportBaseColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportBaseColorsResponse) Reset() {
-	*x = ExportBaseColorsResponse{}
+func (x *ExportTqmSampleBaseColorsResponse) Reset() {
+	*x = ExportTqmSampleBaseColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportBaseColorsResponse) String() string {
+func (x *ExportTqmSampleBaseColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportBaseColorsResponse) ProtoMessage() {}
+func (*ExportTqmSampleBaseColorsResponse) ProtoMessage() {}
 
-func (x *ExportBaseColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2049,34 +2049,34 @@ func (x *ExportBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportBaseColorsResponse.ProtoReflect.Descriptor instead.
-func (*ExportBaseColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleBaseColorsResponse.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleBaseColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{31}
 }
 
-func (x *ExportBaseColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ExportTqmSampleBaseColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ExportBaseColorsResponse) GetFileContent() []byte {
+func (x *ExportTqmSampleBaseColorsResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ExportBaseColorsResponse) GetFileName() string {
+func (x *ExportTqmSampleBaseColorsResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ImportBaseColorsRequest imports base colors from Excel.
-type ImportBaseColorsRequest struct {
+// ImportTqmSampleBaseColorsRequest imports base colors from Excel.
+type ImportTqmSampleBaseColorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Excel file content (.xlsx or .xls), max 10MB.
 	FileContent []byte `protobuf:"bytes,1,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
@@ -2088,20 +2088,20 @@ type ImportBaseColorsRequest struct {
 	sizeCache       protoimpl.SizeCache
 }
 
-func (x *ImportBaseColorsRequest) Reset() {
-	*x = ImportBaseColorsRequest{}
+func (x *ImportTqmSampleBaseColorsRequest) Reset() {
+	*x = ImportTqmSampleBaseColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportBaseColorsRequest) String() string {
+func (x *ImportTqmSampleBaseColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportBaseColorsRequest) ProtoMessage() {}
+func (*ImportTqmSampleBaseColorsRequest) ProtoMessage() {}
 
-func (x *ImportBaseColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2113,34 +2113,34 @@ func (x *ImportBaseColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportBaseColorsRequest.ProtoReflect.Descriptor instead.
-func (*ImportBaseColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleBaseColorsRequest.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleBaseColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{32}
 }
 
-func (x *ImportBaseColorsRequest) GetFileContent() []byte {
+func (x *ImportTqmSampleBaseColorsRequest) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ImportBaseColorsRequest) GetFileName() string {
+func (x *ImportTqmSampleBaseColorsRequest) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *ImportBaseColorsRequest) GetDuplicateAction() string {
+func (x *ImportTqmSampleBaseColorsRequest) GetDuplicateAction() string {
 	if x != nil {
 		return x.DuplicateAction
 	}
 	return ""
 }
 
-// ImportBaseColorsResponse reports the import outcome.
-type ImportBaseColorsResponse struct {
+// ImportTqmSampleBaseColorsResponse reports the import outcome.
+type ImportTqmSampleBaseColorsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Rows created.
@@ -2157,20 +2157,20 @@ type ImportBaseColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ImportBaseColorsResponse) Reset() {
-	*x = ImportBaseColorsResponse{}
+func (x *ImportTqmSampleBaseColorsResponse) Reset() {
+	*x = ImportTqmSampleBaseColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportBaseColorsResponse) String() string {
+func (x *ImportTqmSampleBaseColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportBaseColorsResponse) ProtoMessage() {}
+func (*ImportTqmSampleBaseColorsResponse) ProtoMessage() {}
 
-func (x *ImportBaseColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2182,74 +2182,74 @@ func (x *ImportBaseColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportBaseColorsResponse.ProtoReflect.Descriptor instead.
-func (*ImportBaseColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleBaseColorsResponse.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleBaseColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{33}
 }
 
-func (x *ImportBaseColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ImportTqmSampleBaseColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ImportBaseColorsResponse) GetSuccessCount() int32 {
+func (x *ImportTqmSampleBaseColorsResponse) GetSuccessCount() int32 {
 	if x != nil {
 		return x.SuccessCount
 	}
 	return 0
 }
 
-func (x *ImportBaseColorsResponse) GetSkippedCount() int32 {
+func (x *ImportTqmSampleBaseColorsResponse) GetSkippedCount() int32 {
 	if x != nil {
 		return x.SkippedCount
 	}
 	return 0
 }
 
-func (x *ImportBaseColorsResponse) GetUpdatedCount() int32 {
+func (x *ImportTqmSampleBaseColorsResponse) GetUpdatedCount() int32 {
 	if x != nil {
 		return x.UpdatedCount
 	}
 	return 0
 }
 
-func (x *ImportBaseColorsResponse) GetFailedCount() int32 {
+func (x *ImportTqmSampleBaseColorsResponse) GetFailedCount() int32 {
 	if x != nil {
 		return x.FailedCount
 	}
 	return 0
 }
 
-func (x *ImportBaseColorsResponse) GetErrors() []*ImportError {
+func (x *ImportTqmSampleBaseColorsResponse) GetErrors() []*ImportError {
 	if x != nil {
 		return x.Errors
 	}
 	return nil
 }
 
-// DownloadBaseColorTemplateRequest requests the blank base color import template.
-type DownloadBaseColorTemplateRequest struct {
+// DownloadTqmSampleBaseColorTemplateRequest requests the blank base color import template.
+type DownloadTqmSampleBaseColorTemplateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadBaseColorTemplateRequest) Reset() {
-	*x = DownloadBaseColorTemplateRequest{}
+func (x *DownloadTqmSampleBaseColorTemplateRequest) Reset() {
+	*x = DownloadTqmSampleBaseColorTemplateRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadBaseColorTemplateRequest) String() string {
+func (x *DownloadTqmSampleBaseColorTemplateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadBaseColorTemplateRequest) ProtoMessage() {}
+func (*DownloadTqmSampleBaseColorTemplateRequest) ProtoMessage() {}
 
-func (x *DownloadBaseColorTemplateRequest) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleBaseColorTemplateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2261,13 +2261,13 @@ func (x *DownloadBaseColorTemplateRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadBaseColorTemplateRequest.ProtoReflect.Descriptor instead.
-func (*DownloadBaseColorTemplateRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleBaseColorTemplateRequest.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleBaseColorTemplateRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{34}
 }
 
-// DownloadBaseColorTemplateResponse carries the template file.
-type DownloadBaseColorTemplateResponse struct {
+// DownloadTqmSampleBaseColorTemplateResponse carries the template file.
+type DownloadTqmSampleBaseColorTemplateResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel template content (.xlsx).
@@ -2278,20 +2278,20 @@ type DownloadBaseColorTemplateResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadBaseColorTemplateResponse) Reset() {
-	*x = DownloadBaseColorTemplateResponse{}
+func (x *DownloadTqmSampleBaseColorTemplateResponse) Reset() {
+	*x = DownloadTqmSampleBaseColorTemplateResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadBaseColorTemplateResponse) String() string {
+func (x *DownloadTqmSampleBaseColorTemplateResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadBaseColorTemplateResponse) ProtoMessage() {}
+func (*DownloadTqmSampleBaseColorTemplateResponse) ProtoMessage() {}
 
-func (x *DownloadBaseColorTemplateResponse) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleBaseColorTemplateResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2303,34 +2303,34 @@ func (x *DownloadBaseColorTemplateResponse) ProtoReflect() protoreflect.Message 
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadBaseColorTemplateResponse.ProtoReflect.Descriptor instead.
-func (*DownloadBaseColorTemplateResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleBaseColorTemplateResponse.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleBaseColorTemplateResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{35}
 }
 
-func (x *DownloadBaseColorTemplateResponse) GetBase() *v1.BaseResponse {
+func (x *DownloadTqmSampleBaseColorTemplateResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DownloadBaseColorTemplateResponse) GetFileContent() []byte {
+func (x *DownloadTqmSampleBaseColorTemplateResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *DownloadBaseColorTemplateResponse) GetFileName() string {
+func (x *DownloadTqmSampleBaseColorTemplateResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ListColorsRequest lists colors with search, filter, and pagination.
-type ListColorsRequest struct {
+// ListTqmSampleColorsRequest lists colors with search, filter, and pagination.
+type ListTqmSampleColorsRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Page     int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
 	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -2348,20 +2348,20 @@ type ListColorsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListColorsRequest) Reset() {
-	*x = ListColorsRequest{}
+func (x *ListTqmSampleColorsRequest) Reset() {
+	*x = ListTqmSampleColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListColorsRequest) String() string {
+func (x *ListTqmSampleColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListColorsRequest) ProtoMessage() {}
+func (*ListTqmSampleColorsRequest) ProtoMessage() {}
 
-func (x *ListColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2373,62 +2373,62 @@ func (x *ListColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListColorsRequest.ProtoReflect.Descriptor instead.
-func (*ListColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleColorsRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{36}
 }
 
-func (x *ListColorsRequest) GetPage() int32 {
+func (x *ListTqmSampleColorsRequest) GetPage() int32 {
 	if x != nil {
 		return x.Page
 	}
 	return 0
 }
 
-func (x *ListColorsRequest) GetPageSize() int32 {
+func (x *ListTqmSampleColorsRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *ListColorsRequest) GetSearch() string {
+func (x *ListTqmSampleColorsRequest) GetSearch() string {
 	if x != nil {
 		return x.Search
 	}
 	return ""
 }
 
-func (x *ListColorsRequest) GetBaseColorId() int64 {
+func (x *ListTqmSampleColorsRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-func (x *ListColorsRequest) GetActiveFilter() ActiveFilter {
+func (x *ListTqmSampleColorsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-func (x *ListColorsRequest) GetSortBy() string {
+func (x *ListTqmSampleColorsRequest) GetSortBy() string {
 	if x != nil {
 		return x.SortBy
 	}
 	return ""
 }
 
-func (x *ListColorsRequest) GetSortOrder() string {
+func (x *ListTqmSampleColorsRequest) GetSortOrder() string {
 	if x != nil {
 		return x.SortOrder
 	}
 	return ""
 }
 
-// ListColorsResponse is the response for listing colors.
-type ListColorsResponse struct {
+// ListTqmSampleColorsResponse is the response for listing colors.
+type ListTqmSampleColorsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          []*TqmSampleColor      `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
@@ -2437,20 +2437,20 @@ type ListColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListColorsResponse) Reset() {
-	*x = ListColorsResponse{}
+func (x *ListTqmSampleColorsResponse) Reset() {
+	*x = ListTqmSampleColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListColorsResponse) String() string {
+func (x *ListTqmSampleColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListColorsResponse) ProtoMessage() {}
+func (*ListTqmSampleColorsResponse) ProtoMessage() {}
 
-func (x *ListColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2462,54 +2462,54 @@ func (x *ListColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListColorsResponse.ProtoReflect.Descriptor instead.
-func (*ListColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleColorsResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{37}
 }
 
-func (x *ListColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListColorsResponse) GetData() []*TqmSampleColor {
+func (x *ListTqmSampleColorsResponse) GetData() []*TqmSampleColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *ListColorsResponse) GetPagination() *v1.PaginationResponse {
+func (x *ListTqmSampleColorsResponse) GetPagination() *v1.PaginationResponse {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-// GetColorRequest retrieves a color by id.
-type GetColorRequest struct {
+// GetTqmSampleColorRequest retrieves a color by id.
+type GetTqmSampleColorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ColorId       int64                  `protobuf:"varint,1,opt,name=color_id,json=colorId,proto3" json:"color_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetColorRequest) Reset() {
-	*x = GetColorRequest{}
+func (x *GetTqmSampleColorRequest) Reset() {
+	*x = GetTqmSampleColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetColorRequest) String() string {
+func (x *GetTqmSampleColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetColorRequest) ProtoMessage() {}
+func (*GetTqmSampleColorRequest) ProtoMessage() {}
 
-func (x *GetColorRequest) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2521,20 +2521,20 @@ func (x *GetColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetColorRequest.ProtoReflect.Descriptor instead.
-func (*GetColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleColorRequest.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{38}
 }
 
-func (x *GetColorRequest) GetColorId() int64 {
+func (x *GetTqmSampleColorRequest) GetColorId() int64 {
 	if x != nil {
 		return x.ColorId
 	}
 	return 0
 }
 
-// GetColorResponse is the response for retrieving a color.
-type GetColorResponse struct {
+// GetTqmSampleColorResponse is the response for retrieving a color.
+type GetTqmSampleColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleColor        `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -2542,20 +2542,20 @@ type GetColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetColorResponse) Reset() {
-	*x = GetColorResponse{}
+func (x *GetTqmSampleColorResponse) Reset() {
+	*x = GetTqmSampleColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetColorResponse) String() string {
+func (x *GetTqmSampleColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetColorResponse) ProtoMessage() {}
+func (*GetTqmSampleColorResponse) ProtoMessage() {}
 
-func (x *GetColorResponse) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2567,28 +2567,28 @@ func (x *GetColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetColorResponse.ProtoReflect.Descriptor instead.
-func (*GetColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleColorResponse.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{39}
 }
 
-func (x *GetColorResponse) GetBase() *v1.BaseResponse {
+func (x *GetTqmSampleColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *GetColorResponse) GetData() *TqmSampleColor {
+func (x *GetTqmSampleColorResponse) GetData() *TqmSampleColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// CreateColorRequest registers a color. The server generates color_code from
+// CreateTqmSampleColorRequest registers a color. The server generates color_code from
 // the base color (base code + next 3-digit sequence).
-type CreateColorRequest struct {
+type CreateTqmSampleColorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Base color (must be active).
 	BaseColorId int64 `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
@@ -2598,20 +2598,20 @@ type CreateColorRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateColorRequest) Reset() {
-	*x = CreateColorRequest{}
+func (x *CreateTqmSampleColorRequest) Reset() {
+	*x = CreateTqmSampleColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateColorRequest) String() string {
+func (x *CreateTqmSampleColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateColorRequest) ProtoMessage() {}
+func (*CreateTqmSampleColorRequest) ProtoMessage() {}
 
-func (x *CreateColorRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2623,27 +2623,27 @@ func (x *CreateColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateColorRequest.ProtoReflect.Descriptor instead.
-func (*CreateColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleColorRequest.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{40}
 }
 
-func (x *CreateColorRequest) GetBaseColorId() int64 {
+func (x *CreateTqmSampleColorRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-func (x *CreateColorRequest) GetName() string {
+func (x *CreateTqmSampleColorRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-// CreateColorResponse is the response for creating a color.
-type CreateColorResponse struct {
+// CreateTqmSampleColorResponse is the response for creating a color.
+type CreateTqmSampleColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleColor        `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -2651,20 +2651,20 @@ type CreateColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateColorResponse) Reset() {
-	*x = CreateColorResponse{}
+func (x *CreateTqmSampleColorResponse) Reset() {
+	*x = CreateTqmSampleColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateColorResponse) String() string {
+func (x *CreateTqmSampleColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateColorResponse) ProtoMessage() {}
+func (*CreateTqmSampleColorResponse) ProtoMessage() {}
 
-func (x *CreateColorResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2676,27 +2676,27 @@ func (x *CreateColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateColorResponse.ProtoReflect.Descriptor instead.
-func (*CreateColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleColorResponse.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{41}
 }
 
-func (x *CreateColorResponse) GetBase() *v1.BaseResponse {
+func (x *CreateTqmSampleColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CreateColorResponse) GetData() *TqmSampleColor {
+func (x *CreateTqmSampleColorResponse) GetData() *TqmSampleColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// UpdateColorRequest updates a color. Base color and color_code are immutable.
-type UpdateColorRequest struct {
+// UpdateTqmSampleColorRequest updates a color. Base color and color_code are immutable.
+type UpdateTqmSampleColorRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	ColorId int64                  `protobuf:"varint,1,opt,name=color_id,json=colorId,proto3" json:"color_id,omitempty"`
 	// Updated display name.
@@ -2707,20 +2707,20 @@ type UpdateColorRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateColorRequest) Reset() {
-	*x = UpdateColorRequest{}
+func (x *UpdateTqmSampleColorRequest) Reset() {
+	*x = UpdateTqmSampleColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateColorRequest) String() string {
+func (x *UpdateTqmSampleColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateColorRequest) ProtoMessage() {}
+func (*UpdateTqmSampleColorRequest) ProtoMessage() {}
 
-func (x *UpdateColorRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2732,34 +2732,34 @@ func (x *UpdateColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateColorRequest.ProtoReflect.Descriptor instead.
-func (*UpdateColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleColorRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{42}
 }
 
-func (x *UpdateColorRequest) GetColorId() int64 {
+func (x *UpdateTqmSampleColorRequest) GetColorId() int64 {
 	if x != nil {
 		return x.ColorId
 	}
 	return 0
 }
 
-func (x *UpdateColorRequest) GetName() string {
+func (x *UpdateTqmSampleColorRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
 	}
 	return ""
 }
 
-func (x *UpdateColorRequest) GetIsActive() bool {
+func (x *UpdateTqmSampleColorRequest) GetIsActive() bool {
 	if x != nil && x.IsActive != nil {
 		return *x.IsActive
 	}
 	return false
 }
 
-// UpdateColorResponse is the response for updating a color.
-type UpdateColorResponse struct {
+// UpdateTqmSampleColorResponse is the response for updating a color.
+type UpdateTqmSampleColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleColor        `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -2767,20 +2767,20 @@ type UpdateColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateColorResponse) Reset() {
-	*x = UpdateColorResponse{}
+func (x *UpdateTqmSampleColorResponse) Reset() {
+	*x = UpdateTqmSampleColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateColorResponse) String() string {
+func (x *UpdateTqmSampleColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateColorResponse) ProtoMessage() {}
+func (*UpdateTqmSampleColorResponse) ProtoMessage() {}
 
-func (x *UpdateColorResponse) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2792,47 +2792,47 @@ func (x *UpdateColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateColorResponse.ProtoReflect.Descriptor instead.
-func (*UpdateColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleColorResponse.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{43}
 }
 
-func (x *UpdateColorResponse) GetBase() *v1.BaseResponse {
+func (x *UpdateTqmSampleColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *UpdateColorResponse) GetData() *TqmSampleColor {
+func (x *UpdateTqmSampleColorResponse) GetData() *TqmSampleColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// DeactivateColorRequest soft-deactivates a color.
-type DeactivateColorRequest struct {
+// DeactivateTqmSampleColorRequest soft-deactivates a color.
+type DeactivateTqmSampleColorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ColorId       int64                  `protobuf:"varint,1,opt,name=color_id,json=colorId,proto3" json:"color_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateColorRequest) Reset() {
-	*x = DeactivateColorRequest{}
+func (x *DeactivateTqmSampleColorRequest) Reset() {
+	*x = DeactivateTqmSampleColorRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateColorRequest) String() string {
+func (x *DeactivateTqmSampleColorRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateColorRequest) ProtoMessage() {}
+func (*DeactivateTqmSampleColorRequest) ProtoMessage() {}
 
-func (x *DeactivateColorRequest) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleColorRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2844,20 +2844,20 @@ func (x *DeactivateColorRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateColorRequest.ProtoReflect.Descriptor instead.
-func (*DeactivateColorRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleColorRequest.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleColorRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{44}
 }
 
-func (x *DeactivateColorRequest) GetColorId() int64 {
+func (x *DeactivateTqmSampleColorRequest) GetColorId() int64 {
 	if x != nil {
 		return x.ColorId
 	}
 	return 0
 }
 
-// DeactivateColorResponse is the response for deactivating a color.
-type DeactivateColorResponse struct {
+// DeactivateTqmSampleColorResponse is the response for deactivating a color.
+type DeactivateTqmSampleColorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleColor        `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -2865,20 +2865,20 @@ type DeactivateColorResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateColorResponse) Reset() {
-	*x = DeactivateColorResponse{}
+func (x *DeactivateTqmSampleColorResponse) Reset() {
+	*x = DeactivateTqmSampleColorResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateColorResponse) String() string {
+func (x *DeactivateTqmSampleColorResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateColorResponse) ProtoMessage() {}
+func (*DeactivateTqmSampleColorResponse) ProtoMessage() {}
 
-func (x *DeactivateColorResponse) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleColorResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2890,27 +2890,27 @@ func (x *DeactivateColorResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateColorResponse.ProtoReflect.Descriptor instead.
-func (*DeactivateColorResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleColorResponse.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleColorResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{45}
 }
 
-func (x *DeactivateColorResponse) GetBase() *v1.BaseResponse {
+func (x *DeactivateTqmSampleColorResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DeactivateColorResponse) GetData() *TqmSampleColor {
+func (x *DeactivateTqmSampleColorResponse) GetData() *TqmSampleColor {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ExportColorsRequest exports colors to Excel (no pagination).
-type ExportColorsRequest struct {
+// ExportTqmSampleColorsRequest exports colors to Excel (no pagination).
+type ExportTqmSampleColorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter by base color. 0 = all.
 	BaseColorId int64 `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
@@ -2920,20 +2920,20 @@ type ExportColorsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportColorsRequest) Reset() {
-	*x = ExportColorsRequest{}
+func (x *ExportTqmSampleColorsRequest) Reset() {
+	*x = ExportTqmSampleColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportColorsRequest) String() string {
+func (x *ExportTqmSampleColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportColorsRequest) ProtoMessage() {}
+func (*ExportTqmSampleColorsRequest) ProtoMessage() {}
 
-func (x *ExportColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -2945,27 +2945,27 @@ func (x *ExportColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportColorsRequest.ProtoReflect.Descriptor instead.
-func (*ExportColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleColorsRequest.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{46}
 }
 
-func (x *ExportColorsRequest) GetBaseColorId() int64 {
+func (x *ExportTqmSampleColorsRequest) GetBaseColorId() int64 {
 	if x != nil {
 		return x.BaseColorId
 	}
 	return 0
 }
 
-func (x *ExportColorsRequest) GetActiveFilter() ActiveFilter {
+func (x *ExportTqmSampleColorsRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-// ExportColorsResponse carries the Excel file.
-type ExportColorsResponse struct {
+// ExportTqmSampleColorsResponse carries the Excel file.
+type ExportTqmSampleColorsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel file content (.xlsx).
@@ -2976,20 +2976,20 @@ type ExportColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportColorsResponse) Reset() {
-	*x = ExportColorsResponse{}
+func (x *ExportTqmSampleColorsResponse) Reset() {
+	*x = ExportTqmSampleColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportColorsResponse) String() string {
+func (x *ExportTqmSampleColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportColorsResponse) ProtoMessage() {}
+func (*ExportTqmSampleColorsResponse) ProtoMessage() {}
 
-func (x *ExportColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3001,35 +3001,35 @@ func (x *ExportColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportColorsResponse.ProtoReflect.Descriptor instead.
-func (*ExportColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleColorsResponse.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{47}
 }
 
-func (x *ExportColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ExportTqmSampleColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ExportColorsResponse) GetFileContent() []byte {
+func (x *ExportTqmSampleColorsResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ExportColorsResponse) GetFileName() string {
+func (x *ExportTqmSampleColorsResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ImportColorsRequest imports colors from Excel. Each new row gets a
+// ImportTqmSampleColorsRequest imports colors from Excel. Each new row gets a
 // server-generated color_code; rows match existing colors by color_code.
-type ImportColorsRequest struct {
+type ImportTqmSampleColorsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Excel file content (.xlsx or .xls), max 10MB.
 	FileContent []byte `protobuf:"bytes,1,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
@@ -3041,20 +3041,20 @@ type ImportColorsRequest struct {
 	sizeCache       protoimpl.SizeCache
 }
 
-func (x *ImportColorsRequest) Reset() {
-	*x = ImportColorsRequest{}
+func (x *ImportTqmSampleColorsRequest) Reset() {
+	*x = ImportTqmSampleColorsRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportColorsRequest) String() string {
+func (x *ImportTqmSampleColorsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportColorsRequest) ProtoMessage() {}
+func (*ImportTqmSampleColorsRequest) ProtoMessage() {}
 
-func (x *ImportColorsRequest) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleColorsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3066,34 +3066,34 @@ func (x *ImportColorsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportColorsRequest.ProtoReflect.Descriptor instead.
-func (*ImportColorsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleColorsRequest.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleColorsRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{48}
 }
 
-func (x *ImportColorsRequest) GetFileContent() []byte {
+func (x *ImportTqmSampleColorsRequest) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ImportColorsRequest) GetFileName() string {
+func (x *ImportTqmSampleColorsRequest) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *ImportColorsRequest) GetDuplicateAction() string {
+func (x *ImportTqmSampleColorsRequest) GetDuplicateAction() string {
 	if x != nil {
 		return x.DuplicateAction
 	}
 	return ""
 }
 
-// ImportColorsResponse reports the import outcome.
-type ImportColorsResponse struct {
+// ImportTqmSampleColorsResponse reports the import outcome.
+type ImportTqmSampleColorsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Rows created.
@@ -3110,20 +3110,20 @@ type ImportColorsResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ImportColorsResponse) Reset() {
-	*x = ImportColorsResponse{}
+func (x *ImportTqmSampleColorsResponse) Reset() {
+	*x = ImportTqmSampleColorsResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportColorsResponse) String() string {
+func (x *ImportTqmSampleColorsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportColorsResponse) ProtoMessage() {}
+func (*ImportTqmSampleColorsResponse) ProtoMessage() {}
 
-func (x *ImportColorsResponse) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleColorsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3135,74 +3135,74 @@ func (x *ImportColorsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportColorsResponse.ProtoReflect.Descriptor instead.
-func (*ImportColorsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleColorsResponse.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleColorsResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{49}
 }
 
-func (x *ImportColorsResponse) GetBase() *v1.BaseResponse {
+func (x *ImportTqmSampleColorsResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ImportColorsResponse) GetSuccessCount() int32 {
+func (x *ImportTqmSampleColorsResponse) GetSuccessCount() int32 {
 	if x != nil {
 		return x.SuccessCount
 	}
 	return 0
 }
 
-func (x *ImportColorsResponse) GetSkippedCount() int32 {
+func (x *ImportTqmSampleColorsResponse) GetSkippedCount() int32 {
 	if x != nil {
 		return x.SkippedCount
 	}
 	return 0
 }
 
-func (x *ImportColorsResponse) GetUpdatedCount() int32 {
+func (x *ImportTqmSampleColorsResponse) GetUpdatedCount() int32 {
 	if x != nil {
 		return x.UpdatedCount
 	}
 	return 0
 }
 
-func (x *ImportColorsResponse) GetFailedCount() int32 {
+func (x *ImportTqmSampleColorsResponse) GetFailedCount() int32 {
 	if x != nil {
 		return x.FailedCount
 	}
 	return 0
 }
 
-func (x *ImportColorsResponse) GetErrors() []*ImportError {
+func (x *ImportTqmSampleColorsResponse) GetErrors() []*ImportError {
 	if x != nil {
 		return x.Errors
 	}
 	return nil
 }
 
-// DownloadColorTemplateRequest requests the blank color import template.
-type DownloadColorTemplateRequest struct {
+// DownloadTqmSampleColorTemplateRequest requests the blank color import template.
+type DownloadTqmSampleColorTemplateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadColorTemplateRequest) Reset() {
-	*x = DownloadColorTemplateRequest{}
+func (x *DownloadTqmSampleColorTemplateRequest) Reset() {
+	*x = DownloadTqmSampleColorTemplateRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadColorTemplateRequest) String() string {
+func (x *DownloadTqmSampleColorTemplateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadColorTemplateRequest) ProtoMessage() {}
+func (*DownloadTqmSampleColorTemplateRequest) ProtoMessage() {}
 
-func (x *DownloadColorTemplateRequest) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleColorTemplateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3214,13 +3214,13 @@ func (x *DownloadColorTemplateRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadColorTemplateRequest.ProtoReflect.Descriptor instead.
-func (*DownloadColorTemplateRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleColorTemplateRequest.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleColorTemplateRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{50}
 }
 
-// DownloadColorTemplateResponse carries the template file.
-type DownloadColorTemplateResponse struct {
+// DownloadTqmSampleColorTemplateResponse carries the template file.
+type DownloadTqmSampleColorTemplateResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel template content (.xlsx).
@@ -3231,20 +3231,20 @@ type DownloadColorTemplateResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadColorTemplateResponse) Reset() {
-	*x = DownloadColorTemplateResponse{}
+func (x *DownloadTqmSampleColorTemplateResponse) Reset() {
+	*x = DownloadTqmSampleColorTemplateResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadColorTemplateResponse) String() string {
+func (x *DownloadTqmSampleColorTemplateResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadColorTemplateResponse) ProtoMessage() {}
+func (*DownloadTqmSampleColorTemplateResponse) ProtoMessage() {}
 
-func (x *DownloadColorTemplateResponse) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleColorTemplateResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3256,34 +3256,34 @@ func (x *DownloadColorTemplateResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadColorTemplateResponse.ProtoReflect.Descriptor instead.
-func (*DownloadColorTemplateResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleColorTemplateResponse.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleColorTemplateResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{51}
 }
 
-func (x *DownloadColorTemplateResponse) GetBase() *v1.BaseResponse {
+func (x *DownloadTqmSampleColorTemplateResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DownloadColorTemplateResponse) GetFileContent() []byte {
+func (x *DownloadTqmSampleColorTemplateResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *DownloadColorTemplateResponse) GetFileName() string {
+func (x *DownloadTqmSampleColorTemplateResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ListSuppliersRequest lists suppliers with search, filter, and pagination.
-type ListSuppliersRequest struct {
+// ListTqmSampleSuppliersRequest lists suppliers with search, filter, and pagination.
+type ListTqmSampleSuppliersRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Page     int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
 	PageSize int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -3299,20 +3299,20 @@ type ListSuppliersRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListSuppliersRequest) Reset() {
-	*x = ListSuppliersRequest{}
+func (x *ListTqmSampleSuppliersRequest) Reset() {
+	*x = ListTqmSampleSuppliersRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListSuppliersRequest) String() string {
+func (x *ListTqmSampleSuppliersRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListSuppliersRequest) ProtoMessage() {}
+func (*ListTqmSampleSuppliersRequest) ProtoMessage() {}
 
-func (x *ListSuppliersRequest) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleSuppliersRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3324,55 +3324,55 @@ func (x *ListSuppliersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListSuppliersRequest.ProtoReflect.Descriptor instead.
-func (*ListSuppliersRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleSuppliersRequest.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleSuppliersRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{52}
 }
 
-func (x *ListSuppliersRequest) GetPage() int32 {
+func (x *ListTqmSampleSuppliersRequest) GetPage() int32 {
 	if x != nil {
 		return x.Page
 	}
 	return 0
 }
 
-func (x *ListSuppliersRequest) GetPageSize() int32 {
+func (x *ListTqmSampleSuppliersRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *ListSuppliersRequest) GetSearch() string {
+func (x *ListTqmSampleSuppliersRequest) GetSearch() string {
 	if x != nil {
 		return x.Search
 	}
 	return ""
 }
 
-func (x *ListSuppliersRequest) GetActiveFilter() ActiveFilter {
+func (x *ListTqmSampleSuppliersRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-func (x *ListSuppliersRequest) GetSortBy() string {
+func (x *ListTqmSampleSuppliersRequest) GetSortBy() string {
 	if x != nil {
 		return x.SortBy
 	}
 	return ""
 }
 
-func (x *ListSuppliersRequest) GetSortOrder() string {
+func (x *ListTqmSampleSuppliersRequest) GetSortOrder() string {
 	if x != nil {
 		return x.SortOrder
 	}
 	return ""
 }
 
-// ListSuppliersResponse is the response for listing suppliers.
-type ListSuppliersResponse struct {
+// ListTqmSampleSuppliersResponse is the response for listing suppliers.
+type ListTqmSampleSuppliersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          []*TqmSampleSupplier   `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
@@ -3381,20 +3381,20 @@ type ListSuppliersResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListSuppliersResponse) Reset() {
-	*x = ListSuppliersResponse{}
+func (x *ListTqmSampleSuppliersResponse) Reset() {
+	*x = ListTqmSampleSuppliersResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListSuppliersResponse) String() string {
+func (x *ListTqmSampleSuppliersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListSuppliersResponse) ProtoMessage() {}
+func (*ListTqmSampleSuppliersResponse) ProtoMessage() {}
 
-func (x *ListSuppliersResponse) ProtoReflect() protoreflect.Message {
+func (x *ListTqmSampleSuppliersResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3406,54 +3406,54 @@ func (x *ListSuppliersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListSuppliersResponse.ProtoReflect.Descriptor instead.
-func (*ListSuppliersResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListTqmSampleSuppliersResponse.ProtoReflect.Descriptor instead.
+func (*ListTqmSampleSuppliersResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{53}
 }
 
-func (x *ListSuppliersResponse) GetBase() *v1.BaseResponse {
+func (x *ListTqmSampleSuppliersResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ListSuppliersResponse) GetData() []*TqmSampleSupplier {
+func (x *ListTqmSampleSuppliersResponse) GetData() []*TqmSampleSupplier {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *ListSuppliersResponse) GetPagination() *v1.PaginationResponse {
+func (x *ListTqmSampleSuppliersResponse) GetPagination() *v1.PaginationResponse {
 	if x != nil {
 		return x.Pagination
 	}
 	return nil
 }
 
-// GetSupplierRequest retrieves a supplier by id.
-type GetSupplierRequest struct {
+// GetTqmSampleSupplierRequest retrieves a supplier by id.
+type GetTqmSampleSupplierRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SupplierId    int64                  `protobuf:"varint,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetSupplierRequest) Reset() {
-	*x = GetSupplierRequest{}
+func (x *GetTqmSampleSupplierRequest) Reset() {
+	*x = GetTqmSampleSupplierRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetSupplierRequest) String() string {
+func (x *GetTqmSampleSupplierRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetSupplierRequest) ProtoMessage() {}
+func (*GetTqmSampleSupplierRequest) ProtoMessage() {}
 
-func (x *GetSupplierRequest) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleSupplierRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3465,20 +3465,20 @@ func (x *GetSupplierRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetSupplierRequest.ProtoReflect.Descriptor instead.
-func (*GetSupplierRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleSupplierRequest.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleSupplierRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{54}
 }
 
-func (x *GetSupplierRequest) GetSupplierId() int64 {
+func (x *GetTqmSampleSupplierRequest) GetSupplierId() int64 {
 	if x != nil {
 		return x.SupplierId
 	}
 	return 0
 }
 
-// GetSupplierResponse is the response for retrieving a supplier.
-type GetSupplierResponse struct {
+// GetTqmSampleSupplierResponse is the response for retrieving a supplier.
+type GetTqmSampleSupplierResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleSupplier     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -3486,20 +3486,20 @@ type GetSupplierResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetSupplierResponse) Reset() {
-	*x = GetSupplierResponse{}
+func (x *GetTqmSampleSupplierResponse) Reset() {
+	*x = GetTqmSampleSupplierResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetSupplierResponse) String() string {
+func (x *GetTqmSampleSupplierResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetSupplierResponse) ProtoMessage() {}
+func (*GetTqmSampleSupplierResponse) ProtoMessage() {}
 
-func (x *GetSupplierResponse) ProtoReflect() protoreflect.Message {
+func (x *GetTqmSampleSupplierResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3511,27 +3511,27 @@ func (x *GetSupplierResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetSupplierResponse.ProtoReflect.Descriptor instead.
-func (*GetSupplierResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetTqmSampleSupplierResponse.ProtoReflect.Descriptor instead.
+func (*GetTqmSampleSupplierResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{55}
 }
 
-func (x *GetSupplierResponse) GetBase() *v1.BaseResponse {
+func (x *GetTqmSampleSupplierResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *GetSupplierResponse) GetData() *TqmSampleSupplier {
+func (x *GetTqmSampleSupplierResponse) GetData() *TqmSampleSupplier {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// CreateSupplierRequest creates a supplier.
-type CreateSupplierRequest struct {
+// CreateTqmSampleSupplierRequest creates a supplier.
+type CreateTqmSampleSupplierRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Unique code. Normalized to upper case server-side.
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
@@ -3543,20 +3543,20 @@ type CreateSupplierRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateSupplierRequest) Reset() {
-	*x = CreateSupplierRequest{}
+func (x *CreateTqmSampleSupplierRequest) Reset() {
+	*x = CreateTqmSampleSupplierRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateSupplierRequest) String() string {
+func (x *CreateTqmSampleSupplierRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateSupplierRequest) ProtoMessage() {}
+func (*CreateTqmSampleSupplierRequest) ProtoMessage() {}
 
-func (x *CreateSupplierRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleSupplierRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3568,34 +3568,34 @@ func (x *CreateSupplierRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateSupplierRequest.ProtoReflect.Descriptor instead.
-func (*CreateSupplierRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleSupplierRequest.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleSupplierRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{56}
 }
 
-func (x *CreateSupplierRequest) GetCode() string {
+func (x *CreateTqmSampleSupplierRequest) GetCode() string {
 	if x != nil {
 		return x.Code
 	}
 	return ""
 }
 
-func (x *CreateSupplierRequest) GetName() string {
+func (x *CreateTqmSampleSupplierRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *CreateSupplierRequest) GetIsInternal() bool {
+func (x *CreateTqmSampleSupplierRequest) GetIsInternal() bool {
 	if x != nil {
 		return x.IsInternal
 	}
 	return false
 }
 
-// CreateSupplierResponse is the response for creating a supplier.
-type CreateSupplierResponse struct {
+// CreateTqmSampleSupplierResponse is the response for creating a supplier.
+type CreateTqmSampleSupplierResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleSupplier     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -3603,20 +3603,20 @@ type CreateSupplierResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateSupplierResponse) Reset() {
-	*x = CreateSupplierResponse{}
+func (x *CreateTqmSampleSupplierResponse) Reset() {
+	*x = CreateTqmSampleSupplierResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateSupplierResponse) String() string {
+func (x *CreateTqmSampleSupplierResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateSupplierResponse) ProtoMessage() {}
+func (*CreateTqmSampleSupplierResponse) ProtoMessage() {}
 
-func (x *CreateSupplierResponse) ProtoReflect() protoreflect.Message {
+func (x *CreateTqmSampleSupplierResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3628,27 +3628,27 @@ func (x *CreateSupplierResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateSupplierResponse.ProtoReflect.Descriptor instead.
-func (*CreateSupplierResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateTqmSampleSupplierResponse.ProtoReflect.Descriptor instead.
+func (*CreateTqmSampleSupplierResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{57}
 }
 
-func (x *CreateSupplierResponse) GetBase() *v1.BaseResponse {
+func (x *CreateTqmSampleSupplierResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *CreateSupplierResponse) GetData() *TqmSampleSupplier {
+func (x *CreateTqmSampleSupplierResponse) GetData() *TqmSampleSupplier {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// UpdateSupplierRequest updates a supplier. The code is immutable.
-type UpdateSupplierRequest struct {
+// UpdateTqmSampleSupplierRequest updates a supplier. The code is immutable.
+type UpdateTqmSampleSupplierRequest struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	SupplierId int64                  `protobuf:"varint,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
 	// Updated display name.
@@ -3661,20 +3661,20 @@ type UpdateSupplierRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateSupplierRequest) Reset() {
-	*x = UpdateSupplierRequest{}
+func (x *UpdateTqmSampleSupplierRequest) Reset() {
+	*x = UpdateTqmSampleSupplierRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateSupplierRequest) String() string {
+func (x *UpdateTqmSampleSupplierRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateSupplierRequest) ProtoMessage() {}
+func (*UpdateTqmSampleSupplierRequest) ProtoMessage() {}
 
-func (x *UpdateSupplierRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleSupplierRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3686,41 +3686,41 @@ func (x *UpdateSupplierRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateSupplierRequest.ProtoReflect.Descriptor instead.
-func (*UpdateSupplierRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleSupplierRequest.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleSupplierRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{58}
 }
 
-func (x *UpdateSupplierRequest) GetSupplierId() int64 {
+func (x *UpdateTqmSampleSupplierRequest) GetSupplierId() int64 {
 	if x != nil {
 		return x.SupplierId
 	}
 	return 0
 }
 
-func (x *UpdateSupplierRequest) GetName() string {
+func (x *UpdateTqmSampleSupplierRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
 	}
 	return ""
 }
 
-func (x *UpdateSupplierRequest) GetIsInternal() bool {
+func (x *UpdateTqmSampleSupplierRequest) GetIsInternal() bool {
 	if x != nil && x.IsInternal != nil {
 		return *x.IsInternal
 	}
 	return false
 }
 
-func (x *UpdateSupplierRequest) GetIsActive() bool {
+func (x *UpdateTqmSampleSupplierRequest) GetIsActive() bool {
 	if x != nil && x.IsActive != nil {
 		return *x.IsActive
 	}
 	return false
 }
 
-// UpdateSupplierResponse is the response for updating a supplier.
-type UpdateSupplierResponse struct {
+// UpdateTqmSampleSupplierResponse is the response for updating a supplier.
+type UpdateTqmSampleSupplierResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleSupplier     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -3728,20 +3728,20 @@ type UpdateSupplierResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateSupplierResponse) Reset() {
-	*x = UpdateSupplierResponse{}
+func (x *UpdateTqmSampleSupplierResponse) Reset() {
+	*x = UpdateTqmSampleSupplierResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateSupplierResponse) String() string {
+func (x *UpdateTqmSampleSupplierResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateSupplierResponse) ProtoMessage() {}
+func (*UpdateTqmSampleSupplierResponse) ProtoMessage() {}
 
-func (x *UpdateSupplierResponse) ProtoReflect() protoreflect.Message {
+func (x *UpdateTqmSampleSupplierResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3753,47 +3753,47 @@ func (x *UpdateSupplierResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateSupplierResponse.ProtoReflect.Descriptor instead.
-func (*UpdateSupplierResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateTqmSampleSupplierResponse.ProtoReflect.Descriptor instead.
+func (*UpdateTqmSampleSupplierResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{59}
 }
 
-func (x *UpdateSupplierResponse) GetBase() *v1.BaseResponse {
+func (x *UpdateTqmSampleSupplierResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *UpdateSupplierResponse) GetData() *TqmSampleSupplier {
+func (x *UpdateTqmSampleSupplierResponse) GetData() *TqmSampleSupplier {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// DeactivateSupplierRequest soft-deactivates a supplier.
-type DeactivateSupplierRequest struct {
+// DeactivateTqmSampleSupplierRequest soft-deactivates a supplier.
+type DeactivateTqmSampleSupplierRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SupplierId    int64                  `protobuf:"varint,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateSupplierRequest) Reset() {
-	*x = DeactivateSupplierRequest{}
+func (x *DeactivateTqmSampleSupplierRequest) Reset() {
+	*x = DeactivateTqmSampleSupplierRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateSupplierRequest) String() string {
+func (x *DeactivateTqmSampleSupplierRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateSupplierRequest) ProtoMessage() {}
+func (*DeactivateTqmSampleSupplierRequest) ProtoMessage() {}
 
-func (x *DeactivateSupplierRequest) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleSupplierRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3805,20 +3805,20 @@ func (x *DeactivateSupplierRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateSupplierRequest.ProtoReflect.Descriptor instead.
-func (*DeactivateSupplierRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleSupplierRequest.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleSupplierRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{60}
 }
 
-func (x *DeactivateSupplierRequest) GetSupplierId() int64 {
+func (x *DeactivateTqmSampleSupplierRequest) GetSupplierId() int64 {
 	if x != nil {
 		return x.SupplierId
 	}
 	return 0
 }
 
-// DeactivateSupplierResponse is the response for deactivating a supplier.
-type DeactivateSupplierResponse struct {
+// DeactivateTqmSampleSupplierResponse is the response for deactivating a supplier.
+type DeactivateTqmSampleSupplierResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	Data          *TqmSampleSupplier     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
@@ -3826,20 +3826,20 @@ type DeactivateSupplierResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeactivateSupplierResponse) Reset() {
-	*x = DeactivateSupplierResponse{}
+func (x *DeactivateTqmSampleSupplierResponse) Reset() {
+	*x = DeactivateTqmSampleSupplierResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeactivateSupplierResponse) String() string {
+func (x *DeactivateTqmSampleSupplierResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeactivateSupplierResponse) ProtoMessage() {}
+func (*DeactivateTqmSampleSupplierResponse) ProtoMessage() {}
 
-func (x *DeactivateSupplierResponse) ProtoReflect() protoreflect.Message {
+func (x *DeactivateTqmSampleSupplierResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3851,27 +3851,27 @@ func (x *DeactivateSupplierResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeactivateSupplierResponse.ProtoReflect.Descriptor instead.
-func (*DeactivateSupplierResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeactivateTqmSampleSupplierResponse.ProtoReflect.Descriptor instead.
+func (*DeactivateTqmSampleSupplierResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{61}
 }
 
-func (x *DeactivateSupplierResponse) GetBase() *v1.BaseResponse {
+func (x *DeactivateTqmSampleSupplierResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DeactivateSupplierResponse) GetData() *TqmSampleSupplier {
+func (x *DeactivateTqmSampleSupplierResponse) GetData() *TqmSampleSupplier {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-// ExportSuppliersRequest exports suppliers to Excel (no pagination).
-type ExportSuppliersRequest struct {
+// ExportTqmSampleSuppliersRequest exports suppliers to Excel (no pagination).
+type ExportTqmSampleSuppliersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Filter by active status.
 	ActiveFilter  ActiveFilter `protobuf:"varint,1,opt,name=active_filter,json=activeFilter,proto3,enum=finance.v1.ActiveFilter" json:"active_filter,omitempty"`
@@ -3879,20 +3879,20 @@ type ExportSuppliersRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportSuppliersRequest) Reset() {
-	*x = ExportSuppliersRequest{}
+func (x *ExportTqmSampleSuppliersRequest) Reset() {
+	*x = ExportTqmSampleSuppliersRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportSuppliersRequest) String() string {
+func (x *ExportTqmSampleSuppliersRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportSuppliersRequest) ProtoMessage() {}
+func (*ExportTqmSampleSuppliersRequest) ProtoMessage() {}
 
-func (x *ExportSuppliersRequest) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleSuppliersRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3904,20 +3904,20 @@ func (x *ExportSuppliersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportSuppliersRequest.ProtoReflect.Descriptor instead.
-func (*ExportSuppliersRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleSuppliersRequest.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleSuppliersRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{62}
 }
 
-func (x *ExportSuppliersRequest) GetActiveFilter() ActiveFilter {
+func (x *ExportTqmSampleSuppliersRequest) GetActiveFilter() ActiveFilter {
 	if x != nil {
 		return x.ActiveFilter
 	}
 	return ActiveFilter_ACTIVE_FILTER_UNSPECIFIED
 }
 
-// ExportSuppliersResponse carries the Excel file.
-type ExportSuppliersResponse struct {
+// ExportTqmSampleSuppliersResponse carries the Excel file.
+type ExportTqmSampleSuppliersResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel file content (.xlsx).
@@ -3928,20 +3928,20 @@ type ExportSuppliersResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ExportSuppliersResponse) Reset() {
-	*x = ExportSuppliersResponse{}
+func (x *ExportTqmSampleSuppliersResponse) Reset() {
+	*x = ExportTqmSampleSuppliersResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ExportSuppliersResponse) String() string {
+func (x *ExportTqmSampleSuppliersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ExportSuppliersResponse) ProtoMessage() {}
+func (*ExportTqmSampleSuppliersResponse) ProtoMessage() {}
 
-func (x *ExportSuppliersResponse) ProtoReflect() protoreflect.Message {
+func (x *ExportTqmSampleSuppliersResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3953,34 +3953,34 @@ func (x *ExportSuppliersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ExportSuppliersResponse.ProtoReflect.Descriptor instead.
-func (*ExportSuppliersResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExportTqmSampleSuppliersResponse.ProtoReflect.Descriptor instead.
+func (*ExportTqmSampleSuppliersResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{63}
 }
 
-func (x *ExportSuppliersResponse) GetBase() *v1.BaseResponse {
+func (x *ExportTqmSampleSuppliersResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ExportSuppliersResponse) GetFileContent() []byte {
+func (x *ExportTqmSampleSuppliersResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ExportSuppliersResponse) GetFileName() string {
+func (x *ExportTqmSampleSuppliersResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-// ImportSuppliersRequest imports suppliers from Excel.
-type ImportSuppliersRequest struct {
+// ImportTqmSampleSuppliersRequest imports suppliers from Excel.
+type ImportTqmSampleSuppliersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Excel file content (.xlsx or .xls), max 10MB.
 	FileContent []byte `protobuf:"bytes,1,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
@@ -3992,20 +3992,20 @@ type ImportSuppliersRequest struct {
 	sizeCache       protoimpl.SizeCache
 }
 
-func (x *ImportSuppliersRequest) Reset() {
-	*x = ImportSuppliersRequest{}
+func (x *ImportTqmSampleSuppliersRequest) Reset() {
+	*x = ImportTqmSampleSuppliersRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportSuppliersRequest) String() string {
+func (x *ImportTqmSampleSuppliersRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportSuppliersRequest) ProtoMessage() {}
+func (*ImportTqmSampleSuppliersRequest) ProtoMessage() {}
 
-func (x *ImportSuppliersRequest) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleSuppliersRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4017,34 +4017,34 @@ func (x *ImportSuppliersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportSuppliersRequest.ProtoReflect.Descriptor instead.
-func (*ImportSuppliersRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleSuppliersRequest.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleSuppliersRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{64}
 }
 
-func (x *ImportSuppliersRequest) GetFileContent() []byte {
+func (x *ImportTqmSampleSuppliersRequest) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *ImportSuppliersRequest) GetFileName() string {
+func (x *ImportTqmSampleSuppliersRequest) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *ImportSuppliersRequest) GetDuplicateAction() string {
+func (x *ImportTqmSampleSuppliersRequest) GetDuplicateAction() string {
 	if x != nil {
 		return x.DuplicateAction
 	}
 	return ""
 }
 
-// ImportSuppliersResponse reports the import outcome.
-type ImportSuppliersResponse struct {
+// ImportTqmSampleSuppliersResponse reports the import outcome.
+type ImportTqmSampleSuppliersResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Rows created.
@@ -4061,20 +4061,20 @@ type ImportSuppliersResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ImportSuppliersResponse) Reset() {
-	*x = ImportSuppliersResponse{}
+func (x *ImportTqmSampleSuppliersResponse) Reset() {
+	*x = ImportTqmSampleSuppliersResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ImportSuppliersResponse) String() string {
+func (x *ImportTqmSampleSuppliersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ImportSuppliersResponse) ProtoMessage() {}
+func (*ImportTqmSampleSuppliersResponse) ProtoMessage() {}
 
-func (x *ImportSuppliersResponse) ProtoReflect() protoreflect.Message {
+func (x *ImportTqmSampleSuppliersResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4086,74 +4086,74 @@ func (x *ImportSuppliersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ImportSuppliersResponse.ProtoReflect.Descriptor instead.
-func (*ImportSuppliersResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ImportTqmSampleSuppliersResponse.ProtoReflect.Descriptor instead.
+func (*ImportTqmSampleSuppliersResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{65}
 }
 
-func (x *ImportSuppliersResponse) GetBase() *v1.BaseResponse {
+func (x *ImportTqmSampleSuppliersResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *ImportSuppliersResponse) GetSuccessCount() int32 {
+func (x *ImportTqmSampleSuppliersResponse) GetSuccessCount() int32 {
 	if x != nil {
 		return x.SuccessCount
 	}
 	return 0
 }
 
-func (x *ImportSuppliersResponse) GetSkippedCount() int32 {
+func (x *ImportTqmSampleSuppliersResponse) GetSkippedCount() int32 {
 	if x != nil {
 		return x.SkippedCount
 	}
 	return 0
 }
 
-func (x *ImportSuppliersResponse) GetUpdatedCount() int32 {
+func (x *ImportTqmSampleSuppliersResponse) GetUpdatedCount() int32 {
 	if x != nil {
 		return x.UpdatedCount
 	}
 	return 0
 }
 
-func (x *ImportSuppliersResponse) GetFailedCount() int32 {
+func (x *ImportTqmSampleSuppliersResponse) GetFailedCount() int32 {
 	if x != nil {
 		return x.FailedCount
 	}
 	return 0
 }
 
-func (x *ImportSuppliersResponse) GetErrors() []*ImportError {
+func (x *ImportTqmSampleSuppliersResponse) GetErrors() []*ImportError {
 	if x != nil {
 		return x.Errors
 	}
 	return nil
 }
 
-// DownloadSupplierTemplateRequest requests the blank supplier import template.
-type DownloadSupplierTemplateRequest struct {
+// DownloadTqmSampleSupplierTemplateRequest requests the blank supplier import template.
+type DownloadTqmSampleSupplierTemplateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadSupplierTemplateRequest) Reset() {
-	*x = DownloadSupplierTemplateRequest{}
+func (x *DownloadTqmSampleSupplierTemplateRequest) Reset() {
+	*x = DownloadTqmSampleSupplierTemplateRequest{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadSupplierTemplateRequest) String() string {
+func (x *DownloadTqmSampleSupplierTemplateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadSupplierTemplateRequest) ProtoMessage() {}
+func (*DownloadTqmSampleSupplierTemplateRequest) ProtoMessage() {}
 
-func (x *DownloadSupplierTemplateRequest) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleSupplierTemplateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4165,13 +4165,13 @@ func (x *DownloadSupplierTemplateRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadSupplierTemplateRequest.ProtoReflect.Descriptor instead.
-func (*DownloadSupplierTemplateRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleSupplierTemplateRequest.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleSupplierTemplateRequest) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{66}
 }
 
-// DownloadSupplierTemplateResponse carries the template file.
-type DownloadSupplierTemplateResponse struct {
+// DownloadTqmSampleSupplierTemplateResponse carries the template file.
+type DownloadTqmSampleSupplierTemplateResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
 	// Excel template content (.xlsx).
@@ -4182,20 +4182,20 @@ type DownloadSupplierTemplateResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DownloadSupplierTemplateResponse) Reset() {
-	*x = DownloadSupplierTemplateResponse{}
+func (x *DownloadTqmSampleSupplierTemplateResponse) Reset() {
+	*x = DownloadTqmSampleSupplierTemplateResponse{}
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DownloadSupplierTemplateResponse) String() string {
+func (x *DownloadTqmSampleSupplierTemplateResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DownloadSupplierTemplateResponse) ProtoMessage() {}
+func (*DownloadTqmSampleSupplierTemplateResponse) ProtoMessage() {}
 
-func (x *DownloadSupplierTemplateResponse) ProtoReflect() protoreflect.Message {
+func (x *DownloadTqmSampleSupplierTemplateResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_finance_v1_tqm_sample_master_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4207,26 +4207,26 @@ func (x *DownloadSupplierTemplateResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadSupplierTemplateResponse.ProtoReflect.Descriptor instead.
-func (*DownloadSupplierTemplateResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use DownloadTqmSampleSupplierTemplateResponse.ProtoReflect.Descriptor instead.
+func (*DownloadTqmSampleSupplierTemplateResponse) Descriptor() ([]byte, []int) {
 	return file_finance_v1_tqm_sample_master_proto_rawDescGZIP(), []int{67}
 }
 
-func (x *DownloadSupplierTemplateResponse) GetBase() *v1.BaseResponse {
+func (x *DownloadTqmSampleSupplierTemplateResponse) GetBase() *v1.BaseResponse {
 	if x != nil {
 		return x.Base
 	}
 	return nil
 }
 
-func (x *DownloadSupplierTemplateResponse) GetFileContent() []byte {
+func (x *DownloadTqmSampleSupplierTemplateResponse) GetFileContent() []byte {
 	if x != nil {
 		return x.FileContent
 	}
 	return nil
 }
 
-func (x *DownloadSupplierTemplateResponse) GetFileName() string {
+func (x *DownloadTqmSampleSupplierTemplateResponse) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
@@ -4272,8 +4272,8 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\vis_internal\x18\x04 \x01(\bR\n" +
 	"isInternal\x12\x1b\n" +
 	"\tis_active\x18\x05 \x01(\bR\bisActive\x12*\n" +
-	"\x05audit\x18\x10 \x01(\v2\x14.common.v1.AuditInfoR\x05audit\"\xf7\x02\n" +
-	"\x12ListLookupsRequest\x12\x1b\n" +
+	"\x05audit\x18\x10 \x01(\v2\x14.common.v1.AuditInfoR\x05audit\"\x80\x03\n" +
+	"\x1bListTqmSampleLookupsRequest\x12\x1b\n" +
 	"\x04page\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\x04page\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\bpageSize\x12\x1f\n" +
 	"\x06search\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18dR\x06search\x129\n" +
@@ -4283,28 +4283,28 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"sort_orderR\n" +
 	"created_atR\x06sortBy\x121\n" +
 	"\n" +
-	"sort_order\x18\a \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb2\x01\n" +
-	"\x13ListLookupsResponse\x12+\n" +
+	"sort_order\x18\a \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xbb\x01\n" +
+	"\x1cListTqmSampleLookupsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
 	"\x04data\x18\x02 \x03(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\"8\n" +
-	"\x10GetLookupRequest\x12$\n" +
-	"\tlookup_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\blookupId\"q\n" +
-	"\x11GetLookupResponse\x12+\n" +
+	"pagination\"A\n" +
+	"\x19GetTqmSampleLookupRequest\x12$\n" +
+	"\tlookup_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\blookupId\"z\n" +
+	"\x1aGetTqmSampleLookupResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
-	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\xb5\x01\n" +
-	"\x13CreateLookupRequest\x128\n" +
+	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\xbe\x01\n" +
+	"\x1cCreateTqmSampleLookupRequest\x128\n" +
 	"\bcategory\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17\x10\x01\x18\x1e2\x11^[A-Z][A-Z0-9_]*$R\bcategory\x12\x1d\n" +
 	"\x04code\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\x04code\x12\x1d\n" +
 	"\x04name\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\x12&\n" +
 	"\n" +
-	"sort_order\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\tsortOrder\"t\n" +
-	"\x14CreateLookupResponse\x12+\n" +
+	"sort_order\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\tsortOrder\"}\n" +
+	"\x1dCreateTqmSampleLookupResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
-	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\xd4\x01\n" +
-	"\x13UpdateLookupRequest\x12$\n" +
+	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\xdd\x01\n" +
+	"\x1cUpdateTqmSampleLookupRequest\x12$\n" +
 	"\tlookup_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\blookupId\x12\"\n" +
 	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dH\x00R\x04name\x88\x01\x01\x12+\n" +
 	"\n" +
@@ -4313,39 +4313,39 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\x05_nameB\r\n" +
 	"\v_sort_orderB\f\n" +
 	"\n" +
-	"_is_active\"t\n" +
-	"\x14UpdateLookupResponse\x12+\n" +
+	"_is_active\"}\n" +
+	"\x1dUpdateTqmSampleLookupResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
-	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"?\n" +
-	"\x17DeactivateLookupRequest\x12$\n" +
-	"\tlookup_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\blookupId\"x\n" +
-	"\x18DeactivateLookupResponse\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"H\n" +
+	" DeactivateTqmSampleLookupRequest\x12$\n" +
+	"\tlookup_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\blookupId\"\x81\x01\n" +
+	"!DeactivateTqmSampleLookupResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
-	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\x90\x01\n" +
-	"\x14ExportLookupsRequest\x129\n" +
+	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.TqmSampleLookupR\x04data\"\x99\x01\n" +
+	"\x1dExportTqmSampleLookupsRequest\x129\n" +
 	"\bcategory\x18\x01 \x01(\tB\x1d\xbaH\x1ar\x18\x18\x1e2\x14^$|^[A-Z][A-Z0-9_]*$R\bcategory\x12=\n" +
-	"\ractive_filter\x18\x02 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x84\x01\n" +
-	"\x15ExportLookupsResponse\x12+\n" +
+	"\ractive_filter\x18\x02 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x8d\x01\n" +
+	"\x1eExportTqmSampleLookupsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xce\x01\n" +
-	"\x14ImportLookupsRequest\x12/\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xd7\x01\n" +
+	"\x1dImportTqmSampleLookupsRequest\x12/\n" +
 	"\ffile_content\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80\x05R\vfileContent\x12>\n" +
 	"\tfile_name\x18\x02 \x01(\tB!\xbaH\x1er\x1c\x10\x01\x18\xff\x012\x15^[^/\\\\]+\\.(xlsx|xls)$R\bfileName\x12E\n" +
-	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x87\x02\n" +
-	"\x15ImportLookupsResponse\x12+\n" +
+	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x90\x02\n" +
+	"\x1eImportTqmSampleLookupsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12#\n" +
 	"\rsuccess_count\x18\x02 \x01(\x05R\fsuccessCount\x12#\n" +
 	"\rskipped_count\x18\x03 \x01(\x05R\fskippedCount\x12#\n" +
 	"\rupdated_count\x18\x04 \x01(\x05R\fupdatedCount\x12!\n" +
 	"\ffailed_count\x18\x05 \x01(\x05R\vfailedCount\x12/\n" +
-	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"\x1f\n" +
-	"\x1dDownloadLookupTemplateRequest\"\x8d\x01\n" +
-	"\x1eDownloadLookupTemplateResponse\x12+\n" +
+	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"(\n" +
+	"&DownloadTqmSampleLookupTemplateRequest\"\x96\x01\n" +
+	"'DownloadTqmSampleLookupTemplateResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xa9\x02\n" +
-	"\x15ListBaseColorsRequest\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xb2\x02\n" +
+	"\x1eListTqmSampleBaseColorsRequest\x12\x1b\n" +
 	"\x04page\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\x04page\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\bpageSize\x12\x1f\n" +
 	"\x06search\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18dR\x06search\x12=\n" +
@@ -4353,62 +4353,62 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\asort_by\x18\x05 \x01(\tB\x1f\xbaH\x1cr\x1aR\x00R\x04codeR\x04nameR\n" +
 	"created_atR\x06sortBy\x121\n" +
 	"\n" +
-	"sort_order\x18\x06 \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb8\x01\n" +
-	"\x16ListBaseColorsResponse\x12+\n" +
+	"sort_order\x18\x06 \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xc1\x01\n" +
+	"\x1fListTqmSampleBaseColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
 	"\x04data\x18\x02 \x03(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\"B\n" +
-	"\x13GetBaseColorRequest\x12+\n" +
-	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\"w\n" +
-	"\x14GetBaseColorResponse\x12+\n" +
+	"pagination\"K\n" +
+	"\x1cGetTqmSampleBaseColorRequest\x12+\n" +
+	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\"\x80\x01\n" +
+	"\x1dGetTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"`\n" +
-	"\x16CreateBaseColorRequest\x12'\n" +
+	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"i\n" +
+	"\x1fCreateTqmSampleBaseColorRequest\x12'\n" +
 	"\x04code\x18\x01 \x01(\tB\x13\xbaH\x10r\x0e\x10\x01\x18\x062\b^[0-9]+$R\x04code\x12\x1d\n" +
-	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\"z\n" +
-	"\x17CreateBaseColorResponse\x12+\n" +
+	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\"\x83\x01\n" +
+	" CreateTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"\xa2\x01\n" +
-	"\x16UpdateBaseColorRequest\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"\xab\x01\n" +
+	"\x1fUpdateTqmSampleBaseColorRequest\x12+\n" +
 	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\x12\"\n" +
 	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dH\x00R\x04name\x88\x01\x01\x12 \n" +
 	"\tis_active\x18\x03 \x01(\bH\x01R\bisActive\x88\x01\x01B\a\n" +
 	"\x05_nameB\f\n" +
 	"\n" +
-	"_is_active\"z\n" +
-	"\x17UpdateBaseColorResponse\x12+\n" +
+	"_is_active\"\x83\x01\n" +
+	" UpdateTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"I\n" +
-	"\x1aDeactivateBaseColorRequest\x12+\n" +
-	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\"~\n" +
-	"\x1bDeactivateBaseColorResponse\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"R\n" +
+	"#DeactivateTqmSampleBaseColorRequest\x12+\n" +
+	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\"\x87\x01\n" +
+	"$DeactivateTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"X\n" +
-	"\x17ExportBaseColorsRequest\x12=\n" +
-	"\ractive_filter\x18\x01 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x87\x01\n" +
-	"\x18ExportBaseColorsResponse\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"a\n" +
+	" ExportTqmSampleBaseColorsRequest\x12=\n" +
+	"\ractive_filter\x18\x01 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x90\x01\n" +
+	"!ExportTqmSampleBaseColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xd1\x01\n" +
-	"\x17ImportBaseColorsRequest\x12/\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xda\x01\n" +
+	" ImportTqmSampleBaseColorsRequest\x12/\n" +
 	"\ffile_content\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80\x05R\vfileContent\x12>\n" +
 	"\tfile_name\x18\x02 \x01(\tB!\xbaH\x1er\x1c\x10\x01\x18\xff\x012\x15^[^/\\\\]+\\.(xlsx|xls)$R\bfileName\x12E\n" +
-	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x8a\x02\n" +
-	"\x18ImportBaseColorsResponse\x12+\n" +
+	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x93\x02\n" +
+	"!ImportTqmSampleBaseColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12#\n" +
 	"\rsuccess_count\x18\x02 \x01(\x05R\fsuccessCount\x12#\n" +
 	"\rskipped_count\x18\x03 \x01(\x05R\fskippedCount\x12#\n" +
 	"\rupdated_count\x18\x04 \x01(\x05R\fupdatedCount\x12!\n" +
 	"\ffailed_count\x18\x05 \x01(\x05R\vfailedCount\x12/\n" +
-	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"\"\n" +
-	" DownloadBaseColorTemplateRequest\"\x90\x01\n" +
-	"!DownloadBaseColorTemplateResponse\x12+\n" +
+	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"+\n" +
+	")DownloadTqmSampleBaseColorTemplateRequest\"\x99\x01\n" +
+	"*DownloadTqmSampleBaseColorTemplateResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xe4\x02\n" +
-	"\x11ListColorsRequest\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xed\x02\n" +
+	"\x1aListTqmSampleColorsRequest\x12\x1b\n" +
 	"\x04page\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\x04page\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\bpageSize\x12\x1f\n" +
 	"\x06search\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18dR\x06search\x12+\n" +
@@ -4419,63 +4419,63 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"base_colorR\n" +
 	"created_atR\x06sortBy\x121\n" +
 	"\n" +
-	"sort_order\x18\a \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb0\x01\n" +
-	"\x12ListColorsResponse\x12+\n" +
+	"sort_order\x18\a \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb9\x01\n" +
+	"\x1bListTqmSampleColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12.\n" +
 	"\x04data\x18\x02 \x03(\v2\x1a.finance.v1.TqmSampleColorR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\"5\n" +
-	"\x0fGetColorRequest\x12\"\n" +
-	"\bcolor_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\acolorId\"o\n" +
-	"\x10GetColorResponse\x12+\n" +
+	"pagination\">\n" +
+	"\x18GetTqmSampleColorRequest\x12\"\n" +
+	"\bcolor_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\acolorId\"x\n" +
+	"\x19GetTqmSampleColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12.\n" +
-	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"`\n" +
-	"\x12CreateColorRequest\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"i\n" +
+	"\x1bCreateTqmSampleColorRequest\x12+\n" +
 	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\x12\x1d\n" +
-	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\"r\n" +
-	"\x13CreateColorResponse\x12+\n" +
+	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\"{\n" +
+	"\x1cCreateTqmSampleColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12.\n" +
-	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"\x95\x01\n" +
-	"\x12UpdateColorRequest\x12\"\n" +
+	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"\x9e\x01\n" +
+	"\x1bUpdateTqmSampleColorRequest\x12\"\n" +
 	"\bcolor_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\acolorId\x12\"\n" +
 	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dH\x00R\x04name\x88\x01\x01\x12 \n" +
 	"\tis_active\x18\x03 \x01(\bH\x01R\bisActive\x88\x01\x01B\a\n" +
 	"\x05_nameB\f\n" +
 	"\n" +
-	"_is_active\"r\n" +
-	"\x13UpdateColorResponse\x12+\n" +
+	"_is_active\"{\n" +
+	"\x1cUpdateTqmSampleColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12.\n" +
-	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"<\n" +
-	"\x16DeactivateColorRequest\x12\"\n" +
-	"\bcolor_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\acolorId\"v\n" +
-	"\x17DeactivateColorResponse\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"E\n" +
+	"\x1fDeactivateTqmSampleColorRequest\x12\"\n" +
+	"\bcolor_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\acolorId\"\x7f\n" +
+	" DeactivateTqmSampleColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12.\n" +
-	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"\x81\x01\n" +
-	"\x13ExportColorsRequest\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1a.finance.v1.TqmSampleColorR\x04data\"\x8a\x01\n" +
+	"\x1cExportTqmSampleColorsRequest\x12+\n" +
 	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\vbaseColorId\x12=\n" +
-	"\ractive_filter\x18\x02 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x83\x01\n" +
-	"\x14ExportColorsResponse\x12+\n" +
+	"\ractive_filter\x18\x02 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x8c\x01\n" +
+	"\x1dExportTqmSampleColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xcd\x01\n" +
-	"\x13ImportColorsRequest\x12/\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xd6\x01\n" +
+	"\x1cImportTqmSampleColorsRequest\x12/\n" +
 	"\ffile_content\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80\x05R\vfileContent\x12>\n" +
 	"\tfile_name\x18\x02 \x01(\tB!\xbaH\x1er\x1c\x10\x01\x18\xff\x012\x15^[^/\\\\]+\\.(xlsx|xls)$R\bfileName\x12E\n" +
-	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x86\x02\n" +
-	"\x14ImportColorsResponse\x12+\n" +
+	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x8f\x02\n" +
+	"\x1dImportTqmSampleColorsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12#\n" +
 	"\rsuccess_count\x18\x02 \x01(\x05R\fsuccessCount\x12#\n" +
 	"\rskipped_count\x18\x03 \x01(\x05R\fskippedCount\x12#\n" +
 	"\rupdated_count\x18\x04 \x01(\x05R\fupdatedCount\x12!\n" +
 	"\ffailed_count\x18\x05 \x01(\x05R\vfailedCount\x12/\n" +
-	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"\x1e\n" +
-	"\x1cDownloadColorTemplateRequest\"\x8c\x01\n" +
-	"\x1dDownloadColorTemplateResponse\x12+\n" +
+	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"'\n" +
+	"%DownloadTqmSampleColorTemplateRequest\"\x95\x01\n" +
+	"&DownloadTqmSampleColorTemplateResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xb5\x02\n" +
-	"\x14ListSuppliersRequest\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xbe\x02\n" +
+	"\x1dListTqmSampleSuppliersRequest\x12\x1b\n" +
 	"\x04page\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\x04page\x12&\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\bpageSize\x12\x1f\n" +
 	"\x06search\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18dR\x06search\x12=\n" +
@@ -4483,29 +4483,29 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\asort_by\x18\x05 \x01(\tB,\xbaH)r'R\x00R\x04codeR\x04nameR\vis_internalR\n" +
 	"created_atR\x06sortBy\x121\n" +
 	"\n" +
-	"sort_order\x18\x06 \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xb6\x01\n" +
-	"\x15ListSuppliersResponse\x12+\n" +
+	"sort_order\x18\x06 \x01(\tB\x12\xbaH\x0fr\rR\x00R\x03ascR\x04descR\tsortOrder\"\xbf\x01\n" +
+	"\x1eListTqmSampleSuppliersResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
 	"\x04data\x18\x02 \x03(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\">\n" +
-	"\x12GetSupplierRequest\x12(\n" +
+	"pagination\"G\n" +
+	"\x1bGetTqmSampleSupplierRequest\x12(\n" +
 	"\vsupplier_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
-	"supplierId\"u\n" +
-	"\x13GetSupplierResponse\x12+\n" +
+	"supplierId\"~\n" +
+	"\x1cGetTqmSampleSupplierResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
-	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"w\n" +
-	"\x15CreateSupplierRequest\x12\x1d\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"\x80\x01\n" +
+	"\x1eCreateTqmSampleSupplierRequest\x12\x1d\n" +
 	"\x04code\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\x04code\x12\x1e\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x04name\x12\x1f\n" +
 	"\vis_internal\x18\x03 \x01(\bR\n" +
-	"isInternal\"x\n" +
-	"\x16CreateSupplierResponse\x12+\n" +
+	"isInternal\"\x81\x01\n" +
+	"\x1fCreateTqmSampleSupplierResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
-	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"\xd5\x01\n" +
-	"\x15UpdateSupplierRequest\x12(\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"\xde\x01\n" +
+	"\x1eUpdateTqmSampleSupplierRequest\x12(\n" +
 	"\vsupplier_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
 	"supplierId\x12#\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
@@ -4516,72 +4516,71 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\x05_nameB\x0e\n" +
 	"\f_is_internalB\f\n" +
 	"\n" +
-	"_is_active\"x\n" +
-	"\x16UpdateSupplierResponse\x12+\n" +
+	"_is_active\"\x81\x01\n" +
+	"\x1fUpdateTqmSampleSupplierResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
-	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"E\n" +
-	"\x19DeactivateSupplierRequest\x12(\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"N\n" +
+	"\"DeactivateTqmSampleSupplierRequest\x12(\n" +
 	"\vsupplier_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\n" +
-	"supplierId\"|\n" +
-	"\x1aDeactivateSupplierResponse\x12+\n" +
+	"supplierId\"\x85\x01\n" +
+	"#DeactivateTqmSampleSupplierResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
-	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"W\n" +
-	"\x16ExportSuppliersRequest\x12=\n" +
-	"\ractive_filter\x18\x01 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x86\x01\n" +
-	"\x17ExportSuppliersResponse\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.finance.v1.TqmSampleSupplierR\x04data\"`\n" +
+	"\x1fExportTqmSampleSuppliersRequest\x12=\n" +
+	"\ractive_filter\x18\x01 \x01(\x0e2\x18.finance.v1.ActiveFilterR\factiveFilter\"\x8f\x01\n" +
+	" ExportTqmSampleSuppliersResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xd0\x01\n" +
-	"\x16ImportSuppliersRequest\x12/\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\"\xd9\x01\n" +
+	"\x1fImportTqmSampleSuppliersRequest\x12/\n" +
 	"\ffile_content\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80\x05R\vfileContent\x12>\n" +
 	"\tfile_name\x18\x02 \x01(\tB!\xbaH\x1er\x1c\x10\x01\x18\xff\x012\x15^[^/\\\\]+\\.(xlsx|xls)$R\bfileName\x12E\n" +
-	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x89\x02\n" +
-	"\x17ImportSuppliersResponse\x12+\n" +
+	"\x10duplicate_action\x18\x03 \x01(\tB\x1a\xbaH\x17r\x15R\x04skipR\x06updateR\x05errorR\x0fduplicateAction\"\x92\x02\n" +
+	" ImportTqmSampleSuppliersResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12#\n" +
 	"\rsuccess_count\x18\x02 \x01(\x05R\fsuccessCount\x12#\n" +
 	"\rskipped_count\x18\x03 \x01(\x05R\fskippedCount\x12#\n" +
 	"\rupdated_count\x18\x04 \x01(\x05R\fupdatedCount\x12!\n" +
 	"\ffailed_count\x18\x05 \x01(\x05R\vfailedCount\x12/\n" +
-	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"!\n" +
-	"\x1fDownloadSupplierTemplateRequest\"\x8f\x01\n" +
-	" DownloadSupplierTemplateResponse\x12+\n" +
+	"\x06errors\x18\x06 \x03(\v2\x17.finance.v1.ImportErrorR\x06errors\"*\n" +
+	"(DownloadTqmSampleSupplierTemplateRequest\"\x98\x01\n" +
+	")DownloadTqmSampleSupplierTemplateResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
-	"\tfile_name\x18\x03 \x01(\tR\bfileName2\xcb$\n" +
-	"\x16TqmSampleMasterService\x12z\n" +
-	"\vListLookups\x12\x1e.finance.v1.ListLookupsRequest\x1a\x1f.finance.v1.ListLookupsResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/finance/tqm-sample/lookups\x12\x80\x01\n" +
-	"\tGetLookup\x12\x1c.finance.v1.GetLookupRequest\x1a\x1d.finance.v1.GetLookupResponse\"6\x82\xd3\xe4\x93\x020\x12./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\x80\x01\n" +
-	"\fCreateLookup\x12\x1f.finance.v1.CreateLookupRequest\x1a .finance.v1.CreateLookupResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/finance/tqm-sample/lookups\x12\x8c\x01\n" +
-	"\fUpdateLookup\x12\x1f.finance.v1.UpdateLookupRequest\x1a .finance.v1.UpdateLookupResponse\"9\x82\xd3\xe4\x93\x023:\x01*\x1a./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\x95\x01\n" +
-	"\x10DeactivateLookup\x12#.finance.v1.DeactivateLookupRequest\x1a$.finance.v1.DeactivateLookupResponse\"6\x82\xd3\xe4\x93\x020*./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\x87\x01\n" +
-	"\rExportLookups\x12 .finance.v1.ExportLookupsRequest\x1a!.finance.v1.ExportLookupsResponse\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/finance/tqm-sample/lookups/export\x12\x8a\x01\n" +
-	"\rImportLookups\x12 .finance.v1.ImportLookupsRequest\x1a!.finance.v1.ImportLookupsResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/finance/tqm-sample/lookups/import\x12\xa4\x01\n" +
-	"\x16DownloadLookupTemplate\x12).finance.v1.DownloadLookupTemplateRequest\x1a*.finance.v1.DownloadLookupTemplateResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/finance/tqm-sample/lookups/template\x12\x87\x01\n" +
-	"\x0eListBaseColors\x12!.finance.v1.ListBaseColorsRequest\x1a\".finance.v1.ListBaseColorsResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/finance/tqm-sample/base-colors\x12\x91\x01\n" +
-	"\fGetBaseColor\x12\x1f.finance.v1.GetBaseColorRequest\x1a .finance.v1.GetBaseColorResponse\">\x82\xd3\xe4\x93\x028\x126/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\x8d\x01\n" +
-	"\x0fCreateBaseColor\x12\".finance.v1.CreateBaseColorRequest\x1a#.finance.v1.CreateBaseColorResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/finance/tqm-sample/base-colors\x12\x9d\x01\n" +
-	"\x0fUpdateBaseColor\x12\".finance.v1.UpdateBaseColorRequest\x1a#.finance.v1.UpdateBaseColorResponse\"A\x82\xd3\xe4\x93\x02;:\x01*\x1a6/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\xa6\x01\n" +
-	"\x13DeactivateBaseColor\x12&.finance.v1.DeactivateBaseColorRequest\x1a'.finance.v1.DeactivateBaseColorResponse\">\x82\xd3\xe4\x93\x028*6/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\x94\x01\n" +
-	"\x10ExportBaseColors\x12#.finance.v1.ExportBaseColorsRequest\x1a$.finance.v1.ExportBaseColorsResponse\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/finance/tqm-sample/base-colors/export\x12\x97\x01\n" +
-	"\x10ImportBaseColors\x12#.finance.v1.ImportBaseColorsRequest\x1a$.finance.v1.ImportBaseColorsResponse\"8\x82\xd3\xe4\x93\x022:\x01*\"-/api/v1/finance/tqm-sample/base-colors/import\x12\xb1\x01\n" +
-	"\x19DownloadBaseColorTemplate\x12,.finance.v1.DownloadBaseColorTemplateRequest\x1a-.finance.v1.DownloadBaseColorTemplateResponse\"7\x82\xd3\xe4\x93\x021\x12//api/v1/finance/tqm-sample/base-colors/template\x12v\n" +
-	"\n" +
-	"ListColors\x12\x1d.finance.v1.ListColorsRequest\x1a\x1e.finance.v1.ListColorsResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/v1/finance/tqm-sample/colors\x12{\n" +
-	"\bGetColor\x12\x1b.finance.v1.GetColorRequest\x1a\x1c.finance.v1.GetColorResponse\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/finance/tqm-sample/colors/{color_id}\x12|\n" +
-	"\vCreateColor\x12\x1e.finance.v1.CreateColorRequest\x1a\x1f.finance.v1.CreateColorResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/finance/tqm-sample/colors\x12\x87\x01\n" +
-	"\vUpdateColor\x12\x1e.finance.v1.UpdateColorRequest\x1a\x1f.finance.v1.UpdateColorResponse\"7\x82\xd3\xe4\x93\x021:\x01*\x1a,/api/v1/finance/tqm-sample/colors/{color_id}\x12\x90\x01\n" +
-	"\x0fDeactivateColor\x12\".finance.v1.DeactivateColorRequest\x1a#.finance.v1.DeactivateColorResponse\"4\x82\xd3\xe4\x93\x02.*,/api/v1/finance/tqm-sample/colors/{color_id}\x12\x83\x01\n" +
-	"\fExportColors\x12\x1f.finance.v1.ExportColorsRequest\x1a .finance.v1.ExportColorsResponse\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/finance/tqm-sample/colors/export\x12\x86\x01\n" +
-	"\fImportColors\x12\x1f.finance.v1.ImportColorsRequest\x1a .finance.v1.ImportColorsResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/v1/finance/tqm-sample/colors/import\x12\xa0\x01\n" +
-	"\x15DownloadColorTemplate\x12(.finance.v1.DownloadColorTemplateRequest\x1a).finance.v1.DownloadColorTemplateResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/finance/tqm-sample/colors/template\x12\x82\x01\n" +
-	"\rListSuppliers\x12 .finance.v1.ListSuppliersRequest\x1a!.finance.v1.ListSuppliersResponse\",\x82\xd3\xe4\x93\x02&\x12$/api/v1/finance/tqm-sample/suppliers\x12\x8a\x01\n" +
-	"\vGetSupplier\x12\x1e.finance.v1.GetSupplierRequest\x1a\x1f.finance.v1.GetSupplierResponse\":\x82\xd3\xe4\x93\x024\x122/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\x88\x01\n" +
-	"\x0eCreateSupplier\x12!.finance.v1.CreateSupplierRequest\x1a\".finance.v1.CreateSupplierResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/finance/tqm-sample/suppliers\x12\x96\x01\n" +
-	"\x0eUpdateSupplier\x12!.finance.v1.UpdateSupplierRequest\x1a\".finance.v1.UpdateSupplierResponse\"=\x82\xd3\xe4\x93\x027:\x01*\x1a2/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\x9f\x01\n" +
-	"\x12DeactivateSupplier\x12%.finance.v1.DeactivateSupplierRequest\x1a&.finance.v1.DeactivateSupplierResponse\":\x82\xd3\xe4\x93\x024*2/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\x8f\x01\n" +
-	"\x0fExportSuppliers\x12\".finance.v1.ExportSuppliersRequest\x1a#.finance.v1.ExportSuppliersResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/finance/tqm-sample/suppliers/export\x12\x92\x01\n" +
-	"\x0fImportSuppliers\x12\".finance.v1.ImportSuppliersRequest\x1a#.finance.v1.ImportSuppliersResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/finance/tqm-sample/suppliers/import\x12\xac\x01\n" +
-	"\x18DownloadSupplierTemplate\x12+.finance.v1.DownloadSupplierTemplateRequest\x1a,.finance.v1.DownloadSupplierTemplateResponse\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/finance/tqm-sample/suppliers/templateB\xae\x01\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName2\xaf+\n" +
+	"\x16TqmSampleMasterService\x12\x95\x01\n" +
+	"\x14ListTqmSampleLookups\x12'.finance.v1.ListTqmSampleLookupsRequest\x1a(.finance.v1.ListTqmSampleLookupsResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/finance/tqm-sample/lookups\x12\x9b\x01\n" +
+	"\x12GetTqmSampleLookup\x12%.finance.v1.GetTqmSampleLookupRequest\x1a&.finance.v1.GetTqmSampleLookupResponse\"6\x82\xd3\xe4\x93\x020\x12./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\x9b\x01\n" +
+	"\x15CreateTqmSampleLookup\x12(.finance.v1.CreateTqmSampleLookupRequest\x1a).finance.v1.CreateTqmSampleLookupResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/finance/tqm-sample/lookups\x12\xa7\x01\n" +
+	"\x15UpdateTqmSampleLookup\x12(.finance.v1.UpdateTqmSampleLookupRequest\x1a).finance.v1.UpdateTqmSampleLookupResponse\"9\x82\xd3\xe4\x93\x023:\x01*\x1a./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\xb0\x01\n" +
+	"\x19DeactivateTqmSampleLookup\x12,.finance.v1.DeactivateTqmSampleLookupRequest\x1a-.finance.v1.DeactivateTqmSampleLookupResponse\"6\x82\xd3\xe4\x93\x020*./api/v1/finance/tqm-sample/lookups/{lookup_id}\x12\xa2\x01\n" +
+	"\x16ExportTqmSampleLookups\x12).finance.v1.ExportTqmSampleLookupsRequest\x1a*.finance.v1.ExportTqmSampleLookupsResponse\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/finance/tqm-sample/lookups/export\x12\xa5\x01\n" +
+	"\x16ImportTqmSampleLookups\x12).finance.v1.ImportTqmSampleLookupsRequest\x1a*.finance.v1.ImportTqmSampleLookupsResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/finance/tqm-sample/lookups/import\x12\xbf\x01\n" +
+	"\x1fDownloadTqmSampleLookupTemplate\x122.finance.v1.DownloadTqmSampleLookupTemplateRequest\x1a3.finance.v1.DownloadTqmSampleLookupTemplateResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/finance/tqm-sample/lookups/template\x12\xa2\x01\n" +
+	"\x17ListTqmSampleBaseColors\x12*.finance.v1.ListTqmSampleBaseColorsRequest\x1a+.finance.v1.ListTqmSampleBaseColorsResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/finance/tqm-sample/base-colors\x12\xac\x01\n" +
+	"\x15GetTqmSampleBaseColor\x12(.finance.v1.GetTqmSampleBaseColorRequest\x1a).finance.v1.GetTqmSampleBaseColorResponse\">\x82\xd3\xe4\x93\x028\x126/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\xa8\x01\n" +
+	"\x18CreateTqmSampleBaseColor\x12+.finance.v1.CreateTqmSampleBaseColorRequest\x1a,.finance.v1.CreateTqmSampleBaseColorResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/finance/tqm-sample/base-colors\x12\xb8\x01\n" +
+	"\x18UpdateTqmSampleBaseColor\x12+.finance.v1.UpdateTqmSampleBaseColorRequest\x1a,.finance.v1.UpdateTqmSampleBaseColorResponse\"A\x82\xd3\xe4\x93\x02;:\x01*\x1a6/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\xc1\x01\n" +
+	"\x1cDeactivateTqmSampleBaseColor\x12/.finance.v1.DeactivateTqmSampleBaseColorRequest\x1a0.finance.v1.DeactivateTqmSampleBaseColorResponse\">\x82\xd3\xe4\x93\x028*6/api/v1/finance/tqm-sample/base-colors/{base_color_id}\x12\xaf\x01\n" +
+	"\x19ExportTqmSampleBaseColors\x12,.finance.v1.ExportTqmSampleBaseColorsRequest\x1a-.finance.v1.ExportTqmSampleBaseColorsResponse\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/finance/tqm-sample/base-colors/export\x12\xb2\x01\n" +
+	"\x19ImportTqmSampleBaseColors\x12,.finance.v1.ImportTqmSampleBaseColorsRequest\x1a-.finance.v1.ImportTqmSampleBaseColorsResponse\"8\x82\xd3\xe4\x93\x022:\x01*\"-/api/v1/finance/tqm-sample/base-colors/import\x12\xcc\x01\n" +
+	"\"DownloadTqmSampleBaseColorTemplate\x125.finance.v1.DownloadTqmSampleBaseColorTemplateRequest\x1a6.finance.v1.DownloadTqmSampleBaseColorTemplateResponse\"7\x82\xd3\xe4\x93\x021\x12//api/v1/finance/tqm-sample/base-colors/template\x12\x91\x01\n" +
+	"\x13ListTqmSampleColors\x12&.finance.v1.ListTqmSampleColorsRequest\x1a'.finance.v1.ListTqmSampleColorsResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/v1/finance/tqm-sample/colors\x12\x96\x01\n" +
+	"\x11GetTqmSampleColor\x12$.finance.v1.GetTqmSampleColorRequest\x1a%.finance.v1.GetTqmSampleColorResponse\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/finance/tqm-sample/colors/{color_id}\x12\x97\x01\n" +
+	"\x14CreateTqmSampleColor\x12'.finance.v1.CreateTqmSampleColorRequest\x1a(.finance.v1.CreateTqmSampleColorResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/finance/tqm-sample/colors\x12\xa2\x01\n" +
+	"\x14UpdateTqmSampleColor\x12'.finance.v1.UpdateTqmSampleColorRequest\x1a(.finance.v1.UpdateTqmSampleColorResponse\"7\x82\xd3\xe4\x93\x021:\x01*\x1a,/api/v1/finance/tqm-sample/colors/{color_id}\x12\xab\x01\n" +
+	"\x18DeactivateTqmSampleColor\x12+.finance.v1.DeactivateTqmSampleColorRequest\x1a,.finance.v1.DeactivateTqmSampleColorResponse\"4\x82\xd3\xe4\x93\x02.*,/api/v1/finance/tqm-sample/colors/{color_id}\x12\x9e\x01\n" +
+	"\x15ExportTqmSampleColors\x12(.finance.v1.ExportTqmSampleColorsRequest\x1a).finance.v1.ExportTqmSampleColorsResponse\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/finance/tqm-sample/colors/export\x12\xa1\x01\n" +
+	"\x15ImportTqmSampleColors\x12(.finance.v1.ImportTqmSampleColorsRequest\x1a).finance.v1.ImportTqmSampleColorsResponse\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/v1/finance/tqm-sample/colors/import\x12\xbb\x01\n" +
+	"\x1eDownloadTqmSampleColorTemplate\x121.finance.v1.DownloadTqmSampleColorTemplateRequest\x1a2.finance.v1.DownloadTqmSampleColorTemplateResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/finance/tqm-sample/colors/template\x12\x9d\x01\n" +
+	"\x16ListTqmSampleSuppliers\x12).finance.v1.ListTqmSampleSuppliersRequest\x1a*.finance.v1.ListTqmSampleSuppliersResponse\",\x82\xd3\xe4\x93\x02&\x12$/api/v1/finance/tqm-sample/suppliers\x12\xa5\x01\n" +
+	"\x14GetTqmSampleSupplier\x12'.finance.v1.GetTqmSampleSupplierRequest\x1a(.finance.v1.GetTqmSampleSupplierResponse\":\x82\xd3\xe4\x93\x024\x122/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\xa3\x01\n" +
+	"\x17CreateTqmSampleSupplier\x12*.finance.v1.CreateTqmSampleSupplierRequest\x1a+.finance.v1.CreateTqmSampleSupplierResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/finance/tqm-sample/suppliers\x12\xb1\x01\n" +
+	"\x17UpdateTqmSampleSupplier\x12*.finance.v1.UpdateTqmSampleSupplierRequest\x1a+.finance.v1.UpdateTqmSampleSupplierResponse\"=\x82\xd3\xe4\x93\x027:\x01*\x1a2/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\xba\x01\n" +
+	"\x1bDeactivateTqmSampleSupplier\x12..finance.v1.DeactivateTqmSampleSupplierRequest\x1a/.finance.v1.DeactivateTqmSampleSupplierResponse\":\x82\xd3\xe4\x93\x024*2/api/v1/finance/tqm-sample/suppliers/{supplier_id}\x12\xaa\x01\n" +
+	"\x18ExportTqmSampleSuppliers\x12+.finance.v1.ExportTqmSampleSuppliersRequest\x1a,.finance.v1.ExportTqmSampleSuppliersResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/finance/tqm-sample/suppliers/export\x12\xad\x01\n" +
+	"\x18ImportTqmSampleSuppliers\x12+.finance.v1.ImportTqmSampleSuppliersRequest\x1a,.finance.v1.ImportTqmSampleSuppliersResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/finance/tqm-sample/suppliers/import\x12\xc7\x01\n" +
+	"!DownloadTqmSampleSupplierTemplate\x124.finance.v1.DownloadTqmSampleSupplierTemplateRequest\x1a5.finance.v1.DownloadTqmSampleSupplierTemplateResponse\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/finance/tqm-sample/suppliers/templateB\xae\x01\n" +
 	"\x0ecom.finance.v1B\x14TqmSampleMasterProtoP\x01Z=github.com/mutugading/goapps-backend/gen/finance/v1;financev1\xa2\x02\x03FXX\xaa\x02\n" +
 	"Finance.V1\xca\x02\n" +
 	"Finance\\V1\xe2\x02\x16Finance\\V1\\GPBMetadata\xea\x02\vFinance::V1b\x06proto3"
@@ -4600,217 +4599,217 @@ func file_finance_v1_tqm_sample_master_proto_rawDescGZIP() []byte {
 
 var file_finance_v1_tqm_sample_master_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
 var file_finance_v1_tqm_sample_master_proto_goTypes = []any{
-	(*TqmSampleLookup)(nil),                   // 0: finance.v1.TqmSampleLookup
-	(*TqmSampleBaseColor)(nil),                // 1: finance.v1.TqmSampleBaseColor
-	(*TqmSampleColor)(nil),                    // 2: finance.v1.TqmSampleColor
-	(*TqmSampleSupplier)(nil),                 // 3: finance.v1.TqmSampleSupplier
-	(*ListLookupsRequest)(nil),                // 4: finance.v1.ListLookupsRequest
-	(*ListLookupsResponse)(nil),               // 5: finance.v1.ListLookupsResponse
-	(*GetLookupRequest)(nil),                  // 6: finance.v1.GetLookupRequest
-	(*GetLookupResponse)(nil),                 // 7: finance.v1.GetLookupResponse
-	(*CreateLookupRequest)(nil),               // 8: finance.v1.CreateLookupRequest
-	(*CreateLookupResponse)(nil),              // 9: finance.v1.CreateLookupResponse
-	(*UpdateLookupRequest)(nil),               // 10: finance.v1.UpdateLookupRequest
-	(*UpdateLookupResponse)(nil),              // 11: finance.v1.UpdateLookupResponse
-	(*DeactivateLookupRequest)(nil),           // 12: finance.v1.DeactivateLookupRequest
-	(*DeactivateLookupResponse)(nil),          // 13: finance.v1.DeactivateLookupResponse
-	(*ExportLookupsRequest)(nil),              // 14: finance.v1.ExportLookupsRequest
-	(*ExportLookupsResponse)(nil),             // 15: finance.v1.ExportLookupsResponse
-	(*ImportLookupsRequest)(nil),              // 16: finance.v1.ImportLookupsRequest
-	(*ImportLookupsResponse)(nil),             // 17: finance.v1.ImportLookupsResponse
-	(*DownloadLookupTemplateRequest)(nil),     // 18: finance.v1.DownloadLookupTemplateRequest
-	(*DownloadLookupTemplateResponse)(nil),    // 19: finance.v1.DownloadLookupTemplateResponse
-	(*ListBaseColorsRequest)(nil),             // 20: finance.v1.ListBaseColorsRequest
-	(*ListBaseColorsResponse)(nil),            // 21: finance.v1.ListBaseColorsResponse
-	(*GetBaseColorRequest)(nil),               // 22: finance.v1.GetBaseColorRequest
-	(*GetBaseColorResponse)(nil),              // 23: finance.v1.GetBaseColorResponse
-	(*CreateBaseColorRequest)(nil),            // 24: finance.v1.CreateBaseColorRequest
-	(*CreateBaseColorResponse)(nil),           // 25: finance.v1.CreateBaseColorResponse
-	(*UpdateBaseColorRequest)(nil),            // 26: finance.v1.UpdateBaseColorRequest
-	(*UpdateBaseColorResponse)(nil),           // 27: finance.v1.UpdateBaseColorResponse
-	(*DeactivateBaseColorRequest)(nil),        // 28: finance.v1.DeactivateBaseColorRequest
-	(*DeactivateBaseColorResponse)(nil),       // 29: finance.v1.DeactivateBaseColorResponse
-	(*ExportBaseColorsRequest)(nil),           // 30: finance.v1.ExportBaseColorsRequest
-	(*ExportBaseColorsResponse)(nil),          // 31: finance.v1.ExportBaseColorsResponse
-	(*ImportBaseColorsRequest)(nil),           // 32: finance.v1.ImportBaseColorsRequest
-	(*ImportBaseColorsResponse)(nil),          // 33: finance.v1.ImportBaseColorsResponse
-	(*DownloadBaseColorTemplateRequest)(nil),  // 34: finance.v1.DownloadBaseColorTemplateRequest
-	(*DownloadBaseColorTemplateResponse)(nil), // 35: finance.v1.DownloadBaseColorTemplateResponse
-	(*ListColorsRequest)(nil),                 // 36: finance.v1.ListColorsRequest
-	(*ListColorsResponse)(nil),                // 37: finance.v1.ListColorsResponse
-	(*GetColorRequest)(nil),                   // 38: finance.v1.GetColorRequest
-	(*GetColorResponse)(nil),                  // 39: finance.v1.GetColorResponse
-	(*CreateColorRequest)(nil),                // 40: finance.v1.CreateColorRequest
-	(*CreateColorResponse)(nil),               // 41: finance.v1.CreateColorResponse
-	(*UpdateColorRequest)(nil),                // 42: finance.v1.UpdateColorRequest
-	(*UpdateColorResponse)(nil),               // 43: finance.v1.UpdateColorResponse
-	(*DeactivateColorRequest)(nil),            // 44: finance.v1.DeactivateColorRequest
-	(*DeactivateColorResponse)(nil),           // 45: finance.v1.DeactivateColorResponse
-	(*ExportColorsRequest)(nil),               // 46: finance.v1.ExportColorsRequest
-	(*ExportColorsResponse)(nil),              // 47: finance.v1.ExportColorsResponse
-	(*ImportColorsRequest)(nil),               // 48: finance.v1.ImportColorsRequest
-	(*ImportColorsResponse)(nil),              // 49: finance.v1.ImportColorsResponse
-	(*DownloadColorTemplateRequest)(nil),      // 50: finance.v1.DownloadColorTemplateRequest
-	(*DownloadColorTemplateResponse)(nil),     // 51: finance.v1.DownloadColorTemplateResponse
-	(*ListSuppliersRequest)(nil),              // 52: finance.v1.ListSuppliersRequest
-	(*ListSuppliersResponse)(nil),             // 53: finance.v1.ListSuppliersResponse
-	(*GetSupplierRequest)(nil),                // 54: finance.v1.GetSupplierRequest
-	(*GetSupplierResponse)(nil),               // 55: finance.v1.GetSupplierResponse
-	(*CreateSupplierRequest)(nil),             // 56: finance.v1.CreateSupplierRequest
-	(*CreateSupplierResponse)(nil),            // 57: finance.v1.CreateSupplierResponse
-	(*UpdateSupplierRequest)(nil),             // 58: finance.v1.UpdateSupplierRequest
-	(*UpdateSupplierResponse)(nil),            // 59: finance.v1.UpdateSupplierResponse
-	(*DeactivateSupplierRequest)(nil),         // 60: finance.v1.DeactivateSupplierRequest
-	(*DeactivateSupplierResponse)(nil),        // 61: finance.v1.DeactivateSupplierResponse
-	(*ExportSuppliersRequest)(nil),            // 62: finance.v1.ExportSuppliersRequest
-	(*ExportSuppliersResponse)(nil),           // 63: finance.v1.ExportSuppliersResponse
-	(*ImportSuppliersRequest)(nil),            // 64: finance.v1.ImportSuppliersRequest
-	(*ImportSuppliersResponse)(nil),           // 65: finance.v1.ImportSuppliersResponse
-	(*DownloadSupplierTemplateRequest)(nil),   // 66: finance.v1.DownloadSupplierTemplateRequest
-	(*DownloadSupplierTemplateResponse)(nil),  // 67: finance.v1.DownloadSupplierTemplateResponse
-	(*v1.AuditInfo)(nil),                      // 68: common.v1.AuditInfo
-	(ActiveFilter)(0),                         // 69: finance.v1.ActiveFilter
-	(*v1.BaseResponse)(nil),                   // 70: common.v1.BaseResponse
-	(*v1.PaginationResponse)(nil),             // 71: common.v1.PaginationResponse
-	(*ImportError)(nil),                       // 72: finance.v1.ImportError
+	(*TqmSampleLookup)(nil),                            // 0: finance.v1.TqmSampleLookup
+	(*TqmSampleBaseColor)(nil),                         // 1: finance.v1.TqmSampleBaseColor
+	(*TqmSampleColor)(nil),                             // 2: finance.v1.TqmSampleColor
+	(*TqmSampleSupplier)(nil),                          // 3: finance.v1.TqmSampleSupplier
+	(*ListTqmSampleLookupsRequest)(nil),                // 4: finance.v1.ListTqmSampleLookupsRequest
+	(*ListTqmSampleLookupsResponse)(nil),               // 5: finance.v1.ListTqmSampleLookupsResponse
+	(*GetTqmSampleLookupRequest)(nil),                  // 6: finance.v1.GetTqmSampleLookupRequest
+	(*GetTqmSampleLookupResponse)(nil),                 // 7: finance.v1.GetTqmSampleLookupResponse
+	(*CreateTqmSampleLookupRequest)(nil),               // 8: finance.v1.CreateTqmSampleLookupRequest
+	(*CreateTqmSampleLookupResponse)(nil),              // 9: finance.v1.CreateTqmSampleLookupResponse
+	(*UpdateTqmSampleLookupRequest)(nil),               // 10: finance.v1.UpdateTqmSampleLookupRequest
+	(*UpdateTqmSampleLookupResponse)(nil),              // 11: finance.v1.UpdateTqmSampleLookupResponse
+	(*DeactivateTqmSampleLookupRequest)(nil),           // 12: finance.v1.DeactivateTqmSampleLookupRequest
+	(*DeactivateTqmSampleLookupResponse)(nil),          // 13: finance.v1.DeactivateTqmSampleLookupResponse
+	(*ExportTqmSampleLookupsRequest)(nil),              // 14: finance.v1.ExportTqmSampleLookupsRequest
+	(*ExportTqmSampleLookupsResponse)(nil),             // 15: finance.v1.ExportTqmSampleLookupsResponse
+	(*ImportTqmSampleLookupsRequest)(nil),              // 16: finance.v1.ImportTqmSampleLookupsRequest
+	(*ImportTqmSampleLookupsResponse)(nil),             // 17: finance.v1.ImportTqmSampleLookupsResponse
+	(*DownloadTqmSampleLookupTemplateRequest)(nil),     // 18: finance.v1.DownloadTqmSampleLookupTemplateRequest
+	(*DownloadTqmSampleLookupTemplateResponse)(nil),    // 19: finance.v1.DownloadTqmSampleLookupTemplateResponse
+	(*ListTqmSampleBaseColorsRequest)(nil),             // 20: finance.v1.ListTqmSampleBaseColorsRequest
+	(*ListTqmSampleBaseColorsResponse)(nil),            // 21: finance.v1.ListTqmSampleBaseColorsResponse
+	(*GetTqmSampleBaseColorRequest)(nil),               // 22: finance.v1.GetTqmSampleBaseColorRequest
+	(*GetTqmSampleBaseColorResponse)(nil),              // 23: finance.v1.GetTqmSampleBaseColorResponse
+	(*CreateTqmSampleBaseColorRequest)(nil),            // 24: finance.v1.CreateTqmSampleBaseColorRequest
+	(*CreateTqmSampleBaseColorResponse)(nil),           // 25: finance.v1.CreateTqmSampleBaseColorResponse
+	(*UpdateTqmSampleBaseColorRequest)(nil),            // 26: finance.v1.UpdateTqmSampleBaseColorRequest
+	(*UpdateTqmSampleBaseColorResponse)(nil),           // 27: finance.v1.UpdateTqmSampleBaseColorResponse
+	(*DeactivateTqmSampleBaseColorRequest)(nil),        // 28: finance.v1.DeactivateTqmSampleBaseColorRequest
+	(*DeactivateTqmSampleBaseColorResponse)(nil),       // 29: finance.v1.DeactivateTqmSampleBaseColorResponse
+	(*ExportTqmSampleBaseColorsRequest)(nil),           // 30: finance.v1.ExportTqmSampleBaseColorsRequest
+	(*ExportTqmSampleBaseColorsResponse)(nil),          // 31: finance.v1.ExportTqmSampleBaseColorsResponse
+	(*ImportTqmSampleBaseColorsRequest)(nil),           // 32: finance.v1.ImportTqmSampleBaseColorsRequest
+	(*ImportTqmSampleBaseColorsResponse)(nil),          // 33: finance.v1.ImportTqmSampleBaseColorsResponse
+	(*DownloadTqmSampleBaseColorTemplateRequest)(nil),  // 34: finance.v1.DownloadTqmSampleBaseColorTemplateRequest
+	(*DownloadTqmSampleBaseColorTemplateResponse)(nil), // 35: finance.v1.DownloadTqmSampleBaseColorTemplateResponse
+	(*ListTqmSampleColorsRequest)(nil),                 // 36: finance.v1.ListTqmSampleColorsRequest
+	(*ListTqmSampleColorsResponse)(nil),                // 37: finance.v1.ListTqmSampleColorsResponse
+	(*GetTqmSampleColorRequest)(nil),                   // 38: finance.v1.GetTqmSampleColorRequest
+	(*GetTqmSampleColorResponse)(nil),                  // 39: finance.v1.GetTqmSampleColorResponse
+	(*CreateTqmSampleColorRequest)(nil),                // 40: finance.v1.CreateTqmSampleColorRequest
+	(*CreateTqmSampleColorResponse)(nil),               // 41: finance.v1.CreateTqmSampleColorResponse
+	(*UpdateTqmSampleColorRequest)(nil),                // 42: finance.v1.UpdateTqmSampleColorRequest
+	(*UpdateTqmSampleColorResponse)(nil),               // 43: finance.v1.UpdateTqmSampleColorResponse
+	(*DeactivateTqmSampleColorRequest)(nil),            // 44: finance.v1.DeactivateTqmSampleColorRequest
+	(*DeactivateTqmSampleColorResponse)(nil),           // 45: finance.v1.DeactivateTqmSampleColorResponse
+	(*ExportTqmSampleColorsRequest)(nil),               // 46: finance.v1.ExportTqmSampleColorsRequest
+	(*ExportTqmSampleColorsResponse)(nil),              // 47: finance.v1.ExportTqmSampleColorsResponse
+	(*ImportTqmSampleColorsRequest)(nil),               // 48: finance.v1.ImportTqmSampleColorsRequest
+	(*ImportTqmSampleColorsResponse)(nil),              // 49: finance.v1.ImportTqmSampleColorsResponse
+	(*DownloadTqmSampleColorTemplateRequest)(nil),      // 50: finance.v1.DownloadTqmSampleColorTemplateRequest
+	(*DownloadTqmSampleColorTemplateResponse)(nil),     // 51: finance.v1.DownloadTqmSampleColorTemplateResponse
+	(*ListTqmSampleSuppliersRequest)(nil),              // 52: finance.v1.ListTqmSampleSuppliersRequest
+	(*ListTqmSampleSuppliersResponse)(nil),             // 53: finance.v1.ListTqmSampleSuppliersResponse
+	(*GetTqmSampleSupplierRequest)(nil),                // 54: finance.v1.GetTqmSampleSupplierRequest
+	(*GetTqmSampleSupplierResponse)(nil),               // 55: finance.v1.GetTqmSampleSupplierResponse
+	(*CreateTqmSampleSupplierRequest)(nil),             // 56: finance.v1.CreateTqmSampleSupplierRequest
+	(*CreateTqmSampleSupplierResponse)(nil),            // 57: finance.v1.CreateTqmSampleSupplierResponse
+	(*UpdateTqmSampleSupplierRequest)(nil),             // 58: finance.v1.UpdateTqmSampleSupplierRequest
+	(*UpdateTqmSampleSupplierResponse)(nil),            // 59: finance.v1.UpdateTqmSampleSupplierResponse
+	(*DeactivateTqmSampleSupplierRequest)(nil),         // 60: finance.v1.DeactivateTqmSampleSupplierRequest
+	(*DeactivateTqmSampleSupplierResponse)(nil),        // 61: finance.v1.DeactivateTqmSampleSupplierResponse
+	(*ExportTqmSampleSuppliersRequest)(nil),            // 62: finance.v1.ExportTqmSampleSuppliersRequest
+	(*ExportTqmSampleSuppliersResponse)(nil),           // 63: finance.v1.ExportTqmSampleSuppliersResponse
+	(*ImportTqmSampleSuppliersRequest)(nil),            // 64: finance.v1.ImportTqmSampleSuppliersRequest
+	(*ImportTqmSampleSuppliersResponse)(nil),           // 65: finance.v1.ImportTqmSampleSuppliersResponse
+	(*DownloadTqmSampleSupplierTemplateRequest)(nil),   // 66: finance.v1.DownloadTqmSampleSupplierTemplateRequest
+	(*DownloadTqmSampleSupplierTemplateResponse)(nil),  // 67: finance.v1.DownloadTqmSampleSupplierTemplateResponse
+	(*v1.AuditInfo)(nil),                               // 68: common.v1.AuditInfo
+	(ActiveFilter)(0),                                  // 69: finance.v1.ActiveFilter
+	(*v1.BaseResponse)(nil),                            // 70: common.v1.BaseResponse
+	(*v1.PaginationResponse)(nil),                      // 71: common.v1.PaginationResponse
+	(*ImportError)(nil),                                // 72: finance.v1.ImportError
 }
 var file_finance_v1_tqm_sample_master_proto_depIdxs = []int32{
 	68,  // 0: finance.v1.TqmSampleLookup.audit:type_name -> common.v1.AuditInfo
 	68,  // 1: finance.v1.TqmSampleBaseColor.audit:type_name -> common.v1.AuditInfo
 	68,  // 2: finance.v1.TqmSampleColor.audit:type_name -> common.v1.AuditInfo
 	68,  // 3: finance.v1.TqmSampleSupplier.audit:type_name -> common.v1.AuditInfo
-	69,  // 4: finance.v1.ListLookupsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 5: finance.v1.ListLookupsResponse.base:type_name -> common.v1.BaseResponse
-	0,   // 6: finance.v1.ListLookupsResponse.data:type_name -> finance.v1.TqmSampleLookup
-	71,  // 7: finance.v1.ListLookupsResponse.pagination:type_name -> common.v1.PaginationResponse
-	70,  // 8: finance.v1.GetLookupResponse.base:type_name -> common.v1.BaseResponse
-	0,   // 9: finance.v1.GetLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
-	70,  // 10: finance.v1.CreateLookupResponse.base:type_name -> common.v1.BaseResponse
-	0,   // 11: finance.v1.CreateLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
-	70,  // 12: finance.v1.UpdateLookupResponse.base:type_name -> common.v1.BaseResponse
-	0,   // 13: finance.v1.UpdateLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
-	70,  // 14: finance.v1.DeactivateLookupResponse.base:type_name -> common.v1.BaseResponse
-	0,   // 15: finance.v1.DeactivateLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
-	69,  // 16: finance.v1.ExportLookupsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 17: finance.v1.ExportLookupsResponse.base:type_name -> common.v1.BaseResponse
-	70,  // 18: finance.v1.ImportLookupsResponse.base:type_name -> common.v1.BaseResponse
-	72,  // 19: finance.v1.ImportLookupsResponse.errors:type_name -> finance.v1.ImportError
-	70,  // 20: finance.v1.DownloadLookupTemplateResponse.base:type_name -> common.v1.BaseResponse
-	69,  // 21: finance.v1.ListBaseColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 22: finance.v1.ListBaseColorsResponse.base:type_name -> common.v1.BaseResponse
-	1,   // 23: finance.v1.ListBaseColorsResponse.data:type_name -> finance.v1.TqmSampleBaseColor
-	71,  // 24: finance.v1.ListBaseColorsResponse.pagination:type_name -> common.v1.PaginationResponse
-	70,  // 25: finance.v1.GetBaseColorResponse.base:type_name -> common.v1.BaseResponse
-	1,   // 26: finance.v1.GetBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
-	70,  // 27: finance.v1.CreateBaseColorResponse.base:type_name -> common.v1.BaseResponse
-	1,   // 28: finance.v1.CreateBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
-	70,  // 29: finance.v1.UpdateBaseColorResponse.base:type_name -> common.v1.BaseResponse
-	1,   // 30: finance.v1.UpdateBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
-	70,  // 31: finance.v1.DeactivateBaseColorResponse.base:type_name -> common.v1.BaseResponse
-	1,   // 32: finance.v1.DeactivateBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
-	69,  // 33: finance.v1.ExportBaseColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 34: finance.v1.ExportBaseColorsResponse.base:type_name -> common.v1.BaseResponse
-	70,  // 35: finance.v1.ImportBaseColorsResponse.base:type_name -> common.v1.BaseResponse
-	72,  // 36: finance.v1.ImportBaseColorsResponse.errors:type_name -> finance.v1.ImportError
-	70,  // 37: finance.v1.DownloadBaseColorTemplateResponse.base:type_name -> common.v1.BaseResponse
-	69,  // 38: finance.v1.ListColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 39: finance.v1.ListColorsResponse.base:type_name -> common.v1.BaseResponse
-	2,   // 40: finance.v1.ListColorsResponse.data:type_name -> finance.v1.TqmSampleColor
-	71,  // 41: finance.v1.ListColorsResponse.pagination:type_name -> common.v1.PaginationResponse
-	70,  // 42: finance.v1.GetColorResponse.base:type_name -> common.v1.BaseResponse
-	2,   // 43: finance.v1.GetColorResponse.data:type_name -> finance.v1.TqmSampleColor
-	70,  // 44: finance.v1.CreateColorResponse.base:type_name -> common.v1.BaseResponse
-	2,   // 45: finance.v1.CreateColorResponse.data:type_name -> finance.v1.TqmSampleColor
-	70,  // 46: finance.v1.UpdateColorResponse.base:type_name -> common.v1.BaseResponse
-	2,   // 47: finance.v1.UpdateColorResponse.data:type_name -> finance.v1.TqmSampleColor
-	70,  // 48: finance.v1.DeactivateColorResponse.base:type_name -> common.v1.BaseResponse
-	2,   // 49: finance.v1.DeactivateColorResponse.data:type_name -> finance.v1.TqmSampleColor
-	69,  // 50: finance.v1.ExportColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 51: finance.v1.ExportColorsResponse.base:type_name -> common.v1.BaseResponse
-	70,  // 52: finance.v1.ImportColorsResponse.base:type_name -> common.v1.BaseResponse
-	72,  // 53: finance.v1.ImportColorsResponse.errors:type_name -> finance.v1.ImportError
-	70,  // 54: finance.v1.DownloadColorTemplateResponse.base:type_name -> common.v1.BaseResponse
-	69,  // 55: finance.v1.ListSuppliersRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 56: finance.v1.ListSuppliersResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 57: finance.v1.ListSuppliersResponse.data:type_name -> finance.v1.TqmSampleSupplier
-	71,  // 58: finance.v1.ListSuppliersResponse.pagination:type_name -> common.v1.PaginationResponse
-	70,  // 59: finance.v1.GetSupplierResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 60: finance.v1.GetSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
-	70,  // 61: finance.v1.CreateSupplierResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 62: finance.v1.CreateSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
-	70,  // 63: finance.v1.UpdateSupplierResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 64: finance.v1.UpdateSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
-	70,  // 65: finance.v1.DeactivateSupplierResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 66: finance.v1.DeactivateSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
-	69,  // 67: finance.v1.ExportSuppliersRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	70,  // 68: finance.v1.ExportSuppliersResponse.base:type_name -> common.v1.BaseResponse
-	70,  // 69: finance.v1.ImportSuppliersResponse.base:type_name -> common.v1.BaseResponse
-	72,  // 70: finance.v1.ImportSuppliersResponse.errors:type_name -> finance.v1.ImportError
-	70,  // 71: finance.v1.DownloadSupplierTemplateResponse.base:type_name -> common.v1.BaseResponse
-	4,   // 72: finance.v1.TqmSampleMasterService.ListLookups:input_type -> finance.v1.ListLookupsRequest
-	6,   // 73: finance.v1.TqmSampleMasterService.GetLookup:input_type -> finance.v1.GetLookupRequest
-	8,   // 74: finance.v1.TqmSampleMasterService.CreateLookup:input_type -> finance.v1.CreateLookupRequest
-	10,  // 75: finance.v1.TqmSampleMasterService.UpdateLookup:input_type -> finance.v1.UpdateLookupRequest
-	12,  // 76: finance.v1.TqmSampleMasterService.DeactivateLookup:input_type -> finance.v1.DeactivateLookupRequest
-	14,  // 77: finance.v1.TqmSampleMasterService.ExportLookups:input_type -> finance.v1.ExportLookupsRequest
-	16,  // 78: finance.v1.TqmSampleMasterService.ImportLookups:input_type -> finance.v1.ImportLookupsRequest
-	18,  // 79: finance.v1.TqmSampleMasterService.DownloadLookupTemplate:input_type -> finance.v1.DownloadLookupTemplateRequest
-	20,  // 80: finance.v1.TqmSampleMasterService.ListBaseColors:input_type -> finance.v1.ListBaseColorsRequest
-	22,  // 81: finance.v1.TqmSampleMasterService.GetBaseColor:input_type -> finance.v1.GetBaseColorRequest
-	24,  // 82: finance.v1.TqmSampleMasterService.CreateBaseColor:input_type -> finance.v1.CreateBaseColorRequest
-	26,  // 83: finance.v1.TqmSampleMasterService.UpdateBaseColor:input_type -> finance.v1.UpdateBaseColorRequest
-	28,  // 84: finance.v1.TqmSampleMasterService.DeactivateBaseColor:input_type -> finance.v1.DeactivateBaseColorRequest
-	30,  // 85: finance.v1.TqmSampleMasterService.ExportBaseColors:input_type -> finance.v1.ExportBaseColorsRequest
-	32,  // 86: finance.v1.TqmSampleMasterService.ImportBaseColors:input_type -> finance.v1.ImportBaseColorsRequest
-	34,  // 87: finance.v1.TqmSampleMasterService.DownloadBaseColorTemplate:input_type -> finance.v1.DownloadBaseColorTemplateRequest
-	36,  // 88: finance.v1.TqmSampleMasterService.ListColors:input_type -> finance.v1.ListColorsRequest
-	38,  // 89: finance.v1.TqmSampleMasterService.GetColor:input_type -> finance.v1.GetColorRequest
-	40,  // 90: finance.v1.TqmSampleMasterService.CreateColor:input_type -> finance.v1.CreateColorRequest
-	42,  // 91: finance.v1.TqmSampleMasterService.UpdateColor:input_type -> finance.v1.UpdateColorRequest
-	44,  // 92: finance.v1.TqmSampleMasterService.DeactivateColor:input_type -> finance.v1.DeactivateColorRequest
-	46,  // 93: finance.v1.TqmSampleMasterService.ExportColors:input_type -> finance.v1.ExportColorsRequest
-	48,  // 94: finance.v1.TqmSampleMasterService.ImportColors:input_type -> finance.v1.ImportColorsRequest
-	50,  // 95: finance.v1.TqmSampleMasterService.DownloadColorTemplate:input_type -> finance.v1.DownloadColorTemplateRequest
-	52,  // 96: finance.v1.TqmSampleMasterService.ListSuppliers:input_type -> finance.v1.ListSuppliersRequest
-	54,  // 97: finance.v1.TqmSampleMasterService.GetSupplier:input_type -> finance.v1.GetSupplierRequest
-	56,  // 98: finance.v1.TqmSampleMasterService.CreateSupplier:input_type -> finance.v1.CreateSupplierRequest
-	58,  // 99: finance.v1.TqmSampleMasterService.UpdateSupplier:input_type -> finance.v1.UpdateSupplierRequest
-	60,  // 100: finance.v1.TqmSampleMasterService.DeactivateSupplier:input_type -> finance.v1.DeactivateSupplierRequest
-	62,  // 101: finance.v1.TqmSampleMasterService.ExportSuppliers:input_type -> finance.v1.ExportSuppliersRequest
-	64,  // 102: finance.v1.TqmSampleMasterService.ImportSuppliers:input_type -> finance.v1.ImportSuppliersRequest
-	66,  // 103: finance.v1.TqmSampleMasterService.DownloadSupplierTemplate:input_type -> finance.v1.DownloadSupplierTemplateRequest
-	5,   // 104: finance.v1.TqmSampleMasterService.ListLookups:output_type -> finance.v1.ListLookupsResponse
-	7,   // 105: finance.v1.TqmSampleMasterService.GetLookup:output_type -> finance.v1.GetLookupResponse
-	9,   // 106: finance.v1.TqmSampleMasterService.CreateLookup:output_type -> finance.v1.CreateLookupResponse
-	11,  // 107: finance.v1.TqmSampleMasterService.UpdateLookup:output_type -> finance.v1.UpdateLookupResponse
-	13,  // 108: finance.v1.TqmSampleMasterService.DeactivateLookup:output_type -> finance.v1.DeactivateLookupResponse
-	15,  // 109: finance.v1.TqmSampleMasterService.ExportLookups:output_type -> finance.v1.ExportLookupsResponse
-	17,  // 110: finance.v1.TqmSampleMasterService.ImportLookups:output_type -> finance.v1.ImportLookupsResponse
-	19,  // 111: finance.v1.TqmSampleMasterService.DownloadLookupTemplate:output_type -> finance.v1.DownloadLookupTemplateResponse
-	21,  // 112: finance.v1.TqmSampleMasterService.ListBaseColors:output_type -> finance.v1.ListBaseColorsResponse
-	23,  // 113: finance.v1.TqmSampleMasterService.GetBaseColor:output_type -> finance.v1.GetBaseColorResponse
-	25,  // 114: finance.v1.TqmSampleMasterService.CreateBaseColor:output_type -> finance.v1.CreateBaseColorResponse
-	27,  // 115: finance.v1.TqmSampleMasterService.UpdateBaseColor:output_type -> finance.v1.UpdateBaseColorResponse
-	29,  // 116: finance.v1.TqmSampleMasterService.DeactivateBaseColor:output_type -> finance.v1.DeactivateBaseColorResponse
-	31,  // 117: finance.v1.TqmSampleMasterService.ExportBaseColors:output_type -> finance.v1.ExportBaseColorsResponse
-	33,  // 118: finance.v1.TqmSampleMasterService.ImportBaseColors:output_type -> finance.v1.ImportBaseColorsResponse
-	35,  // 119: finance.v1.TqmSampleMasterService.DownloadBaseColorTemplate:output_type -> finance.v1.DownloadBaseColorTemplateResponse
-	37,  // 120: finance.v1.TqmSampleMasterService.ListColors:output_type -> finance.v1.ListColorsResponse
-	39,  // 121: finance.v1.TqmSampleMasterService.GetColor:output_type -> finance.v1.GetColorResponse
-	41,  // 122: finance.v1.TqmSampleMasterService.CreateColor:output_type -> finance.v1.CreateColorResponse
-	43,  // 123: finance.v1.TqmSampleMasterService.UpdateColor:output_type -> finance.v1.UpdateColorResponse
-	45,  // 124: finance.v1.TqmSampleMasterService.DeactivateColor:output_type -> finance.v1.DeactivateColorResponse
-	47,  // 125: finance.v1.TqmSampleMasterService.ExportColors:output_type -> finance.v1.ExportColorsResponse
-	49,  // 126: finance.v1.TqmSampleMasterService.ImportColors:output_type -> finance.v1.ImportColorsResponse
-	51,  // 127: finance.v1.TqmSampleMasterService.DownloadColorTemplate:output_type -> finance.v1.DownloadColorTemplateResponse
-	53,  // 128: finance.v1.TqmSampleMasterService.ListSuppliers:output_type -> finance.v1.ListSuppliersResponse
-	55,  // 129: finance.v1.TqmSampleMasterService.GetSupplier:output_type -> finance.v1.GetSupplierResponse
-	57,  // 130: finance.v1.TqmSampleMasterService.CreateSupplier:output_type -> finance.v1.CreateSupplierResponse
-	59,  // 131: finance.v1.TqmSampleMasterService.UpdateSupplier:output_type -> finance.v1.UpdateSupplierResponse
-	61,  // 132: finance.v1.TqmSampleMasterService.DeactivateSupplier:output_type -> finance.v1.DeactivateSupplierResponse
-	63,  // 133: finance.v1.TqmSampleMasterService.ExportSuppliers:output_type -> finance.v1.ExportSuppliersResponse
-	65,  // 134: finance.v1.TqmSampleMasterService.ImportSuppliers:output_type -> finance.v1.ImportSuppliersResponse
-	67,  // 135: finance.v1.TqmSampleMasterService.DownloadSupplierTemplate:output_type -> finance.v1.DownloadSupplierTemplateResponse
+	69,  // 4: finance.v1.ListTqmSampleLookupsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 5: finance.v1.ListTqmSampleLookupsResponse.base:type_name -> common.v1.BaseResponse
+	0,   // 6: finance.v1.ListTqmSampleLookupsResponse.data:type_name -> finance.v1.TqmSampleLookup
+	71,  // 7: finance.v1.ListTqmSampleLookupsResponse.pagination:type_name -> common.v1.PaginationResponse
+	70,  // 8: finance.v1.GetTqmSampleLookupResponse.base:type_name -> common.v1.BaseResponse
+	0,   // 9: finance.v1.GetTqmSampleLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
+	70,  // 10: finance.v1.CreateTqmSampleLookupResponse.base:type_name -> common.v1.BaseResponse
+	0,   // 11: finance.v1.CreateTqmSampleLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
+	70,  // 12: finance.v1.UpdateTqmSampleLookupResponse.base:type_name -> common.v1.BaseResponse
+	0,   // 13: finance.v1.UpdateTqmSampleLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
+	70,  // 14: finance.v1.DeactivateTqmSampleLookupResponse.base:type_name -> common.v1.BaseResponse
+	0,   // 15: finance.v1.DeactivateTqmSampleLookupResponse.data:type_name -> finance.v1.TqmSampleLookup
+	69,  // 16: finance.v1.ExportTqmSampleLookupsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 17: finance.v1.ExportTqmSampleLookupsResponse.base:type_name -> common.v1.BaseResponse
+	70,  // 18: finance.v1.ImportTqmSampleLookupsResponse.base:type_name -> common.v1.BaseResponse
+	72,  // 19: finance.v1.ImportTqmSampleLookupsResponse.errors:type_name -> finance.v1.ImportError
+	70,  // 20: finance.v1.DownloadTqmSampleLookupTemplateResponse.base:type_name -> common.v1.BaseResponse
+	69,  // 21: finance.v1.ListTqmSampleBaseColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 22: finance.v1.ListTqmSampleBaseColorsResponse.base:type_name -> common.v1.BaseResponse
+	1,   // 23: finance.v1.ListTqmSampleBaseColorsResponse.data:type_name -> finance.v1.TqmSampleBaseColor
+	71,  // 24: finance.v1.ListTqmSampleBaseColorsResponse.pagination:type_name -> common.v1.PaginationResponse
+	70,  // 25: finance.v1.GetTqmSampleBaseColorResponse.base:type_name -> common.v1.BaseResponse
+	1,   // 26: finance.v1.GetTqmSampleBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
+	70,  // 27: finance.v1.CreateTqmSampleBaseColorResponse.base:type_name -> common.v1.BaseResponse
+	1,   // 28: finance.v1.CreateTqmSampleBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
+	70,  // 29: finance.v1.UpdateTqmSampleBaseColorResponse.base:type_name -> common.v1.BaseResponse
+	1,   // 30: finance.v1.UpdateTqmSampleBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
+	70,  // 31: finance.v1.DeactivateTqmSampleBaseColorResponse.base:type_name -> common.v1.BaseResponse
+	1,   // 32: finance.v1.DeactivateTqmSampleBaseColorResponse.data:type_name -> finance.v1.TqmSampleBaseColor
+	69,  // 33: finance.v1.ExportTqmSampleBaseColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 34: finance.v1.ExportTqmSampleBaseColorsResponse.base:type_name -> common.v1.BaseResponse
+	70,  // 35: finance.v1.ImportTqmSampleBaseColorsResponse.base:type_name -> common.v1.BaseResponse
+	72,  // 36: finance.v1.ImportTqmSampleBaseColorsResponse.errors:type_name -> finance.v1.ImportError
+	70,  // 37: finance.v1.DownloadTqmSampleBaseColorTemplateResponse.base:type_name -> common.v1.BaseResponse
+	69,  // 38: finance.v1.ListTqmSampleColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 39: finance.v1.ListTqmSampleColorsResponse.base:type_name -> common.v1.BaseResponse
+	2,   // 40: finance.v1.ListTqmSampleColorsResponse.data:type_name -> finance.v1.TqmSampleColor
+	71,  // 41: finance.v1.ListTqmSampleColorsResponse.pagination:type_name -> common.v1.PaginationResponse
+	70,  // 42: finance.v1.GetTqmSampleColorResponse.base:type_name -> common.v1.BaseResponse
+	2,   // 43: finance.v1.GetTqmSampleColorResponse.data:type_name -> finance.v1.TqmSampleColor
+	70,  // 44: finance.v1.CreateTqmSampleColorResponse.base:type_name -> common.v1.BaseResponse
+	2,   // 45: finance.v1.CreateTqmSampleColorResponse.data:type_name -> finance.v1.TqmSampleColor
+	70,  // 46: finance.v1.UpdateTqmSampleColorResponse.base:type_name -> common.v1.BaseResponse
+	2,   // 47: finance.v1.UpdateTqmSampleColorResponse.data:type_name -> finance.v1.TqmSampleColor
+	70,  // 48: finance.v1.DeactivateTqmSampleColorResponse.base:type_name -> common.v1.BaseResponse
+	2,   // 49: finance.v1.DeactivateTqmSampleColorResponse.data:type_name -> finance.v1.TqmSampleColor
+	69,  // 50: finance.v1.ExportTqmSampleColorsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 51: finance.v1.ExportTqmSampleColorsResponse.base:type_name -> common.v1.BaseResponse
+	70,  // 52: finance.v1.ImportTqmSampleColorsResponse.base:type_name -> common.v1.BaseResponse
+	72,  // 53: finance.v1.ImportTqmSampleColorsResponse.errors:type_name -> finance.v1.ImportError
+	70,  // 54: finance.v1.DownloadTqmSampleColorTemplateResponse.base:type_name -> common.v1.BaseResponse
+	69,  // 55: finance.v1.ListTqmSampleSuppliersRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 56: finance.v1.ListTqmSampleSuppliersResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 57: finance.v1.ListTqmSampleSuppliersResponse.data:type_name -> finance.v1.TqmSampleSupplier
+	71,  // 58: finance.v1.ListTqmSampleSuppliersResponse.pagination:type_name -> common.v1.PaginationResponse
+	70,  // 59: finance.v1.GetTqmSampleSupplierResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 60: finance.v1.GetTqmSampleSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
+	70,  // 61: finance.v1.CreateTqmSampleSupplierResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 62: finance.v1.CreateTqmSampleSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
+	70,  // 63: finance.v1.UpdateTqmSampleSupplierResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 64: finance.v1.UpdateTqmSampleSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
+	70,  // 65: finance.v1.DeactivateTqmSampleSupplierResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 66: finance.v1.DeactivateTqmSampleSupplierResponse.data:type_name -> finance.v1.TqmSampleSupplier
+	69,  // 67: finance.v1.ExportTqmSampleSuppliersRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	70,  // 68: finance.v1.ExportTqmSampleSuppliersResponse.base:type_name -> common.v1.BaseResponse
+	70,  // 69: finance.v1.ImportTqmSampleSuppliersResponse.base:type_name -> common.v1.BaseResponse
+	72,  // 70: finance.v1.ImportTqmSampleSuppliersResponse.errors:type_name -> finance.v1.ImportError
+	70,  // 71: finance.v1.DownloadTqmSampleSupplierTemplateResponse.base:type_name -> common.v1.BaseResponse
+	4,   // 72: finance.v1.TqmSampleMasterService.ListTqmSampleLookups:input_type -> finance.v1.ListTqmSampleLookupsRequest
+	6,   // 73: finance.v1.TqmSampleMasterService.GetTqmSampleLookup:input_type -> finance.v1.GetTqmSampleLookupRequest
+	8,   // 74: finance.v1.TqmSampleMasterService.CreateTqmSampleLookup:input_type -> finance.v1.CreateTqmSampleLookupRequest
+	10,  // 75: finance.v1.TqmSampleMasterService.UpdateTqmSampleLookup:input_type -> finance.v1.UpdateTqmSampleLookupRequest
+	12,  // 76: finance.v1.TqmSampleMasterService.DeactivateTqmSampleLookup:input_type -> finance.v1.DeactivateTqmSampleLookupRequest
+	14,  // 77: finance.v1.TqmSampleMasterService.ExportTqmSampleLookups:input_type -> finance.v1.ExportTqmSampleLookupsRequest
+	16,  // 78: finance.v1.TqmSampleMasterService.ImportTqmSampleLookups:input_type -> finance.v1.ImportTqmSampleLookupsRequest
+	18,  // 79: finance.v1.TqmSampleMasterService.DownloadTqmSampleLookupTemplate:input_type -> finance.v1.DownloadTqmSampleLookupTemplateRequest
+	20,  // 80: finance.v1.TqmSampleMasterService.ListTqmSampleBaseColors:input_type -> finance.v1.ListTqmSampleBaseColorsRequest
+	22,  // 81: finance.v1.TqmSampleMasterService.GetTqmSampleBaseColor:input_type -> finance.v1.GetTqmSampleBaseColorRequest
+	24,  // 82: finance.v1.TqmSampleMasterService.CreateTqmSampleBaseColor:input_type -> finance.v1.CreateTqmSampleBaseColorRequest
+	26,  // 83: finance.v1.TqmSampleMasterService.UpdateTqmSampleBaseColor:input_type -> finance.v1.UpdateTqmSampleBaseColorRequest
+	28,  // 84: finance.v1.TqmSampleMasterService.DeactivateTqmSampleBaseColor:input_type -> finance.v1.DeactivateTqmSampleBaseColorRequest
+	30,  // 85: finance.v1.TqmSampleMasterService.ExportTqmSampleBaseColors:input_type -> finance.v1.ExportTqmSampleBaseColorsRequest
+	32,  // 86: finance.v1.TqmSampleMasterService.ImportTqmSampleBaseColors:input_type -> finance.v1.ImportTqmSampleBaseColorsRequest
+	34,  // 87: finance.v1.TqmSampleMasterService.DownloadTqmSampleBaseColorTemplate:input_type -> finance.v1.DownloadTqmSampleBaseColorTemplateRequest
+	36,  // 88: finance.v1.TqmSampleMasterService.ListTqmSampleColors:input_type -> finance.v1.ListTqmSampleColorsRequest
+	38,  // 89: finance.v1.TqmSampleMasterService.GetTqmSampleColor:input_type -> finance.v1.GetTqmSampleColorRequest
+	40,  // 90: finance.v1.TqmSampleMasterService.CreateTqmSampleColor:input_type -> finance.v1.CreateTqmSampleColorRequest
+	42,  // 91: finance.v1.TqmSampleMasterService.UpdateTqmSampleColor:input_type -> finance.v1.UpdateTqmSampleColorRequest
+	44,  // 92: finance.v1.TqmSampleMasterService.DeactivateTqmSampleColor:input_type -> finance.v1.DeactivateTqmSampleColorRequest
+	46,  // 93: finance.v1.TqmSampleMasterService.ExportTqmSampleColors:input_type -> finance.v1.ExportTqmSampleColorsRequest
+	48,  // 94: finance.v1.TqmSampleMasterService.ImportTqmSampleColors:input_type -> finance.v1.ImportTqmSampleColorsRequest
+	50,  // 95: finance.v1.TqmSampleMasterService.DownloadTqmSampleColorTemplate:input_type -> finance.v1.DownloadTqmSampleColorTemplateRequest
+	52,  // 96: finance.v1.TqmSampleMasterService.ListTqmSampleSuppliers:input_type -> finance.v1.ListTqmSampleSuppliersRequest
+	54,  // 97: finance.v1.TqmSampleMasterService.GetTqmSampleSupplier:input_type -> finance.v1.GetTqmSampleSupplierRequest
+	56,  // 98: finance.v1.TqmSampleMasterService.CreateTqmSampleSupplier:input_type -> finance.v1.CreateTqmSampleSupplierRequest
+	58,  // 99: finance.v1.TqmSampleMasterService.UpdateTqmSampleSupplier:input_type -> finance.v1.UpdateTqmSampleSupplierRequest
+	60,  // 100: finance.v1.TqmSampleMasterService.DeactivateTqmSampleSupplier:input_type -> finance.v1.DeactivateTqmSampleSupplierRequest
+	62,  // 101: finance.v1.TqmSampleMasterService.ExportTqmSampleSuppliers:input_type -> finance.v1.ExportTqmSampleSuppliersRequest
+	64,  // 102: finance.v1.TqmSampleMasterService.ImportTqmSampleSuppliers:input_type -> finance.v1.ImportTqmSampleSuppliersRequest
+	66,  // 103: finance.v1.TqmSampleMasterService.DownloadTqmSampleSupplierTemplate:input_type -> finance.v1.DownloadTqmSampleSupplierTemplateRequest
+	5,   // 104: finance.v1.TqmSampleMasterService.ListTqmSampleLookups:output_type -> finance.v1.ListTqmSampleLookupsResponse
+	7,   // 105: finance.v1.TqmSampleMasterService.GetTqmSampleLookup:output_type -> finance.v1.GetTqmSampleLookupResponse
+	9,   // 106: finance.v1.TqmSampleMasterService.CreateTqmSampleLookup:output_type -> finance.v1.CreateTqmSampleLookupResponse
+	11,  // 107: finance.v1.TqmSampleMasterService.UpdateTqmSampleLookup:output_type -> finance.v1.UpdateTqmSampleLookupResponse
+	13,  // 108: finance.v1.TqmSampleMasterService.DeactivateTqmSampleLookup:output_type -> finance.v1.DeactivateTqmSampleLookupResponse
+	15,  // 109: finance.v1.TqmSampleMasterService.ExportTqmSampleLookups:output_type -> finance.v1.ExportTqmSampleLookupsResponse
+	17,  // 110: finance.v1.TqmSampleMasterService.ImportTqmSampleLookups:output_type -> finance.v1.ImportTqmSampleLookupsResponse
+	19,  // 111: finance.v1.TqmSampleMasterService.DownloadTqmSampleLookupTemplate:output_type -> finance.v1.DownloadTqmSampleLookupTemplateResponse
+	21,  // 112: finance.v1.TqmSampleMasterService.ListTqmSampleBaseColors:output_type -> finance.v1.ListTqmSampleBaseColorsResponse
+	23,  // 113: finance.v1.TqmSampleMasterService.GetTqmSampleBaseColor:output_type -> finance.v1.GetTqmSampleBaseColorResponse
+	25,  // 114: finance.v1.TqmSampleMasterService.CreateTqmSampleBaseColor:output_type -> finance.v1.CreateTqmSampleBaseColorResponse
+	27,  // 115: finance.v1.TqmSampleMasterService.UpdateTqmSampleBaseColor:output_type -> finance.v1.UpdateTqmSampleBaseColorResponse
+	29,  // 116: finance.v1.TqmSampleMasterService.DeactivateTqmSampleBaseColor:output_type -> finance.v1.DeactivateTqmSampleBaseColorResponse
+	31,  // 117: finance.v1.TqmSampleMasterService.ExportTqmSampleBaseColors:output_type -> finance.v1.ExportTqmSampleBaseColorsResponse
+	33,  // 118: finance.v1.TqmSampleMasterService.ImportTqmSampleBaseColors:output_type -> finance.v1.ImportTqmSampleBaseColorsResponse
+	35,  // 119: finance.v1.TqmSampleMasterService.DownloadTqmSampleBaseColorTemplate:output_type -> finance.v1.DownloadTqmSampleBaseColorTemplateResponse
+	37,  // 120: finance.v1.TqmSampleMasterService.ListTqmSampleColors:output_type -> finance.v1.ListTqmSampleColorsResponse
+	39,  // 121: finance.v1.TqmSampleMasterService.GetTqmSampleColor:output_type -> finance.v1.GetTqmSampleColorResponse
+	41,  // 122: finance.v1.TqmSampleMasterService.CreateTqmSampleColor:output_type -> finance.v1.CreateTqmSampleColorResponse
+	43,  // 123: finance.v1.TqmSampleMasterService.UpdateTqmSampleColor:output_type -> finance.v1.UpdateTqmSampleColorResponse
+	45,  // 124: finance.v1.TqmSampleMasterService.DeactivateTqmSampleColor:output_type -> finance.v1.DeactivateTqmSampleColorResponse
+	47,  // 125: finance.v1.TqmSampleMasterService.ExportTqmSampleColors:output_type -> finance.v1.ExportTqmSampleColorsResponse
+	49,  // 126: finance.v1.TqmSampleMasterService.ImportTqmSampleColors:output_type -> finance.v1.ImportTqmSampleColorsResponse
+	51,  // 127: finance.v1.TqmSampleMasterService.DownloadTqmSampleColorTemplate:output_type -> finance.v1.DownloadTqmSampleColorTemplateResponse
+	53,  // 128: finance.v1.TqmSampleMasterService.ListTqmSampleSuppliers:output_type -> finance.v1.ListTqmSampleSuppliersResponse
+	55,  // 129: finance.v1.TqmSampleMasterService.GetTqmSampleSupplier:output_type -> finance.v1.GetTqmSampleSupplierResponse
+	57,  // 130: finance.v1.TqmSampleMasterService.CreateTqmSampleSupplier:output_type -> finance.v1.CreateTqmSampleSupplierResponse
+	59,  // 131: finance.v1.TqmSampleMasterService.UpdateTqmSampleSupplier:output_type -> finance.v1.UpdateTqmSampleSupplierResponse
+	61,  // 132: finance.v1.TqmSampleMasterService.DeactivateTqmSampleSupplier:output_type -> finance.v1.DeactivateTqmSampleSupplierResponse
+	63,  // 133: finance.v1.TqmSampleMasterService.ExportTqmSampleSuppliers:output_type -> finance.v1.ExportTqmSampleSuppliersResponse
+	65,  // 134: finance.v1.TqmSampleMasterService.ImportTqmSampleSuppliers:output_type -> finance.v1.ImportTqmSampleSuppliersResponse
+	67,  // 135: finance.v1.TqmSampleMasterService.DownloadTqmSampleSupplierTemplate:output_type -> finance.v1.DownloadTqmSampleSupplierTemplateResponse
 	104, // [104:136] is the sub-list for method output_type
 	72,  // [72:104] is the sub-list for method input_type
 	72,  // [72:72] is the sub-list for extension type_name

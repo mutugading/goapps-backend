@@ -35,9 +35,9 @@ var (
 	_ = metadata.Join
 )
 
-func request_TqmSampleRequestService_CreateRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_CreateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateRequestRequest
+		protoReq CreateTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -46,70 +46,28 @@ func request_TqmSampleRequestService_CreateRequest_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CreateRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.CreateTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_CreateRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_CreateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateRequestRequest
+		protoReq CreateTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.CreateRequest(ctx, &protoReq)
+	msg, err := server.CreateTqmSampleRequest(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_GetRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_GetTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetRequestRequest
+		protoReq GetTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.GetRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleRequestService_GetRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq GetRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	msg, err := server.GetRequest(ctx, &protoReq)
-	return msg, metadata, err
-}
-
-func request_TqmSampleRequestService_UpdateRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq UpdateRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
 	val, ok := pathParams["request_id"]
 	if !ok {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
@@ -121,13 +79,31 @@ func request_TqmSampleRequestService_UpdateRequest_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.UpdateRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.GetTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_UpdateRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_GetTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq UpdateRequestRequest
+		protoReq GetTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	msg, err := server.GetTqmSampleRequest(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleRequestService_UpdateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq UpdateTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -142,48 +118,72 @@ func local_request_TqmSampleRequestService_UpdateRequest_0(ctx context.Context, 
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.UpdateRequest(ctx, &protoReq)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.UpdateTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-var filter_TqmSampleRequestService_ListRequests_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
-
-func request_TqmSampleRequestService_ListRequests_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_UpdateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListRequestsRequest
+		protoReq UpdateTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	msg, err := server.UpdateTqmSampleRequest(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+var filter_TqmSampleRequestService_ListTqmSampleRequests_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+
+func request_TqmSampleRequestService_ListTqmSampleRequests_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListTqmSampleRequestsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleRequestService_ListRequests_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleRequestService_ListTqmSampleRequests_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListRequests(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleRequests(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_ListRequests_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_ListTqmSampleRequests_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListRequestsRequest
+		protoReq ListTqmSampleRequestsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleRequestService_ListRequests_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleRequestService_ListTqmSampleRequests_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ListRequests(ctx, &protoReq)
+	msg, err := server.ListTqmSampleRequests(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_SubmitRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_SubmitTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq SubmitRequestRequest
+		protoReq SubmitTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -201,13 +201,13 @@ func request_TqmSampleRequestService_SubmitRequest_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.SubmitRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.SubmitTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_SubmitRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_SubmitTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq SubmitRequestRequest
+		protoReq SubmitTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -222,58 +222,13 @@ func local_request_TqmSampleRequestService_SubmitRequest_0(ctx context.Context, 
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.SubmitRequest(ctx, &protoReq)
+	msg, err := server.SubmitTqmSampleRequest(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_ApproveRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_ApproveTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ApproveRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.ApproveRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleRequestService_ApproveRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq ApproveRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	msg, err := server.ApproveRequest(ctx, &protoReq)
-	return msg, metadata, err
-}
-
-func request_TqmSampleRequestService_RejectRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq RejectRequestRequest
+		protoReq ApproveTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -291,13 +246,13 @@ func request_TqmSampleRequestService_RejectRequest_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.RejectRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ApproveTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_RejectRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_ApproveTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq RejectRequestRequest
+		protoReq ApproveTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -312,58 +267,13 @@ func local_request_TqmSampleRequestService_RejectRequest_0(ctx context.Context, 
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.RejectRequest(ctx, &protoReq)
+	msg, err := server.ApproveTqmSampleRequest(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_ReviseRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_RejectTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ReviseRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.ReviseRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleRequestService_ReviseRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq ReviseRequestRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["request_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
-	}
-	protoReq.RequestId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
-	}
-	msg, err := server.ReviseRequest(ctx, &protoReq)
-	return msg, metadata, err
-}
-
-func request_TqmSampleRequestService_CancelRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq CancelRequestRequest
+		protoReq RejectTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -381,13 +291,13 @@ func request_TqmSampleRequestService_CancelRequest_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CancelRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.RejectTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_CancelRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_RejectTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CancelRequestRequest
+		protoReq RejectTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -402,13 +312,13 @@ func local_request_TqmSampleRequestService_CancelRequest_0(ctx context.Context, 
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.CancelRequest(ctx, &protoReq)
+	msg, err := server.RejectTqmSampleRequest(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_DuplicateRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_ReviseTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DuplicateRequestRequest
+		protoReq ReviseTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -426,13 +336,13 @@ func request_TqmSampleRequestService_DuplicateRequest_0(ctx context.Context, mar
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DuplicateRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ReviseTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_DuplicateRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_ReviseTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DuplicateRequestRequest
+		protoReq ReviseTqmSampleRequestRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -447,13 +357,103 @@ func local_request_TqmSampleRequestService_DuplicateRequest_0(ctx context.Contex
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.DuplicateRequest(ctx, &protoReq)
+	msg, err := server.ReviseTqmSampleRequest(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleRequestService_ListRequestHistory_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleRequestService_CancelTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListRequestHistoryRequest
+		protoReq CancelTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.CancelTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	return msg, metadata, err
+}
+
+func local_request_TqmSampleRequestService_CancelTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq CancelTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	msg, err := server.CancelTqmSampleRequest(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleRequestService_DuplicateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DuplicateTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.DuplicateTqmSampleRequest(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	return msg, metadata, err
+}
+
+func local_request_TqmSampleRequestService_DuplicateTqmSampleRequest_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DuplicateTqmSampleRequestRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["request_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "request_id")
+	}
+	protoReq.RequestId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
+	}
+	msg, err := server.DuplicateTqmSampleRequest(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleRequestService_ListTqmSampleRequestHistory_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleRequestServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListTqmSampleRequestHistoryRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -468,13 +468,13 @@ func request_TqmSampleRequestService_ListRequestHistory_0(ctx context.Context, m
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListRequestHistory(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleRequestHistory(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleRequestService_ListRequestHistory_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleRequestService_ListTqmSampleRequestHistory_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleRequestServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListRequestHistoryRequest
+		protoReq ListTqmSampleRequestHistoryRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -486,7 +486,7 @@ func local_request_TqmSampleRequestService_ListRequestHistory_0(ctx context.Cont
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "request_id", err)
 	}
-	msg, err := server.ListRequestHistory(ctx, &protoReq)
+	msg, err := server.ListTqmSampleRequestHistory(ctx, &protoReq)
 	return msg, metadata, err
 }
 
@@ -496,225 +496,225 @@ func local_request_TqmSampleRequestService_ListRequestHistory_0(ctx context.Cont
 // Note that using this registration option will cause many gRPC library features to stop working. Consider using RegisterTqmSampleRequestServiceHandlerFromEndpoint instead.
 // GRPC interceptors will not work for this type of registration. To use interceptors, you must use the "runtime.WithMiddlewares" option in the "runtime.NewServeMux" call.
 func RegisterTqmSampleRequestServiceHandlerServer(ctx context.Context, mux *runtime.ServeMux, server TqmSampleRequestServiceServer) error {
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CreateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CreateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CreateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CreateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_CreateRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_CreateTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_CreateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_CreateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_GetRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_GetTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/GetRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/GetTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_GetRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_GetTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_GetRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_GetTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleRequestService_UpdateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleRequestService_UpdateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/UpdateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/UpdateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_UpdateRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_UpdateTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_UpdateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_UpdateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListRequests_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListTqmSampleRequests_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListRequests", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListTqmSampleRequests", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_ListRequests_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_ListTqmSampleRequests_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ListRequests_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ListTqmSampleRequests_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_SubmitRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_SubmitTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/SubmitRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/submit"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/SubmitTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/submit"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_SubmitRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_SubmitTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_SubmitRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_SubmitTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ApproveRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ApproveTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ApproveRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/approve"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ApproveTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/approve"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_ApproveRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_ApproveTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ApproveRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ApproveTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_RejectRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_RejectTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/RejectRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/reject"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/RejectTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/reject"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_RejectRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_RejectTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_RejectRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_RejectTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ReviseRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ReviseTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ReviseRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/revise"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ReviseTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/revise"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_ReviseRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_ReviseTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ReviseRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ReviseTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CancelRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CancelTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CancelRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/cancel"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CancelTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/cancel"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_CancelRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_CancelTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_CancelRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_CancelTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_DuplicateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_DuplicateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/DuplicateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/duplicate"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/DuplicateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/duplicate"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_DuplicateRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_DuplicateTqmSampleRequest_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_DuplicateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_DuplicateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListRequestHistory_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListTqmSampleRequestHistory_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListRequestHistory", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/history"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListTqmSampleRequestHistory", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/history"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleRequestService_ListRequestHistory_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleRequestService_ListTqmSampleRequestHistory_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ListRequestHistory_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ListTqmSampleRequestHistory_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 
 	return nil
@@ -756,220 +756,220 @@ func RegisterTqmSampleRequestServiceHandler(ctx context.Context, mux *runtime.Se
 // doesn't go through the normal gRPC flow (creating a gRPC client etc.) then it will be up to the passed in
 // "TqmSampleRequestServiceClient" to call the correct interceptors. This client ignores the HTTP middlewares.
 func RegisterTqmSampleRequestServiceHandlerClient(ctx context.Context, mux *runtime.ServeMux, client TqmSampleRequestServiceClient) error {
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CreateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CreateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CreateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CreateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_CreateRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_CreateTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_CreateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_CreateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_GetRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_GetTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/GetRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/GetTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_GetRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_GetTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_GetRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_GetTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleRequestService_UpdateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleRequestService_UpdateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/UpdateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/UpdateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_UpdateRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_UpdateTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_UpdateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_UpdateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListRequests_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListTqmSampleRequests_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListRequests", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListTqmSampleRequests", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_ListRequests_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_ListTqmSampleRequests_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ListRequests_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ListTqmSampleRequests_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_SubmitRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_SubmitTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/SubmitRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/submit"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/SubmitTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/submit"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_SubmitRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_SubmitTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_SubmitRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_SubmitTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ApproveRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ApproveTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ApproveRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/approve"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ApproveTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/approve"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_ApproveRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_ApproveTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ApproveRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ApproveTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_RejectRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_RejectTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/RejectRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/reject"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/RejectTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/reject"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_RejectRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_RejectTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_RejectRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_RejectTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ReviseRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_ReviseTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ReviseRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/revise"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ReviseTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/revise"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_ReviseRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_ReviseTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ReviseRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ReviseTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CancelRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_CancelTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CancelRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/cancel"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/CancelTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/cancel"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_CancelRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_CancelTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_CancelRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_CancelTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_DuplicateRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleRequestService_DuplicateTqmSampleRequest_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/DuplicateRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/duplicate"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/DuplicateTqmSampleRequest", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/duplicate"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_DuplicateRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_DuplicateTqmSampleRequest_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_DuplicateRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_DuplicateTqmSampleRequest_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListRequestHistory_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleRequestService_ListTqmSampleRequestHistory_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListRequestHistory", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/history"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleRequestService/ListTqmSampleRequestHistory", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/requests/{request_id}/history"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleRequestService_ListRequestHistory_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleRequestService_ListTqmSampleRequestHistory_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleRequestService_ListRequestHistory_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleRequestService_ListTqmSampleRequestHistory_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	return nil
 }
 
 var (
-	pattern_TqmSampleRequestService_CreateRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "requests"}, ""))
-	pattern_TqmSampleRequestService_GetRequest_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id"}, ""))
-	pattern_TqmSampleRequestService_UpdateRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id"}, ""))
-	pattern_TqmSampleRequestService_ListRequests_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "requests"}, ""))
-	pattern_TqmSampleRequestService_SubmitRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "submit"}, ""))
-	pattern_TqmSampleRequestService_ApproveRequest_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "approve"}, ""))
-	pattern_TqmSampleRequestService_RejectRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "reject"}, ""))
-	pattern_TqmSampleRequestService_ReviseRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "revise"}, ""))
-	pattern_TqmSampleRequestService_CancelRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "cancel"}, ""))
-	pattern_TqmSampleRequestService_DuplicateRequest_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "duplicate"}, ""))
-	pattern_TqmSampleRequestService_ListRequestHistory_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "history"}, ""))
+	pattern_TqmSampleRequestService_CreateTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "requests"}, ""))
+	pattern_TqmSampleRequestService_GetTqmSampleRequest_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id"}, ""))
+	pattern_TqmSampleRequestService_UpdateTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id"}, ""))
+	pattern_TqmSampleRequestService_ListTqmSampleRequests_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "requests"}, ""))
+	pattern_TqmSampleRequestService_SubmitTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "submit"}, ""))
+	pattern_TqmSampleRequestService_ApproveTqmSampleRequest_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "approve"}, ""))
+	pattern_TqmSampleRequestService_RejectTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "reject"}, ""))
+	pattern_TqmSampleRequestService_ReviseTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "revise"}, ""))
+	pattern_TqmSampleRequestService_CancelTqmSampleRequest_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "cancel"}, ""))
+	pattern_TqmSampleRequestService_DuplicateTqmSampleRequest_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "duplicate"}, ""))
+	pattern_TqmSampleRequestService_ListTqmSampleRequestHistory_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5, 2, 6}, []string{"api", "v1", "finance", "tqm-sample", "requests", "request_id", "history"}, ""))
 )
 
 var (
-	forward_TqmSampleRequestService_CreateRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_GetRequest_0         = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_UpdateRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_ListRequests_0       = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_SubmitRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_ApproveRequest_0     = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_RejectRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_ReviseRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_CancelRequest_0      = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_DuplicateRequest_0   = runtime.ForwardResponseMessage
-	forward_TqmSampleRequestService_ListRequestHistory_0 = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_CreateTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_GetTqmSampleRequest_0         = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_UpdateTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_ListTqmSampleRequests_0       = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_SubmitTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_ApproveTqmSampleRequest_0     = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_RejectTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_ReviseTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_CancelTqmSampleRequest_0      = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_DuplicateTqmSampleRequest_0   = runtime.ForwardResponseMessage
+	forward_TqmSampleRequestService_ListTqmSampleRequestHistory_0 = runtime.ForwardResponseMessage
 )

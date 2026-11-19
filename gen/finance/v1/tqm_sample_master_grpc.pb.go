@@ -19,38 +19,38 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TqmSampleMasterService_ListLookups_FullMethodName               = "/finance.v1.TqmSampleMasterService/ListLookups"
-	TqmSampleMasterService_GetLookup_FullMethodName                 = "/finance.v1.TqmSampleMasterService/GetLookup"
-	TqmSampleMasterService_CreateLookup_FullMethodName              = "/finance.v1.TqmSampleMasterService/CreateLookup"
-	TqmSampleMasterService_UpdateLookup_FullMethodName              = "/finance.v1.TqmSampleMasterService/UpdateLookup"
-	TqmSampleMasterService_DeactivateLookup_FullMethodName          = "/finance.v1.TqmSampleMasterService/DeactivateLookup"
-	TqmSampleMasterService_ExportLookups_FullMethodName             = "/finance.v1.TqmSampleMasterService/ExportLookups"
-	TqmSampleMasterService_ImportLookups_FullMethodName             = "/finance.v1.TqmSampleMasterService/ImportLookups"
-	TqmSampleMasterService_DownloadLookupTemplate_FullMethodName    = "/finance.v1.TqmSampleMasterService/DownloadLookupTemplate"
-	TqmSampleMasterService_ListBaseColors_FullMethodName            = "/finance.v1.TqmSampleMasterService/ListBaseColors"
-	TqmSampleMasterService_GetBaseColor_FullMethodName              = "/finance.v1.TqmSampleMasterService/GetBaseColor"
-	TqmSampleMasterService_CreateBaseColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/CreateBaseColor"
-	TqmSampleMasterService_UpdateBaseColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/UpdateBaseColor"
-	TqmSampleMasterService_DeactivateBaseColor_FullMethodName       = "/finance.v1.TqmSampleMasterService/DeactivateBaseColor"
-	TqmSampleMasterService_ExportBaseColors_FullMethodName          = "/finance.v1.TqmSampleMasterService/ExportBaseColors"
-	TqmSampleMasterService_ImportBaseColors_FullMethodName          = "/finance.v1.TqmSampleMasterService/ImportBaseColors"
-	TqmSampleMasterService_DownloadBaseColorTemplate_FullMethodName = "/finance.v1.TqmSampleMasterService/DownloadBaseColorTemplate"
-	TqmSampleMasterService_ListColors_FullMethodName                = "/finance.v1.TqmSampleMasterService/ListColors"
-	TqmSampleMasterService_GetColor_FullMethodName                  = "/finance.v1.TqmSampleMasterService/GetColor"
-	TqmSampleMasterService_CreateColor_FullMethodName               = "/finance.v1.TqmSampleMasterService/CreateColor"
-	TqmSampleMasterService_UpdateColor_FullMethodName               = "/finance.v1.TqmSampleMasterService/UpdateColor"
-	TqmSampleMasterService_DeactivateColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/DeactivateColor"
-	TqmSampleMasterService_ExportColors_FullMethodName              = "/finance.v1.TqmSampleMasterService/ExportColors"
-	TqmSampleMasterService_ImportColors_FullMethodName              = "/finance.v1.TqmSampleMasterService/ImportColors"
-	TqmSampleMasterService_DownloadColorTemplate_FullMethodName     = "/finance.v1.TqmSampleMasterService/DownloadColorTemplate"
-	TqmSampleMasterService_ListSuppliers_FullMethodName             = "/finance.v1.TqmSampleMasterService/ListSuppliers"
-	TqmSampleMasterService_GetSupplier_FullMethodName               = "/finance.v1.TqmSampleMasterService/GetSupplier"
-	TqmSampleMasterService_CreateSupplier_FullMethodName            = "/finance.v1.TqmSampleMasterService/CreateSupplier"
-	TqmSampleMasterService_UpdateSupplier_FullMethodName            = "/finance.v1.TqmSampleMasterService/UpdateSupplier"
-	TqmSampleMasterService_DeactivateSupplier_FullMethodName        = "/finance.v1.TqmSampleMasterService/DeactivateSupplier"
-	TqmSampleMasterService_ExportSuppliers_FullMethodName           = "/finance.v1.TqmSampleMasterService/ExportSuppliers"
-	TqmSampleMasterService_ImportSuppliers_FullMethodName           = "/finance.v1.TqmSampleMasterService/ImportSuppliers"
-	TqmSampleMasterService_DownloadSupplierTemplate_FullMethodName  = "/finance.v1.TqmSampleMasterService/DownloadSupplierTemplate"
+	TqmSampleMasterService_ListTqmSampleLookups_FullMethodName               = "/finance.v1.TqmSampleMasterService/ListTqmSampleLookups"
+	TqmSampleMasterService_GetTqmSampleLookup_FullMethodName                 = "/finance.v1.TqmSampleMasterService/GetTqmSampleLookup"
+	TqmSampleMasterService_CreateTqmSampleLookup_FullMethodName              = "/finance.v1.TqmSampleMasterService/CreateTqmSampleLookup"
+	TqmSampleMasterService_UpdateTqmSampleLookup_FullMethodName              = "/finance.v1.TqmSampleMasterService/UpdateTqmSampleLookup"
+	TqmSampleMasterService_DeactivateTqmSampleLookup_FullMethodName          = "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleLookup"
+	TqmSampleMasterService_ExportTqmSampleLookups_FullMethodName             = "/finance.v1.TqmSampleMasterService/ExportTqmSampleLookups"
+	TqmSampleMasterService_ImportTqmSampleLookups_FullMethodName             = "/finance.v1.TqmSampleMasterService/ImportTqmSampleLookups"
+	TqmSampleMasterService_DownloadTqmSampleLookupTemplate_FullMethodName    = "/finance.v1.TqmSampleMasterService/DownloadTqmSampleLookupTemplate"
+	TqmSampleMasterService_ListTqmSampleBaseColors_FullMethodName            = "/finance.v1.TqmSampleMasterService/ListTqmSampleBaseColors"
+	TqmSampleMasterService_GetTqmSampleBaseColor_FullMethodName              = "/finance.v1.TqmSampleMasterService/GetTqmSampleBaseColor"
+	TqmSampleMasterService_CreateTqmSampleBaseColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/CreateTqmSampleBaseColor"
+	TqmSampleMasterService_UpdateTqmSampleBaseColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/UpdateTqmSampleBaseColor"
+	TqmSampleMasterService_DeactivateTqmSampleBaseColor_FullMethodName       = "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleBaseColor"
+	TqmSampleMasterService_ExportTqmSampleBaseColors_FullMethodName          = "/finance.v1.TqmSampleMasterService/ExportTqmSampleBaseColors"
+	TqmSampleMasterService_ImportTqmSampleBaseColors_FullMethodName          = "/finance.v1.TqmSampleMasterService/ImportTqmSampleBaseColors"
+	TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_FullMethodName = "/finance.v1.TqmSampleMasterService/DownloadTqmSampleBaseColorTemplate"
+	TqmSampleMasterService_ListTqmSampleColors_FullMethodName                = "/finance.v1.TqmSampleMasterService/ListTqmSampleColors"
+	TqmSampleMasterService_GetTqmSampleColor_FullMethodName                  = "/finance.v1.TqmSampleMasterService/GetTqmSampleColor"
+	TqmSampleMasterService_CreateTqmSampleColor_FullMethodName               = "/finance.v1.TqmSampleMasterService/CreateTqmSampleColor"
+	TqmSampleMasterService_UpdateTqmSampleColor_FullMethodName               = "/finance.v1.TqmSampleMasterService/UpdateTqmSampleColor"
+	TqmSampleMasterService_DeactivateTqmSampleColor_FullMethodName           = "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleColor"
+	TqmSampleMasterService_ExportTqmSampleColors_FullMethodName              = "/finance.v1.TqmSampleMasterService/ExportTqmSampleColors"
+	TqmSampleMasterService_ImportTqmSampleColors_FullMethodName              = "/finance.v1.TqmSampleMasterService/ImportTqmSampleColors"
+	TqmSampleMasterService_DownloadTqmSampleColorTemplate_FullMethodName     = "/finance.v1.TqmSampleMasterService/DownloadTqmSampleColorTemplate"
+	TqmSampleMasterService_ListTqmSampleSuppliers_FullMethodName             = "/finance.v1.TqmSampleMasterService/ListTqmSampleSuppliers"
+	TqmSampleMasterService_GetTqmSampleSupplier_FullMethodName               = "/finance.v1.TqmSampleMasterService/GetTqmSampleSupplier"
+	TqmSampleMasterService_CreateTqmSampleSupplier_FullMethodName            = "/finance.v1.TqmSampleMasterService/CreateTqmSampleSupplier"
+	TqmSampleMasterService_UpdateTqmSampleSupplier_FullMethodName            = "/finance.v1.TqmSampleMasterService/UpdateTqmSampleSupplier"
+	TqmSampleMasterService_DeactivateTqmSampleSupplier_FullMethodName        = "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleSupplier"
+	TqmSampleMasterService_ExportTqmSampleSuppliers_FullMethodName           = "/finance.v1.TqmSampleMasterService/ExportTqmSampleSuppliers"
+	TqmSampleMasterService_ImportTqmSampleSuppliers_FullMethodName           = "/finance.v1.TqmSampleMasterService/ImportTqmSampleSuppliers"
+	TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_FullMethodName  = "/finance.v1.TqmSampleMasterService/DownloadTqmSampleSupplierTemplate"
 )
 
 // TqmSampleMasterServiceClient is the client API for TqmSampleMasterService service.
@@ -61,70 +61,70 @@ const (
 // colors, and suppliers. Permissions: finance.tqmsample.{lookup,basecolor,
 // color,supplier}.{view,create,update,delete,import,export}.
 type TqmSampleMasterServiceClient interface {
-	// ListLookups lists lookup values.
-	ListLookups(ctx context.Context, in *ListLookupsRequest, opts ...grpc.CallOption) (*ListLookupsResponse, error)
-	// GetLookup retrieves a lookup value by id.
-	GetLookup(ctx context.Context, in *GetLookupRequest, opts ...grpc.CallOption) (*GetLookupResponse, error)
-	// CreateLookup creates a lookup value.
-	CreateLookup(ctx context.Context, in *CreateLookupRequest, opts ...grpc.CallOption) (*CreateLookupResponse, error)
-	// UpdateLookup updates a lookup value's name, order, or active status.
-	UpdateLookup(ctx context.Context, in *UpdateLookupRequest, opts ...grpc.CallOption) (*UpdateLookupResponse, error)
-	// DeactivateLookup soft-deactivates a lookup value.
-	DeactivateLookup(ctx context.Context, in *DeactivateLookupRequest, opts ...grpc.CallOption) (*DeactivateLookupResponse, error)
-	// ExportLookups exports lookup values to Excel.
-	ExportLookups(ctx context.Context, in *ExportLookupsRequest, opts ...grpc.CallOption) (*ExportLookupsResponse, error)
-	// ImportLookups imports lookup values from Excel.
-	ImportLookups(ctx context.Context, in *ImportLookupsRequest, opts ...grpc.CallOption) (*ImportLookupsResponse, error)
-	// DownloadLookupTemplate downloads the lookup import template.
-	DownloadLookupTemplate(ctx context.Context, in *DownloadLookupTemplateRequest, opts ...grpc.CallOption) (*DownloadLookupTemplateResponse, error)
-	// ListBaseColors lists base colors.
-	ListBaseColors(ctx context.Context, in *ListBaseColorsRequest, opts ...grpc.CallOption) (*ListBaseColorsResponse, error)
-	// GetBaseColor retrieves a base color by id.
-	GetBaseColor(ctx context.Context, in *GetBaseColorRequest, opts ...grpc.CallOption) (*GetBaseColorResponse, error)
-	// CreateBaseColor creates a base color.
-	CreateBaseColor(ctx context.Context, in *CreateBaseColorRequest, opts ...grpc.CallOption) (*CreateBaseColorResponse, error)
-	// UpdateBaseColor updates a base color's name or active status.
-	UpdateBaseColor(ctx context.Context, in *UpdateBaseColorRequest, opts ...grpc.CallOption) (*UpdateBaseColorResponse, error)
-	// DeactivateBaseColor soft-deactivates a base color.
-	DeactivateBaseColor(ctx context.Context, in *DeactivateBaseColorRequest, opts ...grpc.CallOption) (*DeactivateBaseColorResponse, error)
-	// ExportBaseColors exports base colors to Excel.
-	ExportBaseColors(ctx context.Context, in *ExportBaseColorsRequest, opts ...grpc.CallOption) (*ExportBaseColorsResponse, error)
-	// ImportBaseColors imports base colors from Excel.
-	ImportBaseColors(ctx context.Context, in *ImportBaseColorsRequest, opts ...grpc.CallOption) (*ImportBaseColorsResponse, error)
-	// DownloadBaseColorTemplate downloads the base color import template.
-	DownloadBaseColorTemplate(ctx context.Context, in *DownloadBaseColorTemplateRequest, opts ...grpc.CallOption) (*DownloadBaseColorTemplateResponse, error)
-	// ListColors lists colors.
-	ListColors(ctx context.Context, in *ListColorsRequest, opts ...grpc.CallOption) (*ListColorsResponse, error)
-	// GetColor retrieves a color by id.
-	GetColor(ctx context.Context, in *GetColorRequest, opts ...grpc.CallOption) (*GetColorResponse, error)
-	// CreateColor registers a color with a server-generated color_code.
-	CreateColor(ctx context.Context, in *CreateColorRequest, opts ...grpc.CallOption) (*CreateColorResponse, error)
-	// UpdateColor updates a color's name or active status.
-	UpdateColor(ctx context.Context, in *UpdateColorRequest, opts ...grpc.CallOption) (*UpdateColorResponse, error)
-	// DeactivateColor soft-deactivates a color.
-	DeactivateColor(ctx context.Context, in *DeactivateColorRequest, opts ...grpc.CallOption) (*DeactivateColorResponse, error)
-	// ExportColors exports colors to Excel.
-	ExportColors(ctx context.Context, in *ExportColorsRequest, opts ...grpc.CallOption) (*ExportColorsResponse, error)
-	// ImportColors imports colors from Excel.
-	ImportColors(ctx context.Context, in *ImportColorsRequest, opts ...grpc.CallOption) (*ImportColorsResponse, error)
-	// DownloadColorTemplate downloads the color import template.
-	DownloadColorTemplate(ctx context.Context, in *DownloadColorTemplateRequest, opts ...grpc.CallOption) (*DownloadColorTemplateResponse, error)
-	// ListSuppliers lists suppliers.
-	ListSuppliers(ctx context.Context, in *ListSuppliersRequest, opts ...grpc.CallOption) (*ListSuppliersResponse, error)
-	// GetSupplier retrieves a supplier by id.
-	GetSupplier(ctx context.Context, in *GetSupplierRequest, opts ...grpc.CallOption) (*GetSupplierResponse, error)
-	// CreateSupplier creates a supplier.
-	CreateSupplier(ctx context.Context, in *CreateSupplierRequest, opts ...grpc.CallOption) (*CreateSupplierResponse, error)
-	// UpdateSupplier updates a supplier's name, internal flag, or active status.
-	UpdateSupplier(ctx context.Context, in *UpdateSupplierRequest, opts ...grpc.CallOption) (*UpdateSupplierResponse, error)
-	// DeactivateSupplier soft-deactivates a supplier.
-	DeactivateSupplier(ctx context.Context, in *DeactivateSupplierRequest, opts ...grpc.CallOption) (*DeactivateSupplierResponse, error)
-	// ExportSuppliers exports suppliers to Excel.
-	ExportSuppliers(ctx context.Context, in *ExportSuppliersRequest, opts ...grpc.CallOption) (*ExportSuppliersResponse, error)
-	// ImportSuppliers imports suppliers from Excel.
-	ImportSuppliers(ctx context.Context, in *ImportSuppliersRequest, opts ...grpc.CallOption) (*ImportSuppliersResponse, error)
-	// DownloadSupplierTemplate downloads the supplier import template.
-	DownloadSupplierTemplate(ctx context.Context, in *DownloadSupplierTemplateRequest, opts ...grpc.CallOption) (*DownloadSupplierTemplateResponse, error)
+	// ListTqmSampleLookups lists lookup values.
+	ListTqmSampleLookups(ctx context.Context, in *ListTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ListTqmSampleLookupsResponse, error)
+	// GetTqmSampleLookup retrieves a lookup value by id.
+	GetTqmSampleLookup(ctx context.Context, in *GetTqmSampleLookupRequest, opts ...grpc.CallOption) (*GetTqmSampleLookupResponse, error)
+	// CreateTqmSampleLookup creates a lookup value.
+	CreateTqmSampleLookup(ctx context.Context, in *CreateTqmSampleLookupRequest, opts ...grpc.CallOption) (*CreateTqmSampleLookupResponse, error)
+	// UpdateTqmSampleLookup updates a lookup value's name, order, or active status.
+	UpdateTqmSampleLookup(ctx context.Context, in *UpdateTqmSampleLookupRequest, opts ...grpc.CallOption) (*UpdateTqmSampleLookupResponse, error)
+	// DeactivateTqmSampleLookup soft-deactivates a lookup value.
+	DeactivateTqmSampleLookup(ctx context.Context, in *DeactivateTqmSampleLookupRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleLookupResponse, error)
+	// ExportTqmSampleLookups exports lookup values to Excel.
+	ExportTqmSampleLookups(ctx context.Context, in *ExportTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ExportTqmSampleLookupsResponse, error)
+	// ImportTqmSampleLookups imports lookup values from Excel.
+	ImportTqmSampleLookups(ctx context.Context, in *ImportTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ImportTqmSampleLookupsResponse, error)
+	// DownloadTqmSampleLookupTemplate downloads the lookup import template.
+	DownloadTqmSampleLookupTemplate(ctx context.Context, in *DownloadTqmSampleLookupTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleLookupTemplateResponse, error)
+	// ListTqmSampleBaseColors lists base colors.
+	ListTqmSampleBaseColors(ctx context.Context, in *ListTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ListTqmSampleBaseColorsResponse, error)
+	// GetTqmSampleBaseColor retrieves a base color by id.
+	GetTqmSampleBaseColor(ctx context.Context, in *GetTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*GetTqmSampleBaseColorResponse, error)
+	// CreateTqmSampleBaseColor creates a base color.
+	CreateTqmSampleBaseColor(ctx context.Context, in *CreateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*CreateTqmSampleBaseColorResponse, error)
+	// UpdateTqmSampleBaseColor updates a base color's name or active status.
+	UpdateTqmSampleBaseColor(ctx context.Context, in *UpdateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*UpdateTqmSampleBaseColorResponse, error)
+	// DeactivateTqmSampleBaseColor soft-deactivates a base color.
+	DeactivateTqmSampleBaseColor(ctx context.Context, in *DeactivateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleBaseColorResponse, error)
+	// ExportTqmSampleBaseColors exports base colors to Excel.
+	ExportTqmSampleBaseColors(ctx context.Context, in *ExportTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ExportTqmSampleBaseColorsResponse, error)
+	// ImportTqmSampleBaseColors imports base colors from Excel.
+	ImportTqmSampleBaseColors(ctx context.Context, in *ImportTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ImportTqmSampleBaseColorsResponse, error)
+	// DownloadTqmSampleBaseColorTemplate downloads the base color import template.
+	DownloadTqmSampleBaseColorTemplate(ctx context.Context, in *DownloadTqmSampleBaseColorTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleBaseColorTemplateResponse, error)
+	// ListTqmSampleColors lists colors.
+	ListTqmSampleColors(ctx context.Context, in *ListTqmSampleColorsRequest, opts ...grpc.CallOption) (*ListTqmSampleColorsResponse, error)
+	// GetTqmSampleColor retrieves a color by id.
+	GetTqmSampleColor(ctx context.Context, in *GetTqmSampleColorRequest, opts ...grpc.CallOption) (*GetTqmSampleColorResponse, error)
+	// CreateTqmSampleColor registers a color with a server-generated color_code.
+	CreateTqmSampleColor(ctx context.Context, in *CreateTqmSampleColorRequest, opts ...grpc.CallOption) (*CreateTqmSampleColorResponse, error)
+	// UpdateTqmSampleColor updates a color's name or active status.
+	UpdateTqmSampleColor(ctx context.Context, in *UpdateTqmSampleColorRequest, opts ...grpc.CallOption) (*UpdateTqmSampleColorResponse, error)
+	// DeactivateTqmSampleColor soft-deactivates a color.
+	DeactivateTqmSampleColor(ctx context.Context, in *DeactivateTqmSampleColorRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleColorResponse, error)
+	// ExportTqmSampleColors exports colors to Excel.
+	ExportTqmSampleColors(ctx context.Context, in *ExportTqmSampleColorsRequest, opts ...grpc.CallOption) (*ExportTqmSampleColorsResponse, error)
+	// ImportTqmSampleColors imports colors from Excel.
+	ImportTqmSampleColors(ctx context.Context, in *ImportTqmSampleColorsRequest, opts ...grpc.CallOption) (*ImportTqmSampleColorsResponse, error)
+	// DownloadTqmSampleColorTemplate downloads the color import template.
+	DownloadTqmSampleColorTemplate(ctx context.Context, in *DownloadTqmSampleColorTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleColorTemplateResponse, error)
+	// ListTqmSampleSuppliers lists suppliers.
+	ListTqmSampleSuppliers(ctx context.Context, in *ListTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ListTqmSampleSuppliersResponse, error)
+	// GetTqmSampleSupplier retrieves a supplier by id.
+	GetTqmSampleSupplier(ctx context.Context, in *GetTqmSampleSupplierRequest, opts ...grpc.CallOption) (*GetTqmSampleSupplierResponse, error)
+	// CreateTqmSampleSupplier creates a supplier.
+	CreateTqmSampleSupplier(ctx context.Context, in *CreateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*CreateTqmSampleSupplierResponse, error)
+	// UpdateTqmSampleSupplier updates a supplier's name, internal flag, or active status.
+	UpdateTqmSampleSupplier(ctx context.Context, in *UpdateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*UpdateTqmSampleSupplierResponse, error)
+	// DeactivateTqmSampleSupplier soft-deactivates a supplier.
+	DeactivateTqmSampleSupplier(ctx context.Context, in *DeactivateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleSupplierResponse, error)
+	// ExportTqmSampleSuppliers exports suppliers to Excel.
+	ExportTqmSampleSuppliers(ctx context.Context, in *ExportTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ExportTqmSampleSuppliersResponse, error)
+	// ImportTqmSampleSuppliers imports suppliers from Excel.
+	ImportTqmSampleSuppliers(ctx context.Context, in *ImportTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ImportTqmSampleSuppliersResponse, error)
+	// DownloadTqmSampleSupplierTemplate downloads the supplier import template.
+	DownloadTqmSampleSupplierTemplate(ctx context.Context, in *DownloadTqmSampleSupplierTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleSupplierTemplateResponse, error)
 }
 
 type tqmSampleMasterServiceClient struct {
@@ -135,320 +135,320 @@ func NewTqmSampleMasterServiceClient(cc grpc.ClientConnInterface) TqmSampleMaste
 	return &tqmSampleMasterServiceClient{cc}
 }
 
-func (c *tqmSampleMasterServiceClient) ListLookups(ctx context.Context, in *ListLookupsRequest, opts ...grpc.CallOption) (*ListLookupsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ListTqmSampleLookups(ctx context.Context, in *ListTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ListTqmSampleLookupsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListLookupsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListLookups_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleLookupsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListTqmSampleLookups_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) GetLookup(ctx context.Context, in *GetLookupRequest, opts ...grpc.CallOption) (*GetLookupResponse, error) {
+func (c *tqmSampleMasterServiceClient) GetTqmSampleLookup(ctx context.Context, in *GetTqmSampleLookupRequest, opts ...grpc.CallOption) (*GetTqmSampleLookupResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetLookupResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetLookup_FullMethodName, in, out, cOpts...)
+	out := new(GetTqmSampleLookupResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetTqmSampleLookup_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) CreateLookup(ctx context.Context, in *CreateLookupRequest, opts ...grpc.CallOption) (*CreateLookupResponse, error) {
+func (c *tqmSampleMasterServiceClient) CreateTqmSampleLookup(ctx context.Context, in *CreateTqmSampleLookupRequest, opts ...grpc.CallOption) (*CreateTqmSampleLookupResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateLookupResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateLookup_FullMethodName, in, out, cOpts...)
+	out := new(CreateTqmSampleLookupResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateTqmSampleLookup_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) UpdateLookup(ctx context.Context, in *UpdateLookupRequest, opts ...grpc.CallOption) (*UpdateLookupResponse, error) {
+func (c *tqmSampleMasterServiceClient) UpdateTqmSampleLookup(ctx context.Context, in *UpdateTqmSampleLookupRequest, opts ...grpc.CallOption) (*UpdateTqmSampleLookupResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateLookupResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateLookup_FullMethodName, in, out, cOpts...)
+	out := new(UpdateTqmSampleLookupResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateTqmSampleLookup_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DeactivateLookup(ctx context.Context, in *DeactivateLookupRequest, opts ...grpc.CallOption) (*DeactivateLookupResponse, error) {
+func (c *tqmSampleMasterServiceClient) DeactivateTqmSampleLookup(ctx context.Context, in *DeactivateTqmSampleLookupRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleLookupResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeactivateLookupResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateLookup_FullMethodName, in, out, cOpts...)
+	out := new(DeactivateTqmSampleLookupResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateTqmSampleLookup_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ExportLookups(ctx context.Context, in *ExportLookupsRequest, opts ...grpc.CallOption) (*ExportLookupsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ExportTqmSampleLookups(ctx context.Context, in *ExportTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ExportTqmSampleLookupsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportLookupsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportLookups_FullMethodName, in, out, cOpts...)
+	out := new(ExportTqmSampleLookupsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportTqmSampleLookups_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ImportLookups(ctx context.Context, in *ImportLookupsRequest, opts ...grpc.CallOption) (*ImportLookupsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ImportTqmSampleLookups(ctx context.Context, in *ImportTqmSampleLookupsRequest, opts ...grpc.CallOption) (*ImportTqmSampleLookupsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportLookupsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportLookups_FullMethodName, in, out, cOpts...)
+	out := new(ImportTqmSampleLookupsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportTqmSampleLookups_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DownloadLookupTemplate(ctx context.Context, in *DownloadLookupTemplateRequest, opts ...grpc.CallOption) (*DownloadLookupTemplateResponse, error) {
+func (c *tqmSampleMasterServiceClient) DownloadTqmSampleLookupTemplate(ctx context.Context, in *DownloadTqmSampleLookupTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleLookupTemplateResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DownloadLookupTemplateResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadLookupTemplate_FullMethodName, in, out, cOpts...)
+	out := new(DownloadTqmSampleLookupTemplateResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadTqmSampleLookupTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ListBaseColors(ctx context.Context, in *ListBaseColorsRequest, opts ...grpc.CallOption) (*ListBaseColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ListTqmSampleBaseColors(ctx context.Context, in *ListTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ListTqmSampleBaseColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListBaseColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListBaseColors_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleBaseColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListTqmSampleBaseColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) GetBaseColor(ctx context.Context, in *GetBaseColorRequest, opts ...grpc.CallOption) (*GetBaseColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) GetTqmSampleBaseColor(ctx context.Context, in *GetTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*GetTqmSampleBaseColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetBaseColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetBaseColor_FullMethodName, in, out, cOpts...)
+	out := new(GetTqmSampleBaseColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetTqmSampleBaseColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) CreateBaseColor(ctx context.Context, in *CreateBaseColorRequest, opts ...grpc.CallOption) (*CreateBaseColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) CreateTqmSampleBaseColor(ctx context.Context, in *CreateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*CreateTqmSampleBaseColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateBaseColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateBaseColor_FullMethodName, in, out, cOpts...)
+	out := new(CreateTqmSampleBaseColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateTqmSampleBaseColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) UpdateBaseColor(ctx context.Context, in *UpdateBaseColorRequest, opts ...grpc.CallOption) (*UpdateBaseColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) UpdateTqmSampleBaseColor(ctx context.Context, in *UpdateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*UpdateTqmSampleBaseColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateBaseColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateBaseColor_FullMethodName, in, out, cOpts...)
+	out := new(UpdateTqmSampleBaseColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateTqmSampleBaseColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DeactivateBaseColor(ctx context.Context, in *DeactivateBaseColorRequest, opts ...grpc.CallOption) (*DeactivateBaseColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) DeactivateTqmSampleBaseColor(ctx context.Context, in *DeactivateTqmSampleBaseColorRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleBaseColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeactivateBaseColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateBaseColor_FullMethodName, in, out, cOpts...)
+	out := new(DeactivateTqmSampleBaseColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateTqmSampleBaseColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ExportBaseColors(ctx context.Context, in *ExportBaseColorsRequest, opts ...grpc.CallOption) (*ExportBaseColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ExportTqmSampleBaseColors(ctx context.Context, in *ExportTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ExportTqmSampleBaseColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportBaseColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportBaseColors_FullMethodName, in, out, cOpts...)
+	out := new(ExportTqmSampleBaseColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportTqmSampleBaseColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ImportBaseColors(ctx context.Context, in *ImportBaseColorsRequest, opts ...grpc.CallOption) (*ImportBaseColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ImportTqmSampleBaseColors(ctx context.Context, in *ImportTqmSampleBaseColorsRequest, opts ...grpc.CallOption) (*ImportTqmSampleBaseColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportBaseColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportBaseColors_FullMethodName, in, out, cOpts...)
+	out := new(ImportTqmSampleBaseColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportTqmSampleBaseColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DownloadBaseColorTemplate(ctx context.Context, in *DownloadBaseColorTemplateRequest, opts ...grpc.CallOption) (*DownloadBaseColorTemplateResponse, error) {
+func (c *tqmSampleMasterServiceClient) DownloadTqmSampleBaseColorTemplate(ctx context.Context, in *DownloadTqmSampleBaseColorTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleBaseColorTemplateResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DownloadBaseColorTemplateResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadBaseColorTemplate_FullMethodName, in, out, cOpts...)
+	out := new(DownloadTqmSampleBaseColorTemplateResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ListColors(ctx context.Context, in *ListColorsRequest, opts ...grpc.CallOption) (*ListColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ListTqmSampleColors(ctx context.Context, in *ListTqmSampleColorsRequest, opts ...grpc.CallOption) (*ListTqmSampleColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListColors_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListTqmSampleColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) GetColor(ctx context.Context, in *GetColorRequest, opts ...grpc.CallOption) (*GetColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) GetTqmSampleColor(ctx context.Context, in *GetTqmSampleColorRequest, opts ...grpc.CallOption) (*GetTqmSampleColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetColor_FullMethodName, in, out, cOpts...)
+	out := new(GetTqmSampleColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetTqmSampleColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) CreateColor(ctx context.Context, in *CreateColorRequest, opts ...grpc.CallOption) (*CreateColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) CreateTqmSampleColor(ctx context.Context, in *CreateTqmSampleColorRequest, opts ...grpc.CallOption) (*CreateTqmSampleColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateColor_FullMethodName, in, out, cOpts...)
+	out := new(CreateTqmSampleColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateTqmSampleColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) UpdateColor(ctx context.Context, in *UpdateColorRequest, opts ...grpc.CallOption) (*UpdateColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) UpdateTqmSampleColor(ctx context.Context, in *UpdateTqmSampleColorRequest, opts ...grpc.CallOption) (*UpdateTqmSampleColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateColor_FullMethodName, in, out, cOpts...)
+	out := new(UpdateTqmSampleColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateTqmSampleColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DeactivateColor(ctx context.Context, in *DeactivateColorRequest, opts ...grpc.CallOption) (*DeactivateColorResponse, error) {
+func (c *tqmSampleMasterServiceClient) DeactivateTqmSampleColor(ctx context.Context, in *DeactivateTqmSampleColorRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleColorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeactivateColorResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateColor_FullMethodName, in, out, cOpts...)
+	out := new(DeactivateTqmSampleColorResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateTqmSampleColor_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ExportColors(ctx context.Context, in *ExportColorsRequest, opts ...grpc.CallOption) (*ExportColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ExportTqmSampleColors(ctx context.Context, in *ExportTqmSampleColorsRequest, opts ...grpc.CallOption) (*ExportTqmSampleColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportColors_FullMethodName, in, out, cOpts...)
+	out := new(ExportTqmSampleColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportTqmSampleColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ImportColors(ctx context.Context, in *ImportColorsRequest, opts ...grpc.CallOption) (*ImportColorsResponse, error) {
+func (c *tqmSampleMasterServiceClient) ImportTqmSampleColors(ctx context.Context, in *ImportTqmSampleColorsRequest, opts ...grpc.CallOption) (*ImportTqmSampleColorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportColorsResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportColors_FullMethodName, in, out, cOpts...)
+	out := new(ImportTqmSampleColorsResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportTqmSampleColors_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DownloadColorTemplate(ctx context.Context, in *DownloadColorTemplateRequest, opts ...grpc.CallOption) (*DownloadColorTemplateResponse, error) {
+func (c *tqmSampleMasterServiceClient) DownloadTqmSampleColorTemplate(ctx context.Context, in *DownloadTqmSampleColorTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleColorTemplateResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DownloadColorTemplateResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadColorTemplate_FullMethodName, in, out, cOpts...)
+	out := new(DownloadTqmSampleColorTemplateResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadTqmSampleColorTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ListSuppliers(ctx context.Context, in *ListSuppliersRequest, opts ...grpc.CallOption) (*ListSuppliersResponse, error) {
+func (c *tqmSampleMasterServiceClient) ListTqmSampleSuppliers(ctx context.Context, in *ListTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ListTqmSampleSuppliersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListSuppliersResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListSuppliers_FullMethodName, in, out, cOpts...)
+	out := new(ListTqmSampleSuppliersResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ListTqmSampleSuppliers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) GetSupplier(ctx context.Context, in *GetSupplierRequest, opts ...grpc.CallOption) (*GetSupplierResponse, error) {
+func (c *tqmSampleMasterServiceClient) GetTqmSampleSupplier(ctx context.Context, in *GetTqmSampleSupplierRequest, opts ...grpc.CallOption) (*GetTqmSampleSupplierResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetSupplierResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetSupplier_FullMethodName, in, out, cOpts...)
+	out := new(GetTqmSampleSupplierResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_GetTqmSampleSupplier_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) CreateSupplier(ctx context.Context, in *CreateSupplierRequest, opts ...grpc.CallOption) (*CreateSupplierResponse, error) {
+func (c *tqmSampleMasterServiceClient) CreateTqmSampleSupplier(ctx context.Context, in *CreateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*CreateTqmSampleSupplierResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateSupplierResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateSupplier_FullMethodName, in, out, cOpts...)
+	out := new(CreateTqmSampleSupplierResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_CreateTqmSampleSupplier_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) UpdateSupplier(ctx context.Context, in *UpdateSupplierRequest, opts ...grpc.CallOption) (*UpdateSupplierResponse, error) {
+func (c *tqmSampleMasterServiceClient) UpdateTqmSampleSupplier(ctx context.Context, in *UpdateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*UpdateTqmSampleSupplierResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateSupplierResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateSupplier_FullMethodName, in, out, cOpts...)
+	out := new(UpdateTqmSampleSupplierResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_UpdateTqmSampleSupplier_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DeactivateSupplier(ctx context.Context, in *DeactivateSupplierRequest, opts ...grpc.CallOption) (*DeactivateSupplierResponse, error) {
+func (c *tqmSampleMasterServiceClient) DeactivateTqmSampleSupplier(ctx context.Context, in *DeactivateTqmSampleSupplierRequest, opts ...grpc.CallOption) (*DeactivateTqmSampleSupplierResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeactivateSupplierResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateSupplier_FullMethodName, in, out, cOpts...)
+	out := new(DeactivateTqmSampleSupplierResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DeactivateTqmSampleSupplier_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ExportSuppliers(ctx context.Context, in *ExportSuppliersRequest, opts ...grpc.CallOption) (*ExportSuppliersResponse, error) {
+func (c *tqmSampleMasterServiceClient) ExportTqmSampleSuppliers(ctx context.Context, in *ExportTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ExportTqmSampleSuppliersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportSuppliersResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportSuppliers_FullMethodName, in, out, cOpts...)
+	out := new(ExportTqmSampleSuppliersResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ExportTqmSampleSuppliers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) ImportSuppliers(ctx context.Context, in *ImportSuppliersRequest, opts ...grpc.CallOption) (*ImportSuppliersResponse, error) {
+func (c *tqmSampleMasterServiceClient) ImportTqmSampleSuppliers(ctx context.Context, in *ImportTqmSampleSuppliersRequest, opts ...grpc.CallOption) (*ImportTqmSampleSuppliersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportSuppliersResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportSuppliers_FullMethodName, in, out, cOpts...)
+	out := new(ImportTqmSampleSuppliersResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_ImportTqmSampleSuppliers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *tqmSampleMasterServiceClient) DownloadSupplierTemplate(ctx context.Context, in *DownloadSupplierTemplateRequest, opts ...grpc.CallOption) (*DownloadSupplierTemplateResponse, error) {
+func (c *tqmSampleMasterServiceClient) DownloadTqmSampleSupplierTemplate(ctx context.Context, in *DownloadTqmSampleSupplierTemplateRequest, opts ...grpc.CallOption) (*DownloadTqmSampleSupplierTemplateResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DownloadSupplierTemplateResponse)
-	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadSupplierTemplate_FullMethodName, in, out, cOpts...)
+	out := new(DownloadTqmSampleSupplierTemplateResponse)
+	err := c.cc.Invoke(ctx, TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -463,70 +463,70 @@ func (c *tqmSampleMasterServiceClient) DownloadSupplierTemplate(ctx context.Cont
 // colors, and suppliers. Permissions: finance.tqmsample.{lookup,basecolor,
 // color,supplier}.{view,create,update,delete,import,export}.
 type TqmSampleMasterServiceServer interface {
-	// ListLookups lists lookup values.
-	ListLookups(context.Context, *ListLookupsRequest) (*ListLookupsResponse, error)
-	// GetLookup retrieves a lookup value by id.
-	GetLookup(context.Context, *GetLookupRequest) (*GetLookupResponse, error)
-	// CreateLookup creates a lookup value.
-	CreateLookup(context.Context, *CreateLookupRequest) (*CreateLookupResponse, error)
-	// UpdateLookup updates a lookup value's name, order, or active status.
-	UpdateLookup(context.Context, *UpdateLookupRequest) (*UpdateLookupResponse, error)
-	// DeactivateLookup soft-deactivates a lookup value.
-	DeactivateLookup(context.Context, *DeactivateLookupRequest) (*DeactivateLookupResponse, error)
-	// ExportLookups exports lookup values to Excel.
-	ExportLookups(context.Context, *ExportLookupsRequest) (*ExportLookupsResponse, error)
-	// ImportLookups imports lookup values from Excel.
-	ImportLookups(context.Context, *ImportLookupsRequest) (*ImportLookupsResponse, error)
-	// DownloadLookupTemplate downloads the lookup import template.
-	DownloadLookupTemplate(context.Context, *DownloadLookupTemplateRequest) (*DownloadLookupTemplateResponse, error)
-	// ListBaseColors lists base colors.
-	ListBaseColors(context.Context, *ListBaseColorsRequest) (*ListBaseColorsResponse, error)
-	// GetBaseColor retrieves a base color by id.
-	GetBaseColor(context.Context, *GetBaseColorRequest) (*GetBaseColorResponse, error)
-	// CreateBaseColor creates a base color.
-	CreateBaseColor(context.Context, *CreateBaseColorRequest) (*CreateBaseColorResponse, error)
-	// UpdateBaseColor updates a base color's name or active status.
-	UpdateBaseColor(context.Context, *UpdateBaseColorRequest) (*UpdateBaseColorResponse, error)
-	// DeactivateBaseColor soft-deactivates a base color.
-	DeactivateBaseColor(context.Context, *DeactivateBaseColorRequest) (*DeactivateBaseColorResponse, error)
-	// ExportBaseColors exports base colors to Excel.
-	ExportBaseColors(context.Context, *ExportBaseColorsRequest) (*ExportBaseColorsResponse, error)
-	// ImportBaseColors imports base colors from Excel.
-	ImportBaseColors(context.Context, *ImportBaseColorsRequest) (*ImportBaseColorsResponse, error)
-	// DownloadBaseColorTemplate downloads the base color import template.
-	DownloadBaseColorTemplate(context.Context, *DownloadBaseColorTemplateRequest) (*DownloadBaseColorTemplateResponse, error)
-	// ListColors lists colors.
-	ListColors(context.Context, *ListColorsRequest) (*ListColorsResponse, error)
-	// GetColor retrieves a color by id.
-	GetColor(context.Context, *GetColorRequest) (*GetColorResponse, error)
-	// CreateColor registers a color with a server-generated color_code.
-	CreateColor(context.Context, *CreateColorRequest) (*CreateColorResponse, error)
-	// UpdateColor updates a color's name or active status.
-	UpdateColor(context.Context, *UpdateColorRequest) (*UpdateColorResponse, error)
-	// DeactivateColor soft-deactivates a color.
-	DeactivateColor(context.Context, *DeactivateColorRequest) (*DeactivateColorResponse, error)
-	// ExportColors exports colors to Excel.
-	ExportColors(context.Context, *ExportColorsRequest) (*ExportColorsResponse, error)
-	// ImportColors imports colors from Excel.
-	ImportColors(context.Context, *ImportColorsRequest) (*ImportColorsResponse, error)
-	// DownloadColorTemplate downloads the color import template.
-	DownloadColorTemplate(context.Context, *DownloadColorTemplateRequest) (*DownloadColorTemplateResponse, error)
-	// ListSuppliers lists suppliers.
-	ListSuppliers(context.Context, *ListSuppliersRequest) (*ListSuppliersResponse, error)
-	// GetSupplier retrieves a supplier by id.
-	GetSupplier(context.Context, *GetSupplierRequest) (*GetSupplierResponse, error)
-	// CreateSupplier creates a supplier.
-	CreateSupplier(context.Context, *CreateSupplierRequest) (*CreateSupplierResponse, error)
-	// UpdateSupplier updates a supplier's name, internal flag, or active status.
-	UpdateSupplier(context.Context, *UpdateSupplierRequest) (*UpdateSupplierResponse, error)
-	// DeactivateSupplier soft-deactivates a supplier.
-	DeactivateSupplier(context.Context, *DeactivateSupplierRequest) (*DeactivateSupplierResponse, error)
-	// ExportSuppliers exports suppliers to Excel.
-	ExportSuppliers(context.Context, *ExportSuppliersRequest) (*ExportSuppliersResponse, error)
-	// ImportSuppliers imports suppliers from Excel.
-	ImportSuppliers(context.Context, *ImportSuppliersRequest) (*ImportSuppliersResponse, error)
-	// DownloadSupplierTemplate downloads the supplier import template.
-	DownloadSupplierTemplate(context.Context, *DownloadSupplierTemplateRequest) (*DownloadSupplierTemplateResponse, error)
+	// ListTqmSampleLookups lists lookup values.
+	ListTqmSampleLookups(context.Context, *ListTqmSampleLookupsRequest) (*ListTqmSampleLookupsResponse, error)
+	// GetTqmSampleLookup retrieves a lookup value by id.
+	GetTqmSampleLookup(context.Context, *GetTqmSampleLookupRequest) (*GetTqmSampleLookupResponse, error)
+	// CreateTqmSampleLookup creates a lookup value.
+	CreateTqmSampleLookup(context.Context, *CreateTqmSampleLookupRequest) (*CreateTqmSampleLookupResponse, error)
+	// UpdateTqmSampleLookup updates a lookup value's name, order, or active status.
+	UpdateTqmSampleLookup(context.Context, *UpdateTqmSampleLookupRequest) (*UpdateTqmSampleLookupResponse, error)
+	// DeactivateTqmSampleLookup soft-deactivates a lookup value.
+	DeactivateTqmSampleLookup(context.Context, *DeactivateTqmSampleLookupRequest) (*DeactivateTqmSampleLookupResponse, error)
+	// ExportTqmSampleLookups exports lookup values to Excel.
+	ExportTqmSampleLookups(context.Context, *ExportTqmSampleLookupsRequest) (*ExportTqmSampleLookupsResponse, error)
+	// ImportTqmSampleLookups imports lookup values from Excel.
+	ImportTqmSampleLookups(context.Context, *ImportTqmSampleLookupsRequest) (*ImportTqmSampleLookupsResponse, error)
+	// DownloadTqmSampleLookupTemplate downloads the lookup import template.
+	DownloadTqmSampleLookupTemplate(context.Context, *DownloadTqmSampleLookupTemplateRequest) (*DownloadTqmSampleLookupTemplateResponse, error)
+	// ListTqmSampleBaseColors lists base colors.
+	ListTqmSampleBaseColors(context.Context, *ListTqmSampleBaseColorsRequest) (*ListTqmSampleBaseColorsResponse, error)
+	// GetTqmSampleBaseColor retrieves a base color by id.
+	GetTqmSampleBaseColor(context.Context, *GetTqmSampleBaseColorRequest) (*GetTqmSampleBaseColorResponse, error)
+	// CreateTqmSampleBaseColor creates a base color.
+	CreateTqmSampleBaseColor(context.Context, *CreateTqmSampleBaseColorRequest) (*CreateTqmSampleBaseColorResponse, error)
+	// UpdateTqmSampleBaseColor updates a base color's name or active status.
+	UpdateTqmSampleBaseColor(context.Context, *UpdateTqmSampleBaseColorRequest) (*UpdateTqmSampleBaseColorResponse, error)
+	// DeactivateTqmSampleBaseColor soft-deactivates a base color.
+	DeactivateTqmSampleBaseColor(context.Context, *DeactivateTqmSampleBaseColorRequest) (*DeactivateTqmSampleBaseColorResponse, error)
+	// ExportTqmSampleBaseColors exports base colors to Excel.
+	ExportTqmSampleBaseColors(context.Context, *ExportTqmSampleBaseColorsRequest) (*ExportTqmSampleBaseColorsResponse, error)
+	// ImportTqmSampleBaseColors imports base colors from Excel.
+	ImportTqmSampleBaseColors(context.Context, *ImportTqmSampleBaseColorsRequest) (*ImportTqmSampleBaseColorsResponse, error)
+	// DownloadTqmSampleBaseColorTemplate downloads the base color import template.
+	DownloadTqmSampleBaseColorTemplate(context.Context, *DownloadTqmSampleBaseColorTemplateRequest) (*DownloadTqmSampleBaseColorTemplateResponse, error)
+	// ListTqmSampleColors lists colors.
+	ListTqmSampleColors(context.Context, *ListTqmSampleColorsRequest) (*ListTqmSampleColorsResponse, error)
+	// GetTqmSampleColor retrieves a color by id.
+	GetTqmSampleColor(context.Context, *GetTqmSampleColorRequest) (*GetTqmSampleColorResponse, error)
+	// CreateTqmSampleColor registers a color with a server-generated color_code.
+	CreateTqmSampleColor(context.Context, *CreateTqmSampleColorRequest) (*CreateTqmSampleColorResponse, error)
+	// UpdateTqmSampleColor updates a color's name or active status.
+	UpdateTqmSampleColor(context.Context, *UpdateTqmSampleColorRequest) (*UpdateTqmSampleColorResponse, error)
+	// DeactivateTqmSampleColor soft-deactivates a color.
+	DeactivateTqmSampleColor(context.Context, *DeactivateTqmSampleColorRequest) (*DeactivateTqmSampleColorResponse, error)
+	// ExportTqmSampleColors exports colors to Excel.
+	ExportTqmSampleColors(context.Context, *ExportTqmSampleColorsRequest) (*ExportTqmSampleColorsResponse, error)
+	// ImportTqmSampleColors imports colors from Excel.
+	ImportTqmSampleColors(context.Context, *ImportTqmSampleColorsRequest) (*ImportTqmSampleColorsResponse, error)
+	// DownloadTqmSampleColorTemplate downloads the color import template.
+	DownloadTqmSampleColorTemplate(context.Context, *DownloadTqmSampleColorTemplateRequest) (*DownloadTqmSampleColorTemplateResponse, error)
+	// ListTqmSampleSuppliers lists suppliers.
+	ListTqmSampleSuppliers(context.Context, *ListTqmSampleSuppliersRequest) (*ListTqmSampleSuppliersResponse, error)
+	// GetTqmSampleSupplier retrieves a supplier by id.
+	GetTqmSampleSupplier(context.Context, *GetTqmSampleSupplierRequest) (*GetTqmSampleSupplierResponse, error)
+	// CreateTqmSampleSupplier creates a supplier.
+	CreateTqmSampleSupplier(context.Context, *CreateTqmSampleSupplierRequest) (*CreateTqmSampleSupplierResponse, error)
+	// UpdateTqmSampleSupplier updates a supplier's name, internal flag, or active status.
+	UpdateTqmSampleSupplier(context.Context, *UpdateTqmSampleSupplierRequest) (*UpdateTqmSampleSupplierResponse, error)
+	// DeactivateTqmSampleSupplier soft-deactivates a supplier.
+	DeactivateTqmSampleSupplier(context.Context, *DeactivateTqmSampleSupplierRequest) (*DeactivateTqmSampleSupplierResponse, error)
+	// ExportTqmSampleSuppliers exports suppliers to Excel.
+	ExportTqmSampleSuppliers(context.Context, *ExportTqmSampleSuppliersRequest) (*ExportTqmSampleSuppliersResponse, error)
+	// ImportTqmSampleSuppliers imports suppliers from Excel.
+	ImportTqmSampleSuppliers(context.Context, *ImportTqmSampleSuppliersRequest) (*ImportTqmSampleSuppliersResponse, error)
+	// DownloadTqmSampleSupplierTemplate downloads the supplier import template.
+	DownloadTqmSampleSupplierTemplate(context.Context, *DownloadTqmSampleSupplierTemplateRequest) (*DownloadTqmSampleSupplierTemplateResponse, error)
 	mustEmbedUnimplementedTqmSampleMasterServiceServer()
 }
 
@@ -537,101 +537,101 @@ type TqmSampleMasterServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedTqmSampleMasterServiceServer struct{}
 
-func (UnimplementedTqmSampleMasterServiceServer) ListLookups(context.Context, *ListLookupsRequest) (*ListLookupsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListLookups not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ListTqmSampleLookups(context.Context, *ListTqmSampleLookupsRequest) (*ListTqmSampleLookupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleLookups not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) GetLookup(context.Context, *GetLookupRequest) (*GetLookupResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetLookup not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) GetTqmSampleLookup(context.Context, *GetTqmSampleLookupRequest) (*GetTqmSampleLookupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTqmSampleLookup not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) CreateLookup(context.Context, *CreateLookupRequest) (*CreateLookupResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateLookup not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) CreateTqmSampleLookup(context.Context, *CreateTqmSampleLookupRequest) (*CreateTqmSampleLookupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTqmSampleLookup not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) UpdateLookup(context.Context, *UpdateLookupRequest) (*UpdateLookupResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateLookup not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) UpdateTqmSampleLookup(context.Context, *UpdateTqmSampleLookupRequest) (*UpdateTqmSampleLookupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTqmSampleLookup not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DeactivateLookup(context.Context, *DeactivateLookupRequest) (*DeactivateLookupResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeactivateLookup not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DeactivateTqmSampleLookup(context.Context, *DeactivateTqmSampleLookupRequest) (*DeactivateTqmSampleLookupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeactivateTqmSampleLookup not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ExportLookups(context.Context, *ExportLookupsRequest) (*ExportLookupsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportLookups not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ExportTqmSampleLookups(context.Context, *ExportTqmSampleLookupsRequest) (*ExportTqmSampleLookupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportTqmSampleLookups not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ImportLookups(context.Context, *ImportLookupsRequest) (*ImportLookupsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportLookups not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ImportTqmSampleLookups(context.Context, *ImportTqmSampleLookupsRequest) (*ImportTqmSampleLookupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportTqmSampleLookups not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DownloadLookupTemplate(context.Context, *DownloadLookupTemplateRequest) (*DownloadLookupTemplateResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadLookupTemplate not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DownloadTqmSampleLookupTemplate(context.Context, *DownloadTqmSampleLookupTemplateRequest) (*DownloadTqmSampleLookupTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DownloadTqmSampleLookupTemplate not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ListBaseColors(context.Context, *ListBaseColorsRequest) (*ListBaseColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListBaseColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ListTqmSampleBaseColors(context.Context, *ListTqmSampleBaseColorsRequest) (*ListTqmSampleBaseColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleBaseColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) GetBaseColor(context.Context, *GetBaseColorRequest) (*GetBaseColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetBaseColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) GetTqmSampleBaseColor(context.Context, *GetTqmSampleBaseColorRequest) (*GetTqmSampleBaseColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTqmSampleBaseColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) CreateBaseColor(context.Context, *CreateBaseColorRequest) (*CreateBaseColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateBaseColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) CreateTqmSampleBaseColor(context.Context, *CreateTqmSampleBaseColorRequest) (*CreateTqmSampleBaseColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTqmSampleBaseColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) UpdateBaseColor(context.Context, *UpdateBaseColorRequest) (*UpdateBaseColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateBaseColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) UpdateTqmSampleBaseColor(context.Context, *UpdateTqmSampleBaseColorRequest) (*UpdateTqmSampleBaseColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTqmSampleBaseColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DeactivateBaseColor(context.Context, *DeactivateBaseColorRequest) (*DeactivateBaseColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeactivateBaseColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DeactivateTqmSampleBaseColor(context.Context, *DeactivateTqmSampleBaseColorRequest) (*DeactivateTqmSampleBaseColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeactivateTqmSampleBaseColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ExportBaseColors(context.Context, *ExportBaseColorsRequest) (*ExportBaseColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportBaseColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ExportTqmSampleBaseColors(context.Context, *ExportTqmSampleBaseColorsRequest) (*ExportTqmSampleBaseColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportTqmSampleBaseColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ImportBaseColors(context.Context, *ImportBaseColorsRequest) (*ImportBaseColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportBaseColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ImportTqmSampleBaseColors(context.Context, *ImportTqmSampleBaseColorsRequest) (*ImportTqmSampleBaseColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportTqmSampleBaseColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DownloadBaseColorTemplate(context.Context, *DownloadBaseColorTemplateRequest) (*DownloadBaseColorTemplateResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadBaseColorTemplate not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DownloadTqmSampleBaseColorTemplate(context.Context, *DownloadTqmSampleBaseColorTemplateRequest) (*DownloadTqmSampleBaseColorTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DownloadTqmSampleBaseColorTemplate not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ListColors(context.Context, *ListColorsRequest) (*ListColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ListTqmSampleColors(context.Context, *ListTqmSampleColorsRequest) (*ListTqmSampleColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) GetColor(context.Context, *GetColorRequest) (*GetColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) GetTqmSampleColor(context.Context, *GetTqmSampleColorRequest) (*GetTqmSampleColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTqmSampleColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) CreateColor(context.Context, *CreateColorRequest) (*CreateColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) CreateTqmSampleColor(context.Context, *CreateTqmSampleColorRequest) (*CreateTqmSampleColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTqmSampleColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) UpdateColor(context.Context, *UpdateColorRequest) (*UpdateColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) UpdateTqmSampleColor(context.Context, *UpdateTqmSampleColorRequest) (*UpdateTqmSampleColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTqmSampleColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DeactivateColor(context.Context, *DeactivateColorRequest) (*DeactivateColorResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeactivateColor not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DeactivateTqmSampleColor(context.Context, *DeactivateTqmSampleColorRequest) (*DeactivateTqmSampleColorResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeactivateTqmSampleColor not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ExportColors(context.Context, *ExportColorsRequest) (*ExportColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ExportTqmSampleColors(context.Context, *ExportTqmSampleColorsRequest) (*ExportTqmSampleColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportTqmSampleColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ImportColors(context.Context, *ImportColorsRequest) (*ImportColorsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportColors not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ImportTqmSampleColors(context.Context, *ImportTqmSampleColorsRequest) (*ImportTqmSampleColorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportTqmSampleColors not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DownloadColorTemplate(context.Context, *DownloadColorTemplateRequest) (*DownloadColorTemplateResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadColorTemplate not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DownloadTqmSampleColorTemplate(context.Context, *DownloadTqmSampleColorTemplateRequest) (*DownloadTqmSampleColorTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DownloadTqmSampleColorTemplate not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ListSuppliers(context.Context, *ListSuppliersRequest) (*ListSuppliersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListSuppliers not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ListTqmSampleSuppliers(context.Context, *ListTqmSampleSuppliersRequest) (*ListTqmSampleSuppliersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTqmSampleSuppliers not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) GetSupplier(context.Context, *GetSupplierRequest) (*GetSupplierResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetSupplier not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) GetTqmSampleSupplier(context.Context, *GetTqmSampleSupplierRequest) (*GetTqmSampleSupplierResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTqmSampleSupplier not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) CreateSupplier(context.Context, *CreateSupplierRequest) (*CreateSupplierResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateSupplier not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) CreateTqmSampleSupplier(context.Context, *CreateTqmSampleSupplierRequest) (*CreateTqmSampleSupplierResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTqmSampleSupplier not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) UpdateSupplier(context.Context, *UpdateSupplierRequest) (*UpdateSupplierResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateSupplier not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) UpdateTqmSampleSupplier(context.Context, *UpdateTqmSampleSupplierRequest) (*UpdateTqmSampleSupplierResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateTqmSampleSupplier not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DeactivateSupplier(context.Context, *DeactivateSupplierRequest) (*DeactivateSupplierResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeactivateSupplier not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DeactivateTqmSampleSupplier(context.Context, *DeactivateTqmSampleSupplierRequest) (*DeactivateTqmSampleSupplierResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeactivateTqmSampleSupplier not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ExportSuppliers(context.Context, *ExportSuppliersRequest) (*ExportSuppliersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportSuppliers not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ExportTqmSampleSuppliers(context.Context, *ExportTqmSampleSuppliersRequest) (*ExportTqmSampleSuppliersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportTqmSampleSuppliers not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) ImportSuppliers(context.Context, *ImportSuppliersRequest) (*ImportSuppliersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportSuppliers not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) ImportTqmSampleSuppliers(context.Context, *ImportTqmSampleSuppliersRequest) (*ImportTqmSampleSuppliersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportTqmSampleSuppliers not implemented")
 }
-func (UnimplementedTqmSampleMasterServiceServer) DownloadSupplierTemplate(context.Context, *DownloadSupplierTemplateRequest) (*DownloadSupplierTemplateResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadSupplierTemplate not implemented")
+func (UnimplementedTqmSampleMasterServiceServer) DownloadTqmSampleSupplierTemplate(context.Context, *DownloadTqmSampleSupplierTemplateRequest) (*DownloadTqmSampleSupplierTemplateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DownloadTqmSampleSupplierTemplate not implemented")
 }
 func (UnimplementedTqmSampleMasterServiceServer) mustEmbedUnimplementedTqmSampleMasterServiceServer() {
 }
@@ -655,578 +655,578 @@ func RegisterTqmSampleMasterServiceServer(s grpc.ServiceRegistrar, srv TqmSample
 	s.RegisterService(&TqmSampleMasterService_ServiceDesc, srv)
 }
 
-func _TqmSampleMasterService_ListLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListLookupsRequest)
+func _TqmSampleMasterService_ListTqmSampleLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleLookupsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ListLookups(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleLookups(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ListLookups_FullMethodName,
+		FullMethod: TqmSampleMasterService_ListTqmSampleLookups_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ListLookups(ctx, req.(*ListLookupsRequest))
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleLookups(ctx, req.(*ListTqmSampleLookupsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_GetLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetLookupRequest)
+func _TqmSampleMasterService_GetTqmSampleLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTqmSampleLookupRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).GetLookup(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleLookup(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_GetLookup_FullMethodName,
+		FullMethod: TqmSampleMasterService_GetTqmSampleLookup_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).GetLookup(ctx, req.(*GetLookupRequest))
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleLookup(ctx, req.(*GetTqmSampleLookupRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_CreateLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateLookupRequest)
+func _TqmSampleMasterService_CreateTqmSampleLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTqmSampleLookupRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).CreateLookup(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleLookup(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_CreateLookup_FullMethodName,
+		FullMethod: TqmSampleMasterService_CreateTqmSampleLookup_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).CreateLookup(ctx, req.(*CreateLookupRequest))
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleLookup(ctx, req.(*CreateTqmSampleLookupRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_UpdateLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateLookupRequest)
+func _TqmSampleMasterService_UpdateTqmSampleLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTqmSampleLookupRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).UpdateLookup(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleLookup(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_UpdateLookup_FullMethodName,
+		FullMethod: TqmSampleMasterService_UpdateTqmSampleLookup_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).UpdateLookup(ctx, req.(*UpdateLookupRequest))
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleLookup(ctx, req.(*UpdateTqmSampleLookupRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DeactivateLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeactivateLookupRequest)
+func _TqmSampleMasterService_DeactivateTqmSampleLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeactivateTqmSampleLookupRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DeactivateLookup(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleLookup(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DeactivateLookup_FullMethodName,
+		FullMethod: TqmSampleMasterService_DeactivateTqmSampleLookup_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DeactivateLookup(ctx, req.(*DeactivateLookupRequest))
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleLookup(ctx, req.(*DeactivateTqmSampleLookupRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ExportLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportLookupsRequest)
+func _TqmSampleMasterService_ExportTqmSampleLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportTqmSampleLookupsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ExportLookups(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleLookups(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ExportLookups_FullMethodName,
+		FullMethod: TqmSampleMasterService_ExportTqmSampleLookups_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ExportLookups(ctx, req.(*ExportLookupsRequest))
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleLookups(ctx, req.(*ExportTqmSampleLookupsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ImportLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportLookupsRequest)
+func _TqmSampleMasterService_ImportTqmSampleLookups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportTqmSampleLookupsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ImportLookups(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleLookups(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ImportLookups_FullMethodName,
+		FullMethod: TqmSampleMasterService_ImportTqmSampleLookups_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ImportLookups(ctx, req.(*ImportLookupsRequest))
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleLookups(ctx, req.(*ImportTqmSampleLookupsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DownloadLookupTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadLookupTemplateRequest)
+func _TqmSampleMasterService_DownloadTqmSampleLookupTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadTqmSampleLookupTemplateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DownloadLookupTemplate(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleLookupTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DownloadLookupTemplate_FullMethodName,
+		FullMethod: TqmSampleMasterService_DownloadTqmSampleLookupTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DownloadLookupTemplate(ctx, req.(*DownloadLookupTemplateRequest))
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleLookupTemplate(ctx, req.(*DownloadTqmSampleLookupTemplateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ListBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListBaseColorsRequest)
+func _TqmSampleMasterService_ListTqmSampleBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleBaseColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ListBaseColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleBaseColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ListBaseColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ListTqmSampleBaseColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ListBaseColors(ctx, req.(*ListBaseColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleBaseColors(ctx, req.(*ListTqmSampleBaseColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_GetBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetBaseColorRequest)
+func _TqmSampleMasterService_GetTqmSampleBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTqmSampleBaseColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).GetBaseColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleBaseColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_GetBaseColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_GetTqmSampleBaseColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).GetBaseColor(ctx, req.(*GetBaseColorRequest))
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleBaseColor(ctx, req.(*GetTqmSampleBaseColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_CreateBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateBaseColorRequest)
+func _TqmSampleMasterService_CreateTqmSampleBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTqmSampleBaseColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).CreateBaseColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleBaseColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_CreateBaseColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_CreateTqmSampleBaseColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).CreateBaseColor(ctx, req.(*CreateBaseColorRequest))
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleBaseColor(ctx, req.(*CreateTqmSampleBaseColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_UpdateBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateBaseColorRequest)
+func _TqmSampleMasterService_UpdateTqmSampleBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTqmSampleBaseColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).UpdateBaseColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleBaseColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_UpdateBaseColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_UpdateTqmSampleBaseColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).UpdateBaseColor(ctx, req.(*UpdateBaseColorRequest))
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleBaseColor(ctx, req.(*UpdateTqmSampleBaseColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DeactivateBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeactivateBaseColorRequest)
+func _TqmSampleMasterService_DeactivateTqmSampleBaseColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeactivateTqmSampleBaseColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DeactivateBaseColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleBaseColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DeactivateBaseColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_DeactivateTqmSampleBaseColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DeactivateBaseColor(ctx, req.(*DeactivateBaseColorRequest))
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleBaseColor(ctx, req.(*DeactivateTqmSampleBaseColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ExportBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportBaseColorsRequest)
+func _TqmSampleMasterService_ExportTqmSampleBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportTqmSampleBaseColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ExportBaseColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleBaseColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ExportBaseColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ExportTqmSampleBaseColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ExportBaseColors(ctx, req.(*ExportBaseColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleBaseColors(ctx, req.(*ExportTqmSampleBaseColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ImportBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportBaseColorsRequest)
+func _TqmSampleMasterService_ImportTqmSampleBaseColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportTqmSampleBaseColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ImportBaseColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleBaseColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ImportBaseColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ImportTqmSampleBaseColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ImportBaseColors(ctx, req.(*ImportBaseColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleBaseColors(ctx, req.(*ImportTqmSampleBaseColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DownloadBaseColorTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadBaseColorTemplateRequest)
+func _TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadTqmSampleBaseColorTemplateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DownloadBaseColorTemplate(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleBaseColorTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DownloadBaseColorTemplate_FullMethodName,
+		FullMethod: TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DownloadBaseColorTemplate(ctx, req.(*DownloadBaseColorTemplateRequest))
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleBaseColorTemplate(ctx, req.(*DownloadTqmSampleBaseColorTemplateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ListColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListColorsRequest)
+func _TqmSampleMasterService_ListTqmSampleColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ListColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ListColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ListTqmSampleColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ListColors(ctx, req.(*ListColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleColors(ctx, req.(*ListTqmSampleColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_GetColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetColorRequest)
+func _TqmSampleMasterService_GetTqmSampleColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTqmSampleColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).GetColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_GetColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_GetTqmSampleColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).GetColor(ctx, req.(*GetColorRequest))
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleColor(ctx, req.(*GetTqmSampleColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_CreateColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateColorRequest)
+func _TqmSampleMasterService_CreateTqmSampleColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTqmSampleColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).CreateColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_CreateColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_CreateTqmSampleColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).CreateColor(ctx, req.(*CreateColorRequest))
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleColor(ctx, req.(*CreateTqmSampleColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_UpdateColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateColorRequest)
+func _TqmSampleMasterService_UpdateTqmSampleColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTqmSampleColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).UpdateColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_UpdateColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_UpdateTqmSampleColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).UpdateColor(ctx, req.(*UpdateColorRequest))
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleColor(ctx, req.(*UpdateTqmSampleColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DeactivateColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeactivateColorRequest)
+func _TqmSampleMasterService_DeactivateTqmSampleColor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeactivateTqmSampleColorRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DeactivateColor(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleColor(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DeactivateColor_FullMethodName,
+		FullMethod: TqmSampleMasterService_DeactivateTqmSampleColor_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DeactivateColor(ctx, req.(*DeactivateColorRequest))
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleColor(ctx, req.(*DeactivateTqmSampleColorRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ExportColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportColorsRequest)
+func _TqmSampleMasterService_ExportTqmSampleColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportTqmSampleColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ExportColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ExportColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ExportTqmSampleColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ExportColors(ctx, req.(*ExportColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleColors(ctx, req.(*ExportTqmSampleColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ImportColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportColorsRequest)
+func _TqmSampleMasterService_ImportTqmSampleColors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportTqmSampleColorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ImportColors(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleColors(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ImportColors_FullMethodName,
+		FullMethod: TqmSampleMasterService_ImportTqmSampleColors_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ImportColors(ctx, req.(*ImportColorsRequest))
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleColors(ctx, req.(*ImportTqmSampleColorsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DownloadColorTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadColorTemplateRequest)
+func _TqmSampleMasterService_DownloadTqmSampleColorTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadTqmSampleColorTemplateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DownloadColorTemplate(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleColorTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DownloadColorTemplate_FullMethodName,
+		FullMethod: TqmSampleMasterService_DownloadTqmSampleColorTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DownloadColorTemplate(ctx, req.(*DownloadColorTemplateRequest))
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleColorTemplate(ctx, req.(*DownloadTqmSampleColorTemplateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ListSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListSuppliersRequest)
+func _TqmSampleMasterService_ListTqmSampleSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTqmSampleSuppliersRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ListSuppliers(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleSuppliers(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ListSuppliers_FullMethodName,
+		FullMethod: TqmSampleMasterService_ListTqmSampleSuppliers_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ListSuppliers(ctx, req.(*ListSuppliersRequest))
+		return srv.(TqmSampleMasterServiceServer).ListTqmSampleSuppliers(ctx, req.(*ListTqmSampleSuppliersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_GetSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetSupplierRequest)
+func _TqmSampleMasterService_GetTqmSampleSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTqmSampleSupplierRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).GetSupplier(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleSupplier(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_GetSupplier_FullMethodName,
+		FullMethod: TqmSampleMasterService_GetTqmSampleSupplier_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).GetSupplier(ctx, req.(*GetSupplierRequest))
+		return srv.(TqmSampleMasterServiceServer).GetTqmSampleSupplier(ctx, req.(*GetTqmSampleSupplierRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_CreateSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateSupplierRequest)
+func _TqmSampleMasterService_CreateTqmSampleSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTqmSampleSupplierRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).CreateSupplier(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleSupplier(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_CreateSupplier_FullMethodName,
+		FullMethod: TqmSampleMasterService_CreateTqmSampleSupplier_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).CreateSupplier(ctx, req.(*CreateSupplierRequest))
+		return srv.(TqmSampleMasterServiceServer).CreateTqmSampleSupplier(ctx, req.(*CreateTqmSampleSupplierRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_UpdateSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateSupplierRequest)
+func _TqmSampleMasterService_UpdateTqmSampleSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTqmSampleSupplierRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).UpdateSupplier(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleSupplier(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_UpdateSupplier_FullMethodName,
+		FullMethod: TqmSampleMasterService_UpdateTqmSampleSupplier_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).UpdateSupplier(ctx, req.(*UpdateSupplierRequest))
+		return srv.(TqmSampleMasterServiceServer).UpdateTqmSampleSupplier(ctx, req.(*UpdateTqmSampleSupplierRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DeactivateSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeactivateSupplierRequest)
+func _TqmSampleMasterService_DeactivateTqmSampleSupplier_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeactivateTqmSampleSupplierRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DeactivateSupplier(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleSupplier(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DeactivateSupplier_FullMethodName,
+		FullMethod: TqmSampleMasterService_DeactivateTqmSampleSupplier_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DeactivateSupplier(ctx, req.(*DeactivateSupplierRequest))
+		return srv.(TqmSampleMasterServiceServer).DeactivateTqmSampleSupplier(ctx, req.(*DeactivateTqmSampleSupplierRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ExportSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportSuppliersRequest)
+func _TqmSampleMasterService_ExportTqmSampleSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportTqmSampleSuppliersRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ExportSuppliers(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleSuppliers(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ExportSuppliers_FullMethodName,
+		FullMethod: TqmSampleMasterService_ExportTqmSampleSuppliers_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ExportSuppliers(ctx, req.(*ExportSuppliersRequest))
+		return srv.(TqmSampleMasterServiceServer).ExportTqmSampleSuppliers(ctx, req.(*ExportTqmSampleSuppliersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_ImportSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportSuppliersRequest)
+func _TqmSampleMasterService_ImportTqmSampleSuppliers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportTqmSampleSuppliersRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).ImportSuppliers(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleSuppliers(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_ImportSuppliers_FullMethodName,
+		FullMethod: TqmSampleMasterService_ImportTqmSampleSuppliers_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).ImportSuppliers(ctx, req.(*ImportSuppliersRequest))
+		return srv.(TqmSampleMasterServiceServer).ImportTqmSampleSuppliers(ctx, req.(*ImportTqmSampleSuppliersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TqmSampleMasterService_DownloadSupplierTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadSupplierTemplateRequest)
+func _TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DownloadTqmSampleSupplierTemplateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TqmSampleMasterServiceServer).DownloadSupplierTemplate(ctx, in)
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleSupplierTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TqmSampleMasterService_DownloadSupplierTemplate_FullMethodName,
+		FullMethod: TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TqmSampleMasterServiceServer).DownloadSupplierTemplate(ctx, req.(*DownloadSupplierTemplateRequest))
+		return srv.(TqmSampleMasterServiceServer).DownloadTqmSampleSupplierTemplate(ctx, req.(*DownloadTqmSampleSupplierTemplateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1239,132 +1239,132 @@ var TqmSampleMasterService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*TqmSampleMasterServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ListLookups",
-			Handler:    _TqmSampleMasterService_ListLookups_Handler,
+			MethodName: "ListTqmSampleLookups",
+			Handler:    _TqmSampleMasterService_ListTqmSampleLookups_Handler,
 		},
 		{
-			MethodName: "GetLookup",
-			Handler:    _TqmSampleMasterService_GetLookup_Handler,
+			MethodName: "GetTqmSampleLookup",
+			Handler:    _TqmSampleMasterService_GetTqmSampleLookup_Handler,
 		},
 		{
-			MethodName: "CreateLookup",
-			Handler:    _TqmSampleMasterService_CreateLookup_Handler,
+			MethodName: "CreateTqmSampleLookup",
+			Handler:    _TqmSampleMasterService_CreateTqmSampleLookup_Handler,
 		},
 		{
-			MethodName: "UpdateLookup",
-			Handler:    _TqmSampleMasterService_UpdateLookup_Handler,
+			MethodName: "UpdateTqmSampleLookup",
+			Handler:    _TqmSampleMasterService_UpdateTqmSampleLookup_Handler,
 		},
 		{
-			MethodName: "DeactivateLookup",
-			Handler:    _TqmSampleMasterService_DeactivateLookup_Handler,
+			MethodName: "DeactivateTqmSampleLookup",
+			Handler:    _TqmSampleMasterService_DeactivateTqmSampleLookup_Handler,
 		},
 		{
-			MethodName: "ExportLookups",
-			Handler:    _TqmSampleMasterService_ExportLookups_Handler,
+			MethodName: "ExportTqmSampleLookups",
+			Handler:    _TqmSampleMasterService_ExportTqmSampleLookups_Handler,
 		},
 		{
-			MethodName: "ImportLookups",
-			Handler:    _TqmSampleMasterService_ImportLookups_Handler,
+			MethodName: "ImportTqmSampleLookups",
+			Handler:    _TqmSampleMasterService_ImportTqmSampleLookups_Handler,
 		},
 		{
-			MethodName: "DownloadLookupTemplate",
-			Handler:    _TqmSampleMasterService_DownloadLookupTemplate_Handler,
+			MethodName: "DownloadTqmSampleLookupTemplate",
+			Handler:    _TqmSampleMasterService_DownloadTqmSampleLookupTemplate_Handler,
 		},
 		{
-			MethodName: "ListBaseColors",
-			Handler:    _TqmSampleMasterService_ListBaseColors_Handler,
+			MethodName: "ListTqmSampleBaseColors",
+			Handler:    _TqmSampleMasterService_ListTqmSampleBaseColors_Handler,
 		},
 		{
-			MethodName: "GetBaseColor",
-			Handler:    _TqmSampleMasterService_GetBaseColor_Handler,
+			MethodName: "GetTqmSampleBaseColor",
+			Handler:    _TqmSampleMasterService_GetTqmSampleBaseColor_Handler,
 		},
 		{
-			MethodName: "CreateBaseColor",
-			Handler:    _TqmSampleMasterService_CreateBaseColor_Handler,
+			MethodName: "CreateTqmSampleBaseColor",
+			Handler:    _TqmSampleMasterService_CreateTqmSampleBaseColor_Handler,
 		},
 		{
-			MethodName: "UpdateBaseColor",
-			Handler:    _TqmSampleMasterService_UpdateBaseColor_Handler,
+			MethodName: "UpdateTqmSampleBaseColor",
+			Handler:    _TqmSampleMasterService_UpdateTqmSampleBaseColor_Handler,
 		},
 		{
-			MethodName: "DeactivateBaseColor",
-			Handler:    _TqmSampleMasterService_DeactivateBaseColor_Handler,
+			MethodName: "DeactivateTqmSampleBaseColor",
+			Handler:    _TqmSampleMasterService_DeactivateTqmSampleBaseColor_Handler,
 		},
 		{
-			MethodName: "ExportBaseColors",
-			Handler:    _TqmSampleMasterService_ExportBaseColors_Handler,
+			MethodName: "ExportTqmSampleBaseColors",
+			Handler:    _TqmSampleMasterService_ExportTqmSampleBaseColors_Handler,
 		},
 		{
-			MethodName: "ImportBaseColors",
-			Handler:    _TqmSampleMasterService_ImportBaseColors_Handler,
+			MethodName: "ImportTqmSampleBaseColors",
+			Handler:    _TqmSampleMasterService_ImportTqmSampleBaseColors_Handler,
 		},
 		{
-			MethodName: "DownloadBaseColorTemplate",
-			Handler:    _TqmSampleMasterService_DownloadBaseColorTemplate_Handler,
+			MethodName: "DownloadTqmSampleBaseColorTemplate",
+			Handler:    _TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_Handler,
 		},
 		{
-			MethodName: "ListColors",
-			Handler:    _TqmSampleMasterService_ListColors_Handler,
+			MethodName: "ListTqmSampleColors",
+			Handler:    _TqmSampleMasterService_ListTqmSampleColors_Handler,
 		},
 		{
-			MethodName: "GetColor",
-			Handler:    _TqmSampleMasterService_GetColor_Handler,
+			MethodName: "GetTqmSampleColor",
+			Handler:    _TqmSampleMasterService_GetTqmSampleColor_Handler,
 		},
 		{
-			MethodName: "CreateColor",
-			Handler:    _TqmSampleMasterService_CreateColor_Handler,
+			MethodName: "CreateTqmSampleColor",
+			Handler:    _TqmSampleMasterService_CreateTqmSampleColor_Handler,
 		},
 		{
-			MethodName: "UpdateColor",
-			Handler:    _TqmSampleMasterService_UpdateColor_Handler,
+			MethodName: "UpdateTqmSampleColor",
+			Handler:    _TqmSampleMasterService_UpdateTqmSampleColor_Handler,
 		},
 		{
-			MethodName: "DeactivateColor",
-			Handler:    _TqmSampleMasterService_DeactivateColor_Handler,
+			MethodName: "DeactivateTqmSampleColor",
+			Handler:    _TqmSampleMasterService_DeactivateTqmSampleColor_Handler,
 		},
 		{
-			MethodName: "ExportColors",
-			Handler:    _TqmSampleMasterService_ExportColors_Handler,
+			MethodName: "ExportTqmSampleColors",
+			Handler:    _TqmSampleMasterService_ExportTqmSampleColors_Handler,
 		},
 		{
-			MethodName: "ImportColors",
-			Handler:    _TqmSampleMasterService_ImportColors_Handler,
+			MethodName: "ImportTqmSampleColors",
+			Handler:    _TqmSampleMasterService_ImportTqmSampleColors_Handler,
 		},
 		{
-			MethodName: "DownloadColorTemplate",
-			Handler:    _TqmSampleMasterService_DownloadColorTemplate_Handler,
+			MethodName: "DownloadTqmSampleColorTemplate",
+			Handler:    _TqmSampleMasterService_DownloadTqmSampleColorTemplate_Handler,
 		},
 		{
-			MethodName: "ListSuppliers",
-			Handler:    _TqmSampleMasterService_ListSuppliers_Handler,
+			MethodName: "ListTqmSampleSuppliers",
+			Handler:    _TqmSampleMasterService_ListTqmSampleSuppliers_Handler,
 		},
 		{
-			MethodName: "GetSupplier",
-			Handler:    _TqmSampleMasterService_GetSupplier_Handler,
+			MethodName: "GetTqmSampleSupplier",
+			Handler:    _TqmSampleMasterService_GetTqmSampleSupplier_Handler,
 		},
 		{
-			MethodName: "CreateSupplier",
-			Handler:    _TqmSampleMasterService_CreateSupplier_Handler,
+			MethodName: "CreateTqmSampleSupplier",
+			Handler:    _TqmSampleMasterService_CreateTqmSampleSupplier_Handler,
 		},
 		{
-			MethodName: "UpdateSupplier",
-			Handler:    _TqmSampleMasterService_UpdateSupplier_Handler,
+			MethodName: "UpdateTqmSampleSupplier",
+			Handler:    _TqmSampleMasterService_UpdateTqmSampleSupplier_Handler,
 		},
 		{
-			MethodName: "DeactivateSupplier",
-			Handler:    _TqmSampleMasterService_DeactivateSupplier_Handler,
+			MethodName: "DeactivateTqmSampleSupplier",
+			Handler:    _TqmSampleMasterService_DeactivateTqmSampleSupplier_Handler,
 		},
 		{
-			MethodName: "ExportSuppliers",
-			Handler:    _TqmSampleMasterService_ExportSuppliers_Handler,
+			MethodName: "ExportTqmSampleSuppliers",
+			Handler:    _TqmSampleMasterService_ExportTqmSampleSuppliers_Handler,
 		},
 		{
-			MethodName: "ImportSuppliers",
-			Handler:    _TqmSampleMasterService_ImportSuppliers_Handler,
+			MethodName: "ImportTqmSampleSuppliers",
+			Handler:    _TqmSampleMasterService_ImportTqmSampleSuppliers_Handler,
 		},
 		{
-			MethodName: "DownloadSupplierTemplate",
-			Handler:    _TqmSampleMasterService_DownloadSupplierTemplate_Handler,
+			MethodName: "DownloadTqmSampleSupplierTemplate",
+			Handler:    _TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

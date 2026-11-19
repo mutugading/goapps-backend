@@ -35,44 +35,44 @@ var (
 	_ = metadata.Join
 )
 
-var filter_TqmSampleMasterService_ListLookups_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ListTqmSampleLookups_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ListLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ListTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListLookupsRequest
+		protoReq ListTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListLookups_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleLookups_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ListLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ListTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListLookupsRequest
+		protoReq ListTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListLookups_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleLookups_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ListLookups(ctx, &protoReq)
+	msg, err := server.ListTqmSampleLookups(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_GetLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_GetTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetLookupRequest
+		protoReq GetTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -87,13 +87,13 @@ func request_TqmSampleMasterService_GetLookup_0(ctx context.Context, marshaler r
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.GetTqmSampleLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_GetLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_GetTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetLookupRequest
+		protoReq GetTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -105,13 +105,13 @@ func local_request_TqmSampleMasterService_GetLookup_0(ctx context.Context, marsh
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "lookup_id", err)
 	}
-	msg, err := server.GetLookup(ctx, &protoReq)
+	msg, err := server.GetTqmSampleLookup(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_CreateLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_CreateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateLookupRequest
+		protoReq CreateTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -120,49 +120,25 @@ func request_TqmSampleMasterService_CreateLookup_0(ctx context.Context, marshale
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CreateLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.CreateTqmSampleLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_CreateLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_CreateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateLookupRequest
+		protoReq CreateTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.CreateLookup(ctx, &protoReq)
+	msg, err := server.CreateTqmSampleLookup(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_UpdateLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_UpdateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq UpdateLookupRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["lookup_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "lookup_id")
-	}
-	protoReq.LookupId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "lookup_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.UpdateLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleMasterService_UpdateLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq UpdateLookupRequest
+		protoReq UpdateTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -177,13 +153,37 @@ func local_request_TqmSampleMasterService_UpdateLookup_0(ctx context.Context, ma
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "lookup_id", err)
 	}
-	msg, err := server.UpdateLookup(ctx, &protoReq)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.UpdateTqmSampleLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DeactivateLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_UpdateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateLookupRequest
+		protoReq UpdateTqmSampleLookupRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["lookup_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "lookup_id")
+	}
+	protoReq.LookupId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "lookup_id", err)
+	}
+	msg, err := server.UpdateTqmSampleLookup(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleMasterService_DeactivateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DeactivateTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -198,13 +198,13 @@ func request_TqmSampleMasterService_DeactivateLookup_0(ctx context.Context, mars
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DeactivateLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DeactivateTqmSampleLookup(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DeactivateLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DeactivateTqmSampleLookup_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateLookupRequest
+		protoReq DeactivateTqmSampleLookupRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -216,48 +216,48 @@ func local_request_TqmSampleMasterService_DeactivateLookup_0(ctx context.Context
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "lookup_id", err)
 	}
-	msg, err := server.DeactivateLookup(ctx, &protoReq)
+	msg, err := server.DeactivateTqmSampleLookup(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ExportLookups_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ExportTqmSampleLookups_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ExportLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ExportTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportLookupsRequest
+		protoReq ExportTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportLookups_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleLookups_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ExportLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ExportTqmSampleLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ExportLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ExportTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportLookupsRequest
+		protoReq ExportTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportLookups_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleLookups_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ExportLookups(ctx, &protoReq)
+	msg, err := server.ExportTqmSampleLookups(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_ImportLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ImportTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportLookupsRequest
+		protoReq ImportTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -266,81 +266,81 @@ func request_TqmSampleMasterService_ImportLookups_0(ctx context.Context, marshal
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ImportLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ImportTqmSampleLookups(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ImportLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ImportTqmSampleLookups_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportLookupsRequest
+		protoReq ImportTqmSampleLookupsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ImportLookups(ctx, &protoReq)
+	msg, err := server.ImportTqmSampleLookups(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DownloadLookupTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadLookupTemplateRequest
+		protoReq DownloadTqmSampleLookupTemplateRequest
 		metadata runtime.ServerMetadata
 	)
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DownloadLookupTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DownloadTqmSampleLookupTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DownloadLookupTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadLookupTemplateRequest
+		protoReq DownloadTqmSampleLookupTemplateRequest
 		metadata runtime.ServerMetadata
 	)
-	msg, err := server.DownloadLookupTemplate(ctx, &protoReq)
+	msg, err := server.DownloadTqmSampleLookupTemplate(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ListBaseColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ListTqmSampleBaseColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ListBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ListTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListBaseColorsRequest
+		protoReq ListTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListBaseColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleBaseColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ListBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ListTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListBaseColorsRequest
+		protoReq ListTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListBaseColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleBaseColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ListBaseColors(ctx, &protoReq)
+	msg, err := server.ListTqmSampleBaseColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_GetBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_GetTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetBaseColorRequest
+		protoReq GetTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -355,13 +355,13 @@ func request_TqmSampleMasterService_GetBaseColor_0(ctx context.Context, marshale
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.GetTqmSampleBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_GetBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_GetTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetBaseColorRequest
+		protoReq GetTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -373,13 +373,13 @@ func local_request_TqmSampleMasterService_GetBaseColor_0(ctx context.Context, ma
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "base_color_id", err)
 	}
-	msg, err := server.GetBaseColor(ctx, &protoReq)
+	msg, err := server.GetTqmSampleBaseColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_CreateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_CreateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateBaseColorRequest
+		protoReq CreateTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -388,49 +388,25 @@ func request_TqmSampleMasterService_CreateBaseColor_0(ctx context.Context, marsh
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CreateBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.CreateTqmSampleBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_CreateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_CreateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateBaseColorRequest
+		protoReq CreateTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.CreateBaseColor(ctx, &protoReq)
+	msg, err := server.CreateTqmSampleBaseColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_UpdateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq UpdateBaseColorRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["base_color_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "base_color_id")
-	}
-	protoReq.BaseColorId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "base_color_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.UpdateBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleMasterService_UpdateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq UpdateBaseColorRequest
+		protoReq UpdateTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -445,13 +421,37 @@ func local_request_TqmSampleMasterService_UpdateBaseColor_0(ctx context.Context,
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "base_color_id", err)
 	}
-	msg, err := server.UpdateBaseColor(ctx, &protoReq)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.UpdateTqmSampleBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DeactivateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateBaseColorRequest
+		protoReq UpdateTqmSampleBaseColorRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["base_color_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "base_color_id")
+	}
+	protoReq.BaseColorId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "base_color_id", err)
+	}
+	msg, err := server.UpdateTqmSampleBaseColor(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DeactivateTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -466,13 +466,13 @@ func request_TqmSampleMasterService_DeactivateBaseColor_0(ctx context.Context, m
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DeactivateBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DeactivateTqmSampleBaseColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DeactivateBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateBaseColorRequest
+		protoReq DeactivateTqmSampleBaseColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -484,48 +484,48 @@ func local_request_TqmSampleMasterService_DeactivateBaseColor_0(ctx context.Cont
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "base_color_id", err)
 	}
-	msg, err := server.DeactivateBaseColor(ctx, &protoReq)
+	msg, err := server.DeactivateTqmSampleBaseColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ExportBaseColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ExportTqmSampleBaseColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ExportBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ExportTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportBaseColorsRequest
+		protoReq ExportTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportBaseColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleBaseColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ExportBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ExportTqmSampleBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ExportBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ExportTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportBaseColorsRequest
+		protoReq ExportTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportBaseColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleBaseColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ExportBaseColors(ctx, &protoReq)
+	msg, err := server.ExportTqmSampleBaseColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_ImportBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ImportTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportBaseColorsRequest
+		protoReq ImportTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -534,81 +534,81 @@ func request_TqmSampleMasterService_ImportBaseColors_0(ctx context.Context, mars
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ImportBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ImportTqmSampleBaseColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ImportBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ImportTqmSampleBaseColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportBaseColorsRequest
+		protoReq ImportTqmSampleBaseColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ImportBaseColors(ctx, &protoReq)
+	msg, err := server.ImportTqmSampleBaseColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DownloadBaseColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadBaseColorTemplateRequest
+		protoReq DownloadTqmSampleBaseColorTemplateRequest
 		metadata runtime.ServerMetadata
 	)
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DownloadBaseColorTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DownloadTqmSampleBaseColorTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DownloadBaseColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadBaseColorTemplateRequest
+		protoReq DownloadTqmSampleBaseColorTemplateRequest
 		metadata runtime.ServerMetadata
 	)
-	msg, err := server.DownloadBaseColorTemplate(ctx, &protoReq)
+	msg, err := server.DownloadTqmSampleBaseColorTemplate(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ListColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ListTqmSampleColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ListColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ListTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListColorsRequest
+		protoReq ListTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ListColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ListTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListColorsRequest
+		protoReq ListTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ListColors(ctx, &protoReq)
+	msg, err := server.ListTqmSampleColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_GetColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_GetTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetColorRequest
+		protoReq GetTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -623,13 +623,13 @@ func request_TqmSampleMasterService_GetColor_0(ctx context.Context, marshaler ru
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.GetTqmSampleColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_GetColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_GetTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetColorRequest
+		protoReq GetTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -641,13 +641,13 @@ func local_request_TqmSampleMasterService_GetColor_0(ctx context.Context, marsha
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "color_id", err)
 	}
-	msg, err := server.GetColor(ctx, &protoReq)
+	msg, err := server.GetTqmSampleColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_CreateColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_CreateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateColorRequest
+		protoReq CreateTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -656,49 +656,25 @@ func request_TqmSampleMasterService_CreateColor_0(ctx context.Context, marshaler
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CreateColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.CreateTqmSampleColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_CreateColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_CreateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateColorRequest
+		protoReq CreateTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.CreateColor(ctx, &protoReq)
+	msg, err := server.CreateTqmSampleColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_UpdateColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_UpdateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq UpdateColorRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["color_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "color_id")
-	}
-	protoReq.ColorId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "color_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.UpdateColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleMasterService_UpdateColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq UpdateColorRequest
+		protoReq UpdateTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -713,13 +689,37 @@ func local_request_TqmSampleMasterService_UpdateColor_0(ctx context.Context, mar
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "color_id", err)
 	}
-	msg, err := server.UpdateColor(ctx, &protoReq)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.UpdateTqmSampleColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DeactivateColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_UpdateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateColorRequest
+		protoReq UpdateTqmSampleColorRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["color_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "color_id")
+	}
+	protoReq.ColorId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "color_id", err)
+	}
+	msg, err := server.UpdateTqmSampleColor(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleMasterService_DeactivateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DeactivateTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -734,13 +734,13 @@ func request_TqmSampleMasterService_DeactivateColor_0(ctx context.Context, marsh
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DeactivateColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DeactivateTqmSampleColor(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DeactivateColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DeactivateTqmSampleColor_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateColorRequest
+		protoReq DeactivateTqmSampleColorRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -752,48 +752,48 @@ func local_request_TqmSampleMasterService_DeactivateColor_0(ctx context.Context,
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "color_id", err)
 	}
-	msg, err := server.DeactivateColor(ctx, &protoReq)
+	msg, err := server.DeactivateTqmSampleColor(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ExportColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ExportTqmSampleColors_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ExportColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ExportTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportColorsRequest
+		protoReq ExportTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ExportColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ExportTqmSampleColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ExportColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ExportTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportColorsRequest
+		protoReq ExportTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportColors_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleColors_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ExportColors(ctx, &protoReq)
+	msg, err := server.ExportTqmSampleColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_ImportColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ImportTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportColorsRequest
+		protoReq ImportTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -802,81 +802,81 @@ func request_TqmSampleMasterService_ImportColors_0(ctx context.Context, marshale
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ImportColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ImportTqmSampleColors(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ImportColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ImportTqmSampleColors_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportColorsRequest
+		protoReq ImportTqmSampleColorsRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ImportColors(ctx, &protoReq)
+	msg, err := server.ImportTqmSampleColors(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DownloadColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadColorTemplateRequest
+		protoReq DownloadTqmSampleColorTemplateRequest
 		metadata runtime.ServerMetadata
 	)
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DownloadColorTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DownloadTqmSampleColorTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DownloadColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadColorTemplateRequest
+		protoReq DownloadTqmSampleColorTemplateRequest
 		metadata runtime.ServerMetadata
 	)
-	msg, err := server.DownloadColorTemplate(ctx, &protoReq)
+	msg, err := server.DownloadTqmSampleColorTemplate(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ListSuppliers_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+var filter_TqmSampleMasterService_ListTqmSampleSuppliers_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
 
-func request_TqmSampleMasterService_ListSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ListTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListSuppliersRequest
+		protoReq ListTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListSuppliers_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleSuppliers_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ListSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTqmSampleSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ListSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ListTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ListSuppliersRequest
+		protoReq ListTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListSuppliers_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ListTqmSampleSuppliers_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ListSuppliers(ctx, &protoReq)
+	msg, err := server.ListTqmSampleSuppliers(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_GetSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_GetTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetSupplierRequest
+		protoReq GetTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -891,13 +891,13 @@ func request_TqmSampleMasterService_GetSupplier_0(ctx context.Context, marshaler
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.GetSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.GetTqmSampleSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_GetSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_GetTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq GetSupplierRequest
+		protoReq GetTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -909,13 +909,13 @@ func local_request_TqmSampleMasterService_GetSupplier_0(ctx context.Context, mar
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
 	}
-	msg, err := server.GetSupplier(ctx, &protoReq)
+	msg, err := server.GetTqmSampleSupplier(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_CreateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_CreateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateSupplierRequest
+		protoReq CreateTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -924,73 +924,31 @@ func request_TqmSampleMasterService_CreateSupplier_0(ctx context.Context, marsha
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.CreateSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.CreateTqmSampleSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_CreateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_CreateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq CreateSupplierRequest
+		protoReq CreateTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.CreateSupplier(ctx, &protoReq)
+	msg, err := server.CreateTqmSampleSupplier(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_UpdateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_UpdateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq UpdateSupplierRequest
+		protoReq UpdateTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	val, ok := pathParams["supplier_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "supplier_id")
-	}
-	protoReq.SupplierId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
-	}
-	if req.Body != nil {
-		_, _ = io.Copy(io.Discard, req.Body)
-	}
-	msg, err := client.UpdateSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
-	return msg, metadata, err
-}
-
-func local_request_TqmSampleMasterService_UpdateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq UpdateSupplierRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
-	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	val, ok := pathParams["supplier_id"]
-	if !ok {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "supplier_id")
-	}
-	protoReq.SupplierId, err = runtime.Int64(val)
-	if err != nil {
-		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
-	}
-	msg, err := server.UpdateSupplier(ctx, &protoReq)
-	return msg, metadata, err
-}
-
-func request_TqmSampleMasterService_DeactivateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
-	var (
-		protoReq DeactivateSupplierRequest
-		metadata runtime.ServerMetadata
-		err      error
-	)
 	val, ok := pathParams["supplier_id"]
 	if !ok {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "supplier_id")
@@ -1002,13 +960,34 @@ func request_TqmSampleMasterService_DeactivateSupplier_0(ctx context.Context, ma
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DeactivateSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.UpdateTqmSampleSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DeactivateSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_UpdateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DeactivateSupplierRequest
+		protoReq UpdateTqmSampleSupplierRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	val, ok := pathParams["supplier_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "supplier_id")
+	}
+	protoReq.SupplierId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
+	}
+	msg, err := server.UpdateTqmSampleSupplier(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+func request_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq DeactivateTqmSampleSupplierRequest
 		metadata runtime.ServerMetadata
 		err      error
 	)
@@ -1020,48 +999,69 @@ func local_request_TqmSampleMasterService_DeactivateSupplier_0(ctx context.Conte
 	if err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
 	}
-	msg, err := server.DeactivateSupplier(ctx, &protoReq)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.DeactivateTqmSampleSupplier(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-var filter_TqmSampleMasterService_ExportSuppliers_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
-
-func request_TqmSampleMasterService_ExportSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportSuppliersRequest
+		protoReq DeactivateTqmSampleSupplierRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	val, ok := pathParams["supplier_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "supplier_id")
+	}
+	protoReq.SupplierId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "supplier_id", err)
+	}
+	msg, err := server.DeactivateTqmSampleSupplier(ctx, &protoReq)
+	return msg, metadata, err
+}
+
+var filter_TqmSampleMasterService_ExportTqmSampleSuppliers_0 = &utilities.DoubleArray{Encoding: map[string]int{}, Base: []int(nil), Check: []int(nil)}
+
+func request_TqmSampleMasterService_ExportTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ExportTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportSuppliers_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleSuppliers_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ExportSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ExportTqmSampleSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ExportSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ExportTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ExportSuppliersRequest
+		protoReq ExportTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := req.ParseForm(); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportSuppliers_0); err != nil {
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_TqmSampleMasterService_ExportTqmSampleSuppliers_0); err != nil {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ExportSuppliers(ctx, &protoReq)
+	msg, err := server.ExportTqmSampleSuppliers(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_ImportSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_ImportTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportSuppliersRequest
+		protoReq ImportTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
@@ -1070,40 +1070,40 @@ func request_TqmSampleMasterService_ImportSuppliers_0(ctx context.Context, marsh
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.ImportSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ImportTqmSampleSuppliers(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_ImportSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_ImportTqmSampleSuppliers_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq ImportSuppliersRequest
+		protoReq ImportTqmSampleSuppliersRequest
 		metadata runtime.ServerMetadata
 	)
 	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
 	}
-	msg, err := server.ImportSuppliers(ctx, &protoReq)
+	msg, err := server.ImportTqmSampleSuppliers(ctx, &protoReq)
 	return msg, metadata, err
 }
 
-func request_TqmSampleMasterService_DownloadSupplierTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(ctx context.Context, marshaler runtime.Marshaler, client TqmSampleMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadSupplierTemplateRequest
+		protoReq DownloadTqmSampleSupplierTemplateRequest
 		metadata runtime.ServerMetadata
 	)
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
 	}
-	msg, err := client.DownloadSupplierTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.DownloadTqmSampleSupplierTemplate(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 }
 
-func local_request_TqmSampleMasterService_DownloadSupplierTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(ctx context.Context, marshaler runtime.Marshaler, server TqmSampleMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
-		protoReq DownloadSupplierTemplateRequest
+		protoReq DownloadTqmSampleSupplierTemplateRequest
 		metadata runtime.ServerMetadata
 	)
-	msg, err := server.DownloadSupplierTemplate(ctx, &protoReq)
+	msg, err := server.DownloadTqmSampleSupplierTemplate(ctx, &protoReq)
 	return msg, metadata, err
 }
 
@@ -1113,645 +1113,645 @@ func local_request_TqmSampleMasterService_DownloadSupplierTemplate_0(ctx context
 // Note that using this registration option will cause many gRPC library features to stop working. Consider using RegisterTqmSampleMasterServiceHandlerFromEndpoint instead.
 // GRPC interceptors will not work for this type of registration. To use interceptors, you must use the "runtime.WithMiddlewares" option in the "runtime.NewServeMux" call.
 func RegisterTqmSampleMasterServiceHandlerServer(ctx context.Context, mux *runtime.ServeMux, server TqmSampleMasterServiceServer) error {
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ListLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ListTqmSampleLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_GetLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_GetTqmSampleLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_CreateLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_CreateTqmSampleLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_UpdateLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_UpdateTqmSampleLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DeactivateLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DeactivateTqmSampleLookup_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/export"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ExportLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ExportTqmSampleLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/import"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ImportLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ImportTqmSampleLookups_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadLookupTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadLookupTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/template"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleLookupTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DownloadLookupTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadLookupTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ListBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ListTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_GetBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_GetTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_CreateBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_CreateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_UpdateBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DeactivateBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/export"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ExportBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ExportTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/import"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ImportBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ImportTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadBaseColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadBaseColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/template"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleBaseColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DownloadBaseColorTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadBaseColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ListColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ListTqmSampleColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_GetColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_GetTqmSampleColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_CreateColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_CreateTqmSampleColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_UpdateColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_UpdateTqmSampleColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DeactivateColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DeactivateTqmSampleColor_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/export"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ExportColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ExportTqmSampleColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/import"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ImportColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ImportTqmSampleColors_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/template"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DownloadColorTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ListSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ListTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_GetSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_GetTqmSampleSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_CreateSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_CreateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_UpdateSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_UpdateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DeactivateSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/export"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ExportSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ExportTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/import"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_ImportSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_ImportTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadSupplierTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
 		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadSupplierTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/template"))
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleSupplierTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_TqmSampleMasterService_DownloadSupplierTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadSupplierTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 
 	return nil
@@ -1793,619 +1793,619 @@ func RegisterTqmSampleMasterServiceHandler(ctx context.Context, mux *runtime.Ser
 // doesn't go through the normal gRPC flow (creating a gRPC client etc.) then it will be up to the passed in
 // "TqmSampleMasterServiceClient" to call the correct interceptors. This client ignores the HTTP middlewares.
 func RegisterTqmSampleMasterServiceHandlerClient(ctx context.Context, mux *runtime.ServeMux, client TqmSampleMasterServiceClient) error {
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ListLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ListTqmSampleLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_GetLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_GetTqmSampleLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_CreateLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_CreateTqmSampleLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_UpdateLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_UpdateTqmSampleLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleLookup_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleLookup", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/{lookup_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DeactivateLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DeactivateTqmSampleLookup_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleLookup_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/export"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ExportLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ExportTqmSampleLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleLookups_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/import"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleLookups", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ImportLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ImportTqmSampleLookups_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleLookups_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadLookupTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadLookupTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/template"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleLookupTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/lookups/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DownloadLookupTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadLookupTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ListBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ListTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_GetBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_GetTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_CreateBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_CreateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_UpdateBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleBaseColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/{base_color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DeactivateBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/export"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ExportBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ExportTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleBaseColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/import"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleBaseColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ImportBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ImportTqmSampleBaseColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleBaseColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadBaseColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadBaseColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/template"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleBaseColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/base-colors/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DownloadBaseColorTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadBaseColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ListColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ListTqmSampleColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_GetColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_GetTqmSampleColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_CreateColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_CreateTqmSampleColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_UpdateColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_UpdateTqmSampleColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleColor_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleColor", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/{color_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DeactivateColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DeactivateTqmSampleColor_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleColor_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/export"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ExportColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ExportTqmSampleColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleColors_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/import"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleColors", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ImportColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ImportTqmSampleColors_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleColors_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/template"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleColorTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/colors/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DownloadColorTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ListTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ListTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ListSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ListTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ListSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ListTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_GetTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/GetTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_GetSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_GetTqmSampleSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_GetSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_GetTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_CreateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/CreateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_CreateSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_CreateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_CreateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_CreateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPut, pattern_TqmSampleMasterService_UpdateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/UpdateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_UpdateSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_UpdateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_UpdateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_UpdateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodDelete, pattern_TqmSampleMasterService_DeactivateTqmSampleSupplier_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DeactivateTqmSampleSupplier", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/{supplier_id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DeactivateSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DeactivateSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DeactivateTqmSampleSupplier_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_ExportTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/export"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ExportTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/export"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ExportSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ExportTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ExportSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ExportTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodPost, pattern_TqmSampleMasterService_ImportTqmSampleSuppliers_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/import"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/ImportTqmSampleSuppliers", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/import"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_ImportSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_ImportTqmSampleSuppliers_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_ImportSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_ImportTqmSampleSuppliers_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
-	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadSupplierTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle(http.MethodGet, pattern_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
-		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadSupplierTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/template"))
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.TqmSampleMasterService/DownloadTqmSampleSupplierTemplate", runtime.WithHTTPPathPattern("/api/v1/finance/tqm-sample/suppliers/template"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_TqmSampleMasterService_DownloadSupplierTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		forward_TqmSampleMasterService_DownloadSupplierTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
 	return nil
 }
 
 var (
-	pattern_TqmSampleMasterService_ListLookups_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "lookups"}, ""))
-	pattern_TqmSampleMasterService_GetLookup_0                 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
-	pattern_TqmSampleMasterService_CreateLookup_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "lookups"}, ""))
-	pattern_TqmSampleMasterService_UpdateLookup_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
-	pattern_TqmSampleMasterService_DeactivateLookup_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
-	pattern_TqmSampleMasterService_ExportLookups_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "export"}, ""))
-	pattern_TqmSampleMasterService_ImportLookups_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "import"}, ""))
-	pattern_TqmSampleMasterService_DownloadLookupTemplate_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "template"}, ""))
-	pattern_TqmSampleMasterService_ListBaseColors_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "base-colors"}, ""))
-	pattern_TqmSampleMasterService_GetBaseColor_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
-	pattern_TqmSampleMasterService_CreateBaseColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "base-colors"}, ""))
-	pattern_TqmSampleMasterService_UpdateBaseColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
-	pattern_TqmSampleMasterService_DeactivateBaseColor_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
-	pattern_TqmSampleMasterService_ExportBaseColors_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "export"}, ""))
-	pattern_TqmSampleMasterService_ImportBaseColors_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "import"}, ""))
-	pattern_TqmSampleMasterService_DownloadBaseColorTemplate_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "template"}, ""))
-	pattern_TqmSampleMasterService_ListColors_0                = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "colors"}, ""))
-	pattern_TqmSampleMasterService_GetColor_0                  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
-	pattern_TqmSampleMasterService_CreateColor_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "colors"}, ""))
-	pattern_TqmSampleMasterService_UpdateColor_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
-	pattern_TqmSampleMasterService_DeactivateColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
-	pattern_TqmSampleMasterService_ExportColors_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "export"}, ""))
-	pattern_TqmSampleMasterService_ImportColors_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "import"}, ""))
-	pattern_TqmSampleMasterService_DownloadColorTemplate_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "template"}, ""))
-	pattern_TqmSampleMasterService_ListSuppliers_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "suppliers"}, ""))
-	pattern_TqmSampleMasterService_GetSupplier_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
-	pattern_TqmSampleMasterService_CreateSupplier_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "suppliers"}, ""))
-	pattern_TqmSampleMasterService_UpdateSupplier_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
-	pattern_TqmSampleMasterService_DeactivateSupplier_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
-	pattern_TqmSampleMasterService_ExportSuppliers_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "export"}, ""))
-	pattern_TqmSampleMasterService_ImportSuppliers_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "import"}, ""))
-	pattern_TqmSampleMasterService_DownloadSupplierTemplate_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "template"}, ""))
+	pattern_TqmSampleMasterService_ListTqmSampleLookups_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "lookups"}, ""))
+	pattern_TqmSampleMasterService_GetTqmSampleLookup_0                 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
+	pattern_TqmSampleMasterService_CreateTqmSampleLookup_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "lookups"}, ""))
+	pattern_TqmSampleMasterService_UpdateTqmSampleLookup_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
+	pattern_TqmSampleMasterService_DeactivateTqmSampleLookup_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "lookup_id"}, ""))
+	pattern_TqmSampleMasterService_ExportTqmSampleLookups_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "export"}, ""))
+	pattern_TqmSampleMasterService_ImportTqmSampleLookups_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "import"}, ""))
+	pattern_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "lookups", "template"}, ""))
+	pattern_TqmSampleMasterService_ListTqmSampleBaseColors_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "base-colors"}, ""))
+	pattern_TqmSampleMasterService_GetTqmSampleBaseColor_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
+	pattern_TqmSampleMasterService_CreateTqmSampleBaseColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "base-colors"}, ""))
+	pattern_TqmSampleMasterService_UpdateTqmSampleBaseColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
+	pattern_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0       = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "base_color_id"}, ""))
+	pattern_TqmSampleMasterService_ExportTqmSampleBaseColors_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "export"}, ""))
+	pattern_TqmSampleMasterService_ImportTqmSampleBaseColors_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "import"}, ""))
+	pattern_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "base-colors", "template"}, ""))
+	pattern_TqmSampleMasterService_ListTqmSampleColors_0                = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "colors"}, ""))
+	pattern_TqmSampleMasterService_GetTqmSampleColor_0                  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
+	pattern_TqmSampleMasterService_CreateTqmSampleColor_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "colors"}, ""))
+	pattern_TqmSampleMasterService_UpdateTqmSampleColor_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
+	pattern_TqmSampleMasterService_DeactivateTqmSampleColor_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "color_id"}, ""))
+	pattern_TqmSampleMasterService_ExportTqmSampleColors_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "export"}, ""))
+	pattern_TqmSampleMasterService_ImportTqmSampleColors_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "import"}, ""))
+	pattern_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0     = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "colors", "template"}, ""))
+	pattern_TqmSampleMasterService_ListTqmSampleSuppliers_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "suppliers"}, ""))
+	pattern_TqmSampleMasterService_GetTqmSampleSupplier_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
+	pattern_TqmSampleMasterService_CreateTqmSampleSupplier_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "tqm-sample", "suppliers"}, ""))
+	pattern_TqmSampleMasterService_UpdateTqmSampleSupplier_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
+	pattern_TqmSampleMasterService_DeactivateTqmSampleSupplier_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 1, 0, 4, 1, 5, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "supplier_id"}, ""))
+	pattern_TqmSampleMasterService_ExportTqmSampleSuppliers_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "export"}, ""))
+	pattern_TqmSampleMasterService_ImportTqmSampleSuppliers_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "import"}, ""))
+	pattern_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4, 2, 5}, []string{"api", "v1", "finance", "tqm-sample", "suppliers", "template"}, ""))
 )
 
 var (
-	forward_TqmSampleMasterService_ListLookups_0               = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_GetLookup_0                 = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_CreateLookup_0              = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_UpdateLookup_0              = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DeactivateLookup_0          = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ExportLookups_0             = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ImportLookups_0             = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DownloadLookupTemplate_0    = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ListBaseColors_0            = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_GetBaseColor_0              = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_CreateBaseColor_0           = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_UpdateBaseColor_0           = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DeactivateBaseColor_0       = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ExportBaseColors_0          = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ImportBaseColors_0          = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DownloadBaseColorTemplate_0 = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ListColors_0                = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_GetColor_0                  = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_CreateColor_0               = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_UpdateColor_0               = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DeactivateColor_0           = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ExportColors_0              = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ImportColors_0              = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DownloadColorTemplate_0     = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ListSuppliers_0             = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_GetSupplier_0               = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_CreateSupplier_0            = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_UpdateSupplier_0            = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DeactivateSupplier_0        = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ExportSuppliers_0           = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_ImportSuppliers_0           = runtime.ForwardResponseMessage
-	forward_TqmSampleMasterService_DownloadSupplierTemplate_0  = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ListTqmSampleLookups_0               = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_GetTqmSampleLookup_0                 = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_CreateTqmSampleLookup_0              = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_UpdateTqmSampleLookup_0              = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DeactivateTqmSampleLookup_0          = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ExportTqmSampleLookups_0             = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ImportTqmSampleLookups_0             = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DownloadTqmSampleLookupTemplate_0    = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ListTqmSampleBaseColors_0            = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_GetTqmSampleBaseColor_0              = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_CreateTqmSampleBaseColor_0           = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_UpdateTqmSampleBaseColor_0           = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DeactivateTqmSampleBaseColor_0       = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ExportTqmSampleBaseColors_0          = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ImportTqmSampleBaseColors_0          = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DownloadTqmSampleBaseColorTemplate_0 = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ListTqmSampleColors_0                = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_GetTqmSampleColor_0                  = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_CreateTqmSampleColor_0               = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_UpdateTqmSampleColor_0               = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DeactivateTqmSampleColor_0           = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ExportTqmSampleColors_0              = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ImportTqmSampleColors_0              = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DownloadTqmSampleColorTemplate_0     = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ListTqmSampleSuppliers_0             = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_GetTqmSampleSupplier_0               = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_CreateTqmSampleSupplier_0            = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_UpdateTqmSampleSupplier_0            = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DeactivateTqmSampleSupplier_0        = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ExportTqmSampleSuppliers_0           = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_ImportTqmSampleSuppliers_0           = runtime.ForwardResponseMessage
+	forward_TqmSampleMasterService_DownloadTqmSampleSupplierTemplate_0  = runtime.ForwardResponseMessage
 )
