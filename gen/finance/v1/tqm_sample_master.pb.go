@@ -48,6 +48,9 @@ type TqmSampleLookup struct {
 	SortOrder int32 `protobuf:"varint,5,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
 	// Whether the value can be picked for new data.
 	IsActive bool `protobuf:"varint,6,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	// Decimal places for CURRENCY lookups (0-6); 0 for every other category.
+	// Output only: set by the legacy import, not by Create/Update.
+	DecimalPlaces int32 `protobuf:"varint,7,opt,name=decimal_places,json=decimalPlaces,proto3" json:"decimal_places,omitempty"`
 	// Audit metadata.
 	Audit         *v1.AuditInfo `protobuf:"bytes,16,opt,name=audit,proto3" json:"audit,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -124,6 +127,13 @@ func (x *TqmSampleLookup) GetIsActive() bool {
 		return x.IsActive
 	}
 	return false
+}
+
+func (x *TqmSampleLookup) GetDecimalPlaces() int32 {
+	if x != nil {
+		return x.DecimalPlaces
+	}
+	return 0
 }
 
 func (x *TqmSampleLookup) GetAudit() *v1.AuditInfo {
@@ -4238,7 +4248,7 @@ var File_finance_v1_tqm_sample_master_proto protoreflect.FileDescriptor
 const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\n" +
 	"\"finance/v1/tqm_sample_master.proto\x12\n" +
-	"finance.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\x1a\x14finance/v1/uom.proto\x1a\x1cgoogle/api/annotations.proto\"\xda\x01\n" +
+	"finance.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\x1a\x14finance/v1/uom.proto\x1a\x1cgoogle/api/annotations.proto\"\x81\x02\n" +
 	"\x0fTqmSampleLookup\x12\x1b\n" +
 	"\tlookup_id\x18\x01 \x01(\x03R\blookupId\x12\x1a\n" +
 	"\bcategory\x18\x02 \x01(\tR\bcategory\x12\x12\n" +
@@ -4246,7 +4256,8 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x05 \x01(\x05R\tsortOrder\x12\x1b\n" +
-	"\tis_active\x18\x06 \x01(\bR\bisActive\x12*\n" +
+	"\tis_active\x18\x06 \x01(\bR\bisActive\x12%\n" +
+	"\x0edecimal_places\x18\a \x01(\x05R\rdecimalPlaces\x12*\n" +
 	"\x05audit\x18\x10 \x01(\v2\x14.common.v1.AuditInfoR\x05audit\"\xa9\x01\n" +
 	"\x12TqmSampleBaseColor\x12\"\n" +
 	"\rbase_color_id\x18\x01 \x01(\x03R\vbaseColorId\x12\x12\n" +

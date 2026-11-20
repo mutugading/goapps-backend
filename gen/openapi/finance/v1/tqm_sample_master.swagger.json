@@ -2199,6 +2199,11 @@
           "type": "boolean",
           "description": "Whether the value can be picked for new data."
         },
+        "decimalPlaces": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Decimal places for CURRENCY lookups (0-6); 0 for every other category.\nOutput only: set by the legacy import, not by Create/Update."
+        },
         "audit": {
           "$ref": "#/definitions/v1AuditInfo",
           "description": "Audit metadata."

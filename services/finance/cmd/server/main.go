@@ -50,6 +50,7 @@ import (
 	apprmcost "github.com/mutugading/goapps-backend/services/finance/internal/application/rmcost"
 	appshade "github.com/mutugading/goapps-backend/services/finance/internal/application/shade"
 	appsuperbacostsp "github.com/mutugading/goapps-backend/services/finance/internal/application/superbacostsp"
+	apptqmmaster "github.com/mutugading/goapps-backend/services/finance/internal/application/tqmsamplemaster"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/finance/internal/delivery/grpc"
 	httpdelivery "github.com/mutugading/goapps-backend/services/finance/internal/delivery/httpdelivery"
 	notifDomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/costnotification"
@@ -972,6 +973,18 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		return fmt.Errorf("new customer handler: %w", err)
 	}
 
+	// TQM sample master data (Q010).
+	tqmBaseRepo := postgres.NewTqmSampleBaseColorRepository(db)
+	tqmMasterHandler, err := grpcdelivery.NewTqmSampleMasterHandler(
+		apptqmmaster.NewLookupService(postgres.NewTqmSampleLookupRepository(db)),
+		apptqmmaster.NewBaseColorService(tqmBaseRepo),
+		apptqmmaster.NewColorService(postgres.NewTqmSampleColorRepository(db), tqmBaseRepo),
+		apptqmmaster.NewSupplierService(postgres.NewTqmSampleSupplierRepository(db)),
+	)
+	if err != nil {
+		return fmt.Errorf("new tqm sample master handler: %w", err)
+	}
+
 	biMVRefresher := &biMVRefresherAdapter{db: db}
 	biJobTriggerHandler := jobapp.NewTriggerHandler(biJobRepo, biMVRefresher, biETLRunner, biChartCache)
 	biJobHandler, err := grpcdelivery.NewBIJobHandler(
@@ -1018,7 +1031,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbCrossSectionHandler, mbCrossSectionFactorHandler, mbDozingHandler,
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
-		shadeHandler, customerHandler,
+		shadeHandler, customerHandler, tqmMasterHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1158,6 +1171,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	yarnLookupFillHandler *grpcdelivery.YarnLookupFillHandler,
 	shadeHandler *grpcdelivery.ShadeHandler,
 	customerHandler *grpcdelivery.CustomerHandler,
+	tqmMasterHandler *grpcdelivery.TqmSampleMasterHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1227,7 +1241,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterYarnLookupFillServiceServer(grpcServer.GRPCServer(), yarnLookupFillHandler)
 	financev1.RegisterShadeServiceServer(grpcServer.GRPCServer(), shadeHandler)
 	financev1.RegisterCustomerServiceServer(grpcServer.GRPCServer(), customerHandler)
-	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleMasterHandler())
+	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), tqmMasterHandler)
 	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleRequestHandler())
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
 	financev1.RegisterOracleSyncServiceServer(grpcServer.GRPCServer(), oracleSyncHandler)
