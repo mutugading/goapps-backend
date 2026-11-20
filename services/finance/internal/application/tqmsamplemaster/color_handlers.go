@@ -149,43 +149,61 @@ func (s *ColorService) importRow(ctx context.Context, tr tqm.ColorRepository, ca
 		res.fail(row.RowNumber, fieldName, "name is required")
 		return
 	}
-	if colorCode != "" {
-		s.importExisting(ctx, tr, row, colorCode, name, cmd, res)
+	if res.tooLong(row.RowNumber, fieldName, name, maxName) || res.tooLong(row.RowNumber, fieldColorCode, colorCode, maxColorCode) ||
+		res.tooLong(row.RowNumber, fieldBaseColor, baseCode, maxBaseCode) {
 		return
 	}
-	base, err := s.resolveBase(ctx, cache, baseCode)
-	if err != nil {
-		res.fail(row.RowNumber, fieldBaseColor, fmt.Sprintf("base color %q: %v", baseCode, err))
-		return
+	// One savepoint per row: an unforeseen DB error fails this row only, never the tx.
+	var ok bool
+	err := tr.InSavepoint(ctx, func() error {
+		var rowErr error
+		if colorCode != "" {
+			ok, rowErr = s.importExisting(ctx, tr, row, colorCode, name, cmd, res)
+		} else {
+			ok, rowErr = s.importNew(ctx, tr, cache, baseCode, name, cmd)
+		}
+		return rowErr
+	})
+	switch {
+	case err != nil:
+		res.fail(row.RowNumber, fieldColorCode, err.Error())
+	case ok && colorCode == "":
+		res.SuccessCount++
 	}
-	if _, err := tr.CreateNext(ctx, base.ID, name, cmd.Actor); err != nil {
-		res.fail(row.RowNumber, fieldBaseColor, err.Error())
-		return
-	}
-	res.SuccessCount++
 }
 
-func (s *ColorService) importExisting(ctx context.Context, tr tqm.ColorRepository, row excel.ParsedRow, colorCode, name string, cmd ImportCommand, res *ImportResult) {
+func (s *ColorService) importNew(ctx context.Context, tr tqm.ColorRepository, cache map[string]*tqm.BaseColor, baseCode, name string, cmd ImportCommand) (bool, error) {
+	base, err := s.resolveBase(ctx, cache, baseCode)
+	if err != nil {
+		return false, fmt.Errorf("base color %q: %w", baseCode, err)
+	}
+	if _, err := tr.CreateNext(ctx, base.ID, name, cmd.Actor); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// importExisting handles a row with a color_code. It records its own counts/row
+// errors for the expected outcomes and returns an error only for unexpected failures.
+func (s *ColorService) importExisting(ctx context.Context, tr tqm.ColorRepository, row excel.ParsedRow, colorCode, name string, cmd ImportCommand, res *ImportResult) (bool, error) {
 	existing, err := tr.GetByCode(ctx, colorCode)
 	if errors.Is(err, tqm.ErrColorNotFound) {
 		res.fail(row.RowNumber, fieldColorCode, "color_code is generated; leave empty")
-		return
+		return false, nil
 	}
 	if err != nil {
-		res.fail(row.RowNumber, fieldColorCode, err.Error())
-		return
+		return false, err
 	}
 	if !applyDuplicate(cmd.DuplicateAction, true, row.RowNumber, colorCode, res) {
-		return
+		return false, nil
 	}
 	active := parseBool(row.Cell(3), existing.IsActive)
 	if err := applyColorChanges(existing, &name, &active, cmd.Actor); err != nil {
-		res.fail(row.RowNumber, fieldName, err.Error())
-		return
+		return false, err
 	}
 	if err := tr.Update(ctx, existing); err != nil {
-		res.fail(row.RowNumber, fieldColorCode, err.Error())
-		return
+		return false, err
 	}
 	res.UpdatedCount++
+	return true, nil
 }

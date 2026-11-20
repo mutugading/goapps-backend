@@ -109,6 +109,9 @@ func (s *BaseColorService) Import(ctx context.Context, cmd ImportCommand) (*Impo
 			res.fail(row.RowNumber, fieldCode, "code and name are required")
 			continue
 		}
+		if res.tooLong(row.RowNumber, fieldCode, code, maxBaseCode) || res.tooLong(row.RowNumber, fieldName, name, maxName) {
+			continue
+		}
 		_, err := s.repo.GetByCode(ctx, code)
 		if err != nil && !errors.Is(err, tqm.ErrBaseColorNotFound) {
 			res.fail(row.RowNumber, fieldCode, err.Error())

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/mutugading/goapps-backend/services/shared/excel"
 
@@ -69,6 +70,26 @@ func (r *ImportResult) count(o tqm.UpsertOutcome) {
 	default:
 		r.SkippedCount++
 	}
+}
+
+// Column limits mirror the VARCHAR sizes of migration 000614. The proto max_len
+// only guards the Create RPCs, so imports must check them before touching SQL.
+const (
+	maxLookupCode  = 30
+	maxBaseCode    = 20
+	maxColorCode   = 30
+	maxSupplierCde = 30
+	maxName        = 100
+	maxSupplierNm  = 200
+)
+
+// tooLong reports a row error when v exceeds max characters (VARCHAR counts runes).
+func (r *ImportResult) tooLong(row int32, field, v string, max int) bool {
+	if utf8.RuneCountInString(v) <= max {
+		return false
+	}
+	r.fail(row, field, fmt.Sprintf("%s must be at most %d characters", field, max))
+	return true
 }
 
 func parseBool(s string, def bool) bool {

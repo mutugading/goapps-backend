@@ -36,6 +36,27 @@ func (r *TqmSampleColorRepository) InTx(ctx context.Context, fn func(tqm.ColorRe
 	return r.inTx(ctx, func(tr *TqmSampleColorRepository) error { return fn(tr) })
 }
 
+// InSavepoint isolates one unit of work inside the surrounding tx, so a SQL error
+// (which would otherwise abort the tx with SQLSTATE 25P02) only fails that unit.
+func (r *TqmSampleColorRepository) InSavepoint(ctx context.Context, fn func() error) error {
+	if r.tx == nil {
+		return fn()
+	}
+	if _, err := r.tx.ExecContext(ctx, `SAVEPOINT tqm_row`); err != nil {
+		return fmt.Errorf("savepoint: %w", err)
+	}
+	if err := fn(); err != nil {
+		if _, rbErr := r.tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT tqm_row`); rbErr != nil {
+			return errors.Join(err, fmt.Errorf("rollback to savepoint: %w", rbErr))
+		}
+		return err
+	}
+	if _, err := r.tx.ExecContext(ctx, `RELEASE SAVEPOINT tqm_row`); err != nil {
+		return fmt.Errorf("release savepoint: %w", err)
+	}
+	return nil
+}
+
 func (r *TqmSampleColorRepository) inTx(ctx context.Context, fn func(*TqmSampleColorRepository) error) error {
 	if r.tx != nil {
 		return fn(r)

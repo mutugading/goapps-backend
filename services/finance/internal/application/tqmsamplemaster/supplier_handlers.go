@@ -114,6 +114,9 @@ func (s *SupplierService) Import(ctx context.Context, cmd ImportCommand) (*Impor
 			res.fail(row.RowNumber, fieldCode, "code and name are required")
 			continue
 		}
+		if res.tooLong(row.RowNumber, fieldCode, code, maxSupplierCde) || res.tooLong(row.RowNumber, fieldName, name, maxSupplierNm) {
+			continue
+		}
 		_, err := s.repo.GetByCode(ctx, code)
 		if err != nil && !errors.Is(err, tqm.ErrSupplierNotFound) {
 			res.fail(row.RowNumber, fieldCode, err.Error())

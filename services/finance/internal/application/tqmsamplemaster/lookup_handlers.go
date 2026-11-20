@@ -122,6 +122,10 @@ func (s *LookupService) importRow(ctx context.Context, row excel.ParsedRow, cmd 
 			return
 		}
 	}
+	if res.tooLong(row.RowNumber, fieldCategory, row.Cell(0), maxLookupCode) || res.tooLong(row.RowNumber, fieldCode, row.Cell(1), maxLookupCode) ||
+		res.tooLong(row.RowNumber, fieldName, row.Cell(2), maxName) {
+		return
+	}
 	l, err := tqm.NewLookup(strings.ToUpper(row.Cell(0)), row.Cell(1), row.Cell(2), sort, cmd.Actor)
 	if err != nil {
 		res.fail(row.RowNumber, fieldCategory, err.Error())

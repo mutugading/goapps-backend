@@ -80,6 +80,9 @@ type ColorRepository interface {
 	InTx(ctx context.Context, fn func(ColorRepository) error) error
 	// GetByCode returns the color with this exact code.
 	GetByCode(ctx context.Context, code string) (*Color, error)
+	// InSavepoint runs fn inside a SAVEPOINT of the current InTx transaction: an fn error
+	// rolls back only fn's writes and leaves the tx usable. Outside InTx it just runs fn.
+	InSavepoint(ctx context.Context, fn func() error) error
 }
 
 // SupplierRepository persists suppliers.
