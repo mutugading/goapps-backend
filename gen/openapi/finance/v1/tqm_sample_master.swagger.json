@@ -1405,7 +1405,7 @@
       "properties": {
         "code": {
           "type": "string",
-          "description": "Numeric code, unique (e.g. \"1\")."
+          "description": "Code, free text, unique (e.g. \"1\")."
         },
         "name": {
           "type": "string",
@@ -2113,7 +2113,7 @@
         },
         "code": {
           "type": "string",
-          "description": "Numeric code (e.g. \"1\"). Immutable after creation."
+          "description": "Code, free text (e.g. \"1\"). Immutable after creation."
         },
         "name": {
           "type": "string",
@@ -2128,7 +2128,7 @@
           "description": "Audit metadata."
         }
       },
-      "description": "TqmSampleBaseColor is a base color family. Its numeric code is the prefix of\nevery color code generated under it (legacy TQMCDM05)."
+      "description": "TqmSampleBaseColor is a base color family. Its code is the prefix of every\ncolor code generated under it (legacy TQMCDM05)."
     },
     "v1TqmSampleColor": {
       "type": "object",

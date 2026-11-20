@@ -469,7 +469,7 @@ type TqmSampleAdviceItem struct {
 	Qty string `protobuf:"bytes,6,opt,name=qty,proto3" json:"qty,omitempty"`
 	// Quantity unit (e.g. KG, PCS).
 	QtyUom string `protobuf:"bytes,7,opt,name=qty_uom,json=qtyUom,proto3" json:"qty_uom,omitempty"`
-	// Unit price in USD, decimal string.
+	// Unit price in the advice's currency_code, decimal string.
 	Price string `protobuf:"bytes,8,opt,name=price,proto3" json:"price,omitempty"`
 	// HS code.
 	HsCode string `protobuf:"bytes,9,opt,name=hs_code,json=hsCode,proto3" json:"hs_code,omitempty"`
@@ -775,17 +775,20 @@ type TqmSampleAdviceDetail struct {
 	ShipAddress string `protobuf:"bytes,5,opt,name=ship_address,json=shipAddress,proto3" json:"ship_address,omitempty"`
 	// Send reason (lookup SEND_REASON, e.g. FREE_OF_CHARGE, TRIAL).
 	SendReason string `protobuf:"bytes,6,opt,name=send_reason,json=sendReason,proto3" json:"send_reason,omitempty"`
-	// Insurance cost in USD, decimal string.
+	// Insurance cost in currency_code, decimal string.
 	InsuranceCost string `protobuf:"bytes,7,opt,name=insurance_cost,json=insuranceCost,proto3" json:"insurance_cost,omitempty"`
-	// Domestic cost in USD, decimal string.
+	// Domestic cost in currency_code, decimal string.
 	DomesticCost string `protobuf:"bytes,8,opt,name=domestic_cost,json=domesticCost,proto3" json:"domestic_cost,omitempty"`
-	// Estimated selling price in USD, decimal string.
+	// Estimated selling price in currency_code, decimal string.
 	EstimatedSellingPrice string `protobuf:"bytes,9,opt,name=estimated_selling_price,json=estimatedSellingPrice,proto3" json:"estimated_selling_price,omitempty"`
-	// Total invoice in USD, decimal string. Output only (sum of item qty * price);
-	// ignored on input.
-	TotalInvoiceUsd string `protobuf:"bytes,10,opt,name=total_invoice_usd,json=totalInvoiceUsd,proto3" json:"total_invoice_usd,omitempty"`
+	// Total invoice in currency_code, decimal string. Output only (sum of item
+	// qty * price); ignored on input.
+	TotalInvoice string `protobuf:"bytes,10,opt,name=total_invoice,json=totalInvoice,proto3" json:"total_invoice,omitempty"`
 	// Remarks.
 	Remarks string `protobuf:"bytes,11,opt,name=remarks,proto3" json:"remarks,omitempty"`
+	// Currency of every money field on this advice and its items (Oracle
+	// MGTDAT.FM_CURRENCY.CURR_CODE). Empty on input = USD.
+	CurrencyCode string `protobuf:"bytes,12,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
 	// Product lines.
 	Items         []*TqmSampleAdviceItem `protobuf:"bytes,21,rep,name=items,proto3" json:"items,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -885,9 +888,9 @@ func (x *TqmSampleAdviceDetail) GetEstimatedSellingPrice() string {
 	return ""
 }
 
-func (x *TqmSampleAdviceDetail) GetTotalInvoiceUsd() string {
+func (x *TqmSampleAdviceDetail) GetTotalInvoice() string {
 	if x != nil {
-		return x.TotalInvoiceUsd
+		return x.TotalInvoice
 	}
 	return ""
 }
@@ -895,6 +898,13 @@ func (x *TqmSampleAdviceDetail) GetTotalInvoiceUsd() string {
 func (x *TqmSampleAdviceDetail) GetRemarks() string {
 	if x != nil {
 		return x.Remarks
+	}
+	return ""
+}
+
+func (x *TqmSampleAdviceDetail) GetCurrencyCode() string {
+	if x != nil {
+		return x.CurrencyCode
 	}
 	return ""
 }
@@ -2679,7 +2689,7 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x0etotal_recovery\x18\" \x01(\tB\a\xbaH\x04r\x02\x182R\rtotalRecovery\x120\n" +
 	"\x0ftwist_direction\x18# \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x0etwistDirection\x12'\n" +
 	"\vtwist_per_m\x18$ \x01(\tB\a\xbaH\x04r\x02\x182R\ttwistPerMB\v\n" +
-	"\t_shade_id\"\x9c\x05\n" +
+	"\t_shade_id\"\xd8\x05\n" +
 	"\x15TqmSampleAdviceDetail\x12\x1b\n" +
 	"\x04dept\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\x12\x1e\n" +
 	"\x05agent\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x05agent\x12/\n" +
@@ -2690,10 +2700,12 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"sendReason\x12O\n" +
 	"\x0einsurance_cost\x18\a \x01(\tB(\xbaH%r#\x18\x1e2\x1f^$|^[0-9]{1,12}(\\.[0-9]{1,6})?$R\rinsuranceCost\x12M\n" +
 	"\rdomestic_cost\x18\b \x01(\tB(\xbaH%r#\x18\x1e2\x1f^$|^[0-9]{1,12}(\\.[0-9]{1,6})?$R\fdomesticCost\x12`\n" +
-	"\x17estimated_selling_price\x18\t \x01(\tB(\xbaH%r#\x18\x1e2\x1f^$|^[0-9]{1,12}(\\.[0-9]{1,6})?$R\x15estimatedSellingPrice\x123\n" +
-	"\x11total_invoice_usd\x18\n" +
-	" \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x0ftotalInvoiceUsd\x12\"\n" +
-	"\aremarks\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xa0\x1fR\aremarks\x12@\n" +
+	"\x17estimated_selling_price\x18\t \x01(\tB(\xbaH%r#\x18\x1e2\x1f^$|^[0-9]{1,12}(\\.[0-9]{1,6})?$R\x15estimatedSellingPrice\x12,\n" +
+	"\rtotal_invoice\x18\n" +
+	" \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\ftotalInvoice\x12\"\n" +
+	"\aremarks\x18\v \x01(\tB\b\xbaH\x05r\x03\x18\xa0\x1fR\aremarks\x12A\n" +
+	"\rcurrency_code\x18\f \x01(\tB\x1c\xbaH\x19r\x17\x18\n" +
+	"2\x13^$|^[A-Z0-9]{1,10}$R\fcurrencyCode\x12@\n" +
 	"\x05items\x18\x15 \x03(\v2\x1f.finance.v1.TqmSampleAdviceItemB\t\xbaH\x06\x92\x01\x03\x10\xc8\x01R\x05items\"\xf1\x05\n" +
 	"\x10TqmSampleRequest\x12\x1d\n" +
 	"\n" +

@@ -133,13 +133,13 @@ func (x *TqmSampleLookup) GetAudit() *v1.AuditInfo {
 	return nil
 }
 
-// TqmSampleBaseColor is a base color family. Its numeric code is the prefix of
-// every color code generated under it (legacy TQMCDM05).
+// TqmSampleBaseColor is a base color family. Its code is the prefix of every
+// color code generated under it (legacy TQMCDM05).
 type TqmSampleBaseColor struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Numeric primary key.
 	BaseColorId int64 `protobuf:"varint,1,opt,name=base_color_id,json=baseColorId,proto3" json:"base_color_id,omitempty"`
-	// Numeric code (e.g. "1"). Immutable after creation.
+	// Code, free text (e.g. "1"). Immutable after creation.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// Display name (e.g. "RED").
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
@@ -1647,7 +1647,7 @@ func (x *GetTqmSampleBaseColorResponse) GetData() *TqmSampleBaseColor {
 // CreateTqmSampleBaseColorRequest creates a base color.
 type CreateTqmSampleBaseColorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Numeric code, unique (e.g. "1").
+	// Code, free text, unique (e.g. "1").
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// Display name.
 	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
@@ -4364,9 +4364,9 @@ const file_finance_v1_tqm_sample_master_proto_rawDesc = "" +
 	"\rbase_color_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\vbaseColorId\"\x80\x01\n" +
 	"\x1dGetTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +
-	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"i\n" +
-	"\x1fCreateTqmSampleBaseColorRequest\x12'\n" +
-	"\x04code\x18\x01 \x01(\tB\x13\xbaH\x10r\x0e\x10\x01\x18\x062\b^[0-9]+$R\x04code\x12\x1d\n" +
+	"\x04data\x18\x02 \x01(\v2\x1e.finance.v1.TqmSampleBaseColorR\x04data\"_\n" +
+	"\x1fCreateTqmSampleBaseColorRequest\x12\x1d\n" +
+	"\x04code\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\x04code\x12\x1d\n" +
 	"\x04name\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18dR\x04name\"\x83\x01\n" +
 	" CreateTqmSampleBaseColorResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x122\n" +

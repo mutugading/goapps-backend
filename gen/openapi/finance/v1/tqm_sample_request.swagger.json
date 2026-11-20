@@ -881,23 +881,27 @@
         },
         "insuranceCost": {
           "type": "string",
-          "description": "Insurance cost in USD, decimal string."
+          "description": "Insurance cost in currency_code, decimal string."
         },
         "domesticCost": {
           "type": "string",
-          "description": "Domestic cost in USD, decimal string."
+          "description": "Domestic cost in currency_code, decimal string."
         },
         "estimatedSellingPrice": {
           "type": "string",
-          "description": "Estimated selling price in USD, decimal string."
+          "description": "Estimated selling price in currency_code, decimal string."
         },
-        "totalInvoiceUsd": {
+        "totalInvoice": {
           "type": "string",
-          "description": "Total invoice in USD, decimal string. Output only (sum of item qty * price);\nignored on input."
+          "description": "Total invoice in currency_code, decimal string. Output only (sum of item\nqty * price); ignored on input."
         },
         "remarks": {
           "type": "string",
           "description": "Remarks."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "Currency of every money field on this advice and its items (Oracle\nMGTDAT.FM_CURRENCY.CURR_CODE). Empty on input = USD."
         },
         "items": {
           "type": "array",
@@ -945,7 +949,7 @@
         },
         "price": {
           "type": "string",
-          "description": "Unit price in USD, decimal string."
+          "description": "Unit price in the advice's currency_code, decimal string."
         },
         "hsCode": {
           "type": "string",
