@@ -84,11 +84,11 @@ const (
 )
 
 // tooLong reports a row error when v exceeds max characters (VARCHAR counts runes).
-func (r *ImportResult) tooLong(row int32, field, v string, max int) bool {
-	if utf8.RuneCountInString(v) <= max {
+func (r *ImportResult) tooLong(row int32, field, v string, limit int) bool {
+	if utf8.RuneCountInString(v) <= limit {
 		return false
 	}
-	r.fail(row, field, fmt.Sprintf("%s must be at most %d characters", field, max))
+	r.fail(row, field, fmt.Sprintf("%s must be at most %d characters", field, limit))
 	return true
 }
 
