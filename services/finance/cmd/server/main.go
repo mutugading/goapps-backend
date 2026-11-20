@@ -36,6 +36,7 @@ import (
 	cprapp "github.com/mutugading/goapps-backend/services/finance/internal/application/costproductrequest"
 	costrouteapp "github.com/mutugading/goapps-backend/services/finance/internal/application/costroute"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/costsheet"
+	appcustomer "github.com/mutugading/goapps-backend/services/finance/internal/application/customer"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupregistry"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsync"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsyncjob"
@@ -53,6 +54,7 @@ import (
 	httpdelivery "github.com/mutugading/goapps-backend/services/finance/internal/delivery/httpdelivery"
 	notifDomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/costnotification"
 	cpmdomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/costproductmaster"
+	domaincustomer "github.com/mutugading/goapps-backend/services/finance/internal/domain/customer"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbsource"
 	domainshade "github.com/mutugading/goapps-backend/services/finance/internal/domain/shade"
 
@@ -950,6 +952,26 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		return fmt.Errorf("new shade handler: %w", err)
 	}
 
+	// Customer master Oracle sync (Q004) — same graceful degradation as shade: a nil
+	// Source makes SyncCustomers report ErrSyncNotConfigured instead of crashing.
+	customerRepo := postgres.NewCustomerRepository(db)
+	var customerOracleSource domaincustomer.Source
+	if oracleErr == nil {
+		customerOracleSource = oracleinfra.NewCustomerRepository(oracleClient)
+	} else {
+		log.Warn().Msg("Oracle unavailable; customer master Sync RPC will report ErrSyncNotConfigured")
+	}
+	customerHandler, err := grpcdelivery.NewCustomerHandler(
+		appcustomer.NewCreateHandler(customerRepo),
+		appcustomer.NewGetHandler(customerRepo),
+		appcustomer.NewListHandler(customerRepo),
+		appcustomer.NewUpdateHandler(customerRepo),
+		appcustomer.NewSyncHandler(customerOracleSource, customerRepo, log.Logger),
+	)
+	if err != nil {
+		return fmt.Errorf("new customer handler: %w", err)
+	}
+
 	biMVRefresher := &biMVRefresherAdapter{db: db}
 	biJobTriggerHandler := jobapp.NewTriggerHandler(biJobRepo, biMVRefresher, biETLRunner, biChartCache)
 	biJobHandler, err := grpcdelivery.NewBIJobHandler(
@@ -996,7 +1018,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbCrossSectionHandler, mbCrossSectionFactorHandler, mbDozingHandler,
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
-		shadeHandler,
+		shadeHandler, customerHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1135,6 +1157,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	lookupMasterHandler *grpcdelivery.LookupMasterHandler,
 	yarnLookupFillHandler *grpcdelivery.YarnLookupFillHandler,
 	shadeHandler *grpcdelivery.ShadeHandler,
+	customerHandler *grpcdelivery.CustomerHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1203,6 +1226,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterLookupMasterServiceServer(grpcServer.GRPCServer(), lookupMasterHandler)
 	financev1.RegisterYarnLookupFillServiceServer(grpcServer.GRPCServer(), yarnLookupFillHandler)
 	financev1.RegisterShadeServiceServer(grpcServer.GRPCServer(), shadeHandler)
+	financev1.RegisterCustomerServiceServer(grpcServer.GRPCServer(), customerHandler)
 	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleMasterHandler())
 	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewTqmSampleRequestHandler())
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)

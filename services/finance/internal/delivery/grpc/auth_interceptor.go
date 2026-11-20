@@ -751,6 +751,14 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.ShadeService/ListShades":      "finance.master.shade.view",
 		"/finance.v1.ShadeService/SyncShades":      "finance.master.shade.sync",
 
+		// CustomerService (Q004) — permissions seeded by iam 000103. Deactivate maps to .delete.
+		"/finance.v1.CustomerService/CreateCustomer":     "finance.master.customer.create",
+		"/finance.v1.CustomerService/GetCustomer":        "finance.master.customer.view",
+		"/finance.v1.CustomerService/UpdateCustomer":     "finance.master.customer.update",
+		"/finance.v1.CustomerService/DeactivateCustomer": "finance.master.customer.delete",
+		"/finance.v1.CustomerService/ListCustomers":      "finance.master.customer.view",
+		"/finance.v1.CustomerService/SyncCustomers":      "finance.master.customer.sync",
+
 		// TqmSampleMasterService / TqmSampleRequestService (TQM sample module) —
 		// permissions seeded by iam. Deactivate maps to .delete; Download*Template
 		// and History map to .view.
