@@ -51,3 +51,9 @@ Catatan:
 - 4-eyes (pembuat ≠ approver) dicek di API dan constraint DB, bukan oleh IAM.
 - Menu: HR > Payroll (`HR_PAYROLL`, `/hr/payroll`), dikunci `payroll.module.root.view`.
 - SUPER_ADMIN menerima semua kecuali `payroll.salary.amount.view` (spec 07: admin tidak melihat gaji).
+- Tidak ada bypass role (D-79 (4), T033q): SUPER_ADMIN lolos hanya lewat permission yang di-seed di atas, termasuk
+  commit run (`payroll.run.salary.commit`) dan buka PII (`payroll.master.employee.update`). Permission dibaca dari
+  cache Redis IAM (JWT IAM tidak membawa permission), jadi pencabutan di IAM juga berlaku untuk admin, paling lambat
+  setelah entri cache kedaluwarsa (satu TTL access token; IAM belum meng-invalidasi saat role berubah). Redis auth
+  mati = semua user, admin juga, ditolak. Permission `payroll.*` baru wajib di-seed ke
+  SUPER_ADMIN (atau role lain) di migrasi IAM yang sama, kalau tidak admin ikut terkunci.

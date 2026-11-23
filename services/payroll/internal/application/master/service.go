@@ -44,7 +44,7 @@ func NewService(db TxRunner, repo domain.Repository, w audit.Writer, encKey, hma
 
 // Caller carries per-request facts the delivery layer extracts from the context.
 type Caller struct {
-	RevealPII bool // holds payroll.master.employee.update (or SUPER_ADMIN)
+	RevealPII bool // holds payroll.master.employee.update (no role bypass, D-79 (4))
 	IP        string
 }
 

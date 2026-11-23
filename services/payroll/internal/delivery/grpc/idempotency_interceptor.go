@@ -123,11 +123,7 @@ func callerRightsHash(ctx context.Context) string {
 	perms := slices.Clone(GetPermissionsFromCtx(ctx))
 	slices.Sort(scopes)
 	slices.Sort(perms)
-	super := "0"
-	if IsSuperAdmin(ctx) {
-		super = "1"
-	}
-	return sha256Hex([]byte(strings.Join(scopes, ",") + "|" + strings.Join(perms, ",") + "|" + super))
+	return sha256Hex([]byte(strings.Join(scopes, ",") + "|" + strings.Join(perms, ",")))
 }
 
 func idempotencyHeader(ctx context.Context) string {
