@@ -148,6 +148,7 @@ func (v *Validator) Advice(ctx context.Context, a *tqm.AdviceDetail) error {
 			return err
 		}
 	}
+	a.CurrencyDecimals = cur.DecimalPlaces
 	a.TotalInvoice = tqm.TotalInvoice(a.Items, cur.DecimalPlaces)
 	if a.TotalInvoice.GreaterThan(tqm.MaxMoney) {
 		return invalid("total_invoice exceeds NUMERIC(18,6)")

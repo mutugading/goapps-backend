@@ -53,6 +53,7 @@ func newTestValidator() *Validator {
 			1: {ID: 1, Type: tqm.TypeColor, Status: tqm.StatusApproved},
 			2: {ID: 2, Type: tqm.TypeColor, Status: tqm.StatusDraft},
 			3: {ID: 3, Type: tqm.TypeSample, Status: tqm.StatusApproved},
+			4: {ID: 4, Type: tqm.TypeColor, Status: tqm.StatusRejected},
 		},
 		shades: map[int64]bool{7: true},
 	}
@@ -142,6 +143,7 @@ func TestValidator_Links(t *testing.T) {
 		{"sample from approved color", tqm.Request{Type: tqm.TypeSample, SourceRequestID: 1}, nil},
 		{"source is sample", tqm.Request{Type: tqm.TypeSample, SourceRequestID: 3}, tqm.ErrInvalidInput},
 		{"source is draft color", tqm.Request{Type: tqm.TypeSample, SourceRequestID: 2}, tqm.ErrInvalidInput},
+		{"source is rejected color", tqm.Request{Type: tqm.TypeSample, SourceRequestID: 4}, tqm.ErrInvalidInput},
 		{"color with source", tqm.Request{Type: tqm.TypeColor, SourceRequestID: 1}, tqm.ErrInvalidInput},
 		{"missing source", tqm.Request{Type: tqm.TypeSample, SourceRequestID: 404}, tqm.ErrNotFound},
 		{"variant set", tqm.Request{Type: tqm.TypeSample, SourceVariantID: 1}, tqm.ErrInvalidInput},

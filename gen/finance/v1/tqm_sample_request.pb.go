@@ -2220,9 +2220,13 @@ type ReviseTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Optional revision note.
-	Note          string `protobuf:"bytes,2,opt,name=note,proto3" json:"note,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Note string `protobuf:"bytes,2,opt,name=note,proto3" json:"note,omitempty"`
+	// Status the caller saw. When set and the request is no longer in it (e.g.
+	// approved meanwhile), the revise fails with FailedPrecondition.
+	// UNSPECIFIED = no check.
+	ExpectedStatus TqmSampleRequestStatus `protobuf:"varint,3,opt,name=expected_status,json=expectedStatus,proto3,enum=finance.v1.TqmSampleRequestStatus" json:"expected_status,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ReviseTqmSampleRequestRequest) Reset() {
@@ -2267,6 +2271,13 @@ func (x *ReviseTqmSampleRequestRequest) GetNote() string {
 		return x.Note
 	}
 	return ""
+}
+
+func (x *ReviseTqmSampleRequestRequest) GetExpectedStatus() TqmSampleRequestStatus {
+	if x != nil {
+		return x.ExpectedStatus
+	}
+	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
 // ReviseTqmSampleRequestResponse is the response for revising a request.
@@ -2327,9 +2338,13 @@ type CancelTqmSampleRequestRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId int64                  `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Cancellation reason (required).
-	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Status the caller saw. When set and the request is no longer in it (e.g.
+	// approved meanwhile), the cancel fails with FailedPrecondition.
+	// UNSPECIFIED = no check.
+	ExpectedStatus TqmSampleRequestStatus `protobuf:"varint,3,opt,name=expected_status,json=expectedStatus,proto3,enum=finance.v1.TqmSampleRequestStatus" json:"expected_status,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CancelTqmSampleRequestRequest) Reset() {
@@ -2374,6 +2389,13 @@ func (x *CancelTqmSampleRequestRequest) GetReason() string {
 		return x.Reason
 	}
 	return ""
+}
+
+func (x *CancelTqmSampleRequestRequest) GetExpectedStatus() TqmSampleRequestStatus {
+	if x != nil {
+		return x.ExpectedStatus
+	}
+	return TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_UNSPECIFIED
 }
 
 // CancelTqmSampleRequestResponse is the response for cancelling a request.
@@ -2841,19 +2863,21 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"\x7f\n" +
 	"\x1eRejectTqmSampleRequestResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
-	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"e\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"\xbc\x01\n" +
 	"\x1dReviseTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\x1c\n" +
-	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\"\x7f\n" +
+	"\x04note\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xd0\x0fR\x04note\x12U\n" +
+	"\x0fexpected_status\x18\x03 \x01(\x0e2\".finance.v1.TqmSampleRequestStatusB\b\xbaH\x05\x82\x01\x02\x10\x01R\x0eexpectedStatus\"\x7f\n" +
 	"\x1eReviseTqmSampleRequestResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
-	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"k\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"\xc2\x01\n" +
 	"\x1dCancelTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x12\"\n" +
 	"\x06reason\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\"\x7f\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xd0\x0fR\x06reason\x12U\n" +
+	"\x0fexpected_status\x18\x03 \x01(\x0e2\".finance.v1.TqmSampleRequestStatusB\b\xbaH\x05\x82\x01\x02\x10\x01R\x0eexpectedStatus\"\x7f\n" +
 	"\x1eCancelTqmSampleRequestResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
 	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.TqmSampleRequestR\x04data\"J\n" +
@@ -2983,41 +3007,43 @@ var file_finance_v1_tqm_sample_request_proto_depIdxs = []int32{
 	5,  // 27: finance.v1.ApproveTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
 	30, // 28: finance.v1.RejectTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 29: finance.v1.RejectTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
-	30, // 30: finance.v1.ReviseTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 31: finance.v1.ReviseTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
-	30, // 32: finance.v1.CancelTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 33: finance.v1.CancelTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
-	30, // 34: finance.v1.DuplicateTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
-	5,  // 35: finance.v1.DuplicateTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
-	30, // 36: finance.v1.ListTqmSampleRequestHistoryResponse.base:type_name -> common.v1.BaseResponse
-	6,  // 37: finance.v1.ListTqmSampleRequestHistoryResponse.data:type_name -> finance.v1.TqmSampleRequestHistoryEntry
-	7,  // 38: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:input_type -> finance.v1.CreateTqmSampleRequestRequest
-	9,  // 39: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:input_type -> finance.v1.GetTqmSampleRequestRequest
-	11, // 40: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:input_type -> finance.v1.UpdateTqmSampleRequestRequest
-	13, // 41: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:input_type -> finance.v1.ListTqmSampleRequestsRequest
-	15, // 42: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:input_type -> finance.v1.SubmitTqmSampleRequestRequest
-	17, // 43: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:input_type -> finance.v1.ApproveTqmSampleRequestRequest
-	19, // 44: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:input_type -> finance.v1.RejectTqmSampleRequestRequest
-	21, // 45: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:input_type -> finance.v1.ReviseTqmSampleRequestRequest
-	23, // 46: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:input_type -> finance.v1.CancelTqmSampleRequestRequest
-	25, // 47: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:input_type -> finance.v1.DuplicateTqmSampleRequestRequest
-	27, // 48: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:input_type -> finance.v1.ListTqmSampleRequestHistoryRequest
-	8,  // 49: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:output_type -> finance.v1.CreateTqmSampleRequestResponse
-	10, // 50: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:output_type -> finance.v1.GetTqmSampleRequestResponse
-	12, // 51: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:output_type -> finance.v1.UpdateTqmSampleRequestResponse
-	14, // 52: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:output_type -> finance.v1.ListTqmSampleRequestsResponse
-	16, // 53: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:output_type -> finance.v1.SubmitTqmSampleRequestResponse
-	18, // 54: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:output_type -> finance.v1.ApproveTqmSampleRequestResponse
-	20, // 55: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:output_type -> finance.v1.RejectTqmSampleRequestResponse
-	22, // 56: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:output_type -> finance.v1.ReviseTqmSampleRequestResponse
-	24, // 57: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:output_type -> finance.v1.CancelTqmSampleRequestResponse
-	26, // 58: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:output_type -> finance.v1.DuplicateTqmSampleRequestResponse
-	28, // 59: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:output_type -> finance.v1.ListTqmSampleRequestHistoryResponse
-	49, // [49:60] is the sub-list for method output_type
-	38, // [38:49] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	1,  // 30: finance.v1.ReviseTqmSampleRequestRequest.expected_status:type_name -> finance.v1.TqmSampleRequestStatus
+	30, // 31: finance.v1.ReviseTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 32: finance.v1.ReviseTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	1,  // 33: finance.v1.CancelTqmSampleRequestRequest.expected_status:type_name -> finance.v1.TqmSampleRequestStatus
+	30, // 34: finance.v1.CancelTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 35: finance.v1.CancelTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 36: finance.v1.DuplicateTqmSampleRequestResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 37: finance.v1.DuplicateTqmSampleRequestResponse.data:type_name -> finance.v1.TqmSampleRequest
+	30, // 38: finance.v1.ListTqmSampleRequestHistoryResponse.base:type_name -> common.v1.BaseResponse
+	6,  // 39: finance.v1.ListTqmSampleRequestHistoryResponse.data:type_name -> finance.v1.TqmSampleRequestHistoryEntry
+	7,  // 40: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:input_type -> finance.v1.CreateTqmSampleRequestRequest
+	9,  // 41: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:input_type -> finance.v1.GetTqmSampleRequestRequest
+	11, // 42: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:input_type -> finance.v1.UpdateTqmSampleRequestRequest
+	13, // 43: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:input_type -> finance.v1.ListTqmSampleRequestsRequest
+	15, // 44: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:input_type -> finance.v1.SubmitTqmSampleRequestRequest
+	17, // 45: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:input_type -> finance.v1.ApproveTqmSampleRequestRequest
+	19, // 46: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:input_type -> finance.v1.RejectTqmSampleRequestRequest
+	21, // 47: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:input_type -> finance.v1.ReviseTqmSampleRequestRequest
+	23, // 48: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:input_type -> finance.v1.CancelTqmSampleRequestRequest
+	25, // 49: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:input_type -> finance.v1.DuplicateTqmSampleRequestRequest
+	27, // 50: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:input_type -> finance.v1.ListTqmSampleRequestHistoryRequest
+	8,  // 51: finance.v1.TqmSampleRequestService.CreateTqmSampleRequest:output_type -> finance.v1.CreateTqmSampleRequestResponse
+	10, // 52: finance.v1.TqmSampleRequestService.GetTqmSampleRequest:output_type -> finance.v1.GetTqmSampleRequestResponse
+	12, // 53: finance.v1.TqmSampleRequestService.UpdateTqmSampleRequest:output_type -> finance.v1.UpdateTqmSampleRequestResponse
+	14, // 54: finance.v1.TqmSampleRequestService.ListTqmSampleRequests:output_type -> finance.v1.ListTqmSampleRequestsResponse
+	16, // 55: finance.v1.TqmSampleRequestService.SubmitTqmSampleRequest:output_type -> finance.v1.SubmitTqmSampleRequestResponse
+	18, // 56: finance.v1.TqmSampleRequestService.ApproveTqmSampleRequest:output_type -> finance.v1.ApproveTqmSampleRequestResponse
+	20, // 57: finance.v1.TqmSampleRequestService.RejectTqmSampleRequest:output_type -> finance.v1.RejectTqmSampleRequestResponse
+	22, // 58: finance.v1.TqmSampleRequestService.ReviseTqmSampleRequest:output_type -> finance.v1.ReviseTqmSampleRequestResponse
+	24, // 59: finance.v1.TqmSampleRequestService.CancelTqmSampleRequest:output_type -> finance.v1.CancelTqmSampleRequestResponse
+	26, // 60: finance.v1.TqmSampleRequestService.DuplicateTqmSampleRequest:output_type -> finance.v1.DuplicateTqmSampleRequestResponse
+	28, // 61: finance.v1.TqmSampleRequestService.ListTqmSampleRequestHistory:output_type -> finance.v1.ListTqmSampleRequestHistoryResponse
+	51, // [51:62] is the sub-list for method output_type
+	40, // [40:51] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_tqm_sample_request_proto_init() }

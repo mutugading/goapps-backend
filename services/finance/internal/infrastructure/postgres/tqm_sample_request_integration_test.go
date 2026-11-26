@@ -64,7 +64,7 @@ func newTqmReqFixture(t *testing.T, name string) *tqmReqFixture {
 	trans := app.NewTransitionHandler(repo, audit)
 	h, err := grpcdelivery.NewTqmSampleRequestHandler(grpcdelivery.TqmSampleRequestDeps{
 		Create: app.NewCreateHandler(repo, v, audit), Update: app.NewUpdateHandler(repo, v, audit),
-		Query: app.NewQueryHandler(repo), Transition: trans, Duplicate: app.NewDuplicateHandler(repo, audit),
+		Query: app.NewQueryHandler(repo), Transition: trans, Duplicate: app.NewDuplicateHandler(repo, v, audit),
 	})
 	require.NoError(t, err)
 	return &tqmReqFixture{db: db, repo: repo, trans: trans, h: h}
@@ -169,29 +169,30 @@ func TestTqmSampleTransition_Race(t *testing.T) {
 	// Several rounds: one round alone does not always interleave the two txs.
 	for range 10 {
 		// approve vs reject both start only from SUBMITTED: exactly one may win.
-		ok, lost := f.race(t, tqm.ActionApprove, actorAppr, tqm.ActionReject, actorAppr2, "no")
+		ok, lost := f.race(t, tqm.ActionApprove, actorAppr, tqm.ActionReject, actorAppr2, "no", "")
 		assert.Equal(t, 1, ok, "approve vs reject: exactly one wins")
 		assert.Equal(t, 1, lost)
 
-		// approve vs cancel: cancel is also legal from APPROVED (transition
-		// table), so "approve then cancel" is a valid serial order. Either way
-		// the end state is CANCELLED and each success wrote one history row.
-		ok, lost = f.race(t, tqm.ActionApprove, actorAppr, tqm.ActionCancel, actorA, "changed mind")
-		assert.Equal(t, 2, ok+lost)
-		assert.GreaterOrEqual(t, ok, 1)
+		// Cancel and revise are also legal from APPROVED; expected_status=SUBMITTED
+		// makes the loser fail instead of acting on the just-approved request.
+		for _, a2 := range []tqm.Action{tqm.ActionCancel, tqm.ActionRevise} {
+			ok, lost = f.race(t, tqm.ActionApprove, actorAppr, a2, actorA, "changed mind", tqm.StatusSubmitted)
+			assert.Equal(t, 1, ok, "approve vs %s: exactly one wins", a2)
+			assert.Equal(t, 1, lost, "approve vs %s", a2)
+		}
 	}
 }
 
 // race submits a fresh request, runs a1 and a2 concurrently, and returns how
 // many succeeded and how many lost with ErrInvalidTransition. It asserts one
 // history row per success and that the stored status matches the last success.
-func (f *tqmReqFixture) race(t *testing.T, a1 tqm.Action, u1 tqm.Actor, a2 tqm.Action, u2 tqm.Actor, note string) (int, int) {
+func (f *tqmReqFixture) race(t *testing.T, a1 tqm.Action, u1 tqm.Actor, a2 tqm.Action, u2 tqm.Actor, note string, expect2 tqm.Status) (int, int) {
 	t.Helper()
 	id := f.create(t, actorA, colorReq("", "p")).GetRequestId()
 	f.do(t, id, tqm.ActionSubmit, actorA, "")
 	before := f.scalar(t, `SELECT count(*) FROM tqm_sample_request_history WHERE request_id=$1`, id)
 
-	cmds := []app.TransitionCommand{{RequestID: id, Action: a1, Actor: u1, Note: note}, {RequestID: id, Action: a2, Actor: u2, Note: note}}
+	cmds := []app.TransitionCommand{{RequestID: id, Action: a1, Actor: u1, Note: note}, {RequestID: id, Action: a2, Actor: u2, Note: note, ExpectedStatus: expect2}}
 	errs := make([]error, len(cmds))
 	var wg sync.WaitGroup
 	for i, c := range cmds {
@@ -308,7 +309,17 @@ func TestTqmSampleCreate_Customer(t *testing.T) {
 	// Money: empty currency stored as USD, total server-computed (Decision 4).
 	s := f.create(t, actorA, sampleReq(0, 0))
 	assert.Equal(t, "USD", s.GetAdvice().GetCurrencyCode())
-	assert.Equal(t, "4", s.GetAdvice().GetTotalInvoice())
+	assert.Equal(t, "4.00", s.GetAdvice().GetTotalInvoice(), "USD: 2 decimals")
+	got, err := f.h.GetTqmSampleRequest(asUser(actorA), &financev1.GetTqmSampleRequestRequest{RequestId: s.GetRequestId()})
+	require.NoError(t, err)
+	assert.Equal(t, "4.00", got.GetData().GetAdvice().GetTotalInvoice(), "scale survives the DB read")
+
+	// Duplicate re-validates the copy: the customer went inactive since.
+	_, err = f.db.ExecContext(context.Background(), `UPDATE mst_customer SET customer_is_active=FALSE WHERE customer_code='C001'`)
+	require.NoError(t, err)
+	dup, err := f.h.DuplicateTqmSampleRequest(asUser(actorA), &financev1.DuplicateTqmSampleRequestRequest{RequestId: r.GetRequestId()})
+	require.NoError(t, err)
+	assert.Equal(t, "400", code(dup.GetBase()), "duplicate of inactive customer")
 	assert.Equal(t, "3", s.GetAdvice().GetItems()[0].GetQty())
 }
 
@@ -378,5 +389,5 @@ func TestTqmSampleAdvice_UpdateItems(t *testing.T) {
 	require.Len(t, items, 2)
 	assert.Equal(t, kept.GetItemId(), items[1].GetItemId(), "item id stays stable")
 	assert.Equal(t, int32(2), items[1].GetLineNo())
-	assert.Equal(t, "6", upd.GetData().GetAdvice().GetTotalInvoice())
+	assert.Equal(t, "6.00", upd.GetData().GetAdvice().GetTotalInvoice())
 }

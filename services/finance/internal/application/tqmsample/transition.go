@@ -35,6 +35,9 @@ type TransitionCommand struct {
 	Action    tqm.Action
 	Actor     tqm.Actor
 	Note      string
+	// ExpectedStatus, when set, must equal the locked row's status (optimistic
+	// precondition: a lost race fails instead of acting on a changed request).
+	ExpectedStatus tqm.Status
 }
 
 // TransitionHandler runs a transition in one tx: lock, check, number on first
@@ -82,6 +85,9 @@ func (h *TransitionHandler) Handle(ctx context.Context, cmd TransitionCommand) (
 
 func (h *TransitionHandler) apply(ctx context.Context, tx tqm.TxRepository, req *tqm.Request, cmd TransitionCommand) error {
 	from, rev := req.Status, req.Revision
+	if cmd.ExpectedStatus != "" && from != cmd.ExpectedStatus {
+		return fmt.Errorf("%w: status is %s, expected %s", tqm.ErrInvalidTransition, from, cmd.ExpectedStatus)
+	}
 	to, err := tqm.Transition(cmd.Action, from, cmd.Actor, req.RequesterUserID)
 	if err != nil {
 		return err

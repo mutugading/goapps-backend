@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rs/zerolog/log"
 	"github.com/shopspring/decimal"
 
 	commonv1 "github.com/mutugading/goapps-backend/gen/common/v1"
@@ -64,6 +65,7 @@ func tqmReqErrToBase(err error) *commonv1.BaseResponse {
 	case errors.Is(err, tqm.ErrInvalidTransition):
 		return ErrorResponse("412", err.Error())
 	default:
+		log.Error().Err(err).Msg("tqm sample request: internal error")
 		return InternalErrorResponse("internal error")
 	}
 }
@@ -142,8 +144,8 @@ func (h *TqmSampleRequestHandler) ListTqmSampleRequests(ctx context.Context, req
 
 // --- actions ---
 
-func (h *TqmSampleRequestHandler) run(ctx context.Context, id int64, a tqm.Action, note string) (*financev1.TqmSampleRequest, *commonv1.BaseResponse) {
-	r, err := h.transition.Handle(ctx, apptqm.TransitionCommand{RequestID: id, Action: a, Actor: tqmActor(ctx), Note: note})
+func (h *TqmSampleRequestHandler) run(ctx context.Context, id int64, a tqm.Action, note string, expect tqm.Status) (*financev1.TqmSampleRequest, *commonv1.BaseResponse) {
+	r, err := h.transition.Handle(ctx, apptqm.TransitionCommand{RequestID: id, Action: a, Actor: tqmActor(ctx), Note: note, ExpectedStatus: expect})
 	if err != nil {
 		return nil, tqmReqErrToBase(err)
 	}
@@ -155,7 +157,7 @@ func (h *TqmSampleRequestHandler) ApproveTqmSampleRequest(ctx context.Context, r
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.ApproveTqmSampleRequestResponse{Base: b}, nil
 	}
-	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionApprove, req.GetNote())
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionApprove, req.GetNote(), "")
 	if b != nil {
 		return &financev1.ApproveTqmSampleRequestResponse{Base: b}, nil
 	}
@@ -167,7 +169,7 @@ func (h *TqmSampleRequestHandler) RejectTqmSampleRequest(ctx context.Context, re
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.RejectTqmSampleRequestResponse{Base: b}, nil
 	}
-	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionReject, req.GetReason())
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionReject, req.GetReason(), "")
 	if b != nil {
 		return &financev1.RejectTqmSampleRequestResponse{Base: b}, nil
 	}
@@ -179,7 +181,7 @@ func (h *TqmSampleRequestHandler) SubmitTqmSampleRequest(ctx context.Context, re
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.SubmitTqmSampleRequestResponse{Base: b}, nil
 	}
-	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionSubmit, "")
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionSubmit, "", "")
 	if b != nil {
 		return &financev1.SubmitTqmSampleRequestResponse{Base: b}, nil
 	}
@@ -191,7 +193,7 @@ func (h *TqmSampleRequestHandler) ReviseTqmSampleRequest(ctx context.Context, re
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.ReviseTqmSampleRequestResponse{Base: b}, nil
 	}
-	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionRevise, req.GetNote())
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionRevise, req.GetNote(), tqmStatusIn(req.GetExpectedStatus()))
 	if b != nil {
 		return &financev1.ReviseTqmSampleRequestResponse{Base: b}, nil
 	}
@@ -203,7 +205,7 @@ func (h *TqmSampleRequestHandler) CancelTqmSampleRequest(ctx context.Context, re
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.CancelTqmSampleRequestResponse{Base: b}, nil
 	}
-	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionCancel, req.GetReason())
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionCancel, req.GetReason(), tqmStatusIn(req.GetExpectedStatus()))
 	if b != nil {
 		return &financev1.CancelTqmSampleRequestResponse{Base: b}, nil
 	}
@@ -408,5 +410,5 @@ func tqmAdviceOut(a *tqm.AdviceDetail) *financev1.TqmSampleAdviceDetail {
 	return &financev1.TqmSampleAdviceDetail{Dept: a.Dept, Agent: a.Agent, ContactPerson: a.ContactPerson, Country: a.Country,
 		ShipAddress: a.ShipAddress, SendReason: a.SendReason, InsuranceCost: tqmDecOut(a.InsuranceCost),
 		DomesticCost: tqmDecOut(a.DomesticCost), EstimatedSellingPrice: tqmDecOut(a.EstimatedSellingPrice),
-		TotalInvoice: a.TotalInvoice.String(), Remarks: a.Remarks, CurrencyCode: a.CurrencyCode, Items: items}
+		TotalInvoice: a.TotalInvoice.StringFixed(a.CurrencyDecimals), Remarks: a.Remarks, CurrencyCode: a.CurrencyCode, Items: items}
 }

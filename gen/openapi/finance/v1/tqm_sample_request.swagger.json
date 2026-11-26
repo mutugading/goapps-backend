@@ -527,6 +527,10 @@
         "reason": {
           "type": "string",
           "description": "Cancellation reason (required)."
+        },
+        "expectedStatus": {
+          "$ref": "#/definitions/v1TqmSampleRequestStatus",
+          "description": "Status the caller saw. When set and the request is no longer in it (e.g.\napproved meanwhile), the cancel fails with FailedPrecondition.\nUNSPECIFIED = no check."
         }
       },
       "description": "CancelTqmSampleRequestRequest cancels a request. A used number is never reused."
@@ -551,6 +555,10 @@
         "note": {
           "type": "string",
           "description": "Optional revision note."
+        },
+        "expectedStatus": {
+          "$ref": "#/definitions/v1TqmSampleRequestStatus",
+          "description": "Status the caller saw. When set and the request is no longer in it (e.g.\napproved meanwhile), the revise fails with FailedPrecondition.\nUNSPECIFIED = no check."
         }
       },
       "description": "ReviseTqmSampleRequestRequest moves a request back to DRAFT with revision + 1,\nkeeping a snapshot of the previous version in history."

@@ -78,8 +78,11 @@ func (r *TqmSampleRequestRepository) loadDetail(ctx context.Context, req *tqm.Re
 		req.Color = c
 	case tqm.TypeSample:
 		a := &tqm.AdviceDetail{}
-		err := r.q().QueryRowContext(ctx, `SELECT `+tqmAdviceCols+` FROM tqm_sample_request_advice WHERE request_id = $1`, req.ID).
-			Scan(tqmAdviceFields(a)...)
+		// Unknown currency falls back to the stored scale (6), so nothing is hidden.
+		err := r.q().QueryRowContext(ctx, `SELECT `+tqmAdviceCols+`, COALESCE((SELECT l.decimal_places FROM tqm_sample_lookup l
+			WHERE l.category = 'CURRENCY' AND l.code = currency_code), 6)
+			FROM tqm_sample_request_advice WHERE request_id = $1`, req.ID).
+			Scan(append(tqmAdviceFields(a), &a.CurrencyDecimals)...)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}

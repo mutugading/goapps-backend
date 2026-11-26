@@ -998,7 +998,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		Update:     apptqmreq.NewUpdateHandler(tqmReqRepo, tqmValidator, tqmAudit),
 		Query:      apptqmreq.NewQueryHandler(tqmReqRepo),
 		Transition: tqmTransition,
-		Duplicate:  apptqmreq.NewDuplicateHandler(tqmReqRepo, tqmAudit),
+		Duplicate:  apptqmreq.NewDuplicateHandler(tqmReqRepo, tqmValidator, tqmAudit),
 	})
 	if err != nil {
 		return fmt.Errorf("new tqm sample request handler: %w", err)

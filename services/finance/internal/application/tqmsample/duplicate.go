@@ -12,12 +12,13 @@ import (
 // any source status is fine, the actor needs REQUESTER or OFFICER.
 type DuplicateHandler struct {
 	repo  tqm.Repository
+	v     *Validator
 	audit AuditEmitter
 }
 
 // NewDuplicateHandler creates a DuplicateHandler; audit may be nil.
-func NewDuplicateHandler(repo tqm.Repository, audit AuditEmitter) *DuplicateHandler {
-	return &DuplicateHandler{repo: repo, audit: audit}
+func NewDuplicateHandler(repo tqm.Repository, v *Validator, audit AuditEmitter) *DuplicateHandler {
+	return &DuplicateHandler{repo: repo, v: v, audit: audit}
 }
 
 // Handle creates the copy with a DUPLICATE history row noting the source id.
@@ -29,8 +30,15 @@ func (h *DuplicateHandler) Handle(ctx context.Context, id int64, actor tqm.Actor
 	if err != nil {
 		return nil, err
 	}
-	// ponytail: the copy keeps the source's master snapshot as-is; it is re-validated on the next Update.
 	d := src.Duplicate(actor, timeNow())
+	// Re-validate the copy against today's masters (inactive customer/lookup/currency
+	// -> ErrInvalidInput); Detail also recomputes total_invoice.
+	if err := h.v.Customer(ctx, d); err != nil {
+		return nil, err
+	}
+	if err := h.v.Detail(ctx, d); err != nil {
+		return nil, err
+	}
 	if err := insertWithHistory(ctx, h.repo, d, tqm.ActionDuplicate, actor, "duplicated from request "+strconv.FormatInt(id, 10)); err != nil {
 		return nil, err
 	}

@@ -48,6 +48,9 @@ type AdviceDetail struct {
 	Remarks               string              `json:"remarks"`
 	CurrencyCode          string              `json:"currency_code"`
 	Items                 []AdviceItem        `json:"items"`
+	// CurrencyDecimals is the currency's decimal_places, used to print
+	// total_invoice (NUMERIC(18,6) loses the scale on read). Not persisted.
+	CurrencyDecimals int32 `json:"-"`
 }
 
 // AdviceItem is one product line of a SAMPLE request, with the K7 properties.
