@@ -1279,13 +1279,18 @@ func (x *TqmSampleRequestHistoryEntry) GetCreatedAt() string {
 
 // CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the
 // detail that is set. request_no is never accepted (K5); requester is the
-// caller. parent_id / source_* are set only by dedicated actions (later phases).
+// caller. parent_id and source_request_id are immutable after create;
+// source_variant_id is set only by a dedicated action (later phase).
 type CreateTqmSampleRequestRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Customer code from the finance customer master. Empty = prospect.
 	CustomerCode string `protobuf:"bytes,1,opt,name=customer_code,json=customerCode,proto3" json:"customer_code,omitempty"`
 	// Customer name (master snapshot or prospect name).
 	CustomerName string `protobuf:"bytes,2,opt,name=customer_name,json=customerName,proto3" json:"customer_name,omitempty"`
+	// Parent request (redevelopment child, same type). 0 = none.
+	ParentId int64 `protobuf:"varint,3,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	// Source APPROVED COLOR request of a SAMPLE (K1). 0 = none.
+	SourceRequestId int64 `protobuf:"varint,4,opt,name=source_request_id,json=sourceRequestId,proto3" json:"source_request_id,omitempty"`
 	// Type-specific detail; exactly one is required.
 	//
 	// Types that are valid to be assigned to Detail:
@@ -1339,6 +1344,20 @@ func (x *CreateTqmSampleRequestRequest) GetCustomerName() string {
 		return x.CustomerName
 	}
 	return ""
+}
+
+func (x *CreateTqmSampleRequestRequest) GetParentId() int64 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *CreateTqmSampleRequestRequest) GetSourceRequestId() int64 {
+	if x != nil {
+		return x.SourceRequestId
+	}
+	return 0
 }
 
 func (x *CreateTqmSampleRequestRequest) GetDetail() isCreateTqmSampleRequestRequest_Detail {
@@ -2747,11 +2766,13 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x04note\x18\t \x01(\tR\x04note\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\n" +
-	" \x01(\tR\tcreatedAt\"\x86\x02\n" +
+	" \x01(\tR\tcreatedAt\"\xe1\x02\n" +
 	"\x1dCreateTqmSampleRequestRequest\x12,\n" +
-	"\rcustomer_code\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\fcustomerCode\x12/\n" +
+	"\rcustomer_code\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x182R\fcustomerCode\x12/\n" +
 	"\rcustomer_name\x18\x02 \x01(\tB\n" +
-	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\fcustomerName\x128\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\fcustomerName\x12$\n" +
+	"\tparent_id\x18\x03 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\bparentId\x123\n" +
+	"\x11source_request_id\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x0fsourceRequestId\x128\n" +
 	"\x05color\x18\x15 \x01(\v2 .finance.v1.TqmSampleColorDetailH\x00R\x05color\x12;\n" +
 	"\x06advice\x18\x16 \x01(\v2!.finance.v1.TqmSampleAdviceDetailH\x00R\x06adviceB\x0f\n" +
 	"\x06detail\x12\x05\xbaH\x02\b\x01\"\x7f\n" +
@@ -2767,7 +2788,7 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x1dUpdateTqmSampleRequestRequest\x12&\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\trequestId\x121\n" +
-	"\rcustomer_code\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18\x1eH\x01R\fcustomerCode\x88\x01\x01\x124\n" +
+	"\rcustomer_code\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x182H\x01R\fcustomerCode\x88\x01\x01\x124\n" +
 	"\rcustomer_name\x18\x03 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\xc8\x01H\x02R\fcustomerName\x88\x01\x01\x128\n" +
 	"\x05color\x18\x15 \x01(\v2 .finance.v1.TqmSampleColorDetailH\x00R\x05color\x12;\n" +
@@ -2785,7 +2806,7 @@ const file_finance_v1_tqm_sample_request_proto_rawDesc = "" +
 	"\x06search\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18dR\x06search\x124\n" +
 	"\x04type\x18\x03 \x01(\x0e2 .finance.v1.TqmSampleRequestTypeR\x04type\x12:\n" +
 	"\x06status\x18\x04 \x01(\x0e2\".finance.v1.TqmSampleRequestStatusR\x06status\x12,\n" +
-	"\rcustomer_code\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\fcustomerCode\x12C\n" +
+	"\rcustomer_code\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x182R\fcustomerCode\x12C\n" +
 	"\tdate_from\x18\x06 \x01(\tB&\xbaH#r!2\x1f^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$R\bdateFrom\x12?\n" +
 	"\adate_to\x18\a \x01(\tB&\xbaH#r!2\x1f^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$R\x06dateTo\x12\\\n" +
 	"\asort_by\x18\b \x01(\tBC\xbaH@r>R\x00R\n" +

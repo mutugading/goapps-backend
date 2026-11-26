@@ -154,7 +154,7 @@
         "parameters": [
           {
             "name": "body",
-            "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases).",
+            "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id and source_request_id are immutable after create;\nsource_variant_id is set only by a dedicated action (later phase).",
             "in": "body",
             "required": true,
             "schema": {
@@ -692,6 +692,16 @@
           "type": "string",
           "description": "Customer name (master snapshot or prospect name)."
         },
+        "parentId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Parent request (redevelopment child, same type). 0 = none."
+        },
+        "sourceRequestId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Source APPROVED COLOR request of a SAMPLE (K1). 0 = none."
+        },
         "color": {
           "$ref": "#/definitions/v1TqmSampleColorDetail",
           "description": "Creates a COLOR request."
@@ -701,7 +711,7 @@
           "description": "Creates a SAMPLE request."
         }
       },
-      "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id / source_* are set only by dedicated actions (later phases)."
+      "description": "CreateTqmSampleRequestRequest creates a DRAFT request. The type is derived from the\ndetail that is set. request_no is never accepted (K5); requester is the\ncaller. parent_id and source_request_id are immutable after create;\nsource_variant_id is set only by a dedicated action (later phase)."
     },
     "v1CreateTqmSampleRequestResponse": {
       "type": "object",

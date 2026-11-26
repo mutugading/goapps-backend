@@ -20,7 +20,7 @@ func TestTqmSampleHealth(t *testing.T) {
 	srv, err := NewServer(&config.ServerConfig{}, nil, testJWTConfig(), nil, nil)
 	require.NoError(t, err)
 	financev1.RegisterTqmSampleMasterServiceServer(srv.GRPCServer(), &TqmSampleMasterHandler{})
-	financev1.RegisterTqmSampleRequestServiceServer(srv.GRPCServer(), NewTqmSampleRequestHandler())
+	financev1.RegisterTqmSampleRequestServiceServer(srv.GRPCServer(), &TqmSampleRequestHandler{})
 
 	lis, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
