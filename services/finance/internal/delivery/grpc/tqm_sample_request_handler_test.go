@@ -105,8 +105,23 @@ func TestTqmSampleReject(t *testing.T) {
 	assert.Equal(t, "bad shade", repo.history[0].Note)
 }
 
+// captureIAM records what the real notifier sends to IAM.
+type captureIAM struct {
+	iamclient.NotificationClient
+	keys []string
+}
+
+func (c *captureIAM) RequestNotification(_ context.Context, p iamclient.RequestNotificationParams) error {
+	c.keys = append(c.keys, p.IdempotencyKey)
+	return nil
+}
+
+// Real notifier over a capture client: the production idempotency key carries
+// the revision, so the re-approval after a revise is a new notification.
 func TestTqmSampleApproveReviseApproveAgain(t *testing.T) {
-	h, repo, _, n := tqmTestHandler(t, tqm.StatusSubmitted)
+	h, repo, _, _ := tqmTestHandler(t, tqm.StatusSubmitted)
+	iam := &captureIAM{}
+	h.transition.Notifier = iamnotifier.NewTqmSampleNotifier(iam)
 	boss, owner := tqmCtx("boss", tqm.RoleApprover), tqmCtx("req-1", tqm.RoleRequester)
 	_, err := h.ApproveTqmSampleRequest(boss, &financev1.ApproveTqmSampleRequestRequest{RequestId: 1})
 	require.NoError(t, err)
@@ -118,13 +133,18 @@ func TestTqmSampleApproveReviseApproveAgain(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, resp.GetBase().GetIsSuccess(), resp.GetBase().GetMessage())
 	assert.Equal(t, tqm.StatusApproved, repo.req.Status)
-	var approves []string
-	for _, k := range n.keys {
-		if k[:7] == "APPROVE" {
-			approves = append(approves, k)
-		}
-	}
-	assert.Equal(t, []string{"APPROVE:TQ-1:0", "APPROVE:TQ-1:1"}, approves)
+	assert.Equal(t, []string{"TQM_SAMPLE_APPROVED:1:0", "TQM_SAMPLE_APPROVED:1:1"}, iam.keys)
+}
+
+// expected_status mismatch: 412, nothing saved, no history row.
+func TestTqmSampleCancelExpectedStatusMismatch(t *testing.T) {
+	h, repo, _, _ := tqmTestHandler(t, tqm.StatusApproved)
+	resp, err := h.CancelTqmSampleRequest(tqmCtx("req-1", tqm.RoleRequester), &financev1.CancelTqmSampleRequestRequest{RequestId: 1,
+		Reason: "x", ExpectedStatus: financev1.TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_SUBMITTED})
+	require.NoError(t, err)
+	assert.Equal(t, "412", resp.GetBase().GetStatusCode())
+	assert.Equal(t, tqm.StatusApproved, repo.req.Status)
+	assert.Empty(t, repo.history)
 }
 
 func TestTqmSampleApproveOwnRequestForbidden(t *testing.T) {
