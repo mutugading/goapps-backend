@@ -1,6 +1,6 @@
 // Integration guard for IAM 000102 (TQM Sample roles/menus/permissions).
-// Needs a scratch Postgres server: INTEGRATION_TEST=true and TQM_TEST_ADMIN_DSN
-// (e.g. postgres://postgres:pw@localhost:55432/postgres?sslmode=disable).
+// Needs INTEGRATION_TEST=true and the standard TEST_DB_HOST/PORT/USER/PASSWORD
+// (defaults localhost:5435 iam/iam123; the user must be able to CREATE DATABASE).
 // It creates and drops its own database; it never touches an existing iam_db.
 package postgres_test
 
@@ -8,6 +8,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -31,6 +32,13 @@ const (
 
 var tqmRoles = []string{"TQM_SAMPLE_REQUESTER", "TQM_SAMPLE_OFFICER", "TQM_SAMPLE_LAB", "TQM_SAMPLE_APPROVER", "TQM_SAMPLE_DESPATCH", "TQM_SAMPLE_ADMIN"}
 
+func tqmEnv(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
 func tqmExec(t *testing.T, db *sql.DB, file string) {
 	t.Helper()
 	b, err := os.ReadFile(file)
@@ -49,11 +57,16 @@ func tqmCount(t *testing.T, db *sql.DB, q string, args ...any) int {
 // tqmScratchDB creates a fresh database and applies every up migration below 000102.
 func tqmScratchDB(t *testing.T) *sql.DB {
 	t.Helper()
-	if os.Getenv("INTEGRATION_TEST") != "true" || os.Getenv("TQM_TEST_ADMIN_DSN") == "" {
-		t.Skip("set INTEGRATION_TEST=true and TQM_TEST_ADMIN_DSN")
+	if os.Getenv("INTEGRATION_TEST") != "true" {
+		t.Skip("set INTEGRATION_TEST=true")
 	}
 	ctx := context.Background()
-	admin, err := sql.Open("pgx", os.Getenv("TQM_TEST_ADMIN_DSN"))
+	dsnFor := func(db string) string {
+		return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
+			url.QueryEscape(tqmEnv("TEST_DB_USER", "iam")), url.QueryEscape(tqmEnv("TEST_DB_PASSWORD", "iam123")),
+			tqmEnv("TEST_DB_HOST", "localhost"), tqmEnv("TEST_DB_PORT", "5435"), db)
+	}
+	admin, err := sql.Open("pgx", dsnFor("postgres"))
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = admin.Close() })
 
@@ -62,8 +75,7 @@ func tqmScratchDB(t *testing.T) *sql.DB {
 	require.NoError(t, err)
 	t.Cleanup(func() { _, _ = admin.ExecContext(ctx, "DROP DATABASE IF EXISTS "+name+" WITH (FORCE)") })
 
-	dsn := strings.Replace(os.Getenv("TQM_TEST_ADMIN_DSN"), "/postgres?", "/"+name+"?", 1)
-	db, err := sql.Open("pgx", dsn)
+	db, err := sql.Open("pgx", dsnFor(name))
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 	db.SetMaxOpenConns(2)

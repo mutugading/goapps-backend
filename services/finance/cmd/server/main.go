@@ -987,11 +987,12 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		return fmt.Errorf("new tqm sample master handler: %w", err)
 	}
 
-	// TQM sample development requests (Q012). Q013 sets tqmTransition.Notifier.
+	// TQM sample development requests (Q012). Approve/reject notify the requester via IAM (Q013).
 	tqmReqRepo := postgres.NewTqmSampleRequestRepository(db)
 	tqmAudit := auditapp.NewEmitter(costAuditLogRepo)
 	tqmValidator := apptqmreq.NewValidator(tqmReqRepo, customerRepo, tqmLookupRepo)
 	tqmTransition := apptqmreq.NewTransitionHandler(tqmReqRepo, tqmAudit)
+	tqmTransition.Notifier = iamnotifier.NewTqmSampleNotifier(iamNotifClient)
 	tqmRequestHandler, err := grpcdelivery.NewTqmSampleRequestHandler(grpcdelivery.TqmSampleRequestDeps{
 		Create:     apptqmreq.NewCreateHandler(tqmReqRepo, tqmValidator, tqmAudit),
 		Update:     apptqmreq.NewUpdateHandler(tqmReqRepo, tqmValidator, tqmAudit),

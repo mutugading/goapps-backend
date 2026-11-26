@@ -16,7 +16,6 @@ import (
 )
 
 // TqmSampleRequestHandler implements financev1.TqmSampleRequestServiceServer.
-// Approve and Reject stay Unimplemented (embedded) until Q013.
 type TqmSampleRequestHandler struct {
 	financev1.UnimplementedTqmSampleRequestServiceServer
 	create     *apptqm.CreateHandler
@@ -149,6 +148,30 @@ func (h *TqmSampleRequestHandler) run(ctx context.Context, id int64, a tqm.Actio
 		return nil, tqmReqErrToBase(err)
 	}
 	return tqmRequestProto(r), nil
+}
+
+// ApproveTqmSampleRequest approves a SUBMITTED request (approver role, never the owner).
+func (h *TqmSampleRequestHandler) ApproveTqmSampleRequest(ctx context.Context, req *financev1.ApproveTqmSampleRequestRequest) (*financev1.ApproveTqmSampleRequestResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.ApproveTqmSampleRequestResponse{Base: b}, nil
+	}
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionApprove, req.GetNote())
+	if b != nil {
+		return &financev1.ApproveTqmSampleRequestResponse{Base: b}, nil
+	}
+	return &financev1.ApproveTqmSampleRequestResponse{Base: successResponse("Request approved successfully"), Data: data}, nil
+}
+
+// RejectTqmSampleRequest rejects a SUBMITTED request; the reason is required.
+func (h *TqmSampleRequestHandler) RejectTqmSampleRequest(ctx context.Context, req *financev1.RejectTqmSampleRequestRequest) (*financev1.RejectTqmSampleRequestResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.RejectTqmSampleRequestResponse{Base: b}, nil
+	}
+	data, b := h.run(ctx, req.GetRequestId(), tqm.ActionReject, req.GetReason())
+	if b != nil {
+		return &financev1.RejectTqmSampleRequestResponse{Base: b}, nil
+	}
+	return &financev1.RejectTqmSampleRequestResponse{Base: successResponse("Request rejected successfully"), Data: data}, nil
 }
 
 // SubmitTqmSampleRequest submits a DRAFT; the first submit issues the number.
