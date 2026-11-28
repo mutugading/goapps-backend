@@ -471,3 +471,27 @@ func TestPlanSync_MBHead_AmbiguousNameSkipsAndRunContinues(t *testing.T) {
 	assert.Empty(t, pl.Items[1].SkipReason)
 	assert.Equal(t, "3", pl.Items[1].Changes[0].NewValue)
 }
+
+// pidResolver returns a value derived from the product in ctx (FG-context pick differs per product).
+type pidResolver struct{}
+
+func (pidResolver) Resolve(ctx context.Context, _, _, _ string) (FillResult, error) {
+	pid, _ := productSysIDFrom(ctx)
+	return FillResult{Numeric: map[string]float64{"MB_X": float64(pid)}}, nil
+}
+
+func TestPlanSync_MBHead_MemoSeparatedPerProduct(t *testing.T) {
+	f := newFixture(t)
+	code := newParam(t, "MB_X", parameter.DataTypeNumber, "MBH_CODE")
+	f.kids["MBH_CODE"] = []*parameter.Parameter{code}
+	f.reader.rows = []TriggerRow{
+		{ProductSysID: 11, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "SAME"},
+		{ProductSysID: 22, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "SAME"},
+	}
+	f.applicable(11, code, nil)
+	f.applicable(22, code, nil)
+	pl := plan(t, NewPlanner(pidResolver{}, f.kids, f.reader))
+	require.Len(t, pl.Items, 2)
+	assert.Equal(t, "11", pl.Items[0].Changes[0].NewValue)
+	assert.Equal(t, "22", pl.Items[1].Changes[0].NewValue)
+}

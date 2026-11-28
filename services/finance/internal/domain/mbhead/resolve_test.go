@@ -41,9 +41,9 @@ func TestPick(t *testing.T) {
 
 // TestPick_RealPairs replays the 13 real ambiguous pairs (prod = stg, 2026-11-29).
 func TestPick_RealPairs(t *testing.T) {
-	raw, err := os.ReadFile("../../../../../../docs/mb-head-lookup-by-id/01-result-prd.txt")
+	raw, err := os.ReadFile("testdata/real_pairs.txt")
 	if err != nil {
-		t.Skip("fixture not available: ", err)
+		t.Fatal("fixture missing: ", err)
 	}
 	row := regexp.MustCompile(`^\s*(.+?)\s+\|\s+[0-9a-f-]{36}\s+\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(\d*)\s*\|\s*\d+\s*\|\s*([tf])\s*\|`)
 	pairs := map[string][]Cand{}
@@ -62,6 +62,10 @@ func TestPick_RealPairs(t *testing.T) {
 	if len(pairs) != 13 {
 		t.Fatalf("want 13 pairs, parsed %d", len(pairs))
 	}
+	two := []Cand{{Active: true}, {Active: true}}
+	if _, err := Pick(two, PickCtx{}); !errors.Is(err, ErrMBCostingAmbiguous) {
+		t.Fatal("two actives must be ambiguous")
+	}
 	for name, p := range pairs {
 		i, err := Pick(p, PickCtx{})
 		if err != nil || !p[i].Active {
@@ -74,10 +78,6 @@ func TestPick_RealPairs(t *testing.T) {
 			if i, err := Pick(p, PickCtx{FGProductID: c.FGProductID}); err != nil || i != j {
 				t.Errorf("%s: FG ctx got (%d,%v) want %d", name, i, err, j)
 			}
-		}
-		two := []Cand{{Active: true}, {Active: true}}
-		if _, err := Pick(two, PickCtx{}); !errors.Is(err, ErrMBCostingAmbiguous) {
-			t.Fatal("two actives must be ambiguous")
 		}
 	}
 }
