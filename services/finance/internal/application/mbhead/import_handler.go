@@ -187,6 +187,19 @@ func (h *ImportHandler) processRow(ctx context.Context, row []string, rowNum int
 	for i, e := range heads {
 		cands[i] = mbhead.Cand{FGProductID: e.FgProductID(), ShadeCode: e.ShadeCode(), ShadeName: e.ShadeName(), Active: e.IsActive()}
 	}
+	// ponytail: with a shade on the row and >1 same-name heads, require exactly one exact shade
+	// match; falling back to the active head would overwrite its shade (see review MED-1).
+	if len(cands) > 1 && (strings.TrimSpace(data.shadeCode) != "" || strings.TrimSpace(data.shadeName) != "") {
+		if n := countShadeMatches(cands, data.shadeCode, data.shadeName); n != 1 {
+			result.FailedCount++
+			result.Errors = append(result.Errors, ImportError{
+				RowNumber: rowNum,
+				Field:     "shade",
+				Message:   fmt.Sprintf("MB costing name matches %d heads and %d have shade code/name %q/%q; create the variant in the UI or fix the shade", len(heads), n, data.shadeCode, data.shadeName),
+			})
+			return
+		}
+	}
 	idx, pickErr := mbhead.Pick(cands, mbhead.PickCtx{ShadeCode: data.shadeCode, ShadeName: data.shadeName})
 	switch {
 	case errors.Is(pickErr, mbhead.ErrNotFound):
@@ -201,6 +214,16 @@ func (h *ImportHandler) processRow(ctx context.Context, row []string, rowNum int
 	default:
 		h.handleDuplicate(ctx, heads[idx], data, denier, filament, dozing, isBoughtout, rowNum, cmd, result)
 	}
+}
+
+func countShadeMatches(cands []mbhead.Cand, code, name string) int {
+	n := 0
+	for _, c := range cands {
+		if strings.EqualFold(strings.TrimSpace(c.ShadeCode), strings.TrimSpace(code)) && strings.EqualFold(strings.TrimSpace(c.ShadeName), strings.TrimSpace(name)) {
+			n++
+		}
+	}
+	return n
 }
 
 // parseMBHeadNumericFields parses the optional numeric/boolean fields from a row.
