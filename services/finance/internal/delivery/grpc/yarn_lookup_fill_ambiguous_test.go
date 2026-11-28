@@ -22,7 +22,15 @@ type dupHeadRepo struct {
 	mbhead.Repository
 }
 
-func (dupHeadRepo) CountByMBCosting(context.Context, string) (int, error) { return 2, nil }
+func (dupHeadRepo) GetByOracleSysID(context.Context, string) (*mbhead.Entity, error) {
+	return nil, mbhead.ErrNotFound
+}
+
+func (dupHeadRepo) ListLiveByMBCosting(context.Context, string) ([]*mbhead.Entity, error) {
+	a, _ := mbhead.New(mbhead.NewParams{MBCosting: "DUP", CreatedBy: "u"})
+	b, _ := mbhead.New(mbhead.NewParams{MBCosting: "DUP", CreatedBy: "u"})
+	return []*mbhead.Entity{a, b}, nil
+}
 
 func TestGetLookupFillValues_AmbiguousMBHead_Conflict(t *testing.T) {
 	h := &YarnLookupFillHandler{mbHeadRepo: dupHeadRepo{}}
