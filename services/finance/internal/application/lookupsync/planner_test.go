@@ -12,6 +12,7 @@ import (
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/machine"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbspin"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/parameter"
 )
 
@@ -343,6 +344,26 @@ func TestPlanSync_MBSpin_AmbiguousTextWithoutID(t *testing.T) {
 	pl := plan(t, f.planner())
 	assert.Equal(t, SkipMBSpinAmbiguous, pl.Items[0].SkipReason)
 	assert.Equal(t, 1, pl.Summary.SkipCounts[SkipMBSpinAmbiguous])
+	assert.Empty(t, pl.Items[1].SkipReason)
+	assert.Equal(t, "4", pl.Items[1].Changes[0].NewValue)
+}
+
+func TestPlanSync_MBSpin_AmbiguousNameSkipsAndRunContinues(t *testing.T) {
+	f, rate, _ := mbSpinFixture(t)
+	f.reader.orionCounts["DUPNAME"] = 0
+	f.reader.orionCounts["ORI2"] = 1
+	f.res.errs = map[string]error{"MB_SPIN|DUPNAME|MB_SP_CODE": fmt.Errorf("%w: x", mbspin.ErrMBCostingAmbiguous)}
+	f.res.results["MB_SPIN|ORI2|MB_SP_CODE"] = FillResult{Numeric: map[string]float64{"MB_RATE": 4}}
+	f.reader.rows = []TriggerRow{
+		{ProductSysID: 1, TriggerParamCode: "MB_SP_CODE", LookupMasterCode: MasterMBSpin, StoredKey: "DUPNAME"},
+		{ProductSysID: 2, TriggerParamCode: "MB_SP_CODE", LookupMasterCode: MasterMBSpin, StoredKey: "ORI2"},
+	}
+	f.applicable(1, rate, nil)
+	f.applicable(2, rate, nil)
+	pl := plan(t, f.planner())
+	assert.Equal(t, SkipMBSpinNameAmbiguous, pl.Items[0].SkipReason)
+	assert.Equal(t, "MB_SPIN_NAME_AMBIGUOUS", SkipMBSpinNameAmbiguous)
+	assert.Equal(t, 1, pl.Summary.SkipCounts[SkipMBSpinNameAmbiguous])
 	assert.Empty(t, pl.Items[1].SkipReason)
 	assert.Equal(t, "4", pl.Items[1].Changes[0].NewValue)
 }

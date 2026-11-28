@@ -9,6 +9,7 @@ import (
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsync"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbspin"
 )
 
 func TestFillErrorToBaseResponse_AmbiguousMBHead_Is409(t *testing.T) {
@@ -36,4 +37,9 @@ func TestGetLookupFillValues_AmbiguousMBHead_Conflict(t *testing.T) {
 	h := &YarnLookupFillHandler{mbHeadRepo: dupHeadRepo{}}
 	resp := h.fill(context.Background(), lookupsync.MasterMBHead, "DUP", "MB_CODE")
 	assert.Equal(t, "409", resp.GetBase().GetStatusCode())
+}
+
+func TestFillErrorToBaseResponse_MBSpinNameAmbiguous_Is409(t *testing.T) {
+	base := fillErrorToBaseResponse(lookupsync.MasterMBSpin, fmt.Errorf("%w: \"X\"", mbspin.ErrMBCostingAmbiguous))
+	assert.Equal(t, "409", base.GetStatusCode())
 }
