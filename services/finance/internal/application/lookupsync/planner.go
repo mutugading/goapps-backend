@@ -382,6 +382,10 @@ func (r *planRun) resolveRow(ctx context.Context, row TriggerRow) (FillResult, s
 		if row.StoredKey == "" {
 			return FillResult{}, SkipKeyEmpty, nil
 		}
+		if row.LookupMasterCode == MasterMBHead {
+			// the memo key includes the product: the FG-context pick differs per product.
+			return r.resolveKey(WithProductSysID(ctx, row.ProductSysID), row.LookupMasterCode, row.StoredKey, row.TriggerParamCode)
+		}
 		return r.resolveKey(ctx, row.LookupMasterCode, row.StoredKey, row.TriggerParamCode)
 	}
 }
@@ -428,7 +432,8 @@ func (r *planRun) resolveGradeRow(ctx context.Context, row TriggerRow) (FillResu
 
 // resolveKey calls the Resolver once per (master, key, trigger) per run.
 func (r *planRun) resolveKey(ctx context.Context, master, key, trigger string) (FillResult, string, error) {
-	memoKey := master + "\x00" + key + "\x00" + trigger
+	pid, _ := productSysIDFrom(ctx)
+	memoKey := fmt.Sprintf("%s\x00%s\x00%s\x00%d", master, key, trigger, pid)
 	out, ok := r.fills[memoKey]
 	if !ok {
 		res, err := r.p.resolver.Resolve(ctx, master, key, trigger)
