@@ -54,6 +54,9 @@ func (s *LookupService) Update(ctx context.Context, id int64, name *string, sort
 	if err != nil {
 		return nil, err
 	}
+	if l.Category == tqm.CategoryCurrency {
+		return nil, tqm.ErrCurrencyReadOnly
+	}
 	if name != nil {
 		if strings.TrimSpace(*name) == "" {
 			return nil, tqm.ErrEmptyName
