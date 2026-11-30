@@ -1,4 +1,4 @@
-// Migration round-trip test for 000612 (tqm_sample_doc_counter). Local PostgreSQL
+// Migration round-trip test for 000617 (tqm_sample_doc_counter). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -14,26 +14,26 @@ import (
 )
 
 const (
-	preTqmSampleDocCounter612 uint64 = 611
-	tqmSampleDocCounter612Ver uint64 = 612
+	preTqmSampleDocCounter617 uint64 = 616
+	tqmSampleDocCounter617Ver uint64 = 617
 )
 
-func TestTqmSampleDocCounter612Migration(t *testing.T) {
+func TestTqmSampleDocCounter617Migration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
 		t.Skip("Skipping integration test. Set INTEGRATION_TEST=true to run.")
 	}
 	ctx := context.Background()
 	srv := pgcontainer.Start(ctx, t)
-	db := srv.CreateDatabase(t, "tqm_sample_doc_counter_612_roundtrip", "")
+	db := srv.CreateDatabase(t, "tqm_sample_doc_counter_617_roundtrip", "")
 	m, err := pgcontainer.NewMigrator(ctx, db, migDir)
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, m.Latest(), tqmSampleDocCounter612Ver)
-	require.NoError(t, m.UpTo(ctx, preTqmSampleDocCounter612))
+	require.GreaterOrEqual(t, m.Latest(), tqmSampleDocCounter617Ver)
+	require.NoError(t, m.UpTo(ctx, preTqmSampleDocCounter617))
 
 	const tableQ = `SELECT count(*) FROM information_schema.tables WHERE table_name = 'tqm_sample_doc_counter'`
 	assert.Equal(t, 0, count(ctx, t, db, tableQ))
 
-	require.NoError(t, m.UpTo(ctx, tqmSampleDocCounter612Ver))
+	require.NoError(t, m.UpTo(ctx, tqmSampleDocCounter617Ver))
 	assert.Equal(t, 1, count(ctx, t, db, tableQ))
 
 	_, err = db.ExecContext(ctx, `INSERT INTO tqm_sample_doc_counter (doc_kind, period_key) VALUES ('XXX', 2026)`)
@@ -45,9 +45,9 @@ func TestTqmSampleDocCounter612Migration(t *testing.T) {
 	_, err = db.ExecContext(ctx, `INSERT INTO tqm_sample_doc_counter (doc_kind, period_key) VALUES ('SMA', 2026)`)
 	assert.Error(t, err, "primary key must reject duplicate (doc_kind, period_key)")
 
-	require.NoError(t, m.DownTo(ctx, preTqmSampleDocCounter612))
+	require.NoError(t, m.DownTo(ctx, preTqmSampleDocCounter617))
 	assert.Equal(t, 0, count(ctx, t, db, tableQ))
 
-	require.NoError(t, m.UpTo(ctx, tqmSampleDocCounter612Ver))
+	require.NoError(t, m.UpTo(ctx, tqmSampleDocCounter617Ver))
 	assert.Equal(t, 1, count(ctx, t, db, tableQ))
 }

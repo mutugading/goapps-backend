@@ -51,7 +51,7 @@ func newTqmReqFixture(t *testing.T, name string) *tqmReqFixture {
 	raw := srv.CreateDatabase(t, name, "")
 	mig, err := pgcontainer.NewMigrator(ctx, raw, "../../../migrations/postgres")
 	require.NoError(t, err)
-	require.NoError(t, mig.UpTo(ctx, 615))
+	require.NoError(t, mig.UpTo(ctx, 620))
 	db := postgres.NewDBFromSQL(raw)
 	_, err = db.ExecContext(ctx, `INSERT INTO mst_customer (customer_code, customer_name, customer_is_active) VALUES
 		('C001', 'Master One', TRUE), ('C002', 'Frozen Two', FALSE),

@@ -1,4 +1,4 @@
-// Migration round-trip test for 000613 (mst_customer). Local PostgreSQL only, via
+// Migration round-trip test for 000618 (mst_customer). Local PostgreSQL only, via
 // internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -14,26 +14,26 @@ import (
 )
 
 const (
-	preMstCustomer613 uint64 = 612
-	mstCustomer613Ver uint64 = 613
+	preMstCustomer618 uint64 = 617
+	mstCustomer618Ver uint64 = 618
 )
 
-func TestMstCustomer613Migration(t *testing.T) {
+func TestMstCustomer618Migration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
 		t.Skip("Skipping integration test. Set INTEGRATION_TEST=true to run.")
 	}
 	ctx := context.Background()
 	srv := pgcontainer.Start(ctx, t)
-	db := srv.CreateDatabase(t, "mst_customer_613_roundtrip", "")
+	db := srv.CreateDatabase(t, "mst_customer_618_roundtrip", "")
 	m, err := pgcontainer.NewMigrator(ctx, db, migDir)
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, m.Latest(), mstCustomer613Ver)
-	require.NoError(t, m.UpTo(ctx, preMstCustomer613))
+	require.GreaterOrEqual(t, m.Latest(), mstCustomer618Ver)
+	require.NoError(t, m.UpTo(ctx, preMstCustomer618))
 
 	const tableQ = `SELECT count(*) FROM information_schema.tables WHERE table_name = 'mst_customer'`
 	assert.Equal(t, 0, count(ctx, t, db, tableQ))
 
-	require.NoError(t, m.UpTo(ctx, mstCustomer613Ver))
+	require.NoError(t, m.UpTo(ctx, mstCustomer618Ver))
 	assert.Equal(t, 1, count(ctx, t, db, tableQ))
 
 	_, err = db.ExecContext(ctx, `INSERT INTO mst_customer (customer_code, customer_name, customer_source) VALUES ('C1', 'n', 'BAD')`)
@@ -43,9 +43,9 @@ func TestMstCustomer613Migration(t *testing.T) {
 	_, err = db.ExecContext(ctx, `INSERT INTO mst_customer (customer_code, customer_name) VALUES ('C1', 'n2')`)
 	assert.Error(t, err, "unique customer_code")
 
-	require.NoError(t, m.DownTo(ctx, preMstCustomer613))
+	require.NoError(t, m.DownTo(ctx, preMstCustomer618))
 	assert.Equal(t, 0, count(ctx, t, db, tableQ))
 
-	require.NoError(t, m.UpTo(ctx, mstCustomer613Ver))
+	require.NoError(t, m.UpTo(ctx, mstCustomer618Ver))
 	assert.Equal(t, 1, count(ctx, t, db, tableQ))
 }

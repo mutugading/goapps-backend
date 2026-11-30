@@ -72,7 +72,7 @@ func (r *ImportResult) count(o tqm.UpsertOutcome) {
 	}
 }
 
-// Column limits mirror the VARCHAR sizes of migration 000614. The proto max_len
+// Column limits mirror the VARCHAR sizes of migration 000619. The proto max_len
 // only guards the Create RPCs, so imports must check them before touching SQL.
 const (
 	maxLookupCode  = 30
