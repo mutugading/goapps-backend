@@ -21,7 +21,8 @@ var rules = map[Action]rule{
 // Transition applies the request state machine. It is pure: an unknown action
 // or a status the action does not start from gives ErrInvalidTransition; an
 // actor without the right gives ErrForbidden. A super admin passes every role
-// check but never the self-approval rule.
+// check and may also approve/reject its own request (owner decision 2026-11-30:
+// lets one account walk the full flow).
 func Transition(a Action, from Status, actor Actor, ownerUserID string) (Status, error) {
 	r, ok := rules[a]
 	if !ok || !slices.Contains(r.from, from) {
@@ -29,7 +30,7 @@ func Transition(a Action, from Status, actor Actor, ownerUserID string) (Status,
 	}
 	isOwner := actor.UserID == ownerUserID
 	if r.approver {
-		if !actor.Has(RoleApprover) || isOwner {
+		if !actor.Has(RoleApprover) || (isOwner && !actor.IsSuperAdmin()) {
 			return "", ErrForbidden
 		}
 	} else if !canWrite(actor, isOwner) {

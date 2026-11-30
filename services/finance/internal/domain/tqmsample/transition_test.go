@@ -27,7 +27,7 @@ type outcome struct {
 func want(a Action, from Status, actor Actor) outcome {
 	isOwner := actor.UserID == ownerID
 	reqOrOfficer := actor.Has(RoleOfficer) || (actor.Has(RoleRequester) && isOwner)
-	approverNotOwner := actor.Has(RoleApprover) && !isOwner
+	approverNotOwner := actor.Has(RoleApprover) && (!isOwner || actor.IsSuperAdmin())
 	gate := func(ok bool, to Status) outcome {
 		if ok {
 			return outcome{to: to}
@@ -91,7 +91,8 @@ func TestTransition_SpotChecks(t *testing.T) {
 		to    Status
 	}{
 		{"approver who is owner cannot approve", ActionApprove, StatusSubmitted, approverOwner, ErrForbidden, ""},
-		{"super admin who is owner cannot approve", ActionApprove, StatusSubmitted, superOwner, ErrForbidden, ""},
+		{"super admin who is owner can approve", ActionApprove, StatusSubmitted, superOwner, nil, StatusApproved},
+		{"super admin who is owner can reject", ActionReject, StatusSubmitted, superOwner, nil, StatusRejected},
 		{"super admin approves others", ActionApprove, StatusSubmitted, superAdmin, nil, StatusApproved},
 		{"other requester cannot submit", ActionSubmit, StatusDraft, otherRequester, ErrForbidden, ""},
 		{"officer submits anyone's", ActionSubmit, StatusDraft, officer, nil, StatusSubmitted},
