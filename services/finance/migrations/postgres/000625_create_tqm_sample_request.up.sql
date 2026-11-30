@@ -1,5 +1,5 @@
 -- TQM sample development request (Q012): header, COLOR detail, SAMPLE advice
--- header + items, status history. Numbers come from tqm_sample_doc_counter (000617).
+-- header + items, status history. Numbers come from tqm_sample_doc_counter (000622).
 
 CREATE TABLE IF NOT EXISTS tqm_sample_request (
     request_id        BIGSERIAL    PRIMARY KEY,

@@ -1,7 +1,7 @@
 # import-tqm-sample-master (Q011)
 
 Imports TQM master data from Oracle (`MGTDAT`, **SELECT only** through `oracle.ReadOnlyQuerier`) into
-the finance DB (`tqm_sample_*`, migration 000619) and produces the lookup proposal CSV for TQM.
+the finance DB (`tqm_sample_*`, migration 000624) and produces the lookup proposal CSV for TQM.
 
 ```
 import-tqm-sample-master                      # dry-run: counts + anomalies, writes nothing
