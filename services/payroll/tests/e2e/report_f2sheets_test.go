@@ -190,7 +190,7 @@ func TestReport_SalaryReconFile(t *testing.T) {
 		t.Fatalf("recon sheet %v", rc)
 	}
 	sum, _ := wb.GetRows(report.SheetSummary) //nolint:errcheck // content checked
-	if sum[6][1] != "1" || len(sum) != 10 {
+	if sum[6][1] != "1" || len(sum) != 11 {
 		t.Fatalf("ringkasan (merged 1, no one-period component) %v", sum)
 	}
 
@@ -201,8 +201,8 @@ func TestReport_SalaryReconFile(t *testing.T) {
 		t.Fatalf("yymm_before = yymm: err=%v", err)
 	}
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'
-	  AND pal_after->>'yymm'='`+a+`' AND pal_after->>'yymm_before'='`+b+`' AND pal_after->>'change'='1' AND pal_after->>'add'='1'
-	  AND pal_after->>'resigned'='1' AND pal_after->>'period_status'='OPEN' AND pal_after->>'period_status_before'='APPROVED'`); got != "1" {
+	  AND pal_after->>'yymm'='`+a+`' AND pal_after->>'yymm_before'='`+b+`' AND pal_after->>'recon_change'='1' AND pal_after->>'recon_add'='1'
+	  AND pal_after->>'recon_resigned'='1' AND pal_after->>'period_status'='OPEN' AND pal_after->>'period_status_before'='APPROVED'`); got != "1" {
 		t.Fatalf("audit rows = %s, want 1 (failed exports are not audited)", got)
 	}
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'

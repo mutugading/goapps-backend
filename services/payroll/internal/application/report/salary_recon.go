@@ -28,12 +28,13 @@ const (
 var ErrReconBefore = errors.New("report: yymm_before wajib diisi dan lebih awal dari yymm")
 
 // ReconSide is one period of the comparison: the NIKs of the run (head rows) and the summed basis of their
-// fixed-income components (already merged into the base component), before rounding.
+// fixed-income components (already merged into the base component); every line is ROUND'ed to rupiah before it is
+// summed (legacy ROUND(PD_BASIS_AMOUNT) per row, D-87 (6c)).
 type ReconSide struct {
 	YYMM   int
 	Status string // period status
 	Emps   map[string]Emp
-	Basis  map[string]map[string]decimal.Decimal // NIK → Comp.Key → Σ basis_amount
+	Basis  map[string]map[string]decimal.Decimal // NIK → Comp.Key → Σ ROUND(basis_amount)
 	Comps  map[string]Comp
 	Merged int // lines folded into a base component (pc_base_component_sysid)
 }
@@ -70,9 +71,9 @@ type ReconData struct {
 // roundRupiah is Oracle ROUND(x) (half away from zero, D-07) to whole rupiah.
 func roundRupiah(d decimal.Decimal) decimal.Decimal { return d.Round(0) }
 
-// CompareRecon builds the recon rows: Resigned for every component of a NIK that is not in the new run, Add for a
-// component without a line in the old period, Change when the rounded values differ (a component dropped by a NIK
-// still in the new run is a Change to 0). Rows are ordered by NIK, then component serial/type/id.
+// CompareRecon builds the recon rows with the status rules of the legacy query (see compareNIK): a NIK missing from the
+// new run resigns each of its components whose old value is not 0. Rows are ordered by NIK, then component
+// serial/type/id.
 func CompareRecon(before, after ReconSide) ReconData {
 	d := ReconData{YYMMBefore: before.YYMM, YYMM: after.YYMM, Merged: before.Merged + after.Merged}
 	niks := map[string]struct{}{}
@@ -112,15 +113,21 @@ func compareNIK(nik string, before, after ReconSide) []ReconRow {
 	for k, c := range keys {
 		ob, hasB := before.Basis[nik][k]
 		na, hasA := after.Basis[nik][k]
-		r := ReconRow{NIK: nik, Nama: emp.Nama, Dept: emp.Dept, Comp: c, HasBefore: hasB, HasAfter: hasA,
+		r := ReconRow{NIK: nik, Nama: emp.Nama, Dept: emp.Dept, Comp: c, HasBefore: hasB, HasAfter: hasA && inAfter,
 			Before: roundRupiah(ob), After: roundRupiah(na)}
+		if !inAfter {
+			r.HasAfter, r.After = false, decimal.Zero
+		}
+		// Legacy CASE order (SALARY005.queries.sql, D-87 (6b)): both rows present and ROUND(basis) differs → Change
+		// (a 0 on one side counts); else before empty/0 and after ≠ 0 → Add; before ≠ 0 and after empty/0 → Resigned;
+		// anything else (equal, empty→0, 0→empty) is not shown.
 		switch {
-		case !inAfter:
-			r.Status, r.HasAfter, r.After = ReconResigned, false, decimal.Zero
-		case !hasB:
-			r.Status = ReconAdd
-		case !r.Before.Equal(r.After):
+		case r.HasBefore && r.HasAfter && !r.Before.Equal(r.After):
 			r.Status = ReconChange
+		case r.Before.IsZero() && !r.After.IsZero():
+			r.Status = ReconAdd
+		case !r.Before.IsZero() && r.After.IsZero():
+			r.Status = ReconResigned
 		default:
 			continue
 		}
@@ -262,7 +269,7 @@ func (s *ReconSide) add(nik, typ string, c Comp, merged bool, basis string) erro
 	if s.Basis[nik] == nil {
 		s.Basis[nik] = map[string]decimal.Decimal{}
 	}
-	s.Basis[nik][c.Key()] = s.Basis[nik][c.Key()].Add(v)
+	s.Basis[nik][c.Key()] = s.Basis[nik][c.Key()].Add(roundRupiah(v)) // per line, before the merge sum (D-87 (6c))
 	return nil
 }
 
@@ -301,7 +308,7 @@ func (s *Service) ExportSalaryRecon(ctx context.Context, q Query, yymmBefore int
 		}
 		cnt := CountRecon(rd.Rows)
 		return s.writeAudit(ctx, tx, q, "salary_recon", rows, map[string]any{"yymm_before": yymmBefore,
-			"change": cnt[ReconChange].Rows, "add": cnt[ReconAdd].Rows, "resigned": cnt[ReconResigned].Rows,
+			"recon_change": cnt[ReconChange].Rows, "recon_add": cnt[ReconAdd].Rows, "recon_resigned": cnt[ReconResigned].Rows,
 			"komponen_satu_periode": len(rd.OnlyOne), "digabung_base": rd.Merged,
 			keyPeriodStatus: da.Status, "period_status_before": db.Status,
 			"run_kind_before": db.Kind, "run_kind_after": da.Kind})

@@ -93,13 +93,13 @@ func TestSalaryRecon_RoundHalfUp(t *testing.T) {
 	}
 }
 
-// A component dropped by a NIK that is still in the new run is a Change to 0; a component in one period only is listed
+// A component dropped by a NIK that is still in the new run (old value ≠ 0) is Resigned (legacy CASE); a component in one period only is listed
 // for the Ringkasan sheet (legacy variant without a base mapping).
 func TestSalaryRecon_DroppedComponentAndOnlyOnePeriod(t *testing.T) {
 	before := reconSide(202612, map[string]string{"A1": "PROD"}, map[string]map[string]string{"A1": {"T1": "100", "T101": "50"}}, cGaji, cRumah)
 	after := reconSide(202701, map[string]string{"A1": "PROD"}, map[string]map[string]string{"A1": {"T1": "100"}}, cGaji)
 	d := CompareRecon(before, after)
-	if len(d.Rows) != 1 || d.Rows[0].Status != ReconChange || !d.Rows[0].After.IsZero() || d.Rows[0].HasAfter {
+	if len(d.Rows) != 1 || d.Rows[0].Status != ReconResigned || d.Rows[0].Comp.Key() != "T101" || !d.Rows[0].After.IsZero() || d.Rows[0].HasAfter {
 		t.Fatalf("rows %+v", d.Rows)
 	}
 	if len(d.OnlyOne) != 1 || d.OnlyOne[0].Comp.Key() != "T101" || d.OnlyOne[0].YYMM != 202612 || d.OnlyOne[0].NIK != 1 {
@@ -107,7 +107,8 @@ func TestSalaryRecon_DroppedComponentAndOnlyOnePeriod(t *testing.T) {
 	}
 }
 
-// add merges a derived line into its base component (the base key and name win) and sums the basis before rounding;
+// add merges a derived line into its base component (the base key and name win) and sums the lines ROUND'ed per line
+// (D-87 (6c): 100.5 + 100.5 = 202, not 201);
 // a line of a NIK without a head row is left out (D-70).
 func TestSalaryRecon_BaseComponentMerge(t *testing.T) {
 	s := ReconSide{Emps: map[string]Emp{"A1": {NIK: "A1"}}, Basis: map[string]map[string]decimal.Decimal{}, Comps: map[string]Comp{}}
@@ -116,8 +117,8 @@ func TestSalaryRecon_BaseComponentMerge(t *testing.T) {
 		merged bool
 		basis  string
 	}{
-		{Comp{ID: 1, Name: "Gaji Pokok", Serial: 1}, false, "1000.30"},
-		{Comp{ID: 1, Name: "Gaji Pokok", Serial: 1}, true, "500.20"}, // T101 folded into T1 by the query
+		{Comp{ID: 1, Name: "Gaji Pokok", Serial: 1}, false, "100.5"},
+		{Comp{ID: 1, Name: "Gaji Pokok", Serial: 1}, true, "100.5"}, // T101 folded into T1 by the query
 	} {
 		if err := s.add("A1", "Tunjangan", l.c, l.merged, l.basis); err != nil {
 			t.Fatal(err)
@@ -126,7 +127,7 @@ func TestSalaryRecon_BaseComponentMerge(t *testing.T) {
 	if err := s.add("ZZ", "Tunjangan", cGaji, false, "1"); err != nil {
 		t.Fatal(err)
 	}
-	if s.Merged != 1 || len(s.Comps) != 1 || !s.Basis["A1"]["T1"].Equal(dec("1500.50")) || s.Basis["ZZ"] != nil {
+	if s.Merged != 1 || len(s.Comps) != 1 || !s.Basis["A1"]["T1"].Equal(dec("202")) || s.Basis["ZZ"] != nil {
 		t.Fatalf("side %+v", s)
 	}
 	if err := s.add("A1", "Potongan", cGaji, false, "x"); err == nil {
@@ -166,7 +167,48 @@ func TestSalaryRecon_WriteWorkbook(t *testing.T) {
 	}
 	sum, _ := f.GetRows(SheetSummary) //nolint:errcheck // content checked
 	if sum[1][0] != ReconChange || sum[1][1] != "1" || sum[3][0] != ReconResigned || sum[4][0] != "Total" || sum[4][1] != "2" ||
-		sum[4][3] != "-19" || sum[6][1] != "2" || sum[10][0] != "T101" {
+		sum[4][3] != "-19" || sum[6][1] != "2" || sum[7][0] == "" || sum[11][0] != "T101" {
 		t.Fatalf("ringkasan %v", sum)
+	}
+}
+
+// Legacy CASE order (D-87 (6b)): both rows present and the rounded values differ → Change (a 0 side counts); before
+// empty/0 and after ≠ 0 → Add; before ≠ 0 and after empty/0 → Resigned; equal, empty→0, and 0→empty are not shown;
+// a NIK missing from the new run resigns only the components whose old value is not 0.
+func TestSalaryRecon_LegacyCaseOrder(t *testing.T) {
+	before := reconSide(202612, map[string]string{"A": "", "B": "", "C": "", "D": "", "E": "", "F": "", "G": "", "H": ""},
+		map[string]map[string]string{
+			"A": {"T1": "0"},              // 0 → 500: Change (both rows exist)
+			"B": {"T1": "500"},            // 500 → 0: Change
+			"C": {"T1": "500", "T2": "0"}, // T1 → empty: Resigned; T2 0 → empty: hidden
+			"D": {"T1": "0"},              // 0 → 0: hidden
+			"E": {"T1": "700"},            // equal: hidden
+			"F": {"T1": "300", "T2": "0"}, // NIK gone: T1 Resigned, T2 (0) hidden
+			"G": {},                       // present with no lines
+			"H": {"T2": "0"},              // empty → 0 handled below
+		}, cGaji, cJab)
+	after := reconSide(202701, map[string]string{"A": "", "B": "", "C": "", "D": "", "E": "", "G": "", "H": "", "I": ""},
+		map[string]map[string]string{
+			"A": {"T1": "500"},
+			"B": {"T1": "0"},
+			"C": {},
+			"D": {"T1": "0"},
+			"E": {"T1": "700"},
+			"G": {"T1": "500"},          // empty → 500: Add
+			"H": {"T1": "0", "T2": "0"}, // empty → 0: hidden; 0 → 0: hidden
+			"I": {"T1": "0"},            // new NIK, empty → 0: hidden
+		}, cGaji, cJab)
+	d := CompareRecon(before, after)
+	want := map[[2]string]string{
+		{"A", "T1"}: ReconChange, {"B", "T1"}: ReconChange, {"C", "T1"}: ReconResigned,
+		{"F", "T1"}: ReconResigned, {"G", "T1"}: ReconAdd,
+	}
+	if len(d.Rows) != len(want) {
+		t.Fatalf("rows %+v", d.Rows)
+	}
+	for k, st := range want {
+		if r, ok := findReconRow(d.Rows, k[0], k[1]); !ok || r.Status != st {
+			t.Errorf("%v: %+v, want %s", k, r, st)
+		}
 	}
 }

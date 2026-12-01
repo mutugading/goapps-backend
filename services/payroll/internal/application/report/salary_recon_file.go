@@ -68,6 +68,7 @@ func (s *sheetWriter) reconSummary(d ReconData) {
 	s.put("Total", rows, niks, total)
 	s.put()
 	s.put("Komponen digabung ke komponen dasar (pc_base_component_sysid)", d.Merged)
+	s.put("Catatan: himpunan komponen = gabungan komponen kedua run; nilai dibulatkan per baris sebelum digabung (D-87 (6b)(6c))")
 	s.put()
 	s.put("Komponen hanya ada di satu periode (kemungkinan varian legacy tanpa peta komponen dasar, D-87 (3))")
 	s.put("Komponen", hdrNama, "Periode", "Jumlah NIK")

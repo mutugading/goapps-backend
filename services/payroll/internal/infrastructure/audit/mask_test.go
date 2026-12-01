@@ -108,3 +108,25 @@ func TestMaskJSON_ReconRunKind(t *testing.T) {
 		t.Fatalf("run kind masked: %s", s)
 	}
 }
+
+// T075 (D-87 (6d)): the recon status counts use the recon_* keys; the generic change/add/resigned keys stay masked.
+func TestMaskJSON_ReconCountKeys(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"recon_change": 1, "recon_add": 2, "recon_resigned": 3, "change": 4, "add": 5, "resigned": 6})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(got, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"recon_change", "recon_add", "recon_resigned"} {
+		if _, ok := m[k]; !ok {
+			t.Errorf("%s dropped or masked: %s", k, got)
+		}
+	}
+	for _, k := range []string{"change", "add", "resigned"} {
+		if v, ok := m[k]; ok && v != "***" && v != "[MASKED]" && v != nil {
+			t.Errorf("%s still allowlisted: %s", k, got)
+		}
+	}
+}

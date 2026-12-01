@@ -37,7 +37,7 @@ var allowedKeys = toSet(
 	"jenis", "divisi", "baris", "allow_open", "pra_cek", "pra_cek_transfer", "tanpa_password", "dilewati",
 	"filter_nik", "period_status", "transfer_date", // F2 export audit (T030d): period status and transfer date, no personal data
 	// SALARY005 recon (T072, D-87): the comparison period, its status, and counts per status
-	"yymm_before", "period_status_before", "change", "add", "resigned", "komponen_satu_periode", "digabung_base",
+	"yymm_before", "period_status_before", "recon_change", "recon_add", "recon_resigned", "komponen_satu_periode", "digabung_base",
 	"run_kind_before", "run_kind_after", // T074 (D-87 (6a)): run kind ENGINE/LEGACY of each side, text only
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
