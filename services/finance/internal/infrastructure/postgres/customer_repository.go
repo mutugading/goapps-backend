@@ -75,9 +75,9 @@ func (r *CustomerRepository) List(ctx context.Context, f customer.ListFilter) ([
 	where := ` FROM mst_customer WHERE 1=1`
 	args := []interface{}{}
 	if f.Search != "" {
-		args = append(args, "%"+f.Search+"%")
-		where += fmt.Sprintf(` AND (customer_code ILIKE $%d OR customer_name ILIKE $%d OR customer_short_name ILIKE $%d)`,
-			len(args), len(args), len(args))
+		args = append(args, "%"+escapeLikePattern(f.Search)+"%")
+		where += fmt.Sprintf(` AND (customer_code ILIKE $%[1]d ESCAPE '\' OR customer_name ILIKE $%[1]d ESCAPE '\' OR customer_short_name ILIKE $%[1]d ESCAPE '\')`,
+			len(args))
 	}
 	if f.IsActive != nil {
 		args = append(args, *f.IsActive)

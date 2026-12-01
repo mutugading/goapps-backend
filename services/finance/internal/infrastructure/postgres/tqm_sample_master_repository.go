@@ -57,10 +57,10 @@ func tqmOutcome(ctx context.Context, q tqmQueryer, query string, args ...any) (t
 func tqmWhere(f tqm.ListFilter, searchCols ...string) (string, []any) {
 	where, args := " WHERE 1=1", []any{}
 	if f.Search != "" && len(searchCols) > 0 {
-		args = append(args, "%"+f.Search+"%")
+		args = append(args, "%"+escapeLikePattern(f.Search)+"%")
 		parts := make([]string, len(searchCols))
 		for i, c := range searchCols {
-			parts[i] = fmt.Sprintf("%s ILIKE $%d", c, len(args))
+			parts[i] = fmt.Sprintf(`%s ILIKE $%d ESCAPE '\'`, c, len(args))
 		}
 		where += " AND (" + strings.Join(parts, " OR ") + ")"
 	}

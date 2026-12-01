@@ -254,8 +254,8 @@ func tqmRequestWhere(f tqm.ListFilter) (string, []any) {
 		conds = append(conds, fmt.Sprintf(cond, len(args)))
 	}
 	if s := strings.TrimSpace(f.Search); s != "" {
-		add(`(r.request_no ILIKE $%[1]d OR r.customer_name ILIKE $%[1]d OR r.customer_code ILIKE $%[1]d OR c.product ILIKE $%[1]d)`,
-			"%"+s+"%")
+		add(`(r.request_no ILIKE $%[1]d ESCAPE '\' OR r.customer_name ILIKE $%[1]d ESCAPE '\' OR r.customer_code ILIKE $%[1]d ESCAPE '\' OR c.product ILIKE $%[1]d ESCAPE '\')`,
+			"%"+escapeLikePattern(s)+"%")
 	}
 	if f.Type != "" {
 		add(`r.type = $%d`, string(f.Type))
