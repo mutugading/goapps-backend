@@ -21,10 +21,18 @@ import (
 )
 
 type fakeExporter struct {
-	calls int
-	err   error
-	q     report.Query
-	dept  string
+	calls  int
+	err    error
+	q      report.Query
+	dept   string
+	before int
+}
+
+func (f *fakeExporter) SalaryReconFile(_ context.Context, q report.Query, yymmBefore int) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.before = yymmBefore
+	return report.File{Name: "salary_recon.xlsx", Content: []byte("x"), Rows: 5}, f.err
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
@@ -57,10 +65,12 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":        {Yymm: 202701, Division: "SOLO"},
-		"recon (T072)":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202612},
-		"bank, no date":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"bank, bad date": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":             {Yymm: 202701, Division: "SOLO"},
+		"recon, no before":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
+		"recon, same period":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
+		"recon, later before": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
+		"bank, no date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"bank, bad date":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)
@@ -181,6 +191,43 @@ func TestExportReport_Overtime(t *testing.T) {
 	ex = &fakeExporter{}
 	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
 	if _, err = h.ExportReport(only, &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME}); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+}
+
+// SALARY_RECON (T072, D-87): yymm_before and the open-period rule reach the exporter; an old period without a run is
+// NOT_FOUND, an invalid yymm_before from the service is VALIDATION, and salary.amount.view is required.
+func TestExportReport_SalaryRecon(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	req := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202612}
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	resp, err := h.ExportReport(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.before != 202612 || !ex.q.AllowOpen || ex.q.YYMM != 202701 || resp.GetRowCount() != 5 || resp.GetFileName() != "salary_recon.xlsx" {
+		t.Fatalf("before=%d q=%+v resp=%v", ex.before, ex.q, resp)
+	}
+	for in, want := range map[error]apperr.Code{
+		fmt.Errorf("%w: 202612 SOLO", report.ErrNoRun): apperr.CodeNotFound,
+		report.ErrReconBefore:                          apperr.CodeValidation,
+	} {
+		h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: in}, "k", nil)
+		resp, err = h.ExportReport(ctx, req)
+		if c, _ := CodeFromError(err); c != want || resp != nil {
+			t.Errorf("%v: resp=%v err=%v, want %s and no file", in, resp, err, want)
+		}
+	}
+	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err = h.ExportReport(only, req); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodePermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
 	}
 }

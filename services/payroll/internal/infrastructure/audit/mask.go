@@ -36,6 +36,8 @@ var allowedKeys = toSet(
 	// report export (counts and flags only)
 	"jenis", "divisi", "baris", "allow_open", "pra_cek", "pra_cek_transfer", "tanpa_password", "dilewati",
 	"filter_nik", "period_status", "transfer_date", // F2 export audit (T030d): period status and transfer date, no personal data
+	// SALARY005 recon (T072, D-87): the comparison period, its status, and counts per status
+	"yymm_before", "period_status_before", "change", "add", "resigned", "komponen_satu_periode", "digabung_base",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

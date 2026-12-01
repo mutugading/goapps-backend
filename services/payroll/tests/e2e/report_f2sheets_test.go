@@ -132,3 +132,85 @@ func TestReport_OvertimeFile(t *testing.T) {
 		t.Fatalf("OPEN without allow: err=%v", err)
 	}
 }
+
+// T072: SalaryReconFile against PG18 as payroll_app. Fixed-income components only (P902 without pc_fix_income and T904
+// with 'N' are ignored), the derived T903 (pc_base_component_sysid → T901) is merged into T901, ROUND(basis) half-up,
+// Change / Add / Resigned, an old period without a run is ErrNoRun, and the audit row holds counts only.
+func TestReport_SalaryReconFile(t *testing.T) {
+	const before, after, noRun = 203905, 203906, 203904
+	seedReportRun(t, before, "APPROVED")
+	seedReportRun(t, after, "OPEN")
+	b, a := itoa(before), itoa(after)
+	for _, q := range []string{
+		`INSERT INTO payroll.pyr_component (pc_company_id, pc_code, pc_type, pc_name, pc_valid_from, pc_status, pc_fix_income, pc_serial) VALUES
+		 (1,'T901','Tunjangan','Rep Gaji',200001,'ACTIVE','Y',2),(1,'P902','Potongan','Rep BPJS',200001,'ACTIVE',NULL,1),
+		 (1,'T904','Tunjangan','Rep Lembur',200001,'ACTIVE','N',9)
+		 ON CONFLICT (pc_company_id, pc_code) DO UPDATE SET pc_fix_income = EXCLUDED.pc_fix_income`,
+		`INSERT INTO payroll.pyr_component (pc_company_id, pc_code, pc_type, pc_name, pc_valid_from, pc_status, pc_fix_income, pc_base_component_sysid)
+		 SELECT 1,'T903','Tunjangan','Rep Gaji Dirumahkan',200001,'ACTIVE','A',pc_sysid FROM payroll.pyr_component WHERE pc_company_id=1 AND pc_code='T901'
+		 ON CONFLICT (pc_company_id, pc_code) DO NOTHING`,
+		`UPDATE payroll.pyr_salary_detail d SET psd_basis_amount = CASE d.psd_nik WHEN 'ZREP0001' THEN 1000.50 ELSE 500 END
+		 FROM payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm = ` + b + ` AND d.psd_id = 901`,
+		`UPDATE payroll.pyr_salary_detail d SET psd_basis_amount = 1000.40, psd_amount = 1000.40
+		 FROM payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm = ` + a + ` AND d.psd_id = 901 AND d.psd_nik = 'ZREP0001'`,
+		`DELETE FROM payroll.pyr_salary_detail d USING payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm = ` + a + ` AND d.psd_nik = 'ZREP0002'`,
+		`DELETE FROM payroll.pyr_salary_head WHERE psh_yymm = ` + a + ` AND psh_nik = 'ZREP0002'`,
+		`INSERT INTO payroll.pyr_salary_head (psh_run_id, psh_company_id, psh_nik, psh_yymm, psh_division, psh_nama, psh_tot_tunjangan, psh_tot_potongan, psh_rounding)
+		 SELECT pr_id,1,'ZREP0003',` + a + `,'SOLO','Rep Tiga',300,0,0 FROM payroll.pyr_run WHERE pr_yymm=` + a + ` AND pr_kind='ENGINE'`,
+		`INSERT INTO payroll.pyr_salary_detail (psd_run_id, psd_nik, psd_type, psd_id, psd_amount, psd_basis_amount)
+		 SELECT pr_id,'ZREP0003','Tunjangan'::payroll.comp_type,901,300,300 FROM payroll.pyr_run WHERE pr_yymm=` + a + ` AND pr_kind='ENGINE'
+		 UNION ALL SELECT pr_id,'ZREP0001','Tunjangan'::payroll.comp_type,903,200,200 FROM payroll.pyr_run WHERE pr_yymm=` + a + ` AND pr_kind='ENGINE'
+		 UNION ALL SELECT pr_id,'ZREP0001','Tunjangan'::payroll.comp_type,904,777,777 FROM payroll.pyr_run WHERE pr_yymm=` + a + ` AND pr_kind='ENGINE'`,
+		`UPDATE payroll.pyr_salary_detail d SET psd_basis_amount = 999 FROM payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm = ` + a + ` AND d.psd_id = 902`,
+		`INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to, pp_status)
+		 VALUES (1,` + itoa(noRun) + `,'SOLO','2039-03-26','2039-04-25','OPEN')`,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("seed: %v\n%s", err, q)
+		}
+	}
+	svc := report.NewService(appDB, auditinfra.NewWriter())
+	ctx := ctxFor(t, userRW)
+	q := report.Query{CompanyID: 1, YYMM: after, Division: "SOLO", AllowOpen: true}
+
+	f, err := svc.SalaryReconFile(ctx, q, before)
+	if err != nil || f.Rows != 3 || f.Name != "salary_recon_"+b+"_SOLO_"+a+".xlsx" {
+		t.Fatalf("recon: %+v err=%v", f, err)
+	}
+	wb, err := excelize.OpenReader(bytes.NewReader(f.Content))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rc, _ := wb.GetRows(report.SheetRecon) //nolint:errcheck // content checked
+	// header row 4; ZREP0001 T901 1001 → 1200 (1000.40 + merged T903 200, ROUND 1000.50 = 1001), ZREP0002 Resigned 500, ZREP0003 Add 300
+	if len(rc) != 7 ||
+		rc[4][1] != "ZREP0001" || rc[4][4] != "T901" || rc[4][6] != "1001" || rc[4][7] != "1200" || rc[4][8] != "199" || rc[4][9] != report.ReconChange ||
+		rc[5][1] != "ZREP0002" || rc[5][6] != "500" || rc[5][9] != report.ReconResigned ||
+		rc[6][1] != "ZREP0003" || rc[6][7] != "300" || rc[6][9] != report.ReconAdd {
+		t.Fatalf("recon sheet %v", rc)
+	}
+	sum, _ := wb.GetRows(report.SheetSummary) //nolint:errcheck // content checked
+	if sum[6][1] != "1" || len(sum) != 10 {
+		t.Fatalf("ringkasan (merged 1, no one-period component) %v", sum)
+	}
+
+	if _, err = svc.SalaryReconFile(ctx, q, noRun); !errors.Is(err, report.ErrNoRun) {
+		t.Fatalf("old period without run: err=%v", err)
+	}
+	if _, err = svc.SalaryReconFile(ctx, q, after); !errors.Is(err, report.ErrReconBefore) {
+		t.Fatalf("yymm_before = yymm: err=%v", err)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'
+	  AND pal_after->>'yymm'='`+a+`' AND pal_after->>'yymm_before'='`+b+`' AND pal_after->>'change'='1' AND pal_after->>'add'='1'
+	  AND pal_after->>'resigned'='1' AND pal_after->>'period_status'='OPEN' AND pal_after->>'period_status_before'='APPROVED'`); got != "1" {
+		t.Fatalf("audit rows = %s, want 1 (failed exports are not audited)", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'
+	  AND (pal_after::text LIKE '%ZREP%' OR pal_after::text LIKE '%Rep %' OR pal_after::text LIKE '%1200%')`); got != "0" {
+		t.Fatal("audit holds NIK, name, or amount")
+	}
+	q.AllowOpen = false
+	if _, err = svc.SalaryReconFile(ctx, q, before); !errors.Is(err, report.ErrPeriodNotApproved) {
+		t.Fatalf("OPEN without allow: err=%v", err)
+	}
+}

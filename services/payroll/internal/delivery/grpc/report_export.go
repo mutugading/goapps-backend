@@ -20,6 +20,7 @@ const (
 	keyTransferDate = "transfer_date"
 	kindReco        = "reco"
 	kindBank        = "bank"
+	keyYYMMBefore   = "yymm_before"
 )
 
 // ReportExporter builds the report workbooks in memory (report.Service).
@@ -27,6 +28,7 @@ type ReportExporter interface {
 	RecoFile(ctx context.Context, q report.Query, piiKey string) (report.File, error)
 	BankFile(ctx context.Context, q report.Query, piiKey, bank string, transferDate time.Time, load report.TextLoader) (report.File, error)
 	OvertimeFile(ctx context.Context, q report.Query, dept string) (report.File, error)
+	SalaryReconFile(ctx context.Context, q report.Query, yymmBefore int) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -35,7 +37,7 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 	return h
 }
 
-// ExportReport returns the reco or bank workbook of a period. Order: permission (interceptor: report.data.view) →
+// ExportReport returns the reco, bank, overtime, or master recon workbook of a period. Order: permission (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
 	if h.reports == nil {
@@ -45,19 +47,9 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		return nil, fail(ctx, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permSalaryAmount, nil))
 	}
 	kind := r.GetKind()
-	if kind == payrollv1.ReportKind_REPORT_KIND_SALARY_RECON {
-		// D-87 (T070): the kind exists in the proto; T072 adds the workbook.
-		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind}))
-	}
-	if kind != payrollv1.ReportKind_REPORT_KIND_RECO && kind != payrollv1.ReportKind_REPORT_KIND_BANK && kind != payrollv1.ReportKind_REPORT_KIND_OVERTIME {
-		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, atau OVERTIME", map[string]string{keyField: keyKind}))
-	}
-	var tdate time.Time
-	if kind == payrollv1.ReportKind_REPORT_KIND_BANK {
-		var err error
-		if tdate, err = time.Parse(dateLayout, r.GetTransferDate()); err != nil {
-			return nil, fail(ctx, apperr.New(apperr.CodeValidation, "transfer_date wajib (YYYY-MM-DD) untuk BANK", map[string]string{keyField: keyTransferDate}))
-		}
+	tdate, err := validateExport(r)
+	if err != nil {
+		return nil, fail(ctx, err)
 	}
 	cmd, err := h.periodCommand(ctx, r.GetYymm(), r.GetDivision(), "")
 	if err != nil {
@@ -71,6 +63,9 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	case payrollv1.ReportKind_REPORT_KIND_OVERTIME:
 		q.AllowOpen = true // D-87 (2): same rule as reco; period_status is in the audit row
 		f, err = h.reports.OvertimeFile(ctx, q, r.GetDept())
+	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
+		q.AllowOpen = true // D-87 (2); both periods are loaded with it, their statuses are in the audit row
+		f, err = h.reports.SalaryReconFile(ctx, q, int(r.GetYymmBefore()))
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -83,9 +78,32 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		SkippedNoHeadCount: int32(f.SkippedNoHead)}, nil //nolint:gosec // bounded by employees
 }
 
+// validateExport checks the kind and its kind-specific fields before any lookup; it returns the BANK transfer date.
+func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
+	switch r.GetKind() {
+	case payrollv1.ReportKind_REPORT_KIND_RECO, payrollv1.ReportKind_REPORT_KIND_OVERTIME:
+		return time.Time{}, nil
+	case payrollv1.ReportKind_REPORT_KIND_BANK:
+		tdate, err := time.Parse(dateLayout, r.GetTransferDate())
+		if err != nil {
+			return time.Time{}, apperr.New(apperr.CodeValidation, "transfer_date wajib (YYYY-MM-DD) untuk BANK", map[string]string{keyField: keyTransferDate})
+		}
+		return tdate, nil
+	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
+		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
+			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})
+		}
+		return time.Time{}, nil
+	default:
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, atau SALARY_RECON", map[string]string{keyField: keyKind})
+	}
+}
+
 // reportErr maps the report errors to the API codes (07§1.3). Unknown errors stay internal (logged by fail).
 func reportErr(err error) error {
 	switch {
+	case errors.Is(err, report.ErrReconBefore):
+		return apperr.New(apperr.CodeValidation, err.Error(), map[string]string{keyField: keyYYMMBefore})
 	case errors.Is(err, report.ErrPeriodNotApproved):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
 	case errors.Is(err, report.ErrNoRun), errors.Is(err, report.ErrNoRows):

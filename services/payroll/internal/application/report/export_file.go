@@ -64,6 +64,24 @@ func (s *Service) OvertimeFile(ctx context.Context, q Query, dept string) (File,
 	return f, nil
 }
 
+// SalaryReconFile builds the SALARY005 master reconciliation workbook (D-87 (3)) in memory: the fixed-income components
+// of yymmBefore and q.YYMM compared per NIK. Both periods need an ACTIVE run (ErrNoRun); a yymmBefore that is 0 or not
+// before q.YYMM is ErrReconBefore.
+func (s *Service) SalaryReconFile(ctx context.Context, q Query, yymmBefore int) (File, error) {
+	var buf bytes.Buffer
+	f := File{Name: fileName(fmt.Sprintf("salary_recon_%d", yymmBefore), q)}
+	err := s.ExportSalaryRecon(ctx, q, yymmBefore, func(d ReconData) (int, error) {
+		n, err := WriteSalaryRecon(d, &buf)
+		f.Rows = n
+		return n, err
+	})
+	if err != nil {
+		return File{}, err
+	}
+	f.Content = buf.Bytes()
+	return f, nil
+}
+
 // TextLoader returns the bank cover/title text for a transfer date. It runs only after the period check, so a missing
 // PAYROLL_REPORT_* setting never hides a period error (and nothing is audited when it fails).
 type TextLoader func(transferDate time.Time) (BankText, error)
