@@ -266,13 +266,15 @@ func (s *ReconSide) add(nik, typ string, c Comp, merged bool, basis string) erro
 	return nil
 }
 
-// ExportSalaryRecon loads the ACTIVE runs of yymm_before and yymm (report.Load, same division, both must exist),
-// compares them, and lets build write the result; the audit row (jenis=salary_recon, counts only) is written in the same
+// ExportSalaryRecon loads the ACTIVE runs of yymm_before and yymm (report.Load with AllowLegacy, so either side may be
+// the LEGACY run of the initial load, D-87 (6a); same division, both must exist), compares them, and lets build write
+// the result; the audit row (jenis=salary_recon, counts and the run kind of each side only) is written in the same
 // transaction. An empty comparison is a valid (headers-only) workbook.
 func (s *Service) ExportSalaryRecon(ctx context.Context, q Query, yymmBefore int, build func(ReconData) (rows int, err error)) error {
 	if yymmBefore <= 0 || yymmBefore >= q.YYMM {
 		return ErrReconBefore
 	}
+	q.AllowLegacy = true
 	return s.DB.ScopedTxOpts(ctx, run.SnapshotTx, func(tx *sql.Tx) error {
 		qb := q
 		qb.YYMM = yymmBefore
@@ -301,6 +303,7 @@ func (s *Service) ExportSalaryRecon(ctx context.Context, q Query, yymmBefore int
 		return s.writeAudit(ctx, tx, q, "salary_recon", rows, map[string]any{"yymm_before": yymmBefore,
 			"change": cnt[ReconChange].Rows, "add": cnt[ReconAdd].Rows, "resigned": cnt[ReconResigned].Rows,
 			"komponen_satu_periode": len(rd.OnlyOne), "digabung_base": rd.Merged,
-			keyPeriodStatus: da.Status, "period_status_before": db.Status})
+			keyPeriodStatus: da.Status, "period_status_before": db.Status,
+			"run_kind_before": db.Kind, "run_kind_after": da.Kind})
 	})
 }

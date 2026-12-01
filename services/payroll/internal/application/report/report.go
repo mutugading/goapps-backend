@@ -42,6 +42,10 @@ type Query struct {
 	Division  string
 	// AllowOpen permits a period that is not yet APPROVED (rehearsal); the audit row records it.
 	AllowOpen bool
+	// AllowLegacy also accepts the ACTIVE LEGACY run of the period (Oracle data after the initial load). Only the
+	// SALARY005 master recon sets it (D-87 (6a)); every other report, and thus every payment file, reads ENGINE runs only.
+	// Not exposed in the proto or the CLI.
+	AllowLegacy bool
 	// IP is the caller address recorded in the audit row (API only; the CLI leaves it empty).
 	IP string
 	// Extra is merged into the audit "after" (counts and flags only; never amounts, NIKs, or account numbers).
@@ -71,6 +75,7 @@ type Emp struct {
 type RunData struct {
 	RunID  int64
 	Status string // period status
+	Kind   string // run kind: "ENGINE" | "LEGACY" (LEGACY only with Query.AllowLegacy)
 	Comps  []Comp
 	Emps   []Emp
 	// SkippedNoHead counts NIKs that have detail lines but no head row (employees without an attendance recap,
@@ -121,7 +126,8 @@ func (s *Service) writeAudit(ctx context.Context, tx *sql.Tx, q Query, kind stri
 		Entity: "report", EntityKey: kind, After: after, IP: q.IP})
 }
 
-// Load reads the ACTIVE engine run of the period inside tx.
+// Load reads the ACTIVE top-level run of the period inside tx: ENGINE only, or ENGINE or LEGACY with q.AllowLegacy
+// (uix_pr_one_active keeps one per company/period/division).
 func Load(ctx context.Context, tx *sql.Tx, q Query) (RunData, error) {
 	var d RunData
 	err := tx.QueryRowContext(ctx, `SELECT pp_status::text FROM payroll.pyr_period
@@ -135,9 +141,10 @@ WHERE pp_company_id = $1 AND pp_yymm = $2 AND pp_division = $3`, q.CompanyID, q.
 	if d.Status != statusApproved && d.Status != statusClosed && !q.AllowOpen {
 		return d, fmt.Errorf("%w (status %s, periode %d %s); gunakan -allow-open untuk gladi", ErrPeriodNotApproved, d.Status, q.YYMM, q.Division)
 	}
-	err = tx.QueryRowContext(ctx, `SELECT pr_id FROM payroll.pyr_run
-WHERE pr_company_id = $1 AND pr_yymm = $2 AND pr_division = $3 AND pr_status = 'ACTIVE' AND pr_kind = 'ENGINE'
-  AND pr_parent_run_id IS NULL`, q.CompanyID, q.YYMM, q.Division).Scan(&d.RunID)
+	err = tx.QueryRowContext(ctx, `SELECT pr_id, pr_kind FROM payroll.pyr_run
+WHERE pr_company_id = $1 AND pr_yymm = $2 AND pr_division = $3 AND pr_status = 'ACTIVE'
+  AND (pr_kind = 'ENGINE' OR ($4 AND pr_kind = 'LEGACY'))
+  AND pr_parent_run_id IS NULL`, q.CompanyID, q.YYMM, q.Division, q.AllowLegacy).Scan(&d.RunID, &d.Kind)
 	if errors.Is(err, sql.ErrNoRows) {
 		return d, fmt.Errorf("%w: %d %s", ErrNoRun, q.YYMM, q.Division)
 	}

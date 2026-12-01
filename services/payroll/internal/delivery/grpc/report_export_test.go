@@ -211,7 +211,8 @@ func TestExportReport_SalaryRecon(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ex.before != 202612 || !ex.q.AllowOpen || ex.q.YYMM != 202701 || resp.GetRowCount() != 5 || resp.GetFileName() != "salary_recon.xlsx" {
+	// AllowLegacy is set by report.ExportSalaryRecon itself (T074), never by the handler.
+	if ex.before != 202612 || !ex.q.AllowOpen || ex.q.AllowLegacy || ex.q.YYMM != 202701 || resp.GetRowCount() != 5 || resp.GetFileName() != "salary_recon.xlsx" {
 		t.Fatalf("before=%d q=%+v resp=%v", ex.before, ex.q, resp)
 	}
 	for in, want := range map[error]apperr.Code{

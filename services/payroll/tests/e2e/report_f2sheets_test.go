@@ -214,3 +214,70 @@ func TestReport_SalaryReconFile(t *testing.T) {
 		t.Fatalf("OPEN without allow: err=%v", err)
 	}
 }
+
+// T074 (D-87 (6a)): SALARY005 also reads the ACTIVE LEGACY run of the initial load (either or both sides), the audit
+// row labels the run kind of each side, and reco, bank, slip, and overtime still find no run in a LEGACY-only period.
+func TestReport_SalaryReconFile_Legacy(t *testing.T) {
+	const legacyBefore, engineAfter, legacyAfter = 204001, 204002, 204003
+	seedReportRun(t, legacyBefore, "APPROVED")
+	seedReportRun(t, engineAfter, "OPEN")
+	seedReportRun(t, legacyAfter, "APPROVED")
+	lb, ea, la := itoa(legacyBefore), itoa(engineAfter), itoa(legacyAfter)
+	for _, q := range []string{
+		`INSERT INTO payroll.pyr_component (pc_company_id, pc_code, pc_type, pc_name, pc_valid_from, pc_status, pc_fix_income, pc_serial) VALUES
+		 (1,'T901','Tunjangan','Rep Gaji',200001,'ACTIVE','Y',2)
+		 ON CONFLICT (pc_company_id, pc_code) DO UPDATE SET pc_fix_income = EXCLUDED.pc_fix_income`,
+		`UPDATE payroll.pyr_salary_detail d SET psd_basis_amount = d.psd_amount
+		 FROM payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm IN (` + lb + `,` + ea + `,` + la + `)`,
+		`UPDATE payroll.pyr_salary_detail d SET psd_basis_amount = 1100
+		 FROM payroll.pyr_run r WHERE r.pr_id = d.psd_run_id AND r.pr_yymm = ` + ea + ` AND d.psd_id = 901 AND d.psd_nik = 'ZREP0001'`,
+		`UPDATE payroll.pyr_run SET pr_kind = 'LEGACY' WHERE pr_company_id = 1 AND pr_division = 'SOLO' AND pr_yymm IN (` + lb + `,` + la + `)`,
+		// the initial load leaves its LEGACY periods CLOSED (D-68)
+		`UPDATE payroll.pyr_period SET pp_status = 'CLOSED' WHERE pp_company_id = 1 AND pp_division = 'SOLO' AND pp_yymm IN (` + lb + `,` + la + `)`,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("seed: %v\n%s", err, q)
+		}
+	}
+	svc := report.NewService(appDB, auditinfra.NewWriter())
+	ctx := ctxFor(t, userRW)
+
+	// LEGACY before, ENGINE after: ZREP0001 T901 1000 → 1100 is the only Change.
+	q := report.Query{CompanyID: 1, YYMM: engineAfter, Division: "SOLO", AllowOpen: true}
+	f, err := svc.SalaryReconFile(ctx, q, legacyBefore)
+	if err != nil || f.Rows != 1 {
+		t.Fatalf("legacy vs engine: %+v err=%v", f, err)
+	}
+	// LEGACY on both sides: identical runs, a headers-only workbook.
+	q.YYMM = legacyAfter
+	if f, err = svc.SalaryReconFile(ctx, q, legacyBefore); err != nil || f.Rows != 0 {
+		t.Fatalf("legacy vs legacy: %+v err=%v", f, err)
+	}
+	for _, c := range []struct{ after, before, kindBefore, kindAfter string }{{ea, lb, "LEGACY", "ENGINE"}, {la, lb, "LEGACY", "LEGACY"}} {
+		if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'
+		  AND pal_after->>'yymm'='`+c.after+`' AND pal_after->>'yymm_before'='`+c.before+`'
+		  AND pal_after->>'run_kind_before'='`+c.kindBefore+`' AND pal_after->>'run_kind_after'='`+c.kindAfter+`'`); got != "1" {
+			t.Fatalf("audit %s vs %s: rows = %s, want 1 with run kind labels; %s", c.before, c.after, got,
+				scalar(t, `SELECT string_agg(pal_after::text, ' | ') FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='salary_recon' AND pal_after->>'yymm'='`+c.after+`'`))
+		}
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='salary_recon'
+	  AND pal_after->>'yymm' IN ('`+ea+`','`+la+`') AND (pal_after::text LIKE '%ZREP%' OR pal_after::text LIKE '%Rep %' OR pal_after::text LIKE '%1100%')`); got != "0" {
+		t.Fatal("audit holds NIK, name, or amount")
+	}
+
+	// Every other report (and so every payment file) stays ENGINE-only: a LEGACY-only period has no run.
+	q = report.Query{CompanyID: 1, YYMM: legacyAfter, Division: "SOLO", AllowOpen: true}
+	checks := map[string]error{
+		"reco":           svc.ExportReco(ctx, q, encKey, func(report.RecoData) (int, error) { return 0, nil }),
+		"bank":           svc.ExportBank(ctx, q, encKey, report.MandiriBank, func(report.BankData) (int, error) { return 0, nil }),
+		"recon-komponen": svc.Export(ctx, "recon-komponen", q, func(report.RunData) (int, error) { return 0, nil }),
+	}
+	_, checks["overtime"] = svc.OvertimeFile(ctx, q, "")
+	_, checks["slip"] = svc.ExportSlips(ctx, q, report.SlipConfig{PIIKey: encKey}, report.SlipOptions{OutDir: t.TempDir(), PeriodName: "x"})
+	for name, err := range checks {
+		if !errors.Is(err, report.ErrNoRun) {
+			t.Errorf("%s on a LEGACY-only period: err=%v, want ErrNoRun", name, err)
+		}
+	}
+}

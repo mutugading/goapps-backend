@@ -97,3 +97,14 @@ func TestMaskJSON_KeepsLargeInt(t *testing.T) {
 		t.Fatalf("got %s %v", got, err)
 	}
 }
+
+// T074 (D-87 (6a)): the SALARY005 run kind labels are kept (text ENGINE/LEGACY only).
+func TestMaskJSON_ReconRunKind(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"run_kind_before": "LEGACY", "run_kind_after": "ENGINE"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := string(got); !strings.Contains(s, `"LEGACY"`) || !strings.Contains(s, `"ENGINE"`) {
+		t.Fatalf("run kind masked: %s", s)
+	}
+}
