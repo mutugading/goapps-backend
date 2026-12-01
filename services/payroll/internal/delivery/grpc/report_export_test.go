@@ -49,9 +49,11 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":        {Yymm: 202701, Division: "SOLO"},
-		"bank, no date":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"bank, bad date": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":         {Yymm: 202701, Division: "SOLO"},
+		"overtime (T071)": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME, Dept: "X"},
+		"recon (T072)":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202612},
+		"bank, no date":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"bank, bad date":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)

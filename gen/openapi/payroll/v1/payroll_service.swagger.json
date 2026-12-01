@@ -1223,20 +1223,37 @@
           },
           {
             "name": "kind",
-            "description": " - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.",
+            "description": " - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.",
             "in": "query",
             "required": false,
             "type": "string",
             "enum": [
               "REPORT_KIND_UNSPECIFIED",
               "REPORT_KIND_RECO",
-              "REPORT_KIND_BANK"
+              "REPORT_KIND_BANK",
+              "REPORT_KIND_OVERTIME",
+              "REPORT_KIND_SALARY_RECON"
             ],
             "default": "REPORT_KIND_UNSPECIFIED"
           },
           {
             "name": "transferDate",
             "description": "Transfer date YYYY-MM-DD (cover letter of the bank file). Required for BANK,\nignored for RECO.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymmBefore",
+            "description": "Comparison period YYYYMM (D-87). 0 = not used. Required for SALARY_RECON\n(must be earlier than yymm; validated in the handler), ignored otherwise.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "dept",
+            "description": "Department filter (D-87). Empty = all departments. Used by OVERTIME,\nignored otherwise.",
             "in": "query",
             "required": false,
             "type": "string"
@@ -3015,10 +3032,12 @@
       "enum": [
         "REPORT_KIND_UNSPECIFIED",
         "REPORT_KIND_RECO",
-        "REPORT_KIND_BANK"
+        "REPORT_KIND_BANK",
+        "REPORT_KIND_OVERTIME",
+        "REPORT_KIND_SALARY_RECON"
       ],
       "default": "REPORT_KIND_UNSPECIFIED",
-      "description": "ReportKind selects the workbook.\n\n - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out."
+      "description": "ReportKind selects the workbook.\n\n - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED."
     },
     "v1RetireComponentResponse": {
       "type": "object",

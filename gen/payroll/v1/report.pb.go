@@ -34,6 +34,14 @@ const (
 	// Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an
 	// APPROVED or CLOSED period; employees failing the pre-check are left out.
 	ReportKind_REPORT_KIND_BANK ReportKind = 2
+	// Overtime workbook (SALARY003, D-87): one sheet per department, paid and
+	// actual hours, rupiah per column. Also available for a period that is not
+	// yet APPROVED.
+	ReportKind_REPORT_KIND_OVERTIME ReportKind = 3
+	// Master reconciliation (SALARY005, D-87): fixed-income components compared
+	// between two periods (yymm_before and yymm). Also available for a period
+	// that is not yet APPROVED.
+	ReportKind_REPORT_KIND_SALARY_RECON ReportKind = 4
 )
 
 // Enum value maps for ReportKind.
@@ -42,11 +50,15 @@ var (
 		0: "REPORT_KIND_UNSPECIFIED",
 		1: "REPORT_KIND_RECO",
 		2: "REPORT_KIND_BANK",
+		3: "REPORT_KIND_OVERTIME",
+		4: "REPORT_KIND_SALARY_RECON",
 	}
 	ReportKind_value = map[string]int32{
-		"REPORT_KIND_UNSPECIFIED": 0,
-		"REPORT_KIND_RECO":        1,
-		"REPORT_KIND_BANK":        2,
+		"REPORT_KIND_UNSPECIFIED":  0,
+		"REPORT_KIND_RECO":         1,
+		"REPORT_KIND_BANK":         2,
+		"REPORT_KIND_OVERTIME":     3,
+		"REPORT_KIND_SALARY_RECON": 4,
 	}
 )
 
@@ -85,7 +97,13 @@ type ExportReportRequest struct {
 	Kind     ReportKind             `protobuf:"varint,3,opt,name=kind,proto3,enum=payroll.v1.ReportKind" json:"kind,omitempty"`
 	// Transfer date YYYY-MM-DD (cover letter of the bank file). Required for BANK,
 	// ignored for RECO.
-	TransferDate  string `protobuf:"bytes,4,opt,name=transfer_date,json=transferDate,proto3" json:"transfer_date,omitempty"`
+	TransferDate string `protobuf:"bytes,4,opt,name=transfer_date,json=transferDate,proto3" json:"transfer_date,omitempty"`
+	// Comparison period YYYYMM (D-87). 0 = not used. Required for SALARY_RECON
+	// (must be earlier than yymm; validated in the handler), ignored otherwise.
+	YymmBefore int32 `protobuf:"varint,5,opt,name=yymm_before,json=yymmBefore,proto3" json:"yymm_before,omitempty"`
+	// Department filter (D-87). Empty = all departments. Used by OVERTIME,
+	// ignored otherwise.
+	Dept          string `protobuf:"bytes,6,opt,name=dept,proto3" json:"dept,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -144,6 +162,20 @@ func (x *ExportReportRequest) GetKind() ReportKind {
 func (x *ExportReportRequest) GetTransferDate() string {
 	if x != nil {
 		return x.TransferDate
+	}
+	return ""
+}
+
+func (x *ExportReportRequest) GetYymmBefore() int32 {
+	if x != nil {
+		return x.YymmBefore
+	}
+	return 0
+}
+
+func (x *ExportReportRequest) GetDept() string {
+	if x != nil {
+		return x.Dept
 	}
 	return ""
 }
@@ -245,26 +277,31 @@ var File_payroll_v1_report_proto protoreflect.FileDescriptor
 const file_payroll_v1_report_proto_rawDesc = "" +
 	"\n" +
 	"\x17payroll/v1/report.proto\x12\n" +
-	"payroll.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\"\xdb\x01\n" +
+	"payroll.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\"\xa6\x02\n" +
 	"\x13ExportReportRequest\x12!\n" +
 	"\x04yymm\x18\x01 \x01(\x05B\r\xbaH\n" +
 	"\x1a\b\x18\xe8\x83=(\xb1\xcc\vR\x04yymm\x12%\n" +
 	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x126\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x16.payroll.v1.ReportKindB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x12B\n" +
-	"\rtransfer_date\x18\x04 \x01(\tB\x1d\xbaH\x1ar\x182\x16^(|\\d{4}-\\d{2}-\\d{2})$R\ftransferDate\"\xf8\x01\n" +
+	"\rtransfer_date\x18\x04 \x01(\tB\x1d\xbaH\x1ar\x182\x16^(|\\d{4}-\\d{2}-\\d{2})$R\ftransferDate\x12,\n" +
+	"\vyymm_before\x18\x05 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xe8\x83=(\x00R\n" +
+	"yymmBefore\x12\x1b\n" +
+	"\x04dept\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\"\xf8\x01\n" +
 	"\x14ExportReportResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*U\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\x8d\x01\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10REPORT_KIND_RECO\x10\x01\x12\x14\n" +
-	"\x10REPORT_KIND_BANK\x10\x02B\xa5\x01\n" +
+	"\x10REPORT_KIND_BANK\x10\x02\x12\x18\n" +
+	"\x14REPORT_KIND_OVERTIME\x10\x03\x12\x1c\n" +
+	"\x18REPORT_KIND_SALARY_RECON\x10\x04B\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"

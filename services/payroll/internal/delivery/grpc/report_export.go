@@ -44,6 +44,10 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		return nil, fail(ctx, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permSalaryAmount, nil))
 	}
 	kind := r.GetKind()
+	if kind == payrollv1.ReportKind_REPORT_KIND_OVERTIME || kind == payrollv1.ReportKind_REPORT_KIND_SALARY_RECON {
+		// D-87 (T070): the kinds exist in the proto; T071 (OVERTIME) and T072 (SALARY_RECON) add the workbooks.
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind}))
+	}
 	if kind != payrollv1.ReportKind_REPORT_KIND_RECO && kind != payrollv1.ReportKind_REPORT_KIND_BANK {
 		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind wajib RECO atau BANK", map[string]string{keyField: keyKind}))
 	}
