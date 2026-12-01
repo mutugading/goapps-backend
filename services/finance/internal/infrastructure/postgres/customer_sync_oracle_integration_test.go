@@ -46,7 +46,7 @@ func TestCustomerSync_RealOracle_RowCountsMatch(t *testing.T) {
 	raw := srv.CreateDatabase(t, "cust_sync_real_oracle", "")
 	mig, err := pgcontainer.NewMigrator(ctx, raw, "../../../migrations/postgres")
 	require.NoError(t, err)
-	require.NoError(t, mig.UpTo(ctx, 623))
+	require.NoError(t, mig.UpTo(ctx, 624))
 	repo := postgres.NewCustomerRepository(postgres.NewDBFromSQL(raw))
 	sync := appcustomer.NewSyncHandler(oracle.NewCustomerRepository(ora), repo, zerolog.Nop())
 
