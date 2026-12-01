@@ -44,14 +44,16 @@ type TransitionCommand struct {
 // submit, snapshot on revise, save, history. Audit and Notifier run after commit.
 type TransitionHandler struct {
 	repo     tqm.Repository
+	v        *Validator
 	audit    AuditEmitter
 	Notifier Notifier
 	Clock    func() time.Time
 }
 
-// NewTransitionHandler creates a TransitionHandler; audit may be nil.
-func NewTransitionHandler(repo tqm.Repository, audit AuditEmitter) *TransitionHandler {
-	return &TransitionHandler{repo: repo, audit: audit, Clock: time.Now}
+// NewTransitionHandler creates a TransitionHandler; audit may be nil. v
+// re-validates a DRAFT on submit.
+func NewTransitionHandler(repo tqm.Repository, v *Validator, audit AuditEmitter) *TransitionHandler {
+	return &TransitionHandler{repo: repo, v: v, audit: audit, Clock: time.Now}
 }
 
 // Handle applies the command and returns the saved request.
@@ -91,6 +93,16 @@ func (h *TransitionHandler) apply(ctx context.Context, tx tqm.TxRepository, req 
 	to, err := tqm.Transition(cmd.Action, from, cmd.Actor, req.RequesterUserID)
 	if err != nil {
 		return err
+	}
+	if cmd.Action == tqm.ActionSubmit {
+		// Masters may have changed since the draft was saved (inactive customer,
+		// lookup or currency): re-check before a number is consumed.
+		if err := h.v.Customer(ctx, req); err != nil {
+			return err
+		}
+		if err := h.v.Detail(ctx, req); err != nil {
+			return err
+		}
 	}
 	var snapshot []byte
 	if cmd.Action == tqm.ActionRevise {

@@ -61,9 +61,10 @@ func (n *fakeTqmNotifier) Notify(_ context.Context, r *tqm.Request, a tqm.Action
 func tqmTestHandler(t *testing.T, status tqm.Status) (*TqmSampleRequestHandler, *fakeTqmRepo, *fakeTqmAudit, *fakeTqmNotifier) {
 	t.Helper()
 	repo := &fakeTqmRepo{req: &tqm.Request{ID: 1, Type: tqm.TypeColor, Status: status, RequestNo: "TQ-1", RequesterUserID: "req-1",
-		Color: &tqm.ColorDetail{Product: "p"}}}
+		CustomerName: "Prospect", Color: &tqm.ColorDetail{Product: "p"}}}
 	audit, n := &fakeTqmAudit{}, &fakeTqmNotifier{}
-	tr := apptqm.NewTransitionHandler(repo, audit)
+	// Prospect + detail without lookups/shade: submit re-validation never hits the readers.
+	tr := apptqm.NewTransitionHandler(repo, apptqm.NewValidator(repo, nil, nil), audit)
 	tr.Notifier = n
 	h, err := NewTqmSampleRequestHandler(TqmSampleRequestDeps{Transition: tr})
 	require.NoError(t, err)

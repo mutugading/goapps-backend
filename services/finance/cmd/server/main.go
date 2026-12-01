@@ -991,7 +991,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	tqmReqRepo := postgres.NewTqmSampleRequestRepository(db)
 	tqmAudit := auditapp.NewEmitter(costAuditLogRepo)
 	tqmValidator := apptqmreq.NewValidator(tqmReqRepo, customerRepo, tqmLookupRepo)
-	tqmTransition := apptqmreq.NewTransitionHandler(tqmReqRepo, tqmAudit)
+	tqmTransition := apptqmreq.NewTransitionHandler(tqmReqRepo, tqmValidator, tqmAudit)
 	tqmTransition.Notifier = iamnotifier.NewTqmSampleNotifier(iamNotifClient)
 	tqmRequestHandler, err := grpcdelivery.NewTqmSampleRequestHandler(grpcdelivery.TqmSampleRequestDeps{
 		Create:     apptqmreq.NewCreateHandler(tqmReqRepo, tqmValidator, tqmAudit),

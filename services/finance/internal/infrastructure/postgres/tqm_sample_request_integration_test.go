@@ -61,7 +61,7 @@ func newTqmReqFixture(t *testing.T, name string) *tqmReqFixture {
 	repo := postgres.NewTqmSampleRequestRepository(db)
 	audit := auditapp.NewEmitter(postgres.NewCostAuditLogRepository(db))
 	v := app.NewValidator(repo, postgres.NewCustomerRepository(db), postgres.NewTqmSampleLookupRepository(db))
-	trans := app.NewTransitionHandler(repo, audit)
+	trans := app.NewTransitionHandler(repo, v, audit)
 	h, err := grpcdelivery.NewTqmSampleRequestHandler(grpcdelivery.TqmSampleRequestDeps{
 		Create: app.NewCreateHandler(repo, v, audit), Update: app.NewUpdateHandler(repo, v, audit),
 		Query: app.NewQueryHandler(repo), Transition: trans, Duplicate: app.NewDuplicateHandler(repo, v, audit),
@@ -145,14 +145,18 @@ func TestTqmSampleNumbering_Concurrent(t *testing.T) {
 	sort.Strings(nos)
 	assert.Equal(t, want, nos, "no gaps, no duplicates")
 
-	// A submit whose tx fails after NextNo consumes no number: a COLOR header
-	// without its detail row fails in Save.
-	var broken int64
-	require.NoError(t, f.db.QueryRowContext(context.Background(), `INSERT INTO tqm_sample_request (type, customer_name,
-		is_prospect, requester_user_id, requester_name) VALUES ('COLOR', 'x', TRUE, $1, 'Alice') RETURNING request_id`,
-		actorA.UserID).Scan(&broken))
-	_, err := f.trans.Handle(context.Background(), app.TransitionCommand{RequestID: broken, Action: tqm.ActionSubmit, Actor: actorA})
-	require.Error(t, err)
+	// A submit whose tx fails after NextNo consumes no number: a valid draft
+	// passes submit validation, then a test-only trigger makes Save fail.
+	broken := f.create(t, actorA, colorReq("", "p")).GetRequestId()
+	_, err := f.db.ExecContext(context.Background(), fmt.Sprintf(`
+		CREATE FUNCTION tqm_test_fail_save() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced'; END $$;
+		CREATE TRIGGER tqm_test_fail_save BEFORE UPDATE ON tqm_sample_request
+			FOR EACH ROW WHEN (OLD.request_id = %d) EXECUTE FUNCTION tqm_test_fail_save();`, broken))
+	require.NoError(t, err)
+	_, err = f.trans.Handle(context.Background(), app.TransitionCommand{RequestID: broken, Action: tqm.ActionSubmit, Actor: actorA})
+	require.ErrorContains(t, err, "forced")
+	_, err = f.db.ExecContext(context.Background(), `DROP TRIGGER tqm_test_fail_save ON tqm_sample_request`)
+	require.NoError(t, err)
 	assert.Equal(t, 25, f.scalar(t, `SELECT last_no FROM tqm_sample_doc_counter WHERE doc_kind='MGT_PD' AND period_key=2026`))
 	next := f.do(t, f.create(t, actorA, colorReq("", "p")).GetRequestId(), tqm.ActionSubmit, actorA, "")
 	assert.Equal(t, "MGT-PD-026/2026", next.RequestNo)

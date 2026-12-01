@@ -2,6 +2,7 @@ package tqmsample
 
 import (
 	"context"
+	"time"
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/costauditlog"
 	tqm "github.com/mutugading/goapps-backend/services/finance/internal/domain/tqmsample"
@@ -23,11 +24,12 @@ type UpdateHandler struct {
 	repo  tqm.Repository
 	v     *Validator
 	audit AuditEmitter
+	Clock func() time.Time
 }
 
 // NewUpdateHandler creates an UpdateHandler; audit may be nil.
 func NewUpdateHandler(repo tqm.Repository, v *Validator, audit AuditEmitter) *UpdateHandler {
-	return &UpdateHandler{repo: repo, v: v, audit: audit}
+	return &UpdateHandler{repo: repo, v: v, audit: audit, Clock: time.Now}
 }
 
 // Handle locks the row, checks the update right (transition table), validates
@@ -45,7 +47,7 @@ func (h *UpdateHandler) Handle(ctx context.Context, cmd UpdateCommand) (*tqm.Req
 		if err = h.applyFields(ctx, req, cmd); err != nil {
 			return err
 		}
-		req.Apply(tqm.ActionUpdate, req.Status, cmd.Actor, timeNow())
+		req.Apply(tqm.ActionUpdate, req.Status, cmd.Actor, h.Clock())
 		return tx.Save(ctx, req)
 	})
 	if err != nil {
