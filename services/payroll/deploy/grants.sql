@@ -86,6 +86,8 @@ GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
   payroll.pyr_employee_component TO payroll_etl;
+-- attachment ETL yang hilang dari spool COMPNT_EMP dihapus; policy p_etl_del hanya baris milik ETL (000055, T067a)
+GRANT DELETE ON payroll.pyr_employee_component TO payroll_etl;
 -- rule & input (000028, 000034, 000042, 000043)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_static_value, payroll.pyr_rule_set, payroll.pyr_rule_constant,
   payroll.pyr_attd_days, payroll.pyr_subsidi_pph, payroll.pyr_tax_adj, payroll.pyr_holiday, payroll.pyr_addition,

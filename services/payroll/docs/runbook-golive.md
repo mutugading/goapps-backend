@@ -129,6 +129,23 @@ Catatan T033h/T033h3:
   26 00:00 WIB. Itu bukti waktu sync, bukan bukti isi HRIS, jadi cek dulu dengan HRIS bahwa tanggal 25 memang kosong.
 
 `prune-excluded` tidak dipakai (cakupan D-35.1/D-43 sudah di `salary-legacy`). `dummy-*` **dilarang** di staging/production.
+
+**`sync employees` dan attachment COMPNT_EMP (D-86 (2), T067a/T067b).** Kepemilikan baris dibaca dari `updated_by`:
+- Upsert ETL selalu menulis `updated_by='ETL'`. Baris aplikasi (user id) dengan kunci (company, NIK, divisi, komponen) yang sama
+  dengan baris sumber **direbut** ETL: nilainya ditimpa dan barisnya kembali milik ETL (pola sama dengan input, D-77).
+- Baris yang tidak ada di sumber di-prune hanya bila `updated_by` = `ETL`/NULL. Baris yang sudah disentuh aplikasi (Put, ganti level)
+  jadi milik user dan **tidak pernah di-prune**, walau dihapus di Oracle; HR harus menghapusnya dari aplikasi.
+- Lapor saja: jalankan `sync employees ... -dry` lebih dulu. Seluruh load jalan di transaksi yang di-rollback; baris basi
+  (contoh nik/sysid ≤10) dilaporkan sebagai `WARN`, termasuk yang melewati `-max-prune` (run nyata gagal tanpa `-allow-prune`).
+  Tidak ada yang tersimpan (tanpa audit, tanpa upsert). Jalankan `-dry` sebelum run produksi dan periksa daftarnya.
+- `-dry` **selalu exit 0** walau run nyata akan gagal: baca baris `WARN DRY: akan gagal tanpa -allow-prune`, bukan exit code. Keluaran
+  `dst=` juga tercetak seolah tersimpan; yang berlaku hanya baris `DRY: tidak ada perubahan`. Dry tetap meng-upsert ±118k baris
+  lalu rollback (dead tuples, row lock sementara): jalankan di luar jam commit run.
+- Run nyata gagal + rollback bila baris basi > `-max-prune` (default 50 per divisi) **atau** satu karyawan kehilangan semua
+  attachment ETL (walau di bawah 50; mis. HR sah menghapus semua komponen satu NIK di Oracle): periksa daftarnya, lalu `-allow-prune`.
+- Audit `ETL_PRUNE_COMPNT_EMP` menyimpan jumlah + sampel ≤10 `nik/sysid` (`pal_after`); daftar lengkap hanya di keluaran WARN, simpan lognya.
+- `sync employees` tidak boleh jalan bersamaan dengan commit run gaji/THR: DELETE tidak memakai advisory lock run (belum ada).
+- `check_ready`: policy `pyr_employee_component` 1 → 4 (`p_etl_sel/ins/upd/del`), `expect_policies` naik +3 bila dipakai.
 Semua langkah idempoten (ulang = no-op/sumber harus sama); setiap langkah satu transaksi, gagal = rollback langkah itu saja.
 
 ### 2.3 Menjalankan di cluster

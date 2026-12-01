@@ -42,7 +42,7 @@ var commands = map[string]func([]string) error{
 func main() {
 	if len(os.Args) < 2 || commands[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: sync migrate -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-valid-from 202001] [-expect-master 133 -expect-template 762]")
-		fmt.Fprintln(os.Stderr, "       sync employees -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-emp 2860 -expect-compe 117827]  (kunci: PAYROLL_PII_KEY, PAYROLL_PII_HMAC_KEY)")
+		fmt.Fprintln(os.Stderr, "       sync employees -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-emp 2860 -expect-compe 117827] [-max-prune 50] [-allow-prune] [-dry]  (kunci: PAYROLL_PII_KEY, PAYROLL_PII_HMAC_KEY)")
 		fmt.Fprintln(os.Stderr, "       sync att -dsn <payroll_etl dsn> -yymm 202610 [-company 1] [-division SOLO|JAKARTA] [-source rekap|daily|add|sch|all] [-insert-only] [-dry]  (Oracle: PAYROLL_SYNC_ORACLE_HOST/PORT/SERVICE/USER/PASSWORD; D-58)")
 		fmt.Fprintln(os.Stderr, "       sync snapshot -dsn <payroll_etl dsn> -yymm 202610 [-company 1] [-division SOLO|JAKARTA]  (bekukan staging → pyr_att_snapshot + PREMI/BERAS_FAIL, 05§6–7; sesudah att)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rekap 68925 -expect-add 870 -expect-sch 3996]")
@@ -72,6 +72,9 @@ func employees(args []string) error {
 	company := fs.Int("company", 1, "pyr_company.pco_company_id")
 	expE := fs.Int("expect-emp", 0, "jumlah baris MGT_PAYROLL_EMP yang diharapkan (2860)")
 	expC := fs.Int("expect-compe", 0, "jumlah baris MGT_PAYROLL_COMPNT_EMP yang diharapkan (117827)")
+	maxPrune := fs.Int("max-prune", etl.DefaultMaxPrune, "ambang baris attachment ETL basi yang dihapus per divisi (T067a)")
+	allowPrune := fs.Bool("allow-prune", false, "izinkan menghapus baris basi di atas -max-prune (default: gagal + rollback, spool COMPNT_EMP terpotong?)")
+	dry := fs.Bool("dry", false, "lapor saja: jalankan seluruh load di transaksi yang di-rollback (baris basi dilaporkan, tidak ada yang tersimpan)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -93,6 +96,7 @@ func employees(args []string) error {
 	reps, err := etl.RunEmployees(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.EmployeeOptions{
 		CompanyID: int16(*company), //nolint:gosec // flag range checked by FK
 		EncKey:    os.Getenv("PAYROLL_PII_KEY"), HMACKey: os.Getenv("PAYROLL_PII_HMAC_KEY"), ExpectEmp: *expE, ExpectCompE: *expC,
+		MaxPrune: *maxPrune, AllowPrune: *allowPrune, Dry: *dry,
 	})
 	for _, r := range reps {
 		fmt.Printf("%-40s src=%-6d dst=%-6d exc=%-4d warn=%-4d sha256=%s\n", r.Table, r.SrcRows, r.DstRows, len(r.Exceptions), len(r.Warnings), r.Checksum)

@@ -22,7 +22,17 @@ type EmployeeOptions struct {
 	HMACKey     string   // PAYROLL_PII_HMAC_KEY
 	ExpectEmp   int      // 0 = tidak dicek; produksi 2.860 sebelum filter divisi
 	ExpectCompE int      // 0 = tidak dicek; produksi 117.827
+	// MaxPrune caps the stale ETL attachment rows deleted per division (T067a, D-86 (2)); 0 = DefaultMaxPrune.
+	// Above it the load fails and rolls back (truncated spool?) unless AllowPrune (-allow-prune).
+	MaxPrune   int
+	AllowPrune bool
+	// Dry runs the whole load (upsert + prune) in a transaction that is rolled back (T067b, N1): nothing is written, a
+	// prune over the cap or wiping an employee is reported as a warning instead of failing. Report-only mode for stale rows.
+	Dry bool
 }
+
+// DefaultMaxPrune is the per-division cap on stale attachment rows deleted without -allow-prune (gladi T067: 16 in SOLO).
+const DefaultMaxPrune = 50
 
 var defaultDivisions = []string{DivSolo, DivJakarta}
 
@@ -373,7 +383,129 @@ func LoadEmployeeComponents(ctx context.Context, tx *sql.Tx, src *Table, divisio
 		seen[attKey{c(colMpceNIK), sysid}] = true
 	}
 	rep.DstRows = len(seen) // T033h: rows of this run, not count(*) of the table
-	return rep, nil
+	if len(src.Rows) == 0 { // division absent from the source: nothing to compare against, never prune
+		return rep, nil
+	}
+	return rep, pruneAttachments(ctx, tx, &rep, division, emps, seen, o)
+}
+
+// etlOwned matches attachment rows written by this ETL (updated_by 'ETL', or NULL from inserts before T067a).
+// Rows written through the application carry the user id; dummy rows carry DummyMarker (D-64).
+const etlOwned = `coalesce(updated_by,'ETL') = 'ETL'`
+
+// pruneAttachments deletes the ETL-owned attachments of the employees loaded in this run that the source no longer
+// has (T067a, D-86 (2)): `sync employees` only upserted, so a component removed in Oracle kept feeding the salary
+// and THR engines. Rows from the application are never touched (policy p_etl_del, 000055). The load fails (rollback)
+// unless AllowPrune when more than MaxPrune rows go, or when a loaded employee would lose every ETL attachment (no
+// usable source row for that NIK: truncated spool or unmapped components). Audited as a count per division; the
+// report names up to pruneSample nik/sysid pairs. ETL-owned rows of employees missing from the employee spool are
+// only reported.
+func pruneAttachments(ctx context.Context, tx *sql.Tx, rep *TableReport, division string, emps map[EmpKey]bool,
+	seen map[attKey]bool, o EmployeeOptions) error {
+	loaded := make([]string, 0, len(emps))
+	for k := range emps {
+		loaded = append(loaded, k.nik)
+	}
+	keepNIK, keepSys := make([]string, 0, len(seen)), make([]int64, 0, len(seen))
+	for k := range seen {
+		keepNIK, keepSys = append(keepNIK, k.nik), append(keepSys, k.sysid)
+	}
+	args := []any{o.CompanyID, division, loaded, keepNIK, keepSys}
+	st, err := countStale(ctx, tx, args)
+	if err != nil {
+		return fmt.Errorf("%s: hitung baris basi: %w", rep.Table, err)
+	}
+	if err := checkPrune(st, o); err != nil {
+		if !o.Dry {
+			return fmt.Errorf("%s: %w", rep.Table, err)
+		}
+		rep.Warnings = append(rep.Warnings, "DRY: akan gagal tanpa -allow-prune: "+err.Error())
+	}
+	if st.rows > 0 {
+		if err := deleteStale(ctx, tx, args, st); err != nil {
+			return fmt.Errorf("%s: %w", rep.Table, err)
+		}
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("%d baris attachment ETL dihapus (tidak ada lagi di sumber): %s", st.rows, st.sample))
+	}
+	return warnOrphans(ctx, tx, rep, o.CompanyID, division, loaded)
+}
+
+// pruneSample caps the nik/sysid pairs named in the report.
+const pruneSample = 10
+
+const staleWhere = `pec_company_id=$1 AND pec_division=$2::payroll.division AND pec_nik = ANY($3::text[]) AND ` + etlOwned + `
+AND (pec_nik, pec_component_sysid) NOT IN (SELECT * FROM unnest($4::text[], $5::bigint[]))`
+
+type staleCount struct {
+	rows, wiped int // wiped = loaded employees whose ETL attachments would all go
+	sample      string
+}
+
+func countStale(ctx context.Context, tx *sql.Tx, args []any) (staleCount, error) {
+	var st staleCount
+	err := tx.QueryRowContext(ctx, `SELECT count(*), count(DISTINCT pec_nik) FILTER (WHERE NOT (pec_nik = ANY($4::text[]))),
+  coalesce((SELECT string_agg(x, ', ') FROM (SELECT pec_nik||'/'||pec_component_sysid x FROM payroll.pyr_employee_component
+    WHERE `+staleWhere+` ORDER BY 1 LIMIT `+strconv.Itoa(pruneSample)+`) s), '')
+FROM payroll.pyr_employee_component WHERE `+staleWhere, args...).Scan(&st.rows, &st.wiped, &st.sample)
+	return st, err
+}
+
+func checkPrune(st staleCount, o EmployeeOptions) error {
+	if o.AllowPrune {
+		return nil
+	}
+	limit := o.MaxPrune
+	if limit <= 0 {
+		limit = DefaultMaxPrune
+	}
+	if st.rows > limit {
+		return fmt.Errorf("%d baris attachment ETL tidak ada lagi di sumber (ambang %d, contoh %s); spool terpotong? periksa lalu jalankan ulang dengan -allow-prune",
+			st.rows, limit, st.sample)
+	}
+	if st.wiped > 0 {
+		return fmt.Errorf("%d karyawan akan kehilangan semua attachment ETL (tanpa baris sumber yang termuat, contoh %s); spool terpotong? periksa lalu jalankan ulang dengan -allow-prune",
+			st.wiped, st.sample)
+	}
+	return nil
+}
+
+// deleteStale removes the stale rows and audits the count plus up to pruneSample nik/sysid pairs (T067b: the audit row is
+// the only DB trace of what went; the full list is not kept).
+func deleteStale(ctx context.Context, tx *sql.Tx, args []any, st staleCount) error {
+	n := st.rows
+	res, err := tx.ExecContext(ctx, `DELETE FROM payroll.pyr_employee_component WHERE `+staleWhere, args...)
+	if err != nil {
+		return fmt.Errorf("hapus baris basi: %w", err)
+	}
+	d, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("hapus baris basi: %w", err)
+	}
+	if d != int64(n) {
+		return fmt.Errorf("hapus baris basi: %d dari %d baris (berubah selama sync? jalankan ulang)", d, n)
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO payroll.pyr_audit_log (pal_actor, pal_action, pal_entity, pal_entity_key, pal_division, pal_after, pal_company_id)
+VALUES ('etl','ETL_PRUNE_COMPNT_EMP','pyr_employee_component',$1,$2::payroll.division,jsonb_build_object('deleted',$3::int,'sample',$5::text),$4)`,
+		args[1], args[1], n, args[0], st.sample); err != nil {
+		return fmt.Errorf("audit: %w", err)
+	}
+	return nil
+}
+
+// warnOrphans reports ETL-owned rows of employees absent from the employee spool (kept: no source to compare with).
+func warnOrphans(ctx context.Context, tx *sql.Tx, rep *TableReport, company int16, division string, loaded []string) error {
+	var n int
+	var niks string
+	if err := tx.QueryRowContext(ctx, `SELECT count(*), coalesce((SELECT string_agg(pec_nik, ', ') FROM (SELECT DISTINCT pec_nik FROM payroll.pyr_employee_component
+  WHERE pec_company_id=$1 AND pec_division=$2::payroll.division AND NOT (pec_nik = ANY($3::text[])) AND `+etlOwned+` ORDER BY 1 LIMIT `+strconv.Itoa(pruneSample)+`) s), '')
+FROM payroll.pyr_employee_component WHERE pec_company_id=$1 AND pec_division=$2::payroll.division AND NOT (pec_nik = ANY($3::text[])) AND `+etlOwned,
+		company, division, loaded).Scan(&n, &niks); err != nil {
+		return fmt.Errorf("%s: hitung baris karyawan di luar spool: %w", rep.Table, err)
+	}
+	if n > 0 {
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf("%d baris attachment ETL milik karyawan yang tidak ada di spool MGT_PAYROLL_EMP (tidak dihapus; NIK %s)", n, niks))
+	}
+	return nil
 }
 
 type attKey struct {
@@ -383,8 +515,8 @@ type attKey struct {
 
 const upsertAttachmentSQL = `
 INSERT INTO payroll.pyr_employee_component (pec_company_id, pec_nik, pec_division, pec_component_sysid, pec_type, pec_id, pec_name,
-  pec_sts, pec_tax, pec_amount, pec_frz_flag, pec_tax_paid_company, pec_source)
-VALUES ($1,$2,$3::payroll.division,$4,$5::payroll.comp_type,$6,$7,$8,$9::smallint,$10::numeric,$11::smallint,$12,$13)
+  pec_sts, pec_tax, pec_amount, pec_frz_flag, pec_tax_paid_company, pec_source, updated_by, updated_at)
+VALUES ($1,$2,$3::payroll.division,$4,$5::payroll.comp_type,$6,$7,$8,$9::smallint,$10::numeric,$11::smallint,$12,$13,'ETL',now())
 ON CONFLICT (pec_company_id, pec_nik, pec_division, pec_component_sysid) DO UPDATE SET pec_name=EXCLUDED.pec_name,
   pec_sts=EXCLUDED.pec_sts, pec_tax=EXCLUDED.pec_tax, pec_amount=EXCLUDED.pec_amount, pec_frz_flag=EXCLUDED.pec_frz_flag,
   pec_tax_paid_company=EXCLUDED.pec_tax_paid_company, pec_source=EXCLUDED.pec_source, updated_by='ETL', updated_at=now()`
@@ -481,6 +613,12 @@ func RunEmployees(ctx context.Context, db *sql.DB, src Source, o EmployeeOptions
 		for _, n := range [][]string{emp.Notes, ce.Notes, hrisWarns} {
 			reps[0].Warnings = append(reps[0].Warnings, n...)
 		}
+	}
+	if o.Dry { // report only: the deferred Rollback discards upserts, prune and audit
+		if len(reps) > 0 {
+			reps[0].Warnings = append(reps[0].Warnings, "DRY: tidak ada perubahan yang disimpan (rollback)")
+		}
+		return reps, nil
 	}
 	if err := logEmployees(ctx, tx, reps, o, len(emp.Rows), len(ce.Rows)); err != nil {
 		return reps, err
