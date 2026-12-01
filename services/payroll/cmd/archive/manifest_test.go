@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/archive"
 )
 
 // synth writes a synthetic spool folder: files maps name -> content ("" skips the file).
@@ -40,11 +42,11 @@ func TestManifest_Complete(t *testing.T) {
 	if code := manifestCmd([]string{"-dir", dir}, &out, &errb); code != exitOK {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, manifestFile))
+	raw, err := os.ReadFile(filepath.Join(dir, archive.ManifestFile))
 	if err != nil {
 		t.Fatal(err)
 	}
-	var m Manifest
+	var m archive.Manifest
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +71,7 @@ func TestManifest_Complete(t *testing.T) {
 	if code := manifestCmd([]string{"-dir", dir}, &out, &errb); code != exitOK {
 		t.Fatalf("second run exit %d: %s", code, errb.String())
 	}
-	raw2, _ := os.ReadFile(filepath.Join(dir, manifestFile)) //nolint:errcheck // test
+	raw2, _ := os.ReadFile(filepath.Join(dir, archive.ManifestFile)) //nolint:errcheck // test
 	if !bytes.Equal(raw, raw2) {
 		t.Error("manifest changed between runs")
 	}
@@ -81,32 +83,32 @@ func TestManifest_Rejections(t *testing.T) {
 		mutate func(map[string]string)
 		want   error
 	}{
-		{"kurang satu tabel", func(f map[string]string) { delete(f, "MGT_THR_DETAIL_DUMMY.psv") }, ErrMissing},
-		{"tanpa DONE", func(f map[string]string) { delete(f, "DONE.LST") }, ErrNoDone},
-		{"tanpa TABLES.lst", func(f map[string]string) { delete(f, "TABLES.lst") }, ErrNoTables},
-		{"TABLES.lst kosong", func(f map[string]string) { f["TABLES.lst"] = "\n" }, ErrNoTables},
-		{"berkas nol byte", func(f map[string]string) { f["MGT_PAYROLL_EMP_TEMP.psv"] = "" }, ErrEmptyFile},
-		{"kolom rusak", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "PM_NIK|PM_AMT\n1|10\n2|20|x\n" }, ErrBadColumns},
-		{"kolom kurang", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "PM_NIK|PM_AMT\n1\n" }, ErrBadColumns},
-		{"judul bukan nama kolom", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "1|10\n2|20\n" }, ErrBadHeader},
-		{"judul kolom dobel", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "A|A\n1|2\n" }, ErrBadHeader},
-		{"psv tak terdaftar", func(f map[string]string) { f["MGT_PAYROLL_X.psv"] = "A\n1\n" }, ErrUnlisted},
-		{"nama tabel tak valid", func(f map[string]string) { f["TABLES.lst"] += "../etc/passwd\n" }, ErrBadName},
-		{"nama dobel", func(f map[string]string) { f["TABLES.lst"] += "MGT_PAYROLL_MAIN\n" }, ErrDuplicate},
+		{"kurang satu tabel", func(f map[string]string) { delete(f, "MGT_THR_DETAIL_DUMMY.psv") }, archive.ErrMissing},
+		{"tanpa DONE", func(f map[string]string) { delete(f, "DONE.LST") }, archive.ErrNoDone},
+		{"tanpa TABLES.lst", func(f map[string]string) { delete(f, "TABLES.lst") }, archive.ErrNoTables},
+		{"TABLES.lst kosong", func(f map[string]string) { f["TABLES.lst"] = "\n" }, archive.ErrNoTables},
+		{"berkas nol byte", func(f map[string]string) { f["MGT_PAYROLL_EMP_TEMP.psv"] = "" }, archive.ErrEmptyFile},
+		{"kolom rusak", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "PM_NIK|PM_AMT\n1|10\n2|20|x\n" }, archive.ErrBadColumns},
+		{"kolom kurang", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "PM_NIK|PM_AMT\n1\n" }, archive.ErrBadColumns},
+		{"judul bukan nama kolom", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "1|10\n2|20\n" }, archive.ErrBadHeader},
+		{"judul kolom dobel", func(f map[string]string) { f["MGT_PAYROLL_MAIN.psv"] = "A|A\n1|2\n" }, archive.ErrBadHeader},
+		{"psv tak terdaftar", func(f map[string]string) { f["MGT_PAYROLL_X.psv"] = "A\n1\n" }, archive.ErrUnlisted},
+		{"nama tabel tak valid", func(f map[string]string) { f["TABLES.lst"] += "../etc/passwd\n" }, archive.ErrBadName},
+		{"nama dobel", func(f map[string]string) { f["TABLES.lst"] += "MGT_PAYROLL_MAIN\n" }, archive.ErrDuplicate},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			files := complete()
 			c.mutate(files)
 			dir := synth(t, files)
-			if _, err := BuildManifest(dir); !errors.Is(err, c.want) {
+			if _, err := archive.BuildManifest(dir); !errors.Is(err, c.want) {
 				t.Fatalf("err = %v, want %v", err, c.want)
 			}
 			var out, errb bytes.Buffer
 			if code := manifestCmd([]string{"-dir", dir}, &out, &errb); code != exitReject || out.Len() != 0 {
 				t.Fatalf("exit %d out %q", code, out.String())
 			}
-			if _, err := os.Stat(filepath.Join(dir, manifestFile)); err == nil {
+			if _, err := os.Stat(filepath.Join(dir, archive.ManifestFile)); err == nil {
 				t.Error("MANIFEST.json written for a rejected folder")
 			}
 		})
@@ -117,8 +119,8 @@ func TestManifest_AllProblemsListed(t *testing.T) {
 	files := complete()
 	delete(files, "MGT_THR_DETAIL_DUMMY.psv")
 	files["MGT_PAYROLL_MAIN.psv"] = "PM_NIK|PM_AMT\n1\n"
-	_, err := BuildManifest(synth(t, files))
-	if !errors.Is(err, ErrMissing) || !errors.Is(err, ErrBadColumns) {
+	_, err := archive.BuildManifest(synth(t, files))
+	if !errors.Is(err, archive.ErrMissing) || !errors.Is(err, archive.ErrBadColumns) {
 		t.Fatalf("want both problems, got %v", err)
 	}
 }
@@ -141,7 +143,7 @@ func TestManifest_UsageAndLeak(t *testing.T) {
 }
 
 func TestManifest_ColumnsRecorded(t *testing.T) {
-	m, err := BuildManifest(synth(t, complete()))
+	m, err := archive.BuildManifest(synth(t, complete()))
 	if err != nil {
 		t.Fatal(err)
 	}
