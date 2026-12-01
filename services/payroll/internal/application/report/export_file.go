@@ -47,6 +47,23 @@ func (s *Service) RecoFile(ctx context.Context, q Query, key string) (File, erro
 	return f, nil
 }
 
+// OvertimeFile builds the standalone overtime workbook (SALARY003, D-87 (5)) in memory, optionally for one dept. A
+// period or dept without overtime is ErrNoRows (nothing is audited).
+func (s *Service) OvertimeFile(ctx context.Context, q Query, dept string) (File, error) {
+	var buf bytes.Buffer
+	f := File{Name: fileName("overtime", q)}
+	err := s.ExportOvertime(ctx, q, dept, func(d OvertimeData) (int, error) {
+		n, err := WriteOvertime(d, &buf)
+		f.Rows = n
+		return n, err
+	})
+	if err != nil {
+		return File{}, err
+	}
+	f.Content = buf.Bytes()
+	return f, nil
+}
+
 // TextLoader returns the bank cover/title text for a transfer date. It runs only after the period check, so a missing
 // PAYROLL_REPORT_* setting never hides a period error (and nothing is audited when it fails).
 type TextLoader func(transferDate time.Time) (BankText, error)

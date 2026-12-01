@@ -1,9 +1,12 @@
 package e2e
 
 import (
+	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/shopspring/decimal"
+	"github.com/xuri/excelize/v2"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	auditinfra "github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/audit"
@@ -73,5 +76,59 @@ func TestReport_AdditionalRegOvertime(t *testing.T) {
 			(o.NIK == "ZREP0002" && !o.Actual[4].Equal(decimal.NewFromInt(2))) {
 			t.Fatalf("%s actual %v", o.NIK, o.Actual)
 		}
+	}
+}
+
+// T071: OvertimeFile against PG18 as payroll_app: per-dept workbook from psh_jam_lembur (Executive NAS ÷ 2), dept filter,
+// unknown dept = ErrNoRows with no audit row, and the audit row holds counts and flags only (no NIK, name, or amount).
+func TestReport_OvertimeFile(t *testing.T) {
+	const yymm = 203802
+	seedReportRun(t, yymm, "OPEN")
+	y := itoa(yymm)
+	for _, q := range []string{
+		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_level)
+		 VALUES (1,'ZREP0001','SOLO','Rep Satu','ZREP0001','Executive'),(1,'ZREP0002','SOLO','Rep Dua','ZREP0002','Staff')
+		 ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET pe_level = EXCLUDED.pe_level`,
+		`UPDATE payroll.pyr_salary_head SET psh_rate_perjam = 10000.50,
+		   psh_dept = CASE psh_nik WHEN 'ZREP0001' THEN 'PROD' ELSE 'QC' END,
+		   psh_jam_lembur = '{"lembur1": 3, "nas1": 4}'::jsonb WHERE psh_yymm = ` + y,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("seed: %v\n%s", err, q)
+		}
+	}
+	svc := report.NewService(appDB, auditinfra.NewWriter())
+	ctx := ctxFor(t, userRW)
+	q := report.Query{CompanyID: 1, YYMM: yymm, Division: "SOLO", AllowOpen: true}
+
+	f, err := svc.OvertimeFile(ctx, q, "")
+	if err != nil || f.Rows != 2 || f.Name != "overtime_SOLO_"+y+".xlsx" {
+		t.Fatalf("all depts: %+v err=%v", f, err)
+	}
+	wb, err := excelize.OpenReader(bytes.NewReader(f.Content))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := wb.GetRows(report.SheetSummary) //nolint:errcheck // content checked
+	if len(sum) != 4 || sum[1][0] != "PROD" || sum[2][0] != "QC" || sum[3][1] != "2" {
+		t.Fatalf("ringkasan %v", sum)
+	}
+	if f, err = svc.OvertimeFile(ctx, q, "QC"); err != nil || f.Rows != 1 {
+		t.Fatalf("dept QC: %+v err=%v", f, err)
+	}
+	if _, err = svc.OvertimeFile(ctx, q, "NOPE"); !errors.Is(err, report.ErrNoRows) {
+		t.Fatalf("unknown dept: err=%v", err)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='overtime'
+	  AND pal_after->>'yymm'='`+y+`'`); got != "2" {
+		t.Fatalf("audit rows = %s, want 2 (the empty export is not audited)", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='overtime'
+	  AND (pal_after::text LIKE '%ZREP%' OR pal_after::text LIKE '%Rep Satu%' OR pal_after::text LIKE '%30001%')`); got != "0" {
+		t.Fatal("audit holds NIK, name, or amount")
+	}
+	q.AllowOpen = false
+	if _, err = svc.OvertimeFile(ctx, q, ""); !errors.Is(err, report.ErrPeriodNotApproved) {
+		t.Fatalf("OPEN without allow: err=%v", err)
 	}
 }

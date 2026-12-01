@@ -26,6 +26,7 @@ const (
 type ReportExporter interface {
 	RecoFile(ctx context.Context, q report.Query, piiKey string) (report.File, error)
 	BankFile(ctx context.Context, q report.Query, piiKey, bank string, transferDate time.Time, load report.TextLoader) (report.File, error)
+	OvertimeFile(ctx context.Context, q report.Query, dept string) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -44,12 +45,12 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		return nil, fail(ctx, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permSalaryAmount, nil))
 	}
 	kind := r.GetKind()
-	if kind == payrollv1.ReportKind_REPORT_KIND_OVERTIME || kind == payrollv1.ReportKind_REPORT_KIND_SALARY_RECON {
-		// D-87 (T070): the kinds exist in the proto; T071 (OVERTIME) and T072 (SALARY_RECON) add the workbooks.
+	if kind == payrollv1.ReportKind_REPORT_KIND_SALARY_RECON {
+		// D-87 (T070): the kind exists in the proto; T072 adds the workbook.
 		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind}))
 	}
-	if kind != payrollv1.ReportKind_REPORT_KIND_RECO && kind != payrollv1.ReportKind_REPORT_KIND_BANK {
-		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind wajib RECO atau BANK", map[string]string{keyField: keyKind}))
+	if kind != payrollv1.ReportKind_REPORT_KIND_RECO && kind != payrollv1.ReportKind_REPORT_KIND_BANK && kind != payrollv1.ReportKind_REPORT_KIND_OVERTIME {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, atau OVERTIME", map[string]string{keyField: keyKind}))
 	}
 	var tdate time.Time
 	if kind == payrollv1.ReportKind_REPORT_KIND_BANK {
@@ -64,9 +65,13 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	}
 	q := report.Query{CompanyID: cmd.CompanyID, YYMM: cmd.YYMM, Division: cmd.Division, IP: cmd.IP}
 	var f report.File
-	if kind == payrollv1.ReportKind_REPORT_KIND_BANK {
+	switch kind {
+	case payrollv1.ReportKind_REPORT_KIND_BANK:
 		f, err = h.reports.BankFile(ctx, q, h.piiKey, report.MandiriBank, tdate, h.bankText)
-	} else {
+	case payrollv1.ReportKind_REPORT_KIND_OVERTIME:
+		q.AllowOpen = true // D-87 (2): same rule as reco; period_status is in the audit row
+		f, err = h.reports.OvertimeFile(ctx, q, r.GetDept())
+	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
 	}
@@ -83,7 +88,7 @@ func reportErr(err error) error {
 	switch {
 	case errors.Is(err, report.ErrPeriodNotApproved):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
-	case errors.Is(err, report.ErrNoRun):
+	case errors.Is(err, report.ErrNoRun), errors.Is(err, report.ErrNoRows):
 		return apperr.New(apperr.CodeNotFound, err.Error(), nil)
 	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)

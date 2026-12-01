@@ -24,12 +24,20 @@ type fakeExporter struct {
 	calls int
 	err   error
 	q     report.Query
+	dept  string
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
 	f.calls++
 	f.q = q
 	return report.File{Name: "reco.xlsx", Content: []byte("x"), Rows: 3, Skipped: 2, SkippedNoHead: 9}, f.err
+}
+
+func (f *fakeExporter) OvertimeFile(_ context.Context, q report.Query, dept string) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.dept = dept
+	return report.File{Name: "overtime.xlsx", Content: []byte("x"), Rows: 4}, f.err
 }
 
 func (f *fakeExporter) BankFile(_ context.Context, q report.Query, _, _ string, _ time.Time, _ report.TextLoader) (report.File, error) {
@@ -49,11 +57,10 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":         {Yymm: 202701, Division: "SOLO"},
-		"overtime (T071)": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME, Dept: "X"},
-		"recon (T072)":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202612},
-		"bank, no date":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"bank, bad date":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":        {Yymm: 202701, Division: "SOLO"},
+		"recon (T072)":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202612},
+		"bank, no date":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"bank, bad date": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)
@@ -75,6 +82,7 @@ func TestReportErr(t *testing.T) {
 		{report.ErrPeriodNotApproved, apperr.CodeBusinessRule},
 		{report.ErrNoPayableRows, apperr.CodeBusinessRule},
 		{report.ErrNoRun, apperr.CodeNotFound},
+		{fmt.Errorf("%w: dept X", report.ErrNoRows), apperr.CodeNotFound},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
@@ -140,5 +148,39 @@ func TestExportReport_SkippedNoHeadCount(t *testing.T) {
 		if resp.GetSkippedNoHeadCount() != 9 || resp.GetSkippedCount() != wantSkipped {
 			t.Errorf("kind %v: no_head=%d skipped=%d, want 9 and %d", kind, resp.GetSkippedNoHeadCount(), resp.GetSkippedCount(), wantSkipped)
 		}
+	}
+}
+
+// OVERTIME (T071, D-87): the dept filter and the open-period rule reach the exporter, the response carries the NIK
+// count, and an empty result (period without overtime, unknown dept) is NOT_FOUND without a file.
+func TestExportReport_Overtime(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	resp, err := h.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME, Dept: "PROD"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.dept != "PROD" || !ex.q.AllowOpen || resp.GetRowCount() != 4 || resp.GetFileName() != "overtime.xlsx" {
+		t.Fatalf("dept=%q q=%+v resp=%v", ex.dept, ex.q, resp)
+	}
+
+	ex = &fakeExporter{err: fmt.Errorf("%w: dept X", report.ErrNoRows)}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	resp, err = h.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME, Dept: "X"})
+	if c, _ := CodeFromError(err); c != apperr.CodeNotFound || resp != nil {
+		t.Fatalf("empty overtime: resp=%v err=%v, want NOT_FOUND and no file", resp, err)
+	}
+
+	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err = h.ExportReport(only, &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_OVERTIME}); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
 	}
 }
