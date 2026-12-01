@@ -1,4 +1,4 @@
-// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group.
+// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group, migration-log.
 package main
 
 import (
@@ -35,6 +35,7 @@ var commands = map[string]func([]string) error{
 	"gl-setup":        glSetup,
 	"fx-rate":         fxRate,
 	"cost-group":      costGroup,
+	"migration-log":   migrationLog,
 	"dummy-period":    dummyPeriod,
 	"dummy-janbase":   dummyJanBase,
 }
@@ -51,6 +52,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions]  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
 		fmt.Fprintln(os.Stderr, "       sync cost-group -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 41] [-allow-exceptions]  (FM_DEPARTMENT.DEPT_FIELD_01 → pyr_employee.pe_cost_group per dept; sesudah employees, D-63/T028q)")
 		fmt.Fprintln(os.Stderr, "       sync fx-rate -dir <psv dir> -dsn <payroll_etl dsn> [-expect-rows 297] [-allow-exceptions]  (FM_EXCHANGE_RATE IDR→USD BOOK → pyr_fx_rate; spool dengan SET NUMWIDTH 40, D-63)")
+		fmt.Fprintln(os.Stderr, "       sync migration-log -report <validate.json dari recon validate -dump -out> -dsn <payroll_etl dsn> [-company N]  (catat hasil validasi 08§6 ke pyr_migration_log, idempoten; D-88 (6a), T081)")
 		fmt.Fprintln(os.Stderr, "       sync dummy-period -dsn <payroll_etl dsn> -from 202610 -to 202611 -division SOLO|JAKARTA [-company 1] [-workdays-delta N] [-purge [-apply] -owner-dsn <payroll_owner/migrator dsn>]  (klon snapshot+attd_days+addition tanpa THR sebagai data uji D-64; purge default dry-run, hapus hanya dengan -apply; wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
 		fmt.Fprintln(os.Stderr, "       sync dummy-janbase -dsn <payroll_etl dsn> -yymm 202701 [-company 1]  (T901 = Σ TETAP bulan sebelumnya, valid yymm saja; D-64 (4); wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
 		fmt.Fprintln(os.Stderr, "       sync inputs -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-addition 28464 -expect-abnormal 28550]")
