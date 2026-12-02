@@ -8,6 +8,10 @@
 -- tabel induknya). Baris + sidik dihitung untuk semua kecuali SECONDARY ('-') = SUM per baris ORA_HASH(gabungan ORA_HASH
 -- tiap kolom): tak bergantung urutan baris, tidak memuat isi data. CLOB/NCLOB disidik dari panjang + 1000 karakter pertama,
 -- BLOB dari panjang; tipe lain = gagal (sama dengan archive_spool.sql T082).
+-- [T084b] (review T084 temuan 5) TO_CHAR angka/tanggal memuat parameter NLS eksplisit, jadi sidik saat check, generate, dan
+-- saat retire_03_drop.sql dijalankan DBA (sesi apa pun) sama walau NLS_NUMERIC_CHARACTERS/NLS_CALENDAR klien berbeda.
+-- (temuan 11) GEN juga menulis cek FK: CASCADE CONSTRAINTS hanya boleh menghapus FK yang anak DAN induknya kelas DROP;
+-- FK dari tabel HELD (KEEP/FDA/MVIEW/EXTERNAL) atau schema lain ke tabel DROP = -20035 sebelum DROP pertama.
 SET SERVEROUTPUT ON SIZE UNLIMITED FORMAT WRAPPED
 DECLARE
   TYPE t_names IS TABLE OF VARCHAR2(128);
@@ -26,17 +30,18 @@ DECLARE
       IF c.data_type IN ('VARCHAR2', 'CHAR', 'NVARCHAR2', 'NCHAR') THEN
         NULL;
       ELSIF c.data_type IN ('NUMBER', 'FLOAT', 'BINARY_FLOAT', 'BINARY_DOUBLE') THEN
-        x := 'TO_CHAR(' || x || ', ''TM9'')';
+        x := 'TO_CHAR(' || x || q'~, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')~';
       ELSIF c.data_type = 'DATE' THEN
-        x := 'TO_CHAR(' || x || ', ''SYYYYMMDDHH24MISS'')';
+        x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISS', 'NLS_CALENDAR=GREGORIAN')~';
       ELSIF c.data_type LIKE 'TIMESTAMP%' THEN
-        x := 'TO_CHAR(' || x || ', ''SYYYYMMDDHH24MISSFF9'')';
+        x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISSFF9', 'NLS_CALENDAR=GREGORIAN')~';
       ELSIF c.data_type = 'RAW' THEN
         x := 'RAWTOHEX(' || x || ')';
       ELSIF c.data_type IN ('CLOB', 'NCLOB') THEN
-        x := 'DBMS_LOB.GETLENGTH(' || x || ') || CHR(58) || TO_CHAR(DBMS_LOB.SUBSTR(' || x || ', 1000, 1))';
+        x := 'TO_CHAR(DBMS_LOB.GETLENGTH(' || x || q'~), 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') || CHR(58) || TO_CHAR(DBMS_LOB.SUBSTR(~'
+           || x || ', 1000, 1))';
       ELSIF c.data_type = 'BLOB' THEN
-        x := 'DBMS_LOB.GETLENGTH(' || x || ')';
+        x := 'TO_CHAR(DBMS_LOB.GETLENGTH(' || x || q'~), 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')~';
       ELSE
         RAISE_APPLICATION_ERROR(-20041, 'retire: tipe kolom tidak didukung ' || p_table || '.' || c.column_name || ' ' || c.data_type);
       END IF;
@@ -88,6 +93,26 @@ BEGIN
     END IF;
   END LOOP;
   IF mode_ = 'GEN' THEN
+    -- FK yang akan ikut terhapus oleh CASCADE CONSTRAINTS harus seluruhnya antar-tabel DROP (anak dan induk). Daftar nama di
+    -- teks = tabel DROP saat generate (sudah lolos retire_00_names.sql), satu per baris.
+    DBMS_OUTPUT.PUT_LINE('-- FK ke tabel DROP dari tabel yang tidak di-DROP (HELD/schema lain) = berhenti (CASCADE tidak boleh menghapusnya).');
+    DBMS_OUTPUT.PUT_LINE('DECLARE n NUMBER; BEGIN');
+    DBMS_OUTPUT.PUT_LINE('  SELECT COUNT(*) INTO n FROM dba_constraints c');
+    DBMS_OUTPUT.PUT_LINE('    JOIN dba_constraints p ON p.owner = c.r_owner AND p.constraint_name = c.r_constraint_name');
+    DBMS_OUTPUT.PUT_LINE('   WHERE c.constraint_type = ''R'' AND p.owner = ''&owner'' AND p.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list(');
+    FOR i IN 1 .. drops.COUNT LOOP
+      DBMS_OUTPUT.PUT_LINE('     ''' || drops(i) || '''' || CASE WHEN i < drops.COUNT THEN ',' END);
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('     )))');
+    DBMS_OUTPUT.PUT_LINE('     AND NOT (c.owner = ''&owner'' AND c.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list(');
+    FOR i IN 1 .. drops.COUNT LOOP
+      DBMS_OUTPUT.PUT_LINE('     ''' || drops(i) || '''' || CASE WHEN i < drops.COUNT THEN ',' END);
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('     ))));');
+    DBMS_OUTPUT.PUT_LINE('  IF n > 0 THEN RAISE_APPLICATION_ERROR(-20035, n || '' FK dari tabel DITAHAN/luar cakupan merujuk tabel DROP: '
+                         || 'tahan induknya juga atau alihkan FK dulu''); END IF;');
+    DBMS_OUTPUT.PUT_LINE('END;');
+    DBMS_OUTPUT.PUT_LINE('/');
     DBMS_OUTPUT.PUT_LINE('-- Semua cek isi lulus. DROP tabel (struktur + data, tidak masuk recyclebin):');
     FOR i IN 1 .. drops.COUNT LOOP
       DBMS_OUTPUT.PUT_LINE('-- tabel ' || i || '/' || drops.COUNT);

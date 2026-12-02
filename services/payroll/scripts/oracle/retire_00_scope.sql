@@ -16,4 +16,8 @@ DEFINE tbl_re  = '^MGT_(PAYROLL|THR)_'
 DEFINE code_re = '^(PRC_SALARY_|PRC_RUN_PAYROLL_|PRC_EMP_PAY_|FNC_MGT_PAYROLL_|FNC_MGT_THR_|FNC_MGT_BONUS_|FNC_PPH_SLIP_|TRG_MGT_PAYROLL_|TRG_MGT_THR_)'
 DEFINE txt_re  = 'MGT_(PAYROLL|THR)_|PRC_SALARY_|PRC_RUN_PAYROLL_|PRC_EMP_PAY_|FNC_MGT_(PAYROLL|THR|BONUS)_|FNC_PPH_SLIP_|TRG_MGT_(PAYROLL|THR)_'
 DEFINE keep_re = '^$'
+-- [T084b] NLS sesi tetap (review T084 temuan 5, 9): check, generate, dan berkas keluaran (lewat EXECUTE IMMEDIATE di blok
+-- prasyarat) memakai nilai yang sama, jadi REGEXP/perbandingan biner (bukan linguistik/case-insensitive), angka TM9 dengan titik
+-- desimal, kalender Gregorian, dan TIMESTAMP WITH LOCAL TIME ZONE tetap -> sidik isi tidak bergantung NLS klien DBA.
+DEFINE nls_set = "NLS_SORT = BINARY NLS_COMP = BINARY NLS_NUMERIC_CHARACTERS = '.,' NLS_CALENDAR = 'GREGORIAN' NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS' TIME_ZONE = '+00:00'"
 SET SQLBLANKLINES OFF

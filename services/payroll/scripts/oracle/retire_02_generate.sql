@@ -4,7 +4,8 @@
 -- Keluaran (tidak pernah dieksekusi oleh skrip mana pun di repo):
 --   retire_02_revoke.sql  T086: REVOKE per grant pemilik di DBA_TAB_PRIVS/DBA_COL_PRIVS (tabel + kode payroll, KECUALI tabel
 --                         keep_re) dan DROP PUBLIC SYNONYM lokal; diakhiri cek sisa grant = 0
---   retire_03_drop.sql    T087: prasyarat saat dijalankan (DB, frasa, umur berkas <= 24 jam, tanggal REVOKE >= 14 hari,
+--   retire_03_drop.sql    T087: prasyarat saat dijalankan (DB, frasa, umur berkas <= 24 jam, marker RETIRE_REVOKE.DONE dari
+--                         DBID sama dan >= 14 hari,
 --                         sisa grant tabel+kolom/synonym = 0,
 --                         FK masuk = 0, isi tiap tabel = saat generate), lalu DROP TABLE ... PURGE per tabel kelas DROP,
 --                         PURGE TABLE per sisa recyclebin cakupan, cek akhir. Tabel HELD (keep_re/FDA/MV/eksternal) tidak di-DROP.
@@ -15,11 +16,17 @@
 --   DONE.LST              ditulis terakhir, diawali "DONE"
 -- Komentar di keluaran selalu di baris sendiri (SQL*Plus tidak menerima komentar sesudah ';').
 -- Kedua berkas keluaran: header "DIJALANKAN DBA SETELAH SIGN-OFF 3.8, JANGAN DI-BATCH", berhenti di error pertama, menolak DB lain
--- (DB_NAME + DB_UNIQUE_NAME + DBID), dan meminta frasa konfirmasi; jawaban kosong/EOF/bertanda kutip = gagal (fail-closed).
+-- (DB_NAME + DB_UNIQUE_NAME + DBID, + CON_NAME/CON_DBID bila multitenant; nama dibandingkan UPPER), dan meminta frasa
+-- konfirmasi; jawaban kosong/EOF/bertanda kutip = gagal (fail-closed). Keduanya berlaku 24 jam sejak generate.
+-- [T084b] Tanggal REVOKE tidak diketik operator: retire_02_revoke.sql yang lulus cek akhir men-SPOOL RETIRE_REVOKE.DONE
+-- (DEFINE dbid + con_dbid + SYSDATE, format tetap); retire_03_drop.sql memuatnya dari folder kerjanya (@RETIRE_REVOKE.DONE)
+-- dan berhenti bila tidak ada/rusak, DBID beda, atau < 14 hari. Batas: berkas teks, bukan bukti kriptografis (runbook T084c).
+-- Blok penjaga di keluaran memasang NLS yang sama (nls_set) lewat EXECUTE IMMEDIATE, bukan baris ALTER di berkas keluaran.
 @@retire_00_scope.sql
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SET TERMOUT OFF FEEDBACK OFF VERIFY OFF HEADING OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON NUMWIDTH 20 LONG 32767
+ALTER SESSION SET &nls_set;
 
 -- Saringan nama katalog (review F1): nama di luar ^[A-Z0-9_$#]+$ = baris X|NAMA-ANEH (hex) lalu berhenti sebelum menulis apa pun.
 SPOOL NAMES.lst
@@ -53,7 +60,7 @@ COLUMN db_name_ NEW_VALUE db_name_ NOPRINT
 COLUMN db_uniq_ NEW_VALUE db_uniq_ NOPRINT
 COLUMN db_id_   NEW_VALUE db_id_   NOPRINT
 COLUMN gen_at_  NEW_VALUE gen_at_  NOPRINT
-SELECT SYS_CONTEXT('USERENV', 'DB_NAME') AS db_name_, SYS_CONTEXT('USERENV', 'DB_UNIQUE_NAME') AS db_uniq_,
+SELECT UPPER(SYS_CONTEXT('USERENV', 'DB_NAME')) AS db_name_, UPPER(SYS_CONTEXT('USERENV', 'DB_UNIQUE_NAME')) AS db_uniq_,
        TO_CHAR(d.dbid) AS db_id_, TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') AS gen_at_
   FROM v$database d;
 
@@ -77,12 +84,28 @@ SELECT '-- =====================================================================
     || 'SPOOL retire_02_revoke_' || TO_CHAR(SYSDATE, 'YYYYMMDD') || '.log' || CHR(10)
     || 'ACCEPT konfirmasi CHAR PROMPT ''Ketik REVOKE-PAYROLL-&db_name_ untuk lanjut: ''' || CHR(10)
     || 'DECLARE' || CHR(10)
-    || '  dbid_ NUMBER;' || CHR(10)
+    || '  dbid_  NUMBER;' || CHR(10)
+    || '  con_   VARCHAR2(128);' || CHR(10)
+    || '  cdbid_ VARCHAR2(40);' || CHR(10)
     || 'BEGIN' || CHR(10)
+    || '  -- NLS sesi sama dengan saat generate (sidik isi, REGEXP biner); satu-satunya DDL = ALTER SESSION.' || CHR(10)
+    || '  EXECUTE IMMEDIATE q''~ALTER SESSION SET ' || q'~&nls_set~' || '~'';' || CHR(10)
     || '  SELECT dbid INTO dbid_ FROM v$database;' || CHR(10)
-    || '  IF SYS_CONTEXT(''USERENV'', ''DB_NAME'') <> ''&db_name_'' OR SYS_CONTEXT(''USERENV'', ''DB_UNIQUE_NAME'') <> ''&db_uniq_''' || CHR(10)
-    || '     OR dbid_ <> &db_id_ THEN' || CHR(10)
+    || '  IF UPPER(SYS_CONTEXT(''USERENV'', ''DB_NAME'')) <> ''&db_name_''' || CHR(10)
+    || '     OR UPPER(SYS_CONTEXT(''USERENV'', ''DB_UNIQUE_NAME'')) <> ''&db_uniq_'' OR dbid_ <> &db_id_ THEN' || CHR(10)
     || '    RAISE_APPLICATION_ERROR(-20021, ''DB salah: berkas ini untuk &db_name_ / &db_uniq_ / dbid &db_id_'');' || CHR(10)
+    || '  END IF;' || CHR(10)
+    || '  -- Multitenant (CON_NAME ada saat generate): kontainer harus sama juga.' || CHR(10)
+    || '  IF ''&con_name_'' <> ''-'' THEN' || CHR(10)
+    || '    EXECUTE IMMEDIATE q''~SELECT UPPER(SYS_CONTEXT(''USERENV'', ''CON_NAME'')), SYS_CONTEXT(''USERENV'', ''CON_DBID'') FROM dual~''' || CHR(10)
+    || '      INTO con_, cdbid_;' || CHR(10)
+    || '    IF NVL(con_, ''-'') <> ''&con_name_'' OR NVL(cdbid_, ''-'') <> ''&con_dbid_'' THEN' || CHR(10)
+    || '      RAISE_APPLICATION_ERROR(-20021, ''kontainer salah: berkas ini untuk &con_name_ / con_dbid &con_dbid_'');' || CHR(10)
+    || '    END IF;' || CHR(10)
+    || '  END IF;' || CHR(10)
+    || '  -- Berkas berlaku 24 jam sejak generate: lebih lama = rujukan luar/isi/grant harus dicek ulang (check + generate baru).' || CHR(10)
+    || '  IF SYSDATE > TO_DATE(''&gen_at_'', ''YYYY-MM-DD HH24:MI:SS'') + 1 THEN' || CHR(10)
+    || '    RAISE_APPLICATION_ERROR(-20027, ''berkas digenerate &gen_at_, lebih dari 24 jam: generate ulang'');' || CHR(10)
     || '  END IF;' || CHR(10)
     || '  -- Jawaban kosong/EOF = NULL di Oracle; NVL membuatnya tidak cocok (fail-closed). Jawaban di dalam q-quote.' || CHR(10)
     || '  IF NVL(q''~' || CHR(38) || 'konfirmasi~'', ''~'') <> ''REVOKE-PAYROLL-&db_name_'' THEN' || CHR(10)
@@ -144,9 +167,16 @@ SELECT '-- Cek akhir: sisa grant pada objek cakupan (selain keep_re) harus 0.' |
     || '  IF n > 0 THEN' || CHR(10)
     || '    RAISE_APPLICATION_ERROR(-20025, ''masih ada '' || n || '' grant pada objek payroll: cek DBA_TAB_PRIVS/DBA_COL_PRIVS'');' || CHR(10)
     || '  END IF;' || CHR(10)
-    || '  DBMS_OUTPUT.PUT_LINE(''REVOKE selesai '' || TO_CHAR(SYSDATE, ''YYYY-MM-DD HH24:MI:SS'') || '': catat tanggal ini untuk T087'');' || CHR(10)
+    || '  DBMS_OUTPUT.PUT_LINE(''REVOKE selesai '' || TO_CHAR(SYSDATE, ''YYYY-MM-DD HH24:MI:SS'') || '': marker RETIRE_REVOKE.DONE ditulis'');' || CHR(10)
     || 'END;' || CHR(10)
     || '/' || CHR(10)
+    || 'SPOOL OFF' || CHR(10)
+    || '-- Marker untuk retire_03_drop.sql, hanya tercapai bila semua REVOKE + cek akhir lulus: DBID + waktu dari DB, bukan ketikan.' || CHR(10)
+    || '-- Nilai DEFINE dikutip: con_dbid non-CDB = ''-'', dan ''-'' di akhir baris = lanjutan baris SQL*Plus.' || CHR(10)
+    || 'SET ECHO OFF FEEDBACK OFF TIMING OFF HEADING OFF PAGESIZE 0 LINESIZE 200 TRIMSPOOL ON' || CHR(10)
+    || 'SPOOL RETIRE_REVOKE.DONE' || CHR(10)
+    || 'SELECT ''DEFINE revoke_dbid = '' || d.dbid || CHR(10) || ''DEFINE revoke_con_dbid = "&con_dbid_"'' || CHR(10)' || CHR(10)
+    || '       || ''DEFINE revoke_at = "'' || TO_CHAR(SYSDATE, ''YYYY-MM-DD HH24:MI:SS'') || ''"'' FROM v$database d;' || CHR(10)
     || 'SPOOL OFF' || CHR(10)
     || 'EXIT'
   FROM dual;
@@ -167,32 +197,53 @@ SELECT '-- =====================================================================
     || 'SET DEFINE ON ECHO ON FEEDBACK ON VERIFY OFF TIMING ON SERVEROUTPUT ON' || CHR(10)
     || 'SPOOL retire_03_drop_' || TO_CHAR(SYSDATE, 'YYYYMMDD') || '.log' || CHR(10)
     || 'ACCEPT konfirmasi CHAR PROMPT ''Ketik DROP-PAYROLL-&db_name_ untuk lanjut: ''' || CHR(10)
-    || 'ACCEPT tgl_revoke CHAR PROMPT ''Tanggal REVOKE T086 (YYYY-MM-DD, dari log retire_02_revoke): ''' || CHR(10)
+    || '-- Marker T086 (ditulis retire_02_revoke.sql yang lulus): salin RETIRE_REVOKE.DONE ke folder kerja ini. Tidak ada/rusak' || CHR(10)
+    || '-- = SP2-0310 lalu nilai bawaan ''-'' di bawah tetap dan blok prasyarat berhenti (-20033); keduanya fail-closed.' || CHR(10)
+    || 'DEFINE revoke_dbid = ''-''' || CHR(10)
+    || 'DEFINE revoke_con_dbid = ''-''' || CHR(10)
+    || 'DEFINE revoke_at = ''-''' || CHR(10)
+    || '@RETIRE_REVOKE.DONE' || CHR(10)
     || 'DECLARE' || CHR(10)
-    || '  dbid_ NUMBER;' || CHR(10)
-    || '  rv    DATE;' || CHR(10)
-    || '  n     NUMBER;' || CHR(10)
+    || '  dbid_  NUMBER;' || CHR(10)
+    || '  con_   VARCHAR2(128);' || CHR(10)
+    || '  cdbid_ VARCHAR2(40);' || CHR(10)
+    || '  rv     DATE;' || CHR(10)
+    || '  n      NUMBER;' || CHR(10)
     || 'BEGIN' || CHR(10)
+    || '  -- NLS sesi sama dengan saat generate (sidik isi, REGEXP biner); satu-satunya DDL = ALTER SESSION.' || CHR(10)
+    || '  EXECUTE IMMEDIATE q''~ALTER SESSION SET ' || q'~&nls_set~' || '~'';' || CHR(10)
     || '  SELECT dbid INTO dbid_ FROM v$database;' || CHR(10)
-    || '  IF SYS_CONTEXT(''USERENV'', ''DB_NAME'') <> ''&db_name_'' OR SYS_CONTEXT(''USERENV'', ''DB_UNIQUE_NAME'') <> ''&db_uniq_''' || CHR(10)
-    || '     OR dbid_ <> &db_id_ THEN' || CHR(10)
+    || '  IF UPPER(SYS_CONTEXT(''USERENV'', ''DB_NAME'')) <> ''&db_name_''' || CHR(10)
+    || '     OR UPPER(SYS_CONTEXT(''USERENV'', ''DB_UNIQUE_NAME'')) <> ''&db_uniq_'' OR dbid_ <> &db_id_ THEN' || CHR(10)
     || '    RAISE_APPLICATION_ERROR(-20031, ''DB salah: berkas ini untuk &db_name_ / &db_uniq_ / dbid &db_id_'');' || CHR(10)
+    || '  END IF;' || CHR(10)
+    || '  -- Multitenant (CON_NAME ada saat generate): kontainer harus sama juga.' || CHR(10)
+    || '  IF ''&con_name_'' <> ''-'' THEN' || CHR(10)
+    || '    EXECUTE IMMEDIATE q''~SELECT UPPER(SYS_CONTEXT(''USERENV'', ''CON_NAME'')), SYS_CONTEXT(''USERENV'', ''CON_DBID'') FROM dual~''' || CHR(10)
+    || '      INTO con_, cdbid_;' || CHR(10)
+    || '    IF NVL(con_, ''-'') <> ''&con_name_'' OR NVL(cdbid_, ''-'') <> ''&con_dbid_'' THEN' || CHR(10)
+    || '      RAISE_APPLICATION_ERROR(-20031, ''kontainer salah: berkas ini untuk &con_name_ / con_dbid &con_dbid_'');' || CHR(10)
+    || '    END IF;' || CHR(10)
+    || '  END IF;' || CHR(10)
+    || '  -- Berkas berlaku 24 jam sejak generate: lebih lama = rujukan luar/isi/grant harus dicek ulang (check + generate baru).' || CHR(10)
+    || '  IF SYSDATE > TO_DATE(''&gen_at_'', ''YYYY-MM-DD HH24:MI:SS'') + 1 THEN' || CHR(10)
+    || '    RAISE_APPLICATION_ERROR(-20037, ''berkas digenerate &gen_at_, lebih dari 24 jam: generate ulang'');' || CHR(10)
     || '  END IF;' || CHR(10)
     || '  -- Jawaban kosong/EOF = NULL di Oracle; NVL membuatnya tidak cocok (fail-closed). Jawaban di dalam q-quote.' || CHR(10)
     || '  IF NVL(q''~' || CHR(38) || 'konfirmasi~'', ''~'') <> ''DROP-PAYROLL-&db_name_'' THEN' || CHR(10)
     || '    RAISE_APPLICATION_ERROR(-20032, ''konfirmasi tidak cocok, tidak ada yang dijalankan'');' || CHR(10)
     || '  END IF;' || CHR(10)
-    || '  -- Berkas berlaku 24 jam sejak generate: lebih lama = rujukan luar/isi harus dicek ulang (check + generate baru).' || CHR(10)
-    || '  IF SYSDATE > TO_DATE(''&gen_at_'', ''YYYY-MM-DD HH24:MI:SS'') + 1 THEN' || CHR(10)
-    || '    RAISE_APPLICATION_ERROR(-20037, ''berkas digenerate &gen_at_, lebih dari 24 jam: generate ulang'');' || CHR(10)
+    || '  -- Masa tunggu 08§7 langkah 3 / D-88 (5): REVOKE (marker RETIRE_REVOKE.DONE, DB sama) minimal 14 hari sebelum DROP.' || CHR(10)
+    || '  IF NOT REGEXP_LIKE(q''~' || CHR(38) || 'revoke_dbid~'', ''^[0-9]{1,20}$'')' || CHR(10)
+    || '     OR NOT REGEXP_LIKE(q''~' || CHR(38) || 'revoke_at~'', ''^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'') THEN' || CHR(10)
+    || '    RAISE_APPLICATION_ERROR(-20033, ''marker RETIRE_REVOKE.DONE tidak ada/rusak: T086 (retire_02_revoke.sql) belum lulus di DB ini'');' || CHR(10)
     || '  END IF;' || CHR(10)
-    || '  -- Masa tunggu 08§7 langkah 3 / D-88 (5): REVOKE minimal 14 hari sebelum DROP.' || CHR(10)
-    || '  IF NOT REGEXP_LIKE(NVL(q''~' || CHR(38) || 'tgl_revoke~'', ''-''), ''^[0-9]{4}-[0-9]{2}-[0-9]{2}$'') THEN' || CHR(10)
-    || '    RAISE_APPLICATION_ERROR(-20033, ''tanggal REVOKE wajib YYYY-MM-DD'');' || CHR(10)
+    || '  IF TO_NUMBER(q''~' || CHR(38) || 'revoke_dbid~'') <> dbid_ OR q''~' || CHR(38) || 'revoke_con_dbid~'' <> ''&con_dbid_'' THEN' || CHR(10)
+    || '    RAISE_APPLICATION_ERROR(-20033, ''marker RETIRE_REVOKE.DONE dari DB lain (dbid '' || q''~' || CHR(38) || 'revoke_dbid~'' || '')'');' || CHR(10)
     || '  END IF;' || CHR(10)
-    || '  rv := TO_DATE(q''~' || CHR(38) || 'tgl_revoke~'', ''YYYY-MM-DD'');' || CHR(10)
-    || '  IF rv > TRUNC(SYSDATE) OR TRUNC(SYSDATE) - rv < 14 THEN' || CHR(10)
-    || '    RAISE_APPLICATION_ERROR(-20033, ''masa tunggu belum 14 hari sejak REVOKE '' || TO_CHAR(rv, ''YYYY-MM-DD''));' || CHR(10)
+    || '  rv := TO_DATE(q''~' || CHR(38) || 'revoke_at~'', ''YYYY-MM-DD HH24:MI:SS'');' || CHR(10)
+    || '  IF rv > SYSDATE OR SYSDATE - rv < 14 THEN' || CHR(10)
+    || '    RAISE_APPLICATION_ERROR(-20033, ''masa tunggu belum 14 hari sejak REVOKE '' || TO_CHAR(rv, ''YYYY-MM-DD HH24:MI:SS''));' || CHR(10)
     || '  END IF;' || CHR(10)
     || '  -- T086 sudah jalan: tidak ada grant/synonym publik tersisa pada objek cakupan (selain keep_re).' || CHR(10)
     || '  SELECT COUNT(*) INTO n FROM dba_tab_privs' || CHR(10)
@@ -247,5 +298,5 @@ SPOOL OFF
 SPOOL DONE.LST
 SELECT 'DONE retire_02_generate &gen_at_ db=&db_name_ dbid=&db_id_' FROM dual;
 SPOOL OFF
-UNDEFINE owner tbl_re code_re txt_re keep_re fp_mode bad_names db_name_ db_uniq_ db_id_ gen_at_
+UNDEFINE owner tbl_re code_re txt_re keep_re nls_set fp_mode bad_names db_name_ db_uniq_ db_id_ gen_at_ con_name_ con_dbid_
 EXIT

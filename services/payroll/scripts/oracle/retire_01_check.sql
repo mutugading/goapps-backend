@@ -7,7 +7,8 @@
 --     C rujukan dari luar cakupan (retire_00_extdep.sql, sumber yang sama dengan retire_02_generate): DBA_DEPENDENCIES
 --       (= ALL_DEPENDENCIES versi DBA, juga lewat synonym), FK masuk, teks DBA_SOURCE, job scheduler/DBMS_JOB; keep=Y = tabel
 --       keep_re (dipertahankan)
---     D objek kode payroll (PRC/FNC/trigger), objek non-tabel bernama MGT_PAYROLL_/MGT_THR_, tabel khusus (FDA, MV, IOT,
+--     D objek kode payroll (PRC/FNC/trigger), objek non-tabel bernama MGT_PAYROLL_/MGT_THR_, FK dari tabel DITAHAN (HELDFK),
+--       tabel khusus (FDA, MV, IOT,
 --       eksternal) yang tidak di-DROP otomatis
 --     E synonym (publik = dihapus di retire_02; privat = hanya dilaporkan)
 --     F flashback: Flashback Data Archive, flashback database, undo_retention, recyclebin
@@ -20,7 +21,8 @@
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SET TERMOUT OFF FEEDBACK OFF VERIFY OFF HEADING OFF PAGESIZE 0 LINESIZE 32767 TRIMSPOOL ON NUMWIDTH 20 LONG 4000
-ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS';
+-- [T084b] NLS sesi tetap (retire_00_scope.sql nls_set): REGEXP biner, angka bertitik, sidik isi sama dengan generate.
+ALTER SESSION SET &nls_set;
 
 -- Saringan nama katalog (review F1): nama di luar ^[A-Z0-9_$#]+$ = baris X|NAMA-ANEH (hex) lalu berhenti sebelum menulis apa pun.
 SPOOL NAMES.lst
@@ -29,7 +31,7 @@ SPOOL OFF
 
 SPOOL retire_01_check.txt
 SELECT '# retire_01_check db=' || SYS_CONTEXT('USERENV', 'DB_NAME') || ' dbid=' || (SELECT dbid FROM v$database)
-       || ' unique=' || SYS_CONTEXT('USERENV', 'DB_UNIQUE_NAME') || ' user=' || USER
+       || ' unique=' || SYS_CONTEXT('USERENV', 'DB_UNIQUE_NAME') || ' con=&con_name_' || ' con_dbid=&con_dbid_' || ' user=' || USER
        || ' waktu=' || TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') || ' owner=&owner'
   FROM dual;
 
@@ -95,6 +97,18 @@ SELECT 'D|SPECIAL|' || t.table_name || '|'
    AND (f.table_name IS NOT NULL OR m.mview_name IS NOT NULL OR x.table_name IS NOT NULL OR t.iot_type IS NOT NULL
         OR t.nested = 'YES')
  ORDER BY t.table_name;
+-- [T084b] FK dari tabel cakupan yang DITAHAN (keep_re/FDA/MV/eksternal) ke tabel cakupan lain: CASCADE CONSTRAINTS akan
+-- menghapusnya, jadi retire_03_drop.sql berhenti (-20035). Diputuskan sebelum T087: tahan induknya juga atau alihkan FK.
+SELECT 'D|HELDFK|' || c.table_name || '.' || c.constraint_name || '|->|' || p.table_name
+  FROM dba_constraints c
+  JOIN dba_constraints p ON p.owner = c.r_owner AND p.constraint_name = c.r_constraint_name
+ WHERE c.constraint_type = 'R' AND c.owner = '&owner' AND p.owner = '&owner'
+   AND REGEXP_LIKE(c.table_name, '&tbl_re') AND REGEXP_LIKE(p.table_name, '&tbl_re') AND c.table_name <> p.table_name
+   AND (REGEXP_LIKE(c.table_name, '&keep_re')
+        OR EXISTS (SELECT 1 FROM dba_flashback_archive_tables f WHERE f.owner_name = c.owner AND f.table_name = c.table_name)
+        OR EXISTS (SELECT 1 FROM dba_mviews m WHERE m.owner = c.owner AND m.container_name = c.table_name)
+        OR EXISTS (SELECT 1 FROM dba_external_tables x WHERE x.owner = c.owner AND x.table_name = c.table_name))
+ ORDER BY c.table_name, c.constraint_name;
 
 -- E. Synonym yang menunjuk objek cakupan
 SELECT 'E|' || CASE WHEN s.owner = 'PUBLIC' THEN 'PUBLICSYN' ELSE 'PRIVSYN' END || '|' || s.owner || '.' || s.synonym_name
@@ -149,5 +163,5 @@ SPOOL DONE.LST
 SELECT 'DONE retire_01_check ' || TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS') || ' db=' || SYS_CONTEXT('USERENV', 'DB_NAME')
        || ' dbid=' || (SELECT dbid FROM v$database) FROM dual;
 SPOOL OFF
-UNDEFINE owner tbl_re code_re txt_re keep_re fp_mode bad_names
+UNDEFINE owner tbl_re code_re txt_re keep_re nls_set fp_mode bad_names con_name_ con_dbid_
 EXIT

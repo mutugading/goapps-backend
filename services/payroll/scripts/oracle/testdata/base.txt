@@ -1,0 +1,10 @@
+# [T084b] Katalog palsu untuk fake_sqlplus (dasar semua skenario). Format: KUNCI nilai; NAME <kind> <nama, escape \n>;
+# TABLE <nama> <baris> <sidik>.
+DB_NAME PRODDB
+DB_UNIQUE_NAME PRODDB_SITE1
+DBID 1234567890
+TABLE MGT_PAYROLL_MAIN 10 111
+TABLE MGT_THR_DETAIL 5 222
+NAME SYNONYM MGT_PAYROLL_MAIN
+NAME SYN_TARGET MGT_PAYROLL_MAIN
+NAME GRANTEE APP

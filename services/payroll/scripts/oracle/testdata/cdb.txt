@@ -1,0 +1,3 @@
+# [T084b] multitenant: kontainer saat generate (CON_NAME/CON_DBID).
+CON_NAME PAYPDB
+CON_DBID 777001
