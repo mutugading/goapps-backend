@@ -14,7 +14,9 @@
 #       nilai fixture + FAKE_NOW; pola yang tidak dikenali = gagal (tes harus diperbarui bersama SQL);
 #     - revoke: SPOOL RETIRE_REVOKE.DONE + SELECT marker di-render (d.dbid, SYSDATE = FAKE_NOW);
 #     - drop: berhenti sesudah blok prasyarat pertama lulus ("PRASYARAT LULUS"); DROP tidak diemulasi.
-# Env: FAKE_SCENARIO (berkas katalog dipisah ':'; berkas berikutnya menimpa kunci tunggal, NAME/TABLE ditambah), FAKE_NOW (YYYY-MM-DD HH24:MI:SS, default sekarang), FAKE_KONFIRMASI.
+# Env: FAKE_SCENARIO (berkas katalog dipisah ':'; berkas berikutnya menimpa kunci tunggal, NAME/TABLE/RECYCLE ditambah), FAKE_NOW (YYYY-MM-DD HH24:MI:SS, default sekarang), FAKE_KONFIRMASI.
+# [T084c] FAKE_SKIP (berkas keluaran yang tidak ditulis, dipisah ','), FAKE_INJECT_HEAD/_REVOKE/_DROP (baris sisipan di
+# berkas keluaran, escape \\n) untuk retire_test.sh; TABLE boleh punya kolom ke-4 <KOLOM:TIPE,...> (teks sidik GEN).
 import datetime as dt
 import os
 import re
@@ -35,7 +37,7 @@ def die(msg, code=1):
 
 
 def load_scenario():
-    sc = {'NAME': [], 'TABLE': []}
+    sc = {'NAME': [], 'TABLE': [], 'RECYCLE': []}
     for path in os.environ['FAKE_SCENARIO'].split(':'):
       with open(path, encoding='utf-8') as f:
         for ln in f:
@@ -48,6 +50,8 @@ def load_scenario():
                 sc['NAME'].append((kind, nm.encode().decode('unicode_escape')))
             elif k == 'TABLE':
                 sc['TABLE'].append(rest.split(' '))
+            elif k == 'RECYCLE':
+                sc['RECYCLE'].append(rest)
             else:
                 sc[k] = rest
     return sc
@@ -167,12 +171,102 @@ def gen_defines(sc, gen):
 
 def run_check(sc):
     names_filter(sc, 'retire_01_check.sql')
-    with open('retire_01_check.txt', 'w') as f:
+    skip = os.environ.get('FAKE_SKIP', '').split(',')
+    if 'retire_01_check.txt' not in skip:
+      with open('retire_01_check.txt', 'w') as f:
         f.write('# retire_01_check db=%s dbid=%s\nZ|SUMMARY|tabel=%d\n' % (sc['DB_NAME'], sc['DBID'], len(sc['TABLE'])))
-    with open('FINGERPRINT.lst', 'w') as f:
-        f.writelines('%s|%s|%s|DROP\n' % tuple(t) for t in sc['TABLE'])
-    with open('DONE.LST', 'w') as f:
+    if 'FINGERPRINT.lst' not in skip:
+      with open('FINGERPRINT.lst', 'w') as f:
+        f.writelines('%s|%s|%s|DROP\n' % tuple(t[:3]) for t in sc['TABLE'])
+    if 'DONE.LST' not in skip:
+      with open('DONE.LST', 'w') as f:
         f.write('DONE retire_01_check %s db=%s dbid=%s\n' % (now(), sc['DB_NAME'], sc['DBID']))
+
+
+# [T084c] Teks GEN retire_00_tables.sql (cek isi per tabel, cek FK -20035 dengan sys.odcivarchar2list, DROP) ditiru dalam
+# format yang sama, supaya whitelist retire.sh diuji pada bentuk keluaran sebenarnya. Setiap fragmen di bawah wajib ada
+# persis di retire_00_tables.sql; berubah = fake gagal (exit 2) dan tes harus diperbarui bersama SQL.
+TABLES_FRAGMENTS = [
+    "'DECLARE n NUMBER; h NUMBER; BEGIN EXECUTE IMMEDIATE '''",
+    "''' INTO n, h; IF n <> ' || n || ' OR h <> ' || h",
+    "' THEN RAISE_APPLICATION_ERROR(-20036, ''isi ' || t.table_name",
+    "' berubah sejak generate: arsip ulang (T085), generate ulang, jangan lanjut''); END IF; END;'",
+    "CHR(10) || ' || CHR(124) || '",
+    "'SELECT COUNT(*), NVL(SUM(ORA_HASH(' || r || ')), 0) FROM \"&owner\".\"' || p_table || '\"'",
+    "x := 'TO_CHAR(' || x || q'~, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')~';",
+    "x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISS', 'NLS_CALENDAR=GREGORIAN')~';",
+    "x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISSFF9', 'NLS_CALENDAR=GREGORIAN')~';",
+    "x := 'RAWTOHEX(' || x || ')';",
+    "'DROP TABLE \"&owner\".\"' || drops(i) || '\" CASCADE CONSTRAINTS PURGE;'",
+    "'   WHERE c.constraint_type = ''R'' AND p.owner = ''&owner'' AND p.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list('",
+    "'     AND NOT (c.owner = ''&owner'' AND c.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list('",
+]
+NUM_FMT = ", 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')"
+
+
+def col_expr(c, t):
+    x = '"%s"' % c
+    if t in ('VARCHAR2', 'CHAR', 'NVARCHAR2', 'NCHAR'):
+        return x
+    if t in ('NUMBER', 'FLOAT', 'BINARY_FLOAT', 'BINARY_DOUBLE'):
+        return 'TO_CHAR(' + x + NUM_FMT
+    if t == 'DATE':
+        return 'TO_CHAR(' + x + ", 'SYYYYMMDDHH24MISS', 'NLS_CALENDAR=GREGORIAN')"
+    if t.startswith('TIMESTAMP'):
+        return 'TO_CHAR(' + x + ", 'SYYYYMMDDHH24MISSFF9', 'NLS_CALENDAR=GREGORIAN')"
+    if t == 'RAW':
+        return 'RAWTOHEX(' + x + ')'
+    if t in ('CLOB', 'NCLOB'):
+        return 'TO_CHAR(DBMS_LOB.GETLENGTH(' + x + ')' + NUM_FMT + ' || CHR(58) || TO_CHAR(DBMS_LOB.SUBSTR(' + x + ', 1000, 1))'
+    if t == 'BLOB':
+        return 'TO_CHAR(DBMS_LOB.GETLENGTH(' + x + ')' + NUM_FMT
+    return die('ORA-20041: retire: tipe kolom tidak didukung %s' % t)
+
+
+def gen_tables(t_rows):
+    src = read('retire_00_tables.sql')
+    for frag in TABLES_FRAGMENTS:
+        if frag not in src:
+            die('FAKE: fragmen GEN tidak ada lagi di retire_00_tables.sql (perbarui fake_sqlplus): ' + frag, 2)
+    out, drops = [], []
+    for t in t_rows:
+        cols = [c.split(':', 1) for c in (t[3] if len(t) > 3 else 'ID:NUMBER').split(',')]
+        r = '\n || CHR(124) || '.join('ORA_HASH(%s)' % col_expr(c, ty) for c, ty in cols)
+        q = 'SELECT COUNT(*), NVL(SUM(ORA_HASH(' + r + ')), 0) FROM "MGTDAT"."' + t[0] + '"'
+        drops.append(t[0])
+        out.append('-- FP|%s|%s|%s' % tuple(t[:3]))
+        out.append("DECLARE n NUMBER; h NUMBER; BEGIN EXECUTE IMMEDIATE '" + q.replace("'", "''") + "' INTO n, h; IF n <> "
+                   + t[1] + ' OR h <> ' + t[2] + " THEN RAISE_APPLICATION_ERROR(-20036, 'isi " + t[0]
+                   + " berubah sejak generate: arsip ulang (T085), generate ulang, jangan lanjut'); END IF; END;")
+        out.append('/')
+    lst = ["     '" + d + "'" + (',' if i < len(drops) - 1 else '') for i, d in enumerate(drops)]
+    out.append('-- FK ke tabel DROP dari tabel yang tidak di-DROP (HELD/schema lain) = berhenti (CASCADE tidak boleh menghapusnya).')
+    out += ['DECLARE n NUMBER; BEGIN', '  SELECT COUNT(*) INTO n FROM dba_constraints c',
+            '    JOIN dba_constraints p ON p.owner = c.r_owner AND p.constraint_name = c.r_constraint_name',
+            "   WHERE c.constraint_type = 'R' AND p.owner = 'MGTDAT' AND p.table_name IN "
+            "(SELECT column_value FROM TABLE(sys.odcivarchar2list("]
+    out += lst + ['     )))', "     AND NOT (c.owner = 'MGTDAT' AND c.table_name IN "
+                  "(SELECT column_value FROM TABLE(sys.odcivarchar2list("]
+    out += lst + ['     ))));',
+                  "  IF n > 0 THEN RAISE_APPLICATION_ERROR(-20035, n || ' FK dari tabel DITAHAN/luar cakupan merujuk tabel DROP: "
+                  "tahan induknya juga atau alihkan FK dulu'); END IF;", 'END;', '/',
+                  '-- Semua cek isi lulus. DROP tabel (struktur + data, tidak masuk recyclebin):']
+    for i, d in enumerate(drops):
+        out.append('-- tabel %d/%d' % (i + 1, len(drops)))
+        out.append('DROP TABLE "MGTDAT"."%s" CASCADE CONSTRAINTS PURGE;' % d)
+    return '\n'.join(out) + '\n'
+
+
+def inject(env):
+    """[T084c] Baris sisipan untuk uji whitelist retire.sh (escape \\n), meniru keluaran yang tersusupi."""
+    v = os.environ.get(env, '')
+    return v.encode().decode('unicode_escape') + '\n' if v else ''
+
+
+def with_head(text):
+    """FAKE_INJECT_HEAD disisipkan sesudah baris pertama (sebelum blok prasyarat)."""
+    first, rest = text.split('\n', 1)
+    return first + '\n' + inject('FAKE_INJECT_HEAD') + rest
 
 
 def run_generate(sc):
@@ -180,25 +274,30 @@ def run_generate(sc):
     gen = read('retire_02_generate.sql')
     defs = gen_defines(sc, gen)
     rt = {'user': 'RETIRE_DBA', 'dbid': sc['DBID'], 'now': now()}
+    skip = os.environ.get('FAKE_SKIP', '').split(',')
     with open('RETIRE_TABLES.lst', 'w') as f:
         f.writelines(t[0] + '\n' for t in sc['TABLE'])
-    open('EXTDEP.lst', 'w').close()
+    if 'EXTDEP.lst' not in skip:
+        open('EXTDEP.lst', 'w').close()
     with open('retire_02_revoke.sql', 'w') as f:
-        f.write(render(select_after(gen, 'SPOOL retire_02_revoke.sql'), defs, rt) + '\n')
+        f.write(with_head(render(select_after(gen, 'SPOOL retire_02_revoke.sql'), defs, rt) + '\n'))
         for t in sc['TABLE']:
             f.write('-- APP SELECT %s grantor=MGTDAT\nREVOKE SELECT ON "MGTDAT"."%s" FROM "APP";\n' % (t[0], t[0]))
+        f.write('-- synonym publik -> MGTDAT.%s\nDROP PUBLIC SYNONYM "%s";\n' % (sc['TABLE'][0][0], sc['TABLE'][0][0]))
+        f.write(inject('FAKE_INJECT_REVOKE'))
         i = gen.index("SELECT '-- Cek akhir: sisa grant")
         f.write(render(gen[i + 7:gen.index('\n  FROM dual;', i)], defs, rt) + '\n')
     with open('retire_03_drop.sql', 'w') as f:
-        f.write(render(select_after(gen, 'SPOOL retire_03_drop.sql'), defs, rt) + '\n')
-        for t in sc['TABLE']:
-            f.write('-- FP|%s|%s|%s\n' % tuple(t))
-        for t in sc['TABLE']:
-            f.write('DROP TABLE "MGTDAT"."%s" CASCADE CONSTRAINTS PURGE;\n' % t[0])
+        f.write(with_head(render(select_after(gen, 'SPOOL retire_03_drop.sql'), defs, rt) + '\n'))
+        f.write(gen_tables(sc['TABLE']))
+        for b in sc['RECYCLE']:
+            f.write('-- recyclebin: dulu MGT_PAYROLL_OLD drop 2026-01-01:00:00:00\nPURGE TABLE "MGTDAT"."%s";\n' % b)
+        f.write(inject('FAKE_INJECT_DROP'))
         i = gen.index("SELECT '-- Cek akhir (dicatat")
         f.write(render(gen[i + 7:gen.index('\n  FROM dual;', i)], defs, rt) + '\n')
-    with open('DONE.LST', 'w') as f:
-        f.write('DONE retire_02_generate %s db=%s dbid=%s\n' % (defs['gen_at_'], defs['db_name_'], sc['DBID']))
+    if 'DONE.LST' not in skip:
+        with open('DONE.LST', 'w') as f:
+            f.write('DONE retire_02_generate %s db=%s dbid=%s\n' % (defs['gen_at_'], defs['db_name_'], sc['DBID']))
 
 
 def eval_guard(block, sc, defs):

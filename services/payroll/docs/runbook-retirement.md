@@ -16,7 +16,8 @@ Placeholder: `<DB>` (DB_NAME Oracle production), `<ARSIP>` (folder spool arsip T
 | `retire_00_tables.sql` | kelas tiap tabel (DROP / HELD:KEEP\|FDA\|MVIEW\|EXTERNAL / SECONDARY) + jumlah baris + sidik isi (`ORA_HASH` per baris, dijumlah); dipakai check (`FINGERPRINT.lst`) dan generate (cek isi + DROP di `retire_03_drop.sql`) | tidak (SELECT dinamis, menulis teks) |
 | `retire_01_check.sql` | laporan A–G + `Z\|SUMMARY`, `FINGERPRINT.lst` | tidak (SELECT saja) |
 | `retire_02_generate.sql` | menulis TEKS `retire_02_revoke.sql` (T086) dan `retire_03_drop.sql` (T087) + `RETIRE_TABLES.lst`, `EXTDEP.lst` | tidak (SELECT saja) |
-| `retire.sh` | `check` / `generate`: kredensial lewat stdin, folder keluaran kosong, menetapkan BERSIH, mencocokkan dengan arsip dan baseline | tidak |
+| `retire.sh` | `check` / `generate` / `verify`: kredensial lewat stdin, folder keluaran kosong, menetapkan BERSIH, mencocokkan dengan arsip dan baseline, whitelist baris + `sha256sum -c` | tidak (`verify` tanpa Oracle) |
+| `retire_test.sh` | tes bash `retire.sh` dengan sqlplus palsu (`testdata/fake_sqlplus`, `testdata/simulate.sh`); wajib hijau sebelum T085–T087 | tidak (tanpa Oracle) |
 
 `retire_02_revoke.sql` dan `retire_03_drop.sql` adalah **keluaran**, bukan berkas repo, dan `retire.sh` tidak pernah
 menjalankannya. Keduanya diawali header `DIJALANKAN DBA SETELAH SIGN-OFF 3.8, JANGAN DI-BATCH`, berhenti di error pertama,
@@ -24,20 +25,34 @@ menolak DB selain `<DB>` (DB_NAME + DB_UNIQUE_NAME + DBID), dan meminta frasa ko
 `DROP-PAYROLL-<DB>`); jawaban kosong, EOF, atau lain dari frasa = berhenti tanpa menjalankan apa pun.
 
 ```sh
-set -a; . ./.env; set +a      # ORACLE_HOST ORACLE_PORT ORACLE_SERVICE RETIRE_USERNAME RETIRE_PASSWORD (akun DBA, dari password manager)
+set -a; . ./.env; set +a      # ORACLE_HOST ORACLE_PORT ORACLE_SERVICE RETIRE_USERNAME (akun DBA); RETIRE_PASSWORD sebaiknya TIDAK di .env
 S=services/payroll/scripts/oracle
+bash $S/retire_test.sh                                                              # wajib "SEMUA LULUS" (tanpa Oracle)
 $S/retire.sh check    <OUT>/check-<TGL> <ARSIP>/MANIFEST.json                       # 0 = BERSIH + baris = arsip, tulis CHECK.OK
 $S/retire.sh generate <OUT>/gen-<TGL>   <OUT>/check-<TGL> <ARSIP>/TABLES.lst      # 0 = siap; 1 = berkas *.DITOLAK
+$S/retire.sh verify   <OUT>/gen-<TGL>                                               # 0 = sha256sum -c + whitelist lulus
 ```
+Password: bila `RETIRE_PASSWORD` kosong, `retire.sh` memintanya di terminal tanpa gema. Nilai yang diekspor (`set -a; . .env`)
+terbaca di `/proc/<pid>/environ` oleh uid yang sama/root selama proses hidup; `retire.sh` meng-unset-nya sebelum menjalankan
+sqlplus (password hanya lewat stdin), tetapi proses shell operator yang mengekspornya tetap memuatnya: pakai prompt, atau
+`unset RETIRE_PASSWORD` sesudah selesai. (Wallet Oracle / `/@alias` tidak dipakai: butuh konfigurasi sqlnet di mesin operator.)
 
-`check` exit 1 bila ada baris `C|...|keep=N` (rujukan dari luar cakupan) atau jumlah baris ≠ `MANIFEST.json`. `generate`
-mewajibkan folder check yang lulus (`CHECK.OK`) dari DB yang sama (DBID), lalu menolak keluarannya bila rujukan luar muncul
-lagi, daftar tabel ≠ `TABLES.lst` arsip, atau sidik isi tabel DROP ≠ `FINGERPRINT.lst` folder check itu.
+`check` exit 1 bila ada baris `C|...|keep=N` (rujukan dari luar cakupan) atau jumlah baris ≠ `MANIFEST.json`; `TABLES.lst`
+di sebelah `MANIFEST.json` wajib ada dan sha256-nya = `tables_lst_sha256` manifest. `CHECK.OK` berisi `dbid` + sha256
+`MANIFEST.json`, `TABLES.lst`, `FINGERPRINT.lst`. `generate` mewajibkan folder check yang lulus, memverifikasi ketiga sha256
+itu (`MANIFEST.json` dibaca dari folder `TABLES.lst` yang diberikan) dan DBID yang sama, lalu menolak keluarannya bila rujukan
+luar muncul lagi, daftar tabel ≠ `TABLES.lst` arsip, atau sidik isi tabel DROP ≠ `FINGERPRINT.lst` folder check itu. Berkas
+keluaran yang hilang (`DONE.LST`, `EXTDEP.lst`, `FINGERPRINT.lst`, ...) = berhenti exit 2, bukan dianggap "tidak ada temuan".
 Nama katalog tidak pernah dipercaya: Oracle membolehkan LF, `'` dan `;` di identifier berkutip, yang bisa menyelundupkan
-perintah ke berkas keluaran. Dua lapis: `retire_00_names.sql` (sumber, lihat tabel) dan `retire.sh generate` yang mencocokkan
-**setiap** baris perintah di kedua berkas keluaran dengan pola tetap (`REVOKE <hak> ON "MGTDAT"."<ID>" FROM "<ID>";`,
-`DROP PUBLIC SYNONYM "<ID>";`, `DROP TABLE "MGTDAT"."<ID>" CASCADE CONSTRAINTS PURGE;`, `PURGE TABLE "MGTDAT"."BIN$...";`,
-`<ID>` = `[A-Z0-9_$#]+`); satu baris lain = `BADCMD.lst` dan kedua berkas `.DITOLAK`. `X|NAMA-ANEH` = tinjau manual bersama
+perintah ke berkas keluaran. Dua lapis: `retire_00_names.sql` (sumber, lihat tabel) dan whitelist baris `retire.sh` (saat
+`generate` dan `verify`, `LC_ALL=C`): **setiap** baris non-komentar dan non-kosong harus cocok persis dengan template
+berurutan (header, `DEFINE revoke_*` + `@RETIRE_REVOKE.DONE`, blok prasyarat dari `DECLARE` sampai `/`, blok sidik isi -20036,
+blok FK -20035 dengan daftar `sys.odcivarchar2list`, cek akhir, `SPOOL RETIRE_REVOKE.DONE` + SELECT marker, `EXIT`) atau satu
+pola perintah tetap di tempatnya (`REVOKE <HAK> ON "MGTDAT"."<ID>" FROM "<ID>";`, `DROP PUBLIC SYNONYM "<ID>";`,
+`DROP TABLE "MGTDAT"."<ID>" CASCADE CONSTRAINTS PURGE;`, `PURGE TABLE "MGTDAT"."BIN$...";`, `<ID>` = `[A-Z0-9_$#]+`). Nama tabel
+di blok sidik, kedua daftar FK, dan `DROP TABLE` harus sama dan berurutan sama. Huruf kecil, `HOST`, `@`, `!`, `EXEC`, `BEGIN`
+lepas, atau dua perintah dalam satu baris = `BADCMD.lst` dan kedua berkas `.DITOLAK`. Template mengikuti teks SELECT di
+`retire_02_generate.sql`/`retire_00_tables.sql`: mengubah salah satunya wajib mengubah `retire.sh` dan `retire_test.sh` juga. `X|NAMA-ANEH` = tinjau manual bersama
 IT (hex bisa dibaca dengan `UTL_RAW.CAST_TO_VARCHAR2(HEXTORAW('<hex>'))`); jangan melonggarkan saringan.
 Akun `RETIRE_USERNAME` butuh `SELECT_CATALOG_ROLE` (kamus data, `V$DATABASE`, `V$PARAMETER`) dan `SELECT ANY TABLE` atau
 SELECT pada tabel MGTDAT (sidik isi).
@@ -46,8 +61,9 @@ SELECT pada tabel MGTDAT (sidik isi).
 
 `MANIFEST.json` (T082) mencatat jumlah baris + sha256 berkas `.psv`, bukan sha256 isi Oracle, jadi jumlah baris saja tidak
 membuktikan isi tidak berubah sesudah arsip. Pilihan T084: **sidik isi diapit spool arsip**. Di T085, dalam satu jendela:
-1. sidik pra-arsip: `retire.sh check <OUT>/fp-pra <MANIFEST.json gladi/arsip lama>`; exit 1 karena jumlah baris boleh di
-   langkah ini saja, yang dipakai hanya `<OUT>/fp-pra/FINGERPRINT.lst`;
+1. sidik pra-arsip: `retire.sh check <OUT>/fp-pra -no-manifest` (belum ada arsip; jumlah baris tidak dibandingkan, `CHECK.OK`
+   tidak ditulis sehingga folder ini tidak pernah bisa menjadi baseline `generate`), yang dipakai hanya
+   `<OUT>/fp-pra/FINGERPRINT.lst`;
 2. `archive_spool.sh <ARSIP>` (T082) lalu `archive manifest`;
 3. `retire.sh check <OUT>/check-arsip <ARSIP>/MANIFEST.json` (wajib exit 0);
 4. `diff <OUT>/fp-pra/FINGERPRINT.lst <OUT>/check-arsip/FINGERPRINT.lst` wajib kosong: isi tidak berubah selama spool, jadi
@@ -83,19 +99,28 @@ skrip: tinjau manual bersama IT (salinan data gaji?).
 ## Urutan eksekusi (08§7 langkah 1–6, sqlplus sebagai DBA, di-log)
 
 **0. Persiapan (T085 selesai dengan baseline `check-arsip`, 3.1–3.5 terisi, sign-off pertama 3.8 ada).**
-`retire.sh generate <OUT>/gen-<TGL> <OUT>/check-arsip <ARSIP>/TABLES.lst`, tinjau `retire_01_check.txt`,
-`retire_02_revoke.sql`, `SHA256SUMS` bersama IT. Simpan laporan check (tanpa data gaji; isinya nama objek dan jumlah) bersama dokumen sign-off.
+`retire.sh generate <OUT>/gen-<TGL> <OUT>/check-arsip <ARSIP>/TABLES.lst` (exit 0 = sudah lulus whitelist dan
+`sha256sum -c SHA256SUMS`), tinjau `retire_01_check.txt`, `retire_02_revoke.sql`, `SHA256SUMS` bersama IT. Simpan laporan check (tanpa data gaji; isinya nama objek dan jumlah) bersama dokumen sign-off.
 
-**1. REVOKE (T086).** DBA menjalankan `retire_02_revoke.sql` hasil generate hari itu:
+**1. REVOKE (T086).** DBA menjalankan `retire_02_revoke.sql` hasil generate hari itu. **Langkah wajib** sesaat sebelum
+sqlplus, di folder yang sama (berkas bisa berubah antara generate dan eksekusi, mis. saat disalin ke mesin DBA):
 ```sh
-cd <OUT>/gen-<TGL> && sqlplus /nolog    # SQL> connect <dba>@//<host>:<port>/<service>   SQL> @retire_02_revoke.sql
+cd <OUT>/gen-<TGL> && sha256sum -c --strict SHA256SUMS     # wajib semua OK; satu FAILED = berhenti, generate ulang
+$S/retire.sh verify <OUT>/gen-<TGL>                        # wajib exit 0 (sha256sum -c + whitelist baris)
+sqlplus /nolog    # SQL> connect <dba>@//<host>:<port>/<service>   SQL> @retire_02_revoke.sql
 ```
 Isinya: `REVOKE` per grant di `DBA_TAB_PRIVS` (SELECT/DML pada `MGT_PAYROLL_*`/`MGT_THR_*` dan EXECUTE pada PRC/FNC payroll)
 untuk user/role aplikasi dan user individual (kecuali tabel `keep_re`), `REVOKE` hak kolom, `DROP PUBLIC SYNONYM` (lokal,
 tanpa db_link). Synonym privat dan synonym lewat db_link hanya dicatat. `REVOKE REFERENCES` **tanpa** `CASCADE CONSTRAINTS`:
 bila FK schema lain masih memakai hak itu, REVOKE gagal dan skrip berhenti; FK itu dialihkan pemiliknya, tidak dihapus diam-diam.
-Akhir berkas: sisa grant = 0 (gagal = error), lalu tanggal REVOKE dicetak ke log `retire_02_revoke_<TGL>.log`; tanggal ini
-dimasukkan lagi di langkah 4. Hak sistem `*ANY*` (bagian B `SYSPRIV`) tidak dicabut otomatis: tinjau manual dengan IT.
+Akhir berkas: sisa grant = 0 (gagal = error), lalu berkas menulis marker `RETIRE_REVOKE.DONE` (3 baris `DEFINE`: DBID,
+CON_DBID atau `-`, SYSDATE saat REVOKE lulus) di folder kerja. **Simpan marker ini** bersama log dan dokumen sign-off; di
+langkah 4 marker disalin ke folder kerja T087 (tidak ada lagi ketikan tanggal REVOKE / `ACCEPT tgl_revoke`).
+Batas bukti marker (T084b): marker hanya ditulis bila semua REVOKE + cek akhir lulus dan nilainya dari DB, bukan ketikan,
+tetapi ia berkas teks biasa: orang yang bisa menulis folder kerja bisa membuatnya sendiri. Marker menahan **kekeliruan**
+(DROP sebelum REVOKE, DB lain, < 14 hari), bukan pemalsuan; bukti REVOKE yang sah = log `retire_02_revoke_<TGL>.log` +
+baris `RETIRE:REVOKE:<TGL>` di `pyr_migration_log` + sign-off. Cek sisa grant/synonym di prasyarat `retire_03_drop.sql`
+tetap dihitung ulang dari katalog saat DROP. Hak sistem `*ANY*` (bagian B `SYSPRIV`) tidak dicabut otomatis: tinjau manual dengan IT.
 
 **2. Disable menu.** Tim Forms/Reports menonaktifkan PAYROLL001, SALATTREKAP, PAYPRINT, LOAN_RECOMENDATION(_ASMEN), dan RDF
 payroll (PAYSLIP, SALARY001/003/004/005/011, PPHSLIP01, LOAN_*, THRSLIP, BUKTIPOTONGSLIP; daftar bagian G). Catat tanggal.
@@ -107,14 +132,17 @@ masa tunggu = tanggal REVOKE + 14 hari, paling cepat. ACCEPTANCE 3.6 diisi sesud
 **4. DROP (T087), sesudah sign-off kedua 3.8.** Generate **ulang** dengan baseline arsip (berkas lama tidak dipakai):
 ```sh
 $S/retire.sh generate <OUT>/gen2-<TGL> <OUT>/check-arsip <ARSIP>/TABLES.lst      # wajib exit 0
+cp <OUT>/gen-<TGL-T086>/RETIRE_REVOKE.DONE <OUT>/gen2-<TGL>/                       # marker T086 (langkah 1)
+cd <OUT>/gen2-<TGL> && sha256sum -c --strict SHA256SUMS                            # wajib semua OK
+$S/retire.sh verify <OUT>/gen2-<TGL>                                               # wajib exit 0 (juga format marker)
 ```
-DBA menjalankan `retire_03_drop.sql`. Sebelum DROP pertama berkas itu memeriksa sendiri, dan berhenti bila salah satu gagal:
+DBA menjalankan `retire_03_drop.sql` dari folder itu (`@RETIRE_REVOKE.DONE` dibaca relatif terhadap folder kerja sqlplus). Sebelum DROP pertama berkas itu memeriksa sendiri, dan berhenti bila salah satu gagal:
 DB (nama + unique + DBID), frasa `DROP-PAYROLL-<DB>`, umur berkas ≤ 24 jam sejak generate (lebih = generate ulang,
-supaya rujukan luar dan isi tercek ulang), tanggal REVOKE (ACCEPT `YYYY-MM-DD`, minimal **14 hari** sebelum hari
-ini), sisa grant tabel + kolom (`DBA_TAB_PRIVS` + `DBA_COL_PRIVS`) dan synonym publik pada objek cakupan = 0 (T086 sudah jalan), FK dari luar cakupan = 0, lalu jumlah baris +
+supaya rujukan luar dan isi tercek ulang), marker `RETIRE_REVOKE.DONE` (ada, format benar, DBID/CON_DBID sama, waktu
+REVOKE minimal **14 hari** sebelum SYSDATE; tidak ada = SP2-0310 lalu -20033), sisa grant tabel + kolom (`DBA_TAB_PRIVS` + `DBA_COL_PRIVS`) dan synonym publik pada objek cakupan = 0 (T086 sudah jalan), FK dari luar cakupan = 0, lalu jumlah baris +
 sidik isi tiap tabel = saat generate (= baseline arsip). Baru kemudian `DROP TABLE ... CASCADE CONSTRAINTS PURGE` per tabel
 kelas DROP (DROP menggantikan TRUNCATE: struktur ikut hilang dan tidak masuk recyclebin; `CASCADE CONSTRAINTS` hanya mengenai
-FK antar-tabel cakupan karena FK luar sudah dicek 0). Baris `DITAHAN` tidak di-DROP.
+FK antar-tabel DROP karena FK dari luar cakupan dan dari tabel DITAHAN sudah dicek 0, -20035). Baris `DITAHAN` tidak di-DROP.
 Objek kode PRC/FNC/TRG payroll menjadi INVALID; menghapusnya bukan bagian 08§7 dan diputuskan terpisah dengan IT.
 
 **5. Purge + jalur pemulihan.** Di berkas yang sama: `PURGE TABLE` per sisa recyclebin tabel cakupan (sisa DROP lama).
@@ -152,18 +180,43 @@ jadi ditinjau manual dan dicentang di sign-off pertama:
 - [ ] Kode di luar database: Forms/Reports (bagian G), skrip OS/cron, ETL lain, aplikasi yang konek dengan akun MGTDAT sendiri
       (tidak butuh grant, tidak terlihat di bagian B), DB lain lewat db_link ke DB ini.
 
-## Uji di DB uji sebelum T087 (sekali, hasil dicatat di sign-off kedua)
+## Uji di DB uji sebelum T086 (sekali, hasil dicatat di sign-off pertama 3.8)
 
-Skrip belum pernah dijalankan ke Oracle saat ditulis (T084). Di DB uji/clone dengan beberapa tabel `MGT_PAYROLL_*` tiruan,
-grant, synonym publik, satu FK dari schema lain, dan satu tabel di recyclebin:
-- [ ] `retire.sh check` + `generate` jalan tanpa galat sintaks (termasuk `DBMS_XMLGEN`/`ORA_HASH`, `sys.odcivarchar2list`).
+Skrip belum pernah dijalankan ke Oracle saat ditulis (T084–T084c; `retire_test.sh` memakai sqlplus palsu yang hanya
+membaca teks SQL). Sebelum T086 di production, di DB uji/clone (minimal satu non-CDB 11g bila production 11g, dan satu PDB
+bila production CDB) dengan beberapa tabel `MGT_PAYROLL_*` tiruan, grant tabel + kolom, synonym publik, satu FK dari schema
+lain, satu FK dari tabel DITAHAN, dan satu tabel di recyclebin. Setiap butir dicentang dengan log sqlplus-nya:
+- [ ] `retire.sh check` + `generate` + `verify` jalan tanpa galat sintaks (termasuk `DBMS_XMLGEN`/`ORA_HASH`,
+      `sys.odcivarchar2list`); `generate` exit 0 dan `BADCMD.lst` kosong pada keluaran Oracle asli (whitelist cocok dengan
+      teks yang benar-benar di-spool, termasuk spasi/lebar baris SQL*Plus).
+- [ ] Blok `VARIABLE` + `EXECUTE IMMEDIATE` CON_* (`retire_00_names.sql`) di non-CDB 11g (ORA-02003 ditelan, `con_*` = `-`)
+      dan di PDB (CON_NAME/CON_DBID terisi); blok prasyarat keluaran menolak kontainer lain (-20021/-20031).
 - [ ] `retire_02_revoke.sql`: jawaban kosong, EOF, salah, dan berisi `'` semuanya berhenti (-20022) tanpa REVOKE; jawaban benar
       mencabut semua grant, cek akhir 0; REVOKE REFERENCES dengan FK luar berhenti (ORA-01981) tanpa menghapus FK.
-- [ ] `retire_03_drop.sql`: berhenti untuk tanggal REVOKE < 14 hari, berkas > 24 jam, grant/synonym/FK tersisa, dan satu baris
+- [ ] **REVOKE hak kolom:** grantee yang HANYA punya hak kolom (`GRANT UPDATE (kolom) ON ... TO x`, tanpa hak tabel):
+      `REVOKE UPDATE ON "MGTDAT"."<T>" FROM "X";` harus sukses dan mencabut hak kolom itu; bila Oracle versi itu memberi
+      ORA-01927 (hak tidak diberikan pada tingkat tabel), catat versinya: skrip berhenti di sana dan generate harus diubah
+      (task baru) sebelum T086. Hak kolom yang (grantee, hak, tabel)-nya juga punya hak tabel tidak di-REVOKE dua kali.
+- [ ] Marker: `RETIRE_REVOKE.DONE` tertulis tepat 3 baris `DEFINE` berkutip (non-CDB `revoke_con_dbid = "-"`, bukan `-`
+      telanjang yang menjadi lanjutan baris SQL*Plus) dan dimuat benar oleh `@RETIRE_REVOKE.DONE` di `retire_03_drop.sql`.
+- [ ] `retire_03_drop.sql` tanpa `RETIRE_REVOKE.DONE` di folder kerja: SP2-0310 lalu blok prasyarat berhenti -20033 (bukan
+      berhenti di `WHENEVER OSERROR`, dan bukan lanjut). Marker DBID lain / < 14 hari / rusak = -20033.
+- [ ] `retire_03_drop.sql`: berhenti untuk berkas > 24 jam (-20037), grant/synonym tersisa (-20034), FK dari luar cakupan
+      (-20035 prasyarat) dan **FK dari tabel DITAHAN** (F4: tabel `keep_re`/FDA/MV/eksternal yang merujuk tabel DROP; blok
+      -20035 kedua dengan daftar `sys.odcivarchar2list`, `CASCADE CONSTRAINTS` tidak boleh menghapus FK itu), dan satu baris
       yang diubah sesudah generate (-20036); lulus semua = DROP berjalan.
+- [ ] `sys.odcivarchar2list` dengan **> 999 tabel DROP** (batas ~1000 argumen fungsi; mis. generate dari schema uji berisi
+      1.000 tabel kosong): blok -20035 kedua jalan atau gagal sintaks. Gagal = task baru (pecah daftar) sebelum T087; jumlah
+      tabel DROP production dicatat di sign-off.
+- [ ] **Daftar DROP kosong** (semua tabel cakupan DITAHAN): `odcivarchar2list()` tanpa argumen sah (blok -20035 tidak galat)
+      dan berkas tanpa `DROP TABLE` ditolak whitelist (`retire.sh` mewajibkan minimal satu DROP); catat perilakunya.
+- [ ] **F7 sidik `TIMESTAMP WITH LOCAL TIME ZONE`:** tabel uji dengan kolom TSLTZ (dan satu `TIMESTAMP WITH TIME ZONE`):
+      sidik `check` dari sesi klien `TIME_ZONE` berbeda (mis. `+07:00` dan `+00:00`, `ORA_SDTZ`) harus sama karena `nls_set`
+      memasang `TIME_ZONE = '+00:00'` di check/generate dan di blok prasyarat keluaran; lalu blok -20036 di `retire_03_drop.sql`
+      lulus dari sesi DBA ber-TZ lain. `TO_CHAR(..., 'SYYYYMMDDHH24MISSFF9')` tanpa `TZR` membuat dua nilai TSTZ yang
+      instannya sama tetapi zonanya beda bersidik beda (dan sebaliknya); catat bila ada kolom TSTZ di tabel production.
 - [ ] **Wajib (review F5):** `PURGE TABLE "MGTDAT"."BIN$..."` dengan nama recyclebin berkutip dijalankan sekali oleh akun DBA
-      pelaksana dan benar menghapus objek dari `DBA_RECYCLEBIN` (sintaks/hak untuk recyclebin milik user lain).
-- [ ] Butir uji F4 dan F7 dari review ulang T084 (dicatat reviewer) ikut dicentang di sini.
+      pelaksana dan benar menghapus objek dari `DBA_RECYCLEBIN` (sintaks/hak untuk recyclebin milik user lain; D-89).
 
 ## Batas
 
