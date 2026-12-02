@@ -17,7 +17,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # Langkah persiapan (check/generate dasar) yang gagal = tes gagal, bukan berhenti diam-diam.
 trap 'echo "FAIL persiapan baris $LINENO (lihat keluaran di atas)"; echo "ADA YANG GAGAL"' ERR
-export SQLPLUS="$here/fake_sqlplus" ORACLE_HOST=fake ORACLE_PORT=1521 ORACLE_SERVICE=fake RETIRE_USERNAME=fake RETIRE_PASSWORD=fake
+export PATH="$here/shim:$PATH" SQLPLUS="$here/fake_sqlplus" ORACLE_HOST=fake ORACLE_PORT=1521 ORACLE_SERVICE=fake RETIRE_USERNAME=fake RETIRE_PASSWORD=fake
 fail=0
 ok() { echo "ok   $1"; }
 bad() {

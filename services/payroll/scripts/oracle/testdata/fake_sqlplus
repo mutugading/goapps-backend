@@ -17,9 +17,12 @@
 # Env: FAKE_SCENARIO (berkas katalog dipisah ':'; berkas berikutnya menimpa kunci tunggal, NAME/TABLE/RECYCLE ditambah), FAKE_NOW (YYYY-MM-DD HH24:MI:SS, default sekarang), FAKE_KONFIRMASI.
 # [T084c] FAKE_SKIP (berkas keluaran yang tidak ditulis, dipisah ','), FAKE_INJECT_HEAD/_REVOKE/_DROP (baris sisipan di
 # berkas keluaran, escape \\n) untuk retire_test.sh; TABLE boleh punya kolom ke-4 <KOLOM:TIPE,...> (teks sidik GEN).
+# [T084d] FAKE_POST: perintah bash yang dijalankan di folder keluaran sesudah check/generate menulis berkasnya (mutasi semantik:
+# keluaran yang bentuknya sah tetapi nama/angkanya dipalsukan, seperti sqlplus/katalog yang tersusupi).
 import datetime as dt
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -169,18 +172,32 @@ def gen_defines(sc, gen):
     return d
 
 
+def post():
+    cmd = os.environ.get('FAKE_POST')
+    if cmd:
+        subprocess.run(['bash', '-c', cmd], check=True)
+
 def run_check(sc):
     names_filter(sc, 'retire_01_check.sql')
     skip = os.environ.get('FAKE_SKIP', '').split(',')
     if 'retire_01_check.txt' not in skip:
       with open('retire_01_check.txt', 'w') as f:
-        f.write('# retire_01_check db=%s dbid=%s\nZ|SUMMARY|tabel=%d\n' % (sc['DB_NAME'], sc['DBID'], len(sc['TABLE'])))
+        f.write('# retire_01_check db=%s dbid=%s unique=%s con=%s con_dbid=%s user=RETIRE_DBA\nZ|SUMMARY|tabel=%d\n'
+                % (sc['DB_NAME'], sc['DBID'], sc['DB_UNIQUE_NAME'], sc.get('CON_NAME', '-').upper(), sc.get('CON_DBID', '-'),
+                   len(sc['TABLE'])))
+        for b in sc['RECYCLE']:
+            f.write('F|RECYCLEBIN|MGT_PAYROLL_OLD|TABLE|%s|droptime=2026-01-01:00:00:00\n' % b)
+        # [T084d] bagian B/E (format retire_01_check.sql): grant + synonym publik yang sama dengan keluaran run_generate.
+        for t in sc['TABLE']:
+            f.write('B|TABPRIV|APP|SELECT|%s|grantor=MGTDAT|grantable=NO\n' % t[0])
+        f.write('E|PUBLICSYN|PUBLIC.%s|->|%s|db_link=-\n' % (sc['TABLE'][0][0], sc['TABLE'][0][0]))
     if 'FINGERPRINT.lst' not in skip:
       with open('FINGERPRINT.lst', 'w') as f:
         f.writelines('%s|%s|%s|DROP\n' % tuple(t[:3]) for t in sc['TABLE'])
     if 'DONE.LST' not in skip:
       with open('DONE.LST', 'w') as f:
         f.write('DONE retire_01_check %s db=%s dbid=%s\n' % (now(), sc['DB_NAME'], sc['DBID']))
+    post()
 
 
 # [T084c] Teks GEN retire_00_tables.sql (cek isi per tabel, cek FK -20035 dengan sys.odcivarchar2list, DROP) ditiru dalam
@@ -298,6 +315,7 @@ def run_generate(sc):
     if 'DONE.LST' not in skip:
         with open('DONE.LST', 'w') as f:
             f.write('DONE retire_02_generate %s db=%s dbid=%s\n' % (defs['gen_at_'], defs['db_name_'], sc['DBID']))
+    post()
 
 
 def eval_guard(block, sc, defs):
