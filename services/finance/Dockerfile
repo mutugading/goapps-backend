@@ -91,7 +91,7 @@ RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate
     && cp $(go env GOPATH)/bin/migrate /bin/migrate
 
 # Stage 2: Runtime
-FROM alpine:3.24
+FROM alpine:3.25
 
 WORKDIR /app
 
