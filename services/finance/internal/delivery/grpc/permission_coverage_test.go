@@ -744,7 +744,8 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 469 -> 475: mb-spin-fg-poy-link adds 6 RPCs (PreviewMBHeadSupersede, UnsupersedeMBSpin,
 	// GetCostProductMbLink, RelinkCostProductMb, Preview/ApplyProductEtlFromOracle).
 	// 475 -> 477: cost-result bulk verify/approve (BulkVerifyCostResults, BulkApproveCostResults).
-	assert.Len(t, reachable, 477,
+	// 477 -> 478: CostProductMasterService.ListCostProductRmUsages (product-rm-usage).
+	assert.Len(t, reachable, 478,
 		"reachable RPC count changed (398 in gen − 17 on the 3 unregistered services + 6 for the "+
 			"previously-omitted-from-this-list ShadeService + 5 new Bulk MB Head Regenerate RPCs + 1 new "+
 			"DuplicateProduct RPC + 3 new CostProductParamBulkService RPCs, product-route-fork-attach-bulk "+

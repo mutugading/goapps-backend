@@ -44,6 +44,7 @@ type CostProductMasterHandler struct {
 	overrideRepo      domain.RMDenierOverrideRepository // RM denier override RPCs; nil → 500
 	rmRatioMode       rmRatioModeUpdater                // optional; nil ignores rm_ratio_mode_override
 	fixCostMinThr     fixCostMinThresholdUpdater        // optional; nil ignores fixcost_min_threshold
+	rmUsageHandler    *app.ListRmUsagesHandler          // optional; nil makes ListCostProductRmUsages error
 }
 
 // rmRatioModeUpdater is the seam over app.UpdateRMRatioModeHandler.

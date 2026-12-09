@@ -666,6 +666,7 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.CostProductMasterService/GetCostProductMaster":              "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/GetCostProductMasterByCode":        "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/ListCostProductMasters":            "finance.product.route.view",
+		"/finance.v1.CostProductMasterService/ListCostProductRmUsages":           "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/UpdateCostProductMasterErpLinkage": "finance.product.route.create",
 		"/finance.v1.CostProductMasterService/DeactivateCostProductMaster":       "finance.product.route.update",
 		"/finance.v1.CostProductMasterService/UnlockCostProductMaster":           "finance.product.route.update",
