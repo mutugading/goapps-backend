@@ -12,13 +12,23 @@ import (
 // SpinPickOrderSQL is THE deterministic pick rule when several live MB spin rows share a
 // shade (decision Q2): Spinning > Boughtout > R and D (anything else last), then newest,
 // then id. It is the ORDER BY of a DISTINCT ON (normalized shade) query; migration 000569
-// embeds the same text and a test asserts both stay identical.
+// embeds the same text and a test asserts both stay identical. This is the HISTORICAL
+// 000569 rule (migrations are immutable); runtime lookups use SpinPickOrderRuntimeSQL.
 const SpinPickOrderSQL = `UPPER(TRIM(mbs_shade_code)),
 	CASE mbs_status WHEN 'Spinning' THEN 1 WHEN 'Boughtout' THEN 2 WHEN 'R and D' THEN 3 ELSE 4 END,
 	GREATEST(created_at, COALESCE(updated_at, created_at)) DESC,
 	mbs_id`
 
-// SpinShadeFinder returns, per normalized shade, the picked MB spin (see SpinPickOrderSQL).
+// SpinPickOrderRuntimeSQL is the runtime shade-only pick: SpinPickOrderSQL plus "original
+// before duplicate" (mbs_parent_spin_id IS NULL first) right after status, so duplicating a
+// spin for another FG never becomes the spin FG-less products resolve to. Status still wins.
+const SpinPickOrderRuntimeSQL = `UPPER(TRIM(mbs_shade_code)),
+	CASE mbs_status WHEN 'Spinning' THEN 1 WHEN 'Boughtout' THEN 2 WHEN 'R and D' THEN 3 ELSE 4 END,
+	CASE WHEN mbs_parent_spin_id IS NULL THEN 0 ELSE 1 END,
+	GREATEST(created_at, COALESCE(updated_at, created_at)) DESC,
+	mbs_id`
+
+// SpinShadeFinder returns, per normalized shade, the picked MB spin (see SpinPickOrderRuntimeSQL).
 type SpinShadeFinder interface {
 	FindByShades(ctx context.Context, normShades []string) (map[string]*mbspin.Entity, error)
 }

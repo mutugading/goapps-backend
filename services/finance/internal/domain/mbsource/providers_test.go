@@ -2,6 +2,7 @@ package mbsource_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -46,4 +47,13 @@ func TestSpinPickOrderSQL_Rule(t *testing.T) {
 	for _, frag := range []string{"'Spinning' THEN 1", "'Boughtout' THEN 2", "'R and D' THEN 3", "DESC", "mbs_id"} {
 		assert.Contains(t, mbsource.SpinPickOrderSQL, frag)
 	}
+}
+
+func TestSpinPickOrderRuntimeSQL_Rule(t *testing.T) {
+	for _, frag := range []string{"'Spinning' THEN 1", "'Boughtout' THEN 2", "'R and D' THEN 3", "mbs_parent_spin_id IS NULL", "DESC", "mbs_id"} {
+		assert.Contains(t, mbsource.SpinPickOrderRuntimeSQL, frag)
+	}
+	r := mbsource.SpinPickOrderRuntimeSQL
+	assert.Greater(t, strings.Index(r, "mbs_parent_spin_id"), strings.Index(r, "'R and D' THEN 3"))
+	assert.Less(t, strings.Index(r, "mbs_parent_spin_id"), strings.Index(r, "DESC"))
 }
