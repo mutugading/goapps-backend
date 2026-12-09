@@ -18,8 +18,10 @@ type ListRmUsagesQuery struct {
 
 // ListRmUsagesResult is a page of RM usages.
 type ListRmUsagesResult struct {
-	Items []domain.RmUsage
-	Total int64
+	Items    []domain.RmUsage
+	Total    int64
+	Page     int // effective (clamped) page
+	PageSize int // effective (clamped) page size
 }
 
 // ListRmUsagesHandler lists the products that use a product as RM.
@@ -46,5 +48,5 @@ func (h *ListRmUsagesHandler) Handle(ctx context.Context, q ListRmUsagesQuery) (
 	if err != nil {
 		return ListRmUsagesResult{}, fmt.Errorf("list rm usages: %w", err)
 	}
-	return ListRmUsagesResult{Items: items, Total: total}, nil
+	return ListRmUsagesResult{Items: items, Total: total, Page: page, PageSize: size}, nil
 }

@@ -52,6 +52,6 @@ func (h *CostProductMasterHandler) ListCostProductRmUsages(ctx context.Context, 
 	return &financev1.ListCostProductRmUsagesResponse{
 		Base:       successResponse("OK"),
 		Data:       items,
-		Pagination: paginationResponse(page, pageSize, res.Total),
+		Pagination: paginationResponse(safeIntToInt32(res.Page), safeIntToInt32(res.PageSize), res.Total),
 	}, nil
 }

@@ -45,6 +45,17 @@ func TestListCostProductRmUsages_MapsAndPaginates(t *testing.T) {
 	assert.Equal(t, int64(41), resp.GetPagination().GetTotalItems())
 }
 
+func TestListCostProductRmUsages_PaginationReportsClampedSize(t *testing.T) {
+	h, _ := newCPMHandlerForTest(t)
+	h.WithRmUsages(&fakeRmUsageReader{total: 450})
+	resp, err := h.ListCostProductRmUsages(context.Background(), &financev1.ListCostProductRmUsagesRequest{
+		ProductSysId: 1, Pagination: &commonv1.PaginationRequest{Page: 1, PageSize: 500},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, int32(200), resp.GetPagination().GetPageSize())
+	assert.Equal(t, int32(3), resp.GetPagination().GetTotalPages())
+}
+
 func TestListCostProductRmUsages_NotConfigured(t *testing.T) {
 	h, _ := newCPMHandlerForTest(t)
 	resp, err := h.ListCostProductRmUsages(context.Background(), &financev1.ListCostProductRmUsagesRequest{ProductSysId: 1})
