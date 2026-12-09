@@ -670,7 +670,8 @@ func buildMBSpinFgWhere(filter mbspin.ListFilter, idx int) (string, []interface{
 }
 
 // FindByShades returns, per normalized shade (UPPER(TRIM)), the single live + active MB spin
-// picked by mbsource.SpinPickOrderSQL (Spinning > Boughtout > R and D, newest, id).
+// picked by mbsource.SpinPickOrderRuntimeSQL (Spinning > Boughtout > R and D, original over
+// duplicate, newest, id).
 // One batched query for any number of shades (implements mbsource.SpinShadeFinder).
 func (r *MBSpinRepository) FindByShades(ctx context.Context, normShades []string) (map[string]*mbspin.Entity, error) {
 	out := make(map[string]*mbspin.Entity, len(normShades))
@@ -684,7 +685,7 @@ func (r *MBSpinRepository) FindByShades(ctx context.Context, normShades []string
 			WHERE deleted_at IS NULL AND mbs_is_active
 			  AND COALESCE(TRIM(mbs_shade_code), '') <> ''
 			  AND UPPER(TRIM(mbs_shade_code)) = ANY($1)
-			ORDER BY ` + mbsource.SpinPickOrderSQL + `)`
+			ORDER BY ` + mbsource.SpinPickOrderRuntimeSQL + `)`
 	rows, err := r.db.QueryContext(ctx, q, pq.Array(normShades))
 	if err != nil {
 		return nil, fmt.Errorf("find mb spins by shade: %w", err)

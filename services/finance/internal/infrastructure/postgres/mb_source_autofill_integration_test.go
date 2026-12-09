@@ -68,6 +68,11 @@ func TestMBSourceAutoFill_Integration(t *testing.T) {
 	spin(mbsrcPrefix+"bo", mbsrcPrefix+"S1", "Boughtout", mbsrcPrefix+"O-BO", 1)
 	wantSpin := spin(mbsrcPrefix+"sp-new", mbsrcPrefix+"s1", "Spinning", mbsrcPrefix+"O-SP-NEW", 5)
 	spin(mbsrcPrefix+"sp-old", mbsrcPrefix+"S1", "Spinning", mbsrcPrefix+"O-SP-OLD", 9)
+	// Original (older) vs duplicate child (newer), same status -> original wins.
+	origID := spin(mbsrcPrefix+"dup-orig", mbsrcPrefix+"DUPSH", "R and D", mbsrcPrefix+"O-DUP-ORIG", 5)
+	dupID := spin(mbsrcPrefix+"dup-child", mbsrcPrefix+"DUPSH", "R and D", mbsrcPrefix+"O-DUP-CHILD", 0)
+	_, e0 := db.ExecContext(ctx, `UPDATE mst_mb_spin SET mbs_parent_spin_id=$1 WHERE mbs_id=$2`, origID, dupID)
+	require.NoError(t, e0)
 	// Shade present in both masters -> spin wins.
 	spin(mbsrcPrefix+"both", mbsrcPrefix+"BOTH", "Spinning", mbsrcPrefix+"O-BOTH", 1)
 	for _, sh := range []string{mbsrcPrefix + "BOTH", mbsrcPrefix + "SUP"} {
@@ -103,6 +108,10 @@ func TestMBSourceAutoFill_Integration(t *testing.T) {
 	svc := mbsourceautofill.New(postgres.NewMBSourceAutoFillStore(db),
 		mbsource.NewResolver(mbsource.NewMBSpinProvider(spinRepo, paramRepo), mbsource.NewSuperbaProvider(postgres.NewSuperbaCostSpRepository(db))),
 		paramRepo)
+
+	picked, e1 := spinRepo.FindByShades(ctx, []string{mbsrcPrefix + "DUPSH"})
+	require.NoError(t, e1)
+	require.Equal(t, origID, picked[mbsrcPrefix+"DUPSH"].ID(), "original beats newer duplicate")
 
 	for run := 0; run < 2; run++ { // second run must be a no-op (idempotent)
 		stats, runErr := svc.AutoFillMBSource(ctx, []int64{pickP, bothP, supP, noP, lockP, manualP}, "itest")
