@@ -32,6 +32,7 @@ const (
 	CostProductMasterService_DownloadCostProductMasterTemplate_FullMethodName = "/finance.v1.CostProductMasterService/DownloadCostProductMasterTemplate"
 	CostProductMasterService_DuplicateProduct_FullMethodName                  = "/finance.v1.CostProductMasterService/DuplicateProduct"
 	CostProductMasterService_ListRMDenierOverrides_FullMethodName             = "/finance.v1.CostProductMasterService/ListRMDenierOverrides"
+	CostProductMasterService_ListCostProductRmUsages_FullMethodName           = "/finance.v1.CostProductMasterService/ListCostProductRmUsages"
 	CostProductMasterService_UpsertRMDenierOverride_FullMethodName            = "/finance.v1.CostProductMasterService/UpsertRMDenierOverride"
 	CostProductMasterService_DeleteRMDenierOverride_FullMethodName            = "/finance.v1.CostProductMasterService/DeleteRMDenierOverride"
 	CostProductMasterService_GetCostProductMbLink_FullMethodName              = "/finance.v1.CostProductMasterService/GetCostProductMbLink"
@@ -57,6 +58,8 @@ type CostProductMasterServiceClient interface {
 	DownloadCostProductMasterTemplate(ctx context.Context, in *DownloadCostProductMasterTemplateRequest, opts ...grpc.CallOption) (*DownloadCostProductMasterTemplateResponse, error)
 	DuplicateProduct(ctx context.Context, in *DuplicateProductRequest, opts ...grpc.CallOption) (*DuplicateProductResponse, error)
 	ListRMDenierOverrides(ctx context.Context, in *ListRMDenierOverridesRequest, opts ...grpc.CallOption) (*ListRMDenierOverridesResponse, error)
+	// ListCostProductRmUsages lists parent products that use this product as a raw material.
+	ListCostProductRmUsages(ctx context.Context, in *ListCostProductRmUsagesRequest, opts ...grpc.CallOption) (*ListCostProductRmUsagesResponse, error)
 	UpsertRMDenierOverride(ctx context.Context, in *UpsertRMDenierOverrideRequest, opts ...grpc.CallOption) (*UpsertRMDenierOverrideResponse, error)
 	DeleteRMDenierOverride(ctx context.Context, in *DeleteRMDenierOverrideRequest, opts ...grpc.CallOption) (*DeleteRMDenierOverrideResponse, error)
 	// GetCostProductMbLink resolves the MB spin link for a product (FG_MATCH | SHADE_ONLY | SUPERBA | NONE).
@@ -207,6 +210,16 @@ func (c *costProductMasterServiceClient) ListRMDenierOverrides(ctx context.Conte
 	return out, nil
 }
 
+func (c *costProductMasterServiceClient) ListCostProductRmUsages(ctx context.Context, in *ListCostProductRmUsagesRequest, opts ...grpc.CallOption) (*ListCostProductRmUsagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCostProductRmUsagesResponse)
+	err := c.cc.Invoke(ctx, CostProductMasterService_ListCostProductRmUsages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *costProductMasterServiceClient) UpsertRMDenierOverride(ctx context.Context, in *UpsertRMDenierOverrideRequest, opts ...grpc.CallOption) (*UpsertRMDenierOverrideResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpsertRMDenierOverrideResponse)
@@ -284,6 +297,8 @@ type CostProductMasterServiceServer interface {
 	DownloadCostProductMasterTemplate(context.Context, *DownloadCostProductMasterTemplateRequest) (*DownloadCostProductMasterTemplateResponse, error)
 	DuplicateProduct(context.Context, *DuplicateProductRequest) (*DuplicateProductResponse, error)
 	ListRMDenierOverrides(context.Context, *ListRMDenierOverridesRequest) (*ListRMDenierOverridesResponse, error)
+	// ListCostProductRmUsages lists parent products that use this product as a raw material.
+	ListCostProductRmUsages(context.Context, *ListCostProductRmUsagesRequest) (*ListCostProductRmUsagesResponse, error)
 	UpsertRMDenierOverride(context.Context, *UpsertRMDenierOverrideRequest) (*UpsertRMDenierOverrideResponse, error)
 	DeleteRMDenierOverride(context.Context, *DeleteRMDenierOverrideRequest) (*DeleteRMDenierOverrideResponse, error)
 	// GetCostProductMbLink resolves the MB spin link for a product (FG_MATCH | SHADE_ONLY | SUPERBA | NONE).
@@ -342,6 +357,9 @@ func (UnimplementedCostProductMasterServiceServer) DuplicateProduct(context.Cont
 }
 func (UnimplementedCostProductMasterServiceServer) ListRMDenierOverrides(context.Context, *ListRMDenierOverridesRequest) (*ListRMDenierOverridesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRMDenierOverrides not implemented")
+}
+func (UnimplementedCostProductMasterServiceServer) ListCostProductRmUsages(context.Context, *ListCostProductRmUsagesRequest) (*ListCostProductRmUsagesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListCostProductRmUsages not implemented")
 }
 func (UnimplementedCostProductMasterServiceServer) UpsertRMDenierOverride(context.Context, *UpsertRMDenierOverrideRequest) (*UpsertRMDenierOverrideResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpsertRMDenierOverride not implemented")
@@ -617,6 +635,24 @@ func _CostProductMasterService_ListRMDenierOverrides_Handler(srv interface{}, ct
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CostProductMasterService_ListCostProductRmUsages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCostProductRmUsagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CostProductMasterServiceServer).ListCostProductRmUsages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CostProductMasterService_ListCostProductRmUsages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CostProductMasterServiceServer).ListCostProductRmUsages(ctx, req.(*ListCostProductRmUsagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CostProductMasterService_UpsertRMDenierOverride_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpsertRMDenierOverrideRequest)
 	if err := dec(in); err != nil {
@@ -783,6 +819,10 @@ var CostProductMasterService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListRMDenierOverrides",
 			Handler:    _CostProductMasterService_ListRMDenierOverrides_Handler,
+		},
+		{
+			MethodName: "ListCostProductRmUsages",
+			Handler:    _CostProductMasterService_ListCostProductRmUsages_Handler,
 		},
 		{
 			MethodName: "UpsertRMDenierOverride",

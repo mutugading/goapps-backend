@@ -480,6 +480,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	costProductMasterHandler.WithImportSupport(costImportJobRepo, storageSvc, rmqAdapter)
 	costProductMasterHandler.WithAuditSupport(costAuditLogRepo)
 	costProductMasterHandler.WithRMDenierOverrides(costProductMasterRepo)
+	costProductMasterHandler.WithRmUsages(postgres.NewCostProductRmUsageRepository(db))
 	costProductMasterHandler.WithMBSourceAutoFill(mbSourceAutoFill)
 	costProductMasterHandler.WithMBLink(mbLinkService)
 	costProductMasterHandler.WithShadeMaster(shadeRepo)

@@ -601,6 +601,68 @@
         ]
       }
     },
+    "/api/v1/finance/cost-product-master/{productSysId}/rm-usages": {
+      "get": {
+        "summary": "ListCostProductRmUsages lists parent products that use this product as a raw material.",
+        "operationId": "CostProductMasterService_ListCostProductRmUsages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListCostProductRmUsagesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "productSysId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "search",
+            "description": "parent code/name/erp code",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includeInactive",
+            "description": "default: active parents only",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "pagination.page",
+            "description": "Page number (1-indexed).",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pagination.pageSize",
+            "description": "Number of items per page.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "CostProductMasterService"
+        ]
+      }
+    },
     "/api/v1/finance/cost-product-master/{productSysId}/unlock": {
       "post": {
         "operationId": "CostProductMasterService_UnlockCostProductMaster",
@@ -1132,6 +1194,53 @@
       },
       "description": "CostProductMbLink describes how a product resolves to an MB spin."
     },
+    "v1CostProductRmUsage": {
+      "type": "object",
+      "properties": {
+        "parentProductSysId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "parentProductCode": {
+          "type": "string"
+        },
+        "parentProductName": {
+          "type": "string"
+        },
+        "parentProductTypeCode": {
+          "type": "string"
+        },
+        "parentProductTypeName": {
+          "type": "string"
+        },
+        "parentShadeCode": {
+          "type": "string"
+        },
+        "parentErpItemCode": {
+          "type": "string"
+        },
+        "parentIsActive": {
+          "type": "boolean"
+        },
+        "ratio": {
+          "type": "number",
+          "format": "double",
+          "title": "summed route RM ratio within the parent's own routing"
+        },
+        "routeHeadId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "routingStatus": {
+          "type": "string"
+        },
+        "routingVersion": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "CostProductRmUsage is one parent product (and its routing) that uses the RM."
+    },
     "v1CreateCostProductMasterRequest": {
       "type": "object",
       "properties": {
@@ -1356,6 +1465,24 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/v1CostProductMaster"
+          }
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse"
+        }
+      }
+    },
+    "v1ListCostProductRmUsagesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1CostProductRmUsage"
           }
         },
         "pagination": {
