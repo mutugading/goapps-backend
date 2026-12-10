@@ -93,7 +93,7 @@ goapps-backend/
 │   │   │       ├── config/          # Viper config loading
 │   │   │       ├── tracing/         # OTLP setup
 │   │   │       └── audit/           # Audit log recording
-│   │   ├── migrations/postgres/     # Sequential numbered SQL migrations
+│   │   ├── migrations/postgres/     # SQL migrations (legacy 000NNN + UTC timestamps, docs/migrations.md)
 │   │   ├── seeds/                   # Data seeders
 │   │   ├── tests/e2e/              # End-to-end tests
 │   │   ├── Makefile
@@ -202,7 +202,7 @@ make tidy               # go mod tidy
 ```bash
 make migrate-up                    # Apply all pending migrations
 make migrate-down                  # Rollback last migration
-make migrate-create NAME=create_x  # Create new migration pair
+make migrate-create NAME=create_x  # Create new migration pair (snake_case NAME, UTC timestamp; docs/migrations.md)
 make seed                          # Run data seeders
 ```
 
@@ -428,7 +428,7 @@ if err == nil {
 ### Migrations
 
 - Path: `migrations/postgres/`
-- Naming: `<UTC timestamp YYYYMMDDHHMMSS>_description.{up,down}.sql`, created only via `make migrate-create NAME=...` (legacy `000001`–`000NNN` files stay; timestamps sort after them). golang-migrate silently skips a version lower than the applied one, so lint **R8** (CI, `make migration-lint BASE=upstream/main` locally) requires every new migration to be newer than all of that service's migrations on the base branch — on conflict, rebase and rename the unmerged pair to a fresh timestamp. Details: CONTRIBUTING.md "Database per Service".
+- Naming: `<UTC timestamp YYYYMMDDHHMMSS>_description.{up,down}.sql`, created only via `make migrate-create NAME=...` (legacy `000001`–`000NNN` files stay; timestamps sort after them). golang-migrate silently skips a version lower than the applied one, so lint **R8** (CI, `make migration-lint BASE=upstream/main` locally) requires every new migration to be newer than all of that service's migrations on the base branch — on conflict, rebase and rename the unmerged pair to a fresh timestamp. Full dev guide (where to run, naming, R8 conflict fix): **`docs/migrations.md`**.
 - Always idempotent: `IF NOT EXISTS` / `IF EXISTS`
 - Never modify a merged migration -- create a new one
 - Every up migration must have a corresponding down migration
@@ -478,7 +478,7 @@ Pick the next sequential number that is not already used. The `ON CONFLICT (menu
 
 If a migration gets stuck as dirty:
 ```sql
-UPDATE schema_migrations SET dirty = false WHERE version = <version>;
+UPDATE schema_migrations_<svc> SET dirty = false WHERE version = <version>;
 ```
 
 ---

@@ -116,7 +116,7 @@ def all_denied_schemas(files):
     return s
 
 
-MIG_NAME = re.compile(r"^(\d+)_.+\.(up|down)\.sql$")
+MIG_NAME = re.compile(r"^(\d+)_[a-z0-9_]+\.(up|down)\.sql$")
 
 
 def check_naming(svc, files):
@@ -125,7 +125,7 @@ def check_naming(svc, files):
         m = MIG_NAME.match(os.path.basename(f))
         rel = os.path.relpath(f, ROOT)
         if not m:
-            res.append((rel, 1, "R0", "ERROR", "file name must be <version>_name.{up,down}.sql"))
+            res.append((rel, 1, "R0", "ERROR", "file name must be <version>_<snake_case>.{up,down}.sql (use make migrate-create)"))
             continue
         v, kind = m.group(1), m.group(2)
         key = (v, kind)

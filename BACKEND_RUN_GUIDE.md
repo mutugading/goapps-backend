@@ -341,7 +341,7 @@ IAM service mengirim email (forgot password, OTP) ke Mailpit SMTP `:1025`. Lihat
 | `make fmt` | go fmt + goimports |
 | `make migrate-up` | Apply semua migration |
 | `make migrate-down` | Rollback 1 migration terakhir |
-| `make migrate-create NAME=xxx` | Buat migration baru |
+| `make migrate-create NAME=xxx` | Buat migration baru (snake_case, lihat `docs/migrations.md`) |
 | `make seed` | Jalankan seeder |
 | `make grpc-list` | List gRPC services |
 | `make grpc-health` | Health check |
@@ -365,7 +365,7 @@ IAM service mengirim email (forgot password, OTP) ke Mailpit SMTP `:1025`. Lihat
 | `make fmt` | go fmt + goimports |
 | `make migrate-up` | Apply semua migration |
 | `make migrate-down` | Rollback 1 migration terakhir |
-| `make migrate-create NAME=xxx` | Buat migration baru |
+| `make migrate-create NAME=xxx` | Buat migration baru (snake_case, lihat `docs/migrations.md`) |
 | `make seed` | Jalankan seeder |
 | `make grpc-list` | List gRPC services |
 | `make grpc-health` | Health check |
