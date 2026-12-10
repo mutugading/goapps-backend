@@ -225,7 +225,7 @@ v2-sync-check:
 	else echo "ℹ️  $(V2_SQL_SRC) not found; set V2_SQL_SRC=<workspace>/docs/migration-postgres/v2/sql"; fi
 
 migration-lint:
-	@./scripts/migration-lint.sh
+	@./scripts/migration-lint.sh $(if $(BASE),--base $(BASE))
 
 # =============================================================================
 # Clean

@@ -6,6 +6,11 @@
 # creates schemas, changes ownership/grants, or reaches into another schema or
 # database breaks that isolation, so it is caught here before review.
 # Also checks that every x-migrations-table is schema_migrations_<svc>.
+# R8 (version order): migrations added by a PR / push must be 14-digit UTC
+# timestamps newer than everything on the base. golang-migrate only stores the
+# highest applied version and silently skips older files, so an out-of-order
+# migration would never run on staging/prod. The push run catches PRs merged
+# with a stale green check (required checks are not "strict").
 # Rules and allow-list: scripts/migration_lint.py, scripts/migration-lint.allow.
 # ci-gate.yml waits on this check automatically; no extra wiring needed.
 name: Migration Lint
@@ -43,10 +48,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Self-test
         run: ./scripts/migration-lint.sh --self-test
       - name: Lint migrations
-        run: ./scripts/migration-lint.sh
+        env:
+          # PR: compare with the target branch. Push: compare with the previous
+          # tip (skipped for a new branch, where before is all zeros).
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event_name == 'push' && !startsWith(github.event.before, '0000000') && github.event.before) || '' }}
+        run: |
+          if [ -n "$BASE" ] && ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::warning::base $BASE not found (force push?), skipping R8 version-order check"
+            BASE=
+          fi
+          ./scripts/migration-lint.sh ${BASE:+--base "$BASE"}
