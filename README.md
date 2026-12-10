@@ -460,7 +460,7 @@ Generated code is placed in `gen/` directory.
 
 ```bash
 # Create new migration
-migrate create -ext sql -dir services/finance/migrations/postgres -seq add_new_table
+cd services/finance && make migrate-create NAME=add_new_table   # 20261210074500_add_new_table.{up,down}.sql (UTC timestamp)
 
 # Run migrations
 export DATABASE_URL="postgres://user:pass@host:port/db?sslmode=disable"

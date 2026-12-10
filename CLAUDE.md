@@ -428,7 +428,7 @@ if err == nil {
 ### Migrations
 
 - Path: `migrations/postgres/`
-- Naming: `NNNNNN_description.up.sql` / `NNNNNN_description.down.sql`
+- Naming: `<UTC timestamp YYYYMMDDHHMMSS>_description.{up,down}.sql`, created only via `make migrate-create NAME=...` (legacy `000001`–`000NNN` files stay; timestamps sort after them). golang-migrate silently skips a version lower than the applied one, so lint **R8** (CI, `make migration-lint BASE=upstream/main` locally) requires every new migration to be newer than all of that service's migrations on the base branch — on conflict, rebase and rename the unmerged pair to a fresh timestamp. Details: CONTRIBUTING.md "Database per Service".
 - Always idempotent: `IF NOT EXISTS` / `IF EXISTS`
 - Never modify a merged migration -- create a new one
 - Every up migration must have a corresponding down migration
