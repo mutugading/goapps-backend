@@ -213,7 +213,8 @@ migrate-down:
 
 migrate-create:
 	@if [ -z "$(NAME)" ]; then echo "Usage: make migrate-create NAME=create_xxx"; exit 1; fi
-	migrate create -ext sql -dir migrations/postgres -seq $(NAME)
+	@echo "$(NAME)" | grep -Eq '^[a-z][a-z0-9_]*$$' || { echo "NAME must be snake_case (a-z, 0-9, _), e.g. NAME=create_mst_item"; exit 1; }
+	migrate create -ext sql -dir migrations/postgres -tz UTC -format 20060102150405 $(NAME)
 
 seed:
 	go run seeds/main.go

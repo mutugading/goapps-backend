@@ -10,12 +10,16 @@ Rules (per violation: `path:line: [rule-id] message`):
   R5 no-cross-db          dblink, fdw, servers, \\c, CREATE DATABASE/ROLE/USER ...
   R6 public-schema-only   refs into a non-public schema (denylist) or a.b.c names
   R7 unique-migration-table  x-migrations-table must be schema_migrations_<svc>
+  R8 version-order        (only with --base REF) a migration added since REF must be
+                          a 14-digit UTC timestamp (make migrate-create) and newer
+                          than every migration of that service on REF; golang-migrate
+                          silently skips versions below the applied one
 Comments, '...' literals are stripped before matching; dollar-quoted bodies are
 real SQL and are linted (only their '...' literals are removed).
 Allow-list: scripts/migration-lint.allow, `<rule> <path>[:<line>]  # reason`.
 CREATE EXTENSION is intentionally not linted (pre-created by DBA scripts).
 """
-import glob, os, re, sys
+import glob, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVICES = ("iam", "finance", "ppc")
@@ -112,7 +116,7 @@ def all_denied_schemas(files):
     return s
 
 
-MIG_NAME = re.compile(r"^(\d+)_.+\.(up|down)\.sql$")
+MIG_NAME = re.compile(r"^(\d+)_[a-z0-9_]+\.(up|down)\.sql$")
 
 
 def check_naming(svc, files):
@@ -121,7 +125,7 @@ def check_naming(svc, files):
         m = MIG_NAME.match(os.path.basename(f))
         rel = os.path.relpath(f, ROOT)
         if not m:
-            res.append((rel, 1, "R0", "ERROR", "file name must be NNNNNN_name.{up,down}.sql"))
+            res.append((rel, 1, "R0", "ERROR", "file name must be <version>_<snake_case>.{up,down}.sql (use make migrate-create)"))
             continue
         v, kind = m.group(1), m.group(2)
         key = (v, kind)
@@ -187,7 +191,38 @@ def load_allow():
     return entries, errs
 
 
-def run():
+TS_VER = re.compile(r"^\d{14}$")
+
+def check_order(added, base_max):
+    """added: [(svc, version, rel)]; base_max: {svc: int}. Returns [(rel, msg)]."""
+    res = []
+    for svc, v, rel in added:
+        if not TS_VER.match(v):
+            res.append((rel, "new migration version %s must be a 14-digit UTC timestamp (make migrate-create NAME=...)" % v))
+        elif int(v) <= base_max.get(svc, 0):
+            res.append((rel, "version %s is not newer than %s already on base; rename it to a fresh timestamp "
+                             "(golang-migrate would silently skip it)" % (v, base_max[svc])))
+    return res
+
+def git(*a):
+    return subprocess.run(("git", "-C", ROOT) + a, check=True, capture_output=True, text=True).stdout
+
+def order_violations(base):
+    base_max, added = {}, []
+    for path in git("ls-tree", "-r", "--name-only", base, "--", "services").splitlines():
+        m = re.match(r"services/([^/]+)/migrations/postgres/([^/]+)$", path)
+        mm = m and MIG_NAME.match(m.group(2))
+        if mm:
+            base_max[m.group(1)] = max(base_max.get(m.group(1), 0), int(mm.group(1)))
+    diff = git("diff", "--name-only", "--diff-filter=AR", base + "...HEAD", "--", "services")
+    for path in diff.splitlines():
+        m = re.match(r"services/([^/]+)/migrations/postgres/([^/]+)$", path)
+        mm = m and MIG_NAME.match(m.group(2))
+        if mm:
+            added.append((m.group(1), mm.group(1), path))
+    return check_order(added, base_max)
+
+def run(base=None):
     sql_by_svc = {s: sorted(glob.glob(os.path.join(ROOT, "services", s, "migrations", "postgres", "*.sql"))) for s in SERVICES}
     # also pick up any other service dir with migrations
     for d in glob.glob(os.path.join(ROOT, "services", "*", "migrations", "postgres")):
@@ -205,6 +240,9 @@ def run():
         rel = os.path.relpath(f, ROOT)
         for ln, msg in check_r7_text(rel, open(f, encoding="utf-8", errors="replace").read()):
             violations.append((rel, ln, "R7", "ERROR", msg))
+    if base:
+        for rel, msg in order_violations(base):
+            violations.append((rel, 1, "R8", "ERROR", msg))
     entries, allow_errs = load_allow()
     kept = []
     for v in violations:
@@ -282,6 +320,10 @@ def self_test():
             print("SELF-TEST FAIL: R7 false positive %r" % s); fails += 1
     if not check_r7_text("services/ppc/Makefile", "x-migrations-table=schema_migrations_iam"):
         print("SELF-TEST FAIL: R7 owner mismatch missed"); fails += 1
+    r8 = check_order([("iam", "000102", "a"), ("iam", "20260101000000", "b"), ("ppc", "20270101000000", "c"),
+                      ("ppc", "20990101000000", "d")], {"iam": 20260601000000, "ppc": 20270101000000})
+    if [r for r, _ in r8] != ["a", "b", "c"]:
+        print("SELF-TEST FAIL: R8 got %r" % r8); fails += 1
     # line numbers survive stripping
     if lint_text("-- a\n/* b\nc */\nGRANT x;")[0][0] != 4:
         print("SELF-TEST FAIL: line numbering"); fails += 1
@@ -290,4 +332,8 @@ def self_test():
 
 
 if __name__ == "__main__":
-    sys.exit(self_test() if "--self-test" in sys.argv[1:] else run())
+    args = sys.argv[1:]
+    if "--self-test" in args:
+        sys.exit(self_test())
+    base = args[args.index("--base") + 1] if "--base" in args else os.environ.get("MIGRATION_LINT_BASE")
+    sys.exit(run(base))
