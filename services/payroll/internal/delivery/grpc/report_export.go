@@ -121,7 +121,13 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 		}
 		return time.Time{}, nil
 	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
+		if r.GetNik() != "" { // D-93 (4): the per-NIK PDF arrives with T111
+			return time.Time{}, apperr.New(apperr.CodeValidation, "PPH_ANNUAL dengan nik belum didukung", map[string]string{keyField: keyNIK})
+		}
 		return time.Time{}, nil
+	case payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
+		// D-93 (4): added to the proto by T108, built by T109 to T111; refused until the wiring exists.
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind})
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})

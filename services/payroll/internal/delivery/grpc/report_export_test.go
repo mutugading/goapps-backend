@@ -86,6 +86,9 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 		"bank, no date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
 		"payslip, bad nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
 		"payslip, long nik":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
+		"pph monthly":         {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY},
+		"pph dec settle":      {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001"},
+		"pph annual, nik":     {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1001"},
 		"bank, bad date":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {

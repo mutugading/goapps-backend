@@ -49,6 +49,13 @@ const (
 	// Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of
 	// yymm, CLOSED periods only.
 	ReportKind_REPORT_KIND_PPH_ANNUAL ReportKind = 6
+	// Monthly PPh slip PDFs (D-93): TER or annual calculation detail per
+	// employee. Only for an APPROVED or CLOSED period (ENGINE run). With nik: one
+	// PDF; without: a zip of the division. Encrypted like PAYSLIP.
+	ReportKind_REPORT_KIND_PPH_MONTHLY ReportKind = 7
+	// December settlement PPh slip PDFs (D-93): annual calculation of the year of
+	// yymm (December, or the leaving month). Same delivery as PPH_MONTHLY.
+	ReportKind_REPORT_KIND_PPH_DEC_SETTLE ReportKind = 8
 )
 
 // Enum value maps for ReportKind.
@@ -61,15 +68,19 @@ var (
 		4: "REPORT_KIND_SALARY_RECON",
 		5: "REPORT_KIND_PAYSLIP",
 		6: "REPORT_KIND_PPH_ANNUAL",
+		7: "REPORT_KIND_PPH_MONTHLY",
+		8: "REPORT_KIND_PPH_DEC_SETTLE",
 	}
 	ReportKind_value = map[string]int32{
-		"REPORT_KIND_UNSPECIFIED":  0,
-		"REPORT_KIND_RECO":         1,
-		"REPORT_KIND_BANK":         2,
-		"REPORT_KIND_OVERTIME":     3,
-		"REPORT_KIND_SALARY_RECON": 4,
-		"REPORT_KIND_PAYSLIP":      5,
-		"REPORT_KIND_PPH_ANNUAL":   6,
+		"REPORT_KIND_UNSPECIFIED":    0,
+		"REPORT_KIND_RECO":           1,
+		"REPORT_KIND_BANK":           2,
+		"REPORT_KIND_OVERTIME":       3,
+		"REPORT_KIND_SALARY_RECON":   4,
+		"REPORT_KIND_PAYSLIP":        5,
+		"REPORT_KIND_PPH_ANNUAL":     6,
+		"REPORT_KIND_PPH_MONTHLY":    7,
+		"REPORT_KIND_PPH_DEC_SETTLE": 8,
 	}
 )
 
@@ -115,8 +126,9 @@ type ExportReportRequest struct {
 	// Department filter (D-87). Empty = all departments. Used by OVERTIME,
 	// ignored otherwise.
 	Dept string `protobuf:"bytes,6,opt,name=dept,proto3" json:"dept,omitempty"`
-	// Employee number (D-92). Empty = whole division. Used by PAYSLIP only (one
-	// PDF), ignored otherwise.
+	// Employee number (D-92, D-93). Empty = whole division. Used by PAYSLIP,
+	// PPH_MONTHLY, PPH_DEC_SETTLE (one PDF instead of a zip) and PPH_ANNUAL (one
+	// PDF instead of the division workbook), ignored otherwise.
 	Nik           string `protobuf:"bytes,7,opt,name=nik,proto3" json:"nik,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -316,7 +328,7 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xc2\x01\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xff\x01\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -325,7 +337,9 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x14REPORT_KIND_OVERTIME\x10\x03\x12\x1c\n" +
 	"\x18REPORT_KIND_SALARY_RECON\x10\x04\x12\x17\n" +
 	"\x13REPORT_KIND_PAYSLIP\x10\x05\x12\x1a\n" +
-	"\x16REPORT_KIND_PPH_ANNUAL\x10\x06B\xa5\x01\n" +
+	"\x16REPORT_KIND_PPH_ANNUAL\x10\x06\x12\x1b\n" +
+	"\x17REPORT_KIND_PPH_MONTHLY\x10\a\x12\x1e\n" +
+	"\x1aREPORT_KIND_PPH_DEC_SETTLE\x10\bB\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"

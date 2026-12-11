@@ -1223,7 +1223,7 @@
           },
           {
             "name": "kind",
-            "description": " - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only.",
+            "description": " - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only.\n - REPORT_KIND_PPH_MONTHLY: Monthly PPh slip PDFs (D-93): TER or annual calculation detail per\nemployee. Only for an APPROVED or CLOSED period (ENGINE run). With nik: one\nPDF; without: a zip of the division. Encrypted like PAYSLIP.\n - REPORT_KIND_PPH_DEC_SETTLE: December settlement PPh slip PDFs (D-93): annual calculation of the year of\nyymm (December, or the leaving month). Same delivery as PPH_MONTHLY.",
             "in": "query",
             "required": false,
             "type": "string",
@@ -1234,7 +1234,9 @@
               "REPORT_KIND_OVERTIME",
               "REPORT_KIND_SALARY_RECON",
               "REPORT_KIND_PAYSLIP",
-              "REPORT_KIND_PPH_ANNUAL"
+              "REPORT_KIND_PPH_ANNUAL",
+              "REPORT_KIND_PPH_MONTHLY",
+              "REPORT_KIND_PPH_DEC_SETTLE"
             ],
             "default": "REPORT_KIND_UNSPECIFIED"
           },
@@ -1262,7 +1264,7 @@
           },
           {
             "name": "nik",
-            "description": "Employee number (D-92). Empty = whole division. Used by PAYSLIP only (one\nPDF), ignored otherwise.",
+            "description": "Employee number (D-92, D-93). Empty = whole division. Used by PAYSLIP,\nPPH_MONTHLY, PPH_DEC_SETTLE (one PDF instead of a zip) and PPH_ANNUAL (one\nPDF instead of the division workbook), ignored otherwise.",
             "in": "query",
             "required": false,
             "type": "string"
@@ -3045,10 +3047,12 @@
         "REPORT_KIND_OVERTIME",
         "REPORT_KIND_SALARY_RECON",
         "REPORT_KIND_PAYSLIP",
-        "REPORT_KIND_PPH_ANNUAL"
+        "REPORT_KIND_PPH_ANNUAL",
+        "REPORT_KIND_PPH_MONTHLY",
+        "REPORT_KIND_PPH_DEC_SETTLE"
       ],
       "default": "REPORT_KIND_UNSPECIFIED",
-      "description": "ReportKind selects the workbook.\n\n - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only."
+      "description": "ReportKind selects the workbook.\n\n - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only.\n - REPORT_KIND_PPH_MONTHLY: Monthly PPh slip PDFs (D-93): TER or annual calculation detail per\nemployee. Only for an APPROVED or CLOSED period (ENGINE run). With nik: one\nPDF; without: a zip of the division. Encrypted like PAYSLIP.\n - REPORT_KIND_PPH_DEC_SETTLE: December settlement PPh slip PDFs (D-93): annual calculation of the year of\nyymm (December, or the leaving month). Same delivery as PPH_MONTHLY."
     },
     "v1RetireComponentResponse": {
       "type": "object",
