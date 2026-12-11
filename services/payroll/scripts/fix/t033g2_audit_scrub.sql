@@ -52,6 +52,7 @@ SELECT ARRAY[
   'emp_count', 'line_count', 'tot_tunjangan', 'tot_potongan', 'warnings',
   'jenis', 'divisi', 'baris', 'allow_open', 'pra_cek', 'pra_cek_transfer', 'tanpa_password', 'dilewati',
   'filter_nik', 'period_status', 'transfer_date',
+  'nik_filter', 'skipped',
   'yymm_before', 'period_status_before', 'recon_change', 'recon_add', 'recon_resigned', 'komponen_satu_periode', 'digabung_base',
   'run_kind_before', 'run_kind_after',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',

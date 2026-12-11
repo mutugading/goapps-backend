@@ -21,11 +21,12 @@ import (
 )
 
 type fakeExporter struct {
-	calls  int
-	err    error
-	q      report.Query
-	dept   string
-	before int
+	slipCfg report.SlipConfig
+	calls   int
+	err     error
+	q       report.Query
+	dept    string
+	before  int
 }
 
 func (f *fakeExporter) SalaryReconFile(_ context.Context, q report.Query, yymmBefore int) (report.File, error) {
@@ -33,6 +34,13 @@ func (f *fakeExporter) SalaryReconFile(_ context.Context, q report.Query, yymmBe
 	f.q = q
 	f.before = yymmBefore
 	return report.File{Name: "salary_recon.xlsx", Content: []byte("x"), Rows: 5}, f.err
+}
+
+func (f *fakeExporter) SlipFile(_ context.Context, q report.Query, cfg report.SlipConfig) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.slipCfg = cfg
+	return report.File{Name: "slip.zip", Content: []byte("x"), Rows: 6, Skipped: 1}, f.err
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
@@ -70,7 +78,8 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 		"recon, same period":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
 		"recon, later before": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
 		"bank, no date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"payslip, not yet":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "12345"},
+		"payslip, bad nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
+		"payslip, long nik":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
 		"pph annual, not yet": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL},
 		"bank, bad date":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
@@ -95,12 +104,17 @@ func TestReportErr(t *testing.T) {
 		{report.ErrNoPayableRows, apperr.CodeBusinessRule},
 		{report.ErrNoRun, apperr.CodeNotFound},
 		{fmt.Errorf("%w: dept X", report.ErrNoRows), apperr.CodeNotFound},
+		{report.ErrNoPIIKey, apperr.CodeBusinessRule},
+		{report.ErrNoBirthDate, apperr.CodeBusinessRule},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
 		if got := reportErr(c.in); !errors.As(got, &ae) || ae.Code != c.want {
 			t.Errorf("%v -> %v, want %s", c.in, got, c.want)
 		}
+	}
+	if got := reportErr(report.ErrTooLarge); status.Code(got) != codes.ResourceExhausted {
+		t.Errorf("ErrTooLarge -> %v, want RESOURCE_EXHAUSTED", got)
 	}
 	other := errors.New("boom")
 	if reportErr(other) != other {
@@ -231,6 +245,67 @@ func TestExportReport_SalaryRecon(t *testing.T) {
 	ex = &fakeExporter{}
 	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
 	if _, err = h.ExportReport(only, req); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+}
+
+// PAYSLIP (T105, D-92): the nik and the server-side PII key reach the exporter, the period must be APPROVED/CLOSED
+// (no AllowOpen, no AllowLegacy), a missing key is FAILED_PRECONDITION, errors map to the API codes, and
+// salary.amount.view is required.
+func TestExportReport_Payslip(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	req := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "0012345"}
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, " pii-key \n", nil)
+	resp, err := h.ExportReport(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.slipCfg.OnlyNIK != "0012345" || ex.slipCfg.PIIKey != "pii-key" || ex.q.AllowOpen || ex.q.AllowLegacy ||
+		resp.GetFileName() != "slip.zip" || resp.GetRowCount() != 6 || resp.GetSkippedCount() != 1 {
+		t.Fatalf("cfg=%+v q=%+v resp=%v", ex.slipCfg, ex.q, resp)
+	}
+	req.Nik = "" // whole division
+	if _, err = h.ExportReport(ctx, req); err != nil || ex.slipCfg.OnlyNIK != "" {
+		t.Fatalf("division zip: %v cfg=%+v", err, ex.slipCfg)
+	}
+
+	// no key on the server: refused before the exporter is called
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "  ", nil)
+	if _, err = h.ExportReport(ctx, req); status.Code(err) != codes.FailedPrecondition || ex.calls != 0 {
+		t.Fatalf("no key: %v calls=%d", err, ex.calls)
+	}
+
+	for in, want := range map[error]codes.Code{
+		fmt.Errorf("%w: NIK tidak ada di run", report.ErrNoRows): codes.NotFound,
+		report.ErrNoBirthDate:                          codes.FailedPrecondition,
+		report.ErrPeriodNotApproved:                    codes.FailedPrecondition,
+		report.ErrTooLarge:                             codes.ResourceExhausted,
+		fmt.Errorf("%w: 202701 SOLO", report.ErrNoRun): codes.NotFound,
+	} {
+		h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: in}, "k", nil)
+		resp, err = h.ExportReport(ctx, req)
+		if status.Code(err) != want || resp != nil {
+			t.Errorf("%v: resp=%v err=%v, want %v and no file", in, resp, err, want)
+		}
+	}
+	if _, err = h.ExportReport(ctx, req); err == nil {
+		t.Fatal("expected error")
+	}
+	if strings.Contains(fmt.Sprint(reportErr(report.ErrNoBirthDate)), "0012345") {
+		t.Fatal("NIK in the error text")
+	}
+
+	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err = h.ExportReport(only, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
 	}
 }

@@ -1,13 +1,18 @@
 package report
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/config"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/pdf"
 )
 
 // File is one finished workbook: the bytes are only handed out after the audit row committed (T030d).
@@ -110,13 +115,126 @@ func (s *Service) BankFile(ctx context.Context, q Query, key, bank string, trans
 	return f, nil
 }
 
+// maxSlipZip is the largest slip zip handed out by the API (the gRPC limit is 100 MB, D-92 (6b)).
+const maxSlipZip = 90 << 20
+
+// ErrTooLarge is returned when the slip zip of a division would exceed maxSlipZip (D-92 (6b)).
+var ErrTooLarge = errors.New("report: zip slip melebihi batas unduh, gunakan CLI cmd/report slip")
+
+// ErrNoBirthDate is returned when the single slip asked for has no birth date, so no password can be derived (the
+// message names no NIK).
+var ErrNoBirthDate = errors.New("report: tanggal lahir kosong, slip tidak dapat dienkripsi")
+
+// SlipFile builds the payslip download of one APPROVED/CLOSED ENGINE run in memory (D-92 (2)): cfg.OnlyNIK set = that
+// NIK's PDF `<yymm>G<nik>.pdf`; empty = a zip `slip_<division>_<yymm>.zip` with one PDF per NIK, in NIK order. Every PDF
+// is AES-256 encrypted with the DOB password of its NIK; the plain PDF never leaves this function. NIKs without a birth
+// date are left out of the zip and counted in Skipped. The audit row (jenis=payslip) holds counts and flags only. The zip
+// layout is deterministic (order, names, store method, mtime = approval time); the PDF bytes are not, because every
+// encryption draws a random IV and owner password.
+func (s *Service) SlipFile(ctx context.Context, q Query, cfg SlipConfig) (File, error) {
+	cfg.PIIKey = strings.TrimSpace(cfg.PIIKey)
+	if cfg.PIIKey == "" {
+		return File{}, ErrNoPIIKey
+	}
+	q.AllowOpen, q.AllowLegacy = false, false // ENGINE and APPROVED/CLOSED only, whatever the caller set
+	var f File
+	err := s.DB.ScopedTxOpts(ctx, run.SnapshotTx, func(tx *sql.Tx) error {
+		f = File{} // the tx may be retried
+		src, err := LoadSlipSource(ctx, tx, q, cfg)
+		if err != nil {
+			return err
+		}
+		if f, err = src.slipFile(q, cfg.OnlyNIK); err != nil {
+			return err
+		}
+		return s.writeAudit(ctx, tx, q, "payslip", f.Rows, map[string]any{keyPeriodStatus: src.d.Status,
+			"skipped": f.Skipped, "nik_filter": cfg.OnlyNIK != ""})
+	})
+	if err != nil {
+		return File{}, err
+	}
+	return f, nil
+}
+
+func (s *SlipSource) slipFile(q Query, only string) (File, error) {
+	if only != "" {
+		return s.oneSlip(q, only)
+	}
+	return s.slipZip(q)
+}
+
+// oneSlip is the encrypted PDF of a single NIK: unknown NIK = ErrNoRows, no birth date = ErrNoBirthDate (no NIK in the text).
+func (s *SlipSource) oneSlip(q Query, nik string) (File, error) {
+	if _, ok := s.idx[nik]; !ok {
+		return File{}, fmt.Errorf("%w: NIK tidak ada di run", ErrNoRows)
+	}
+	name, err := slipPath("", q.YYMM, nik)
+	if err != nil {
+		return File{}, err
+	}
+	_, enc, err := s.Render(nik, PeriodName(q.YYMM))
+	if errors.Is(err, pdf.ErrNoBirthDate) {
+		return File{}, ErrNoBirthDate
+	}
+	if err != nil {
+		return File{}, err
+	}
+	return File{Name: name, Content: enc, Rows: 1}, nil
+}
+
+func (s *SlipSource) slipZip(q Query) (File, error) {
+	period := PeriodName(q.YYMM)
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	f := File{Name: fileNameExt("slip", q, "zip")}
+	total := 0
+	for _, nik := range s.NIKs() {
+		_, enc, err := s.Render(nik, period)
+		if errors.Is(err, pdf.ErrNoBirthDate) {
+			f.Skipped++
+			continue
+		}
+		if err != nil {
+			return File{}, err
+		}
+		if total += len(enc); total > maxSlipZip {
+			return File{}, ErrTooLarge
+		}
+		name, err := slipPath("", q.YYMM, nik)
+		if err != nil {
+			return File{}, err
+		}
+		w, err := zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Store, Modified: s.approvedAt})
+		if err != nil {
+			return File{}, err
+		}
+		if _, err := w.Write(enc); err != nil {
+			return File{}, err
+		}
+		f.Rows++
+	}
+	if err := zw.Close(); err != nil {
+		return File{}, err
+	}
+	if f.Rows == 0 {
+		return File{}, fmt.Errorf("%w: tidak ada slip (tanpa tanggal lahir: %d)", ErrNoRows, f.Skipped)
+	}
+	if buf.Len() > maxSlipZip {
+		return File{}, ErrTooLarge
+	}
+	f.Content = buf.Bytes()
+	return f, nil
+}
+
 // fileName is <kind>_<division>_<yymm>.xlsx with the division reduced to [A-Za-z0-9_-] (it ends up in a header).
-func fileName(kind string, q Query) string {
+func fileName(kind string, q Query) string { return fileNameExt(kind, q, "xlsx") }
+
+func fileNameExt(kind string, q Query, ext string) string {
 	div := strings.Map(func(r rune) rune {
 		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_' {
 			return r
 		}
 		return -1
 	}, q.Division)
-	return fmt.Sprintf("%s_%s_%d.xlsx", kind, div, q.YYMM)
+	return fmt.Sprintf("%s_%s_%d.%s", kind, div, q.YYMM, ext)
 }

@@ -3,7 +3,11 @@ package grpc
 import (
 	"context"
 	"errors"
+	"regexp"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
@@ -21,7 +25,11 @@ const (
 	kindReco        = "reco"
 	kindBank        = "bank"
 	keyYYMMBefore   = "yymm_before"
+	keyNIK          = "nik"
 )
+
+// nikPattern is the proto pattern of ExportReportRequest.nik (non-empty case), 1 to 15 characters.
+var nikPattern = regexp.MustCompile(`^[0-9A-Za-z]{1,15}$`)
 
 // ReportExporter builds the report workbooks in memory (report.Service).
 type ReportExporter interface {
@@ -29,6 +37,7 @@ type ReportExporter interface {
 	BankFile(ctx context.Context, q report.Query, piiKey, bank string, transferDate time.Time, load report.TextLoader) (report.File, error)
 	OvertimeFile(ctx context.Context, q report.Query, dept string) (report.File, error)
 	SalaryReconFile(ctx context.Context, q report.Query, yymmBefore int) (report.File, error)
+	SlipFile(ctx context.Context, q report.Query, cfg report.SlipConfig) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -37,7 +46,7 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 	return h
 }
 
-// ExportReport returns the reco, bank, overtime, or master recon workbook of a period. Order: permission (interceptor: report.data.view) →
+// ExportReport returns the reco, bank, overtime, or master recon workbook of a period, or the encrypted payslip PDF/zip (PAYSLIP, D-92). Order: permission (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
 	if h.reports == nil {
@@ -66,6 +75,8 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		q.AllowOpen = true // D-87 (2); both periods are loaded with it, their statuses are in the audit row
 		f, err = h.reports.SalaryReconFile(ctx, q, int(r.GetYymmBefore()))
+	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
+		f, err = h.slipFile(ctx, q, r.GetNik()) // APPROVED/CLOSED + ENGINE only: no AllowOpen (D-92 (2))
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -76,6 +87,17 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	return &payrollv1.ExportReportResponse{Base: ok("OK"), FileContent: f.Content, FileName: f.Name,
 		RowCount: int32(f.Rows), SkippedCount: int32(f.Skipped), //nolint:gosec // bounded by employees
 		SkippedNoHeadCount: int32(f.SkippedNoHead)}, nil //nolint:gosec // bounded by employees
+}
+
+// slipFile builds the payslip download (D-92): the layout settings and the PII key come from the server, never from the
+// request; no key means FAILED_PRECONDITION (reportErr).
+func (h *RunHandler) slipFile(ctx context.Context, q report.Query, nik string) (report.File, error) {
+	cfg, err := report.SlipConfigFromEnv(h.piiKey)
+	if err != nil {
+		return report.File{}, err
+	}
+	cfg.OnlyNIK = nik
+	return h.reports.SlipFile(ctx, q, cfg)
 }
 
 // validateExport checks the kind and its kind-specific fields before any lookup; it returns the BANK transfer date.
@@ -89,8 +111,13 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "transfer_date wajib (YYYY-MM-DD) untuk BANK", map[string]string{keyField: keyTransferDate})
 		}
 		return tdate, nil
-	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP, payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
-		// D-92: the proto kinds exist since T104; the builders arrive with T105 (PAYSLIP) and T106 (PPH_ANNUAL).
+	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
+		if n := r.GetNik(); n != "" && !nikPattern.MatchString(n) {
+			return time.Time{}, apperr.New(apperr.CodeValidation, "nik hanya huruf/angka (maks 15)", map[string]string{keyField: keyNIK})
+		}
+		return time.Time{}, nil
+	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
+		// D-92: the proto kind exists since T104; the builder arrives with T106.
 		return time.Time{}, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind})
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
@@ -111,8 +138,11 @@ func reportErr(err error) error {
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
 	case errors.Is(err, report.ErrNoRun), errors.Is(err, report.ErrNoRows):
 		return apperr.New(apperr.CodeNotFound, err.Error(), nil)
-	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig):
+	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig), errors.Is(err, report.ErrNoPIIKey),
+		errors.Is(err, report.ErrNoBirthDate):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
+	case errors.Is(err, report.ErrTooLarge): // D-92 (6b): no apperr code for it, so a plain gRPC status (fail passes it on)
+		return status.Error(codes.ResourceExhausted, err.Error())
 	default:
 		return err
 	}
