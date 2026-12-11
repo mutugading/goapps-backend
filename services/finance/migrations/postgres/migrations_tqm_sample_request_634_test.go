@@ -1,4 +1,4 @@
-// Migration round-trip test for 000626 (TQM sample request). Local PostgreSQL
+// Migration round-trip test for 000634 (TQM sample request). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -14,28 +14,28 @@ import (
 )
 
 const (
-	preTqmSampleRequest626 uint64 = 625
-	tqmSampleRequest626Ver uint64 = 626
+	preTqmSampleRequest634 uint64 = 633
+	tqmSampleRequest634Ver uint64 = 634
 )
 
-func TestTqmSampleRequest626Migration(t *testing.T) {
+func TestTqmSampleRequest634Migration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
 		t.Skip("Skipping integration test. Set INTEGRATION_TEST=true to run.")
 	}
 	ctx := context.Background()
 	srv := pgcontainer.Start(ctx, t)
-	db := srv.CreateDatabase(t, "tqm_sample_request_626_roundtrip", "")
+	db := srv.CreateDatabase(t, "tqm_sample_request_634_roundtrip", "")
 	m, err := pgcontainer.NewMigrator(ctx, db, migDir)
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, m.Latest(), tqmSampleRequest626Ver)
-	require.NoError(t, m.UpTo(ctx, preTqmSampleRequest626))
+	require.GreaterOrEqual(t, m.Latest(), tqmSampleRequest634Ver)
+	require.NoError(t, m.UpTo(ctx, preTqmSampleRequest634))
 
 	const tablesQ = `SELECT count(*) FROM information_schema.tables WHERE table_name IN
 		('tqm_sample_request','tqm_sample_request_color','tqm_sample_request_advice',
 		 'tqm_sample_advice_item','tqm_sample_request_history')`
 	assert.Equal(t, 0, count(ctx, t, db, tablesQ))
 
-	require.NoError(t, m.UpTo(ctx, tqmSampleRequest626Ver))
+	require.NoError(t, m.UpTo(ctx, tqmSampleRequest634Ver))
 	assert.Equal(t, 5, count(ctx, t, db, tablesQ))
 
 	const ins = `INSERT INTO tqm_sample_request (type, request_no, customer_name, is_prospect, source_request_id,
@@ -55,9 +55,9 @@ func TestTqmSampleRequest626Migration(t *testing.T) {
 		requester_user_id, requester_name) VALUES ('COLOR', 'UNSPECIFIED', 'c', TRUE, 'u1', 'U')`)
 	assert.Error(t, err, "status CHECK")
 
-	require.NoError(t, m.DownTo(ctx, preTqmSampleRequest626))
+	require.NoError(t, m.DownTo(ctx, preTqmSampleRequest634))
 	assert.Equal(t, 0, count(ctx, t, db, tablesQ))
 
-	require.NoError(t, m.UpTo(ctx, tqmSampleRequest626Ver))
+	require.NoError(t, m.UpTo(ctx, tqmSampleRequest634Ver))
 	assert.Equal(t, 5, count(ctx, t, db, tablesQ))
 }

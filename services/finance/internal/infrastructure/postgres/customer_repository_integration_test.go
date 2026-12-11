@@ -33,7 +33,7 @@ func newCustomerSyncFixture(t *testing.T, name string, rows ...customer.Sourced)
 	raw := srv.CreateDatabase(t, name, "")
 	mig, err := pgcontainer.NewMigrator(ctx, raw, "../../../migrations/postgres")
 	require.NoError(t, err)
-	require.NoError(t, mig.UpTo(ctx, 624))
+	require.NoError(t, mig.UpTo(ctx, 632))
 	repo := postgres.NewCustomerRepository(postgres.NewDBFromSQL(raw))
 	src := &fakeCustomerSource{rows: rows}
 	return repo, src, appcustomer.NewSyncHandler(src, repo, zerolog.Nop())

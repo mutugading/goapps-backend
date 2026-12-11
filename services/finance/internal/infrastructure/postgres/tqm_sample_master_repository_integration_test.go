@@ -28,7 +28,7 @@ func newTqmMasterDB(t *testing.T, name string) *postgres.DB {
 	raw := srv.CreateDatabase(t, name, "")
 	mig, err := pgcontainer.NewMigrator(ctx, raw, "../../../migrations/postgres")
 	require.NoError(t, err)
-	require.NoError(t, mig.UpTo(ctx, 625))
+	require.NoError(t, mig.UpTo(ctx, 633))
 	return postgres.NewDBFromSQL(raw)
 }
 
