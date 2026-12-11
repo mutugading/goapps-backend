@@ -101,17 +101,18 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":              {Yymm: 202701, Division: "SOLO"},
-		"recon, no before":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
-		"recon, same period":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
-		"recon, later before":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
-		"bank, no date":        {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"payslip, bad nik":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
-		"payslip, long nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
-		"pph monthly, bad nik": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, Nik: "../x"},
-		"pph dec, bad nik":     {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001 OR 1=1"},
-		"pph annual, long nik": {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1234567890123456"},
-		"bank, bad date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":               {Yymm: 202701, Division: "SOLO"},
+		"recon, no before":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
+		"recon, same period":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
+		"recon, later before":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
+		"bank, no date":         {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"payslip, bad nik":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
+		"payslip, long nik":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
+		"pph monthly, bad nik":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, Nik: "../x"},
+		"pph dec, bad nik":      {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001 OR 1=1"},
+		"pph annual, long nik":  {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1234567890123456"},
+		"gl, not yet supported": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL},
+		"bank, bad date":        {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)

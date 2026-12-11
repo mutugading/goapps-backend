@@ -66,6 +66,9 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	if err != nil {
 		return nil, fail(ctx, err)
 	}
+	if kind == payrollv1.ReportKind_REPORT_KIND_GL { // T118 -> T119: refused before any lookup or service call
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind GL belum didukung", map[string]string{keyField: keyKind}))
+	}
 	cmd, err := h.periodCommand(ctx, r.GetYymm(), r.GetDivision(), "")
 	if err != nil {
 		return nil, fail(ctx, err)
@@ -145,8 +148,11 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})
 		}
 		return time.Time{}, nil
+	case payrollv1.ReportKind_REPORT_KIND_GL:
+		// T118: GL is accepted by the proto and the validation; the handler refuses it until T119 wires the export.
+		return time.Time{}, nil
 	default:
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, atau PPH_ANNUAL", map[string]string{keyField: keyKind})
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, atau GL", map[string]string{keyField: keyKind})
 	}
 }
 

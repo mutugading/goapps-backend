@@ -56,6 +56,11 @@ const (
 	// December settlement PPh slip PDFs (D-93): annual calculation of the year of
 	// yymm (December, or the leaving month). Same delivery as PPH_MONTHLY.
 	ReportKind_REPORT_KIND_PPH_DEC_SETTLE ReportKind = 8
+	// GL journal workbook (D-95): sheet upload + Check, the same journal as
+	// `cmd/report gl`. Only for an APPROVED or CLOSED period (ENGINE run). Always
+	// a PREVIEW export (never the FINAL Orion file, which stays CLI-only). Needs
+	// payroll.gl.export.execute on top of the permissions above. nik is ignored.
+	ReportKind_REPORT_KIND_GL ReportKind = 9
 )
 
 // Enum value maps for ReportKind.
@@ -70,6 +75,7 @@ var (
 		6: "REPORT_KIND_PPH_ANNUAL",
 		7: "REPORT_KIND_PPH_MONTHLY",
 		8: "REPORT_KIND_PPH_DEC_SETTLE",
+		9: "REPORT_KIND_GL",
 	}
 	ReportKind_value = map[string]int32{
 		"REPORT_KIND_UNSPECIFIED":    0,
@@ -81,6 +87,7 @@ var (
 		"REPORT_KIND_PPH_ANNUAL":     6,
 		"REPORT_KIND_PPH_MONTHLY":    7,
 		"REPORT_KIND_PPH_DEC_SETTLE": 8,
+		"REPORT_KIND_GL":             9,
 	}
 )
 
@@ -328,7 +335,7 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xff\x01\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\x93\x02\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -339,7 +346,8 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x13REPORT_KIND_PAYSLIP\x10\x05\x12\x1a\n" +
 	"\x16REPORT_KIND_PPH_ANNUAL\x10\x06\x12\x1b\n" +
 	"\x17REPORT_KIND_PPH_MONTHLY\x10\a\x12\x1e\n" +
-	"\x1aREPORT_KIND_PPH_DEC_SETTLE\x10\bB\xa5\x01\n" +
+	"\x1aREPORT_KIND_PPH_DEC_SETTLE\x10\b\x12\x12\n" +
+	"\x0eREPORT_KIND_GL\x10\tB\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
