@@ -55,6 +55,7 @@ SELECT ARRAY[
   'nik_filter', 'skipped',
   'yymm_before', 'period_status_before', 'recon_change', 'recon_add', 'recon_resigned', 'komponen_satu_periode', 'digabung_base',
   'run_kind_before', 'run_kind_after',
+  'months_closed', 'run_kinds',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

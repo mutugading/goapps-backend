@@ -87,6 +87,23 @@ func (s *Service) SalaryReconFile(ctx context.Context, q Query, yymmBefore int) 
 	return f, nil
 }
 
+// PPHAnnualFile builds the PPHSLIP01 workbook `pph_annual_<division>_<year>.xlsx` in memory (D-92 (3)). A year without
+// a CLOSED month is ErrNoRun.
+func (s *Service) PPHAnnualFile(ctx context.Context, q Query) (File, error) {
+	var buf bytes.Buffer
+	f := File{Name: fileName("pph_annual", Query{Division: q.Division, YYMM: q.YYMM / 100})}
+	err := s.ExportPPHAnnual(ctx, q, func(d PPHAnnualData) (int, error) {
+		n, err := WritePPHAnnual(d, &buf)
+		f.Rows, f.SkippedNoHead = n, d.SkippedNoHead
+		return n, err
+	})
+	if err != nil {
+		return File{}, err
+	}
+	f.Content = buf.Bytes()
+	return f, nil
+}
+
 // TextLoader returns the bank cover/title text for a transfer date. It runs only after the period check, so a missing
 // PAYROLL_REPORT_* setting never hides a period error (and nothing is audited when it fails).
 type TextLoader func(transferDate time.Time) (BankText, error)

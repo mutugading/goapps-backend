@@ -38,6 +38,7 @@ type ReportExporter interface {
 	OvertimeFile(ctx context.Context, q report.Query, dept string) (report.File, error)
 	SalaryReconFile(ctx context.Context, q report.Query, yymmBefore int) (report.File, error)
 	SlipFile(ctx context.Context, q report.Query, cfg report.SlipConfig) (report.File, error)
+	PPHAnnualFile(ctx context.Context, q report.Query) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -46,7 +47,8 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 	return h
 }
 
-// ExportReport returns the reco, bank, overtime, or master recon workbook of a period, or the encrypted payslip PDF/zip (PAYSLIP, D-92). Order: permission (interceptor: report.data.view) →
+// ExportReport returns the reco, bank, overtime, or master recon workbook of a period, the encrypted payslip PDF/zip (PAYSLIP, D-92), or
+// the PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)). Order: permission (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
 	if h.reports == nil {
@@ -77,6 +79,8 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		f, err = h.reports.SalaryReconFile(ctx, q, int(r.GetYymmBefore()))
 	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
 		f, err = h.slipFile(ctx, q, r.GetNik()) // APPROVED/CLOSED + ENGINE only: no AllowOpen (D-92 (2))
+	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
+		f, err = h.reports.PPHAnnualFile(ctx, q) // year = yymm/100, CLOSED months only, ENGINE or LEGACY (D-92 (3)(4))
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -117,15 +121,14 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 		}
 		return time.Time{}, nil
 	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
-		// D-92: the proto kind exists since T104; the builder arrives with T106.
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind})
+		return time.Time{}, nil
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})
 		}
 		return time.Time{}, nil
 	default:
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, atau SALARY_RECON", map[string]string{keyField: keyKind})
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, atau PPH_ANNUAL", map[string]string{keyField: keyKind})
 	}
 }
 

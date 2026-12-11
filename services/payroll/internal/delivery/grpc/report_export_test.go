@@ -43,6 +43,12 @@ func (f *fakeExporter) SlipFile(_ context.Context, q report.Query, cfg report.Sl
 	return report.File{Name: "slip.zip", Content: []byte("x"), Rows: 6, Skipped: 1}, f.err
 }
 
+func (f *fakeExporter) PPHAnnualFile(_ context.Context, q report.Query) (report.File, error) {
+	f.calls++
+	f.q = q
+	return report.File{Name: "pph_annual_SOLO_2027.xlsx", Content: []byte("x"), Rows: 7}, f.err
+}
+
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
 	f.calls++
 	f.q = q
@@ -80,7 +86,6 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 		"bank, no date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
 		"payslip, bad nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
 		"payslip, long nik":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
-		"pph annual, not yet": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL},
 		"bank, bad date":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
@@ -302,6 +307,37 @@ func TestExportReport_Payslip(t *testing.T) {
 		t.Fatal("NIK in the error text")
 	}
 
+	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err = h.ExportReport(only, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+}
+
+// PPH_ANNUAL (T106, D-92 (3)(4)): the period query reaches the exporter without AllowOpen/AllowLegacy (the service sets
+// its own policy), a year without a CLOSED month is NOT_FOUND, and salary.amount.view is required.
+func TestExportReport_PPHAnnual(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	req := &payrollv1.ExportReportRequest{Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL}
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	resp, err := h.ExportReport(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.q.YYMM != 202705 || ex.q.AllowOpen || ex.q.AllowLegacy || resp.GetFileName() != "pph_annual_SOLO_2027.xlsx" || resp.GetRowCount() != 7 {
+		t.Fatalf("q=%+v resp=%v", ex.q, resp)
+	}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: fmt.Errorf("%w: tidak ada bulan CLOSED", report.ErrNoRun)}, "k", nil)
+	if resp, err = h.ExportReport(ctx, req); status.Code(err) != codes.NotFound || resp != nil {
+		t.Fatalf("no CLOSED month: resp=%v err=%v", resp, err)
+	}
 	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
 	ex = &fakeExporter{}
 	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)

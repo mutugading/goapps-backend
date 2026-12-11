@@ -41,6 +41,8 @@ var allowedKeys = toSet(
 	// SALARY005 recon (T072, D-87): the comparison period, its status, and counts per status
 	"yymm_before", "period_status_before", "recon_change", "recon_add", "recon_resigned", "komponen_satu_periode", "digabung_base",
 	"run_kind_before", "run_kind_after", // T074 (D-87 (6a)): run kind ENGINE/LEGACY of each side, text only
+	// PPHSLIP01 (T106, D-92 (3)(4)): number of CLOSED months and the run kind ENGINE/LEGACY per month, text only
+	"months_closed", "run_kinds",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",
