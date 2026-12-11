@@ -89,6 +89,9 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "transfer_date wajib (YYYY-MM-DD) untuk BANK", map[string]string{keyField: keyTransferDate})
 		}
 		return tdate, nil
+	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP, payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
+		// D-92: the proto kinds exist since T104; the builders arrive with T105 (PAYSLIP) and T106 (PPH_ANNUAL).
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind})
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})

@@ -42,6 +42,13 @@ const (
 	// between two periods (yymm_before and yymm). Also available for a period
 	// that is not yet APPROVED.
 	ReportKind_REPORT_KIND_SALARY_RECON ReportKind = 4
+	// Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).
+	// With nik: one PDF; without: a zip of the division. Every PDF is encrypted
+	// with the employee's date of birth (DDMMYYYY) as password.
+	ReportKind_REPORT_KIND_PAYSLIP ReportKind = 5
+	// Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of
+	// yymm, CLOSED periods only.
+	ReportKind_REPORT_KIND_PPH_ANNUAL ReportKind = 6
 )
 
 // Enum value maps for ReportKind.
@@ -52,6 +59,8 @@ var (
 		2: "REPORT_KIND_BANK",
 		3: "REPORT_KIND_OVERTIME",
 		4: "REPORT_KIND_SALARY_RECON",
+		5: "REPORT_KIND_PAYSLIP",
+		6: "REPORT_KIND_PPH_ANNUAL",
 	}
 	ReportKind_value = map[string]int32{
 		"REPORT_KIND_UNSPECIFIED":  0,
@@ -59,6 +68,8 @@ var (
 		"REPORT_KIND_BANK":         2,
 		"REPORT_KIND_OVERTIME":     3,
 		"REPORT_KIND_SALARY_RECON": 4,
+		"REPORT_KIND_PAYSLIP":      5,
+		"REPORT_KIND_PPH_ANNUAL":   6,
 	}
 )
 
@@ -103,7 +114,10 @@ type ExportReportRequest struct {
 	YymmBefore int32 `protobuf:"varint,5,opt,name=yymm_before,json=yymmBefore,proto3" json:"yymm_before,omitempty"`
 	// Department filter (D-87). Empty = all departments. Used by OVERTIME,
 	// ignored otherwise.
-	Dept          string `protobuf:"bytes,6,opt,name=dept,proto3" json:"dept,omitempty"`
+	Dept string `protobuf:"bytes,6,opt,name=dept,proto3" json:"dept,omitempty"`
+	// Employee number (D-92). Empty = whole division. Used by PAYSLIP only (one
+	// PDF), ignored otherwise.
+	Nik           string `protobuf:"bytes,7,opt,name=nik,proto3" json:"nik,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -180,11 +194,18 @@ func (x *ExportReportRequest) GetDept() string {
 	return ""
 }
 
-// ExportReportResponse contains the xlsx file.
+func (x *ExportReportRequest) GetNik() string {
+	if x != nil {
+		return x.Nik
+	}
+	return ""
+}
+
+// ExportReportResponse contains the exported file (xlsx, pdf, or zip; see file_name).
 type ExportReportResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	// Excel file content as bytes.
+	// File content as bytes.
 	FileContent []byte `protobuf:"bytes,2,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
 	// Suggested filename, e.g. bank_SOLO_202701.xlsx.
 	FileName string `protobuf:"bytes,3,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
@@ -277,7 +298,7 @@ var File_payroll_v1_report_proto protoreflect.FileDescriptor
 const file_payroll_v1_report_proto_rawDesc = "" +
 	"\n" +
 	"\x17payroll/v1/report.proto\x12\n" +
-	"payroll.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\"\xa6\x02\n" +
+	"payroll.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16common/v1/common.proto\"\xd4\x02\n" +
 	"\x13ExportReportRequest\x12!\n" +
 	"\x04yymm\x18\x01 \x01(\x05B\r\xbaH\n" +
 	"\x1a\b\x18\xe8\x83=(\xb1\xcc\vR\x04yymm\x12%\n" +
@@ -287,21 +308,24 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\rtransfer_date\x18\x04 \x01(\tB\x1d\xbaH\x1ar\x182\x16^(|\\d{4}-\\d{2}-\\d{2})$R\ftransferDate\x12,\n" +
 	"\vyymm_before\x18\x05 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xe8\x83=(\x00R\n" +
 	"yymmBefore\x12\x1b\n" +
-	"\x04dept\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\"\xf8\x01\n" +
+	"\x04dept\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\x12,\n" +
+	"\x03nik\x18\a \x01(\tB\x1a\xbaH\x17r\x15\x18\x0f2\x11^(|[0-9A-Za-z]+)$R\x03nik\"\xf8\x01\n" +
 	"\x14ExportReportResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\x8d\x01\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xc2\x01\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10REPORT_KIND_RECO\x10\x01\x12\x14\n" +
 	"\x10REPORT_KIND_BANK\x10\x02\x12\x18\n" +
 	"\x14REPORT_KIND_OVERTIME\x10\x03\x12\x1c\n" +
-	"\x18REPORT_KIND_SALARY_RECON\x10\x04B\xa5\x01\n" +
+	"\x18REPORT_KIND_SALARY_RECON\x10\x04\x12\x17\n" +
+	"\x13REPORT_KIND_PAYSLIP\x10\x05\x12\x1a\n" +
+	"\x16REPORT_KIND_PPH_ANNUAL\x10\x06B\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
