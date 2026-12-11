@@ -43,6 +43,8 @@ var allowedKeys = toSet(
 	"run_kind_before", "run_kind_after", // T074 (D-87 (6a)): run kind ENGINE/LEGACY of each side, text only
 	// PPHSLIP01 (T106, D-92 (3)(4)): number of CLOSED months and the run kind ENGINE/LEGACY per month, text only
 	"months_closed", "run_kinds",
+	// PPh documents (T111, D-93 (4)): NIKs left out because the P1 remark did not parse or match (count), and detail rows without a head (count)
+	"mismatch", "skipped_no_head",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

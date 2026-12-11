@@ -22,6 +22,7 @@ import (
 
 type fakeExporter struct {
 	slipCfg report.SlipConfig
+	pphCfg  report.PPHDocConfig
 	calls   int
 	err     error
 	q       report.Query
@@ -47,6 +48,27 @@ func (f *fakeExporter) PPHAnnualFile(_ context.Context, q report.Query) (report.
 	f.calls++
 	f.q = q
 	return report.File{Name: "pph_annual_SOLO_2027.xlsx", Content: []byte("x"), Rows: 7}, f.err
+}
+
+func (f *fakeExporter) PPHMonthlyFile(_ context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.pphCfg = cfg
+	return report.File{Name: "pph_monthly.zip", Content: []byte("x"), Rows: 5, Skipped: 1, Mismatch: 2}, f.err
+}
+
+func (f *fakeExporter) PPHDecSettleFile(_ context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.pphCfg = cfg
+	return report.File{Name: "pph_dec.zip", Content: []byte("x"), Rows: 4}, f.err
+}
+
+func (f *fakeExporter) PPHAnnualPDF(_ context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.pphCfg = cfg
+	return report.File{Name: "2027S1001.pdf", Content: []byte("x"), Rows: 1}, f.err
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
@@ -79,17 +101,17 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":             {Yymm: 202701, Division: "SOLO"},
-		"recon, no before":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
-		"recon, same period":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
-		"recon, later before": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
-		"bank, no date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"payslip, bad nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
-		"payslip, long nik":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
-		"pph monthly":         {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY},
-		"pph dec settle":      {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001"},
-		"pph annual, nik":     {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1001"},
-		"bank, bad date":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":              {Yymm: 202701, Division: "SOLO"},
+		"recon, no before":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
+		"recon, same period":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
+		"recon, later before":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
+		"bank, no date":        {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"payslip, bad nik":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
+		"payslip, long nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
+		"pph monthly, bad nik": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, Nik: "../x"},
+		"pph dec, bad nik":     {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001 OR 1=1"},
+		"pph annual, long nik": {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1234567890123456"},
+		"bank, bad date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)
@@ -114,6 +136,7 @@ func TestReportErr(t *testing.T) {
 		{fmt.Errorf("%w: dept X", report.ErrNoRows), apperr.CodeNotFound},
 		{report.ErrNoPIIKey, apperr.CodeBusinessRule},
 		{report.ErrNoBirthDate, apperr.CodeBusinessRule},
+		{fmt.Errorf("%w (tidak cocok: 2)", report.ErrPPHMismatch), apperr.CodeBusinessRule},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
@@ -345,6 +368,54 @@ func TestExportReport_PPHAnnual(t *testing.T) {
 	ex = &fakeExporter{}
 	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
 	if _, err = h.ExportReport(only, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+}
+
+// PPH_MONTHLY, PPH_DEC_SETTLE and PPH_ANNUAL + nik (T111, D-93 (4)): the PII key and the NIK reach the service from the
+// server/request, the query never carries AllowOpen/AllowLegacy, mismatches are added to skipped_count, and
+// salary.amount.view is required.
+func TestExportReport_PPHDocs(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	for _, c := range []struct {
+		name          string
+		kind          payrollv1.ReportKind
+		nik, file     string
+		rows, skipped int32
+	}{
+		{"monthly zip", payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, "", "pph_monthly.zip", 5, 3},
+		{"monthly nik", payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, "1001", "pph_monthly.zip", 5, 3},
+		{"dec settle zip", payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, "", "pph_dec.zip", 4, 0},
+		{"annual pdf", payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, "1001", "2027S1001.pdf", 1, 0},
+	} {
+		ex := &fakeExporter{}
+		h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "pii-key", nil)
+		resp, err := h.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: c.kind, Nik: c.nik})
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if ex.pphCfg.PIIKey != "pii-key" || ex.pphCfg.OnlyNIK != c.nik || ex.q.AllowOpen || ex.q.AllowLegacy ||
+			resp.GetFileName() != c.file || resp.GetRowCount() != c.rows || resp.GetSkippedCount() != c.skipped {
+			t.Errorf("%s: cfg=%+v q=%+v resp=%v", c.name, ex.pphCfg, ex.q, resp)
+		}
+	}
+	// PPH_ANNUAL without nik stays the workbook, not the PDF
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if resp, err := h.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL}); err != nil ||
+		resp.GetFileName() != "pph_annual_SOLO_2027.xlsx" || ex.pphCfg.PIIKey != "" {
+		t.Fatalf("annual workbook: %v %v", resp, err)
+	}
+	// no salary.amount.view: nothing built
+	only := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView})
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err := h.ExportReport(only, &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY}); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
 	}
 }

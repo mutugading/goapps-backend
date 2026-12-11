@@ -39,6 +39,9 @@ type ReportExporter interface {
 	SalaryReconFile(ctx context.Context, q report.Query, yymmBefore int) (report.File, error)
 	SlipFile(ctx context.Context, q report.Query, cfg report.SlipConfig) (report.File, error)
 	PPHAnnualFile(ctx context.Context, q report.Query) (report.File, error)
+	PPHMonthlyFile(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
+	PPHDecSettleFile(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
+	PPHAnnualPDF(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -47,8 +50,9 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 	return h
 }
 
-// ExportReport returns the reco, bank, overtime, or master recon workbook of a period, the encrypted payslip PDF/zip (PAYSLIP, D-92), or
-// the PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)). Order: permission (interceptor: report.data.view) →
+// ExportReport returns the reco, bank, overtime, or master recon workbook of a period, the encrypted payslip PDF/zip (PAYSLIP, D-92), the
+// PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)), or the encrypted PPh PDF/zip (PPH_MONTHLY, PPH_DEC_SETTLE,
+// PPH_ANNUAL + nik, D-93 (4)). Order: permission (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
 	if h.reports == nil {
@@ -80,7 +84,15 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
 		f, err = h.slipFile(ctx, q, r.GetNik()) // APPROVED/CLOSED + ENGINE only: no AllowOpen (D-92 (2))
 	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
-		f, err = h.reports.PPHAnnualFile(ctx, q) // year = yymm/100, CLOSED months only, ENGINE or LEGACY (D-92 (3)(4))
+		if r.GetNik() != "" { // D-93 (4): one NIK = the PPHSLIP01 PDF, none = the division workbook
+			f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHAnnualPDF)
+		} else {
+			f, err = h.reports.PPHAnnualFile(ctx, q) // year = yymm/100, CLOSED months only, ENGINE or LEGACY (D-92 (3)(4))
+		}
+	case payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY:
+		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHMonthlyFile) // APPROVED/CLOSED + ENGINE only (D-93 (2))
+	case payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
+		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHDecSettleFile)
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -89,7 +101,7 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		return nil, fail(ctx, reportErr(err))
 	}
 	return &payrollv1.ExportReportResponse{Base: ok("OK"), FileContent: f.Content, FileName: f.Name,
-		RowCount: int32(f.Rows), SkippedCount: int32(f.Skipped), //nolint:gosec // bounded by employees
+		RowCount: int32(f.Rows), SkippedCount: int32(f.Skipped + f.Mismatch), //nolint:gosec // bounded by employees
 		SkippedNoHeadCount: int32(f.SkippedNoHead)}, nil //nolint:gosec // bounded by employees
 }
 
@@ -104,6 +116,13 @@ func (h *RunHandler) slipFile(ctx context.Context, q report.Query, nik string) (
 	return h.reports.SlipFile(ctx, q, cfg)
 }
 
+// pphDocFile builds a PPh document download (D-93): like slipFile, the PII key comes from the server and a missing key
+// is FAILED_PRECONDITION (reportErr). nik "" = zip of the division (not for PPH_ANNUAL, which only gets here with a nik).
+func (h *RunHandler) pphDocFile(ctx context.Context, q report.Query, nik string,
+	build func(context.Context, report.Query, report.PPHDocConfig) (report.File, error)) (report.File, error) {
+	return build(ctx, q, report.PPHDocConfig{PIIKey: h.piiKey, OnlyNIK: nik})
+}
+
 // validateExport checks the kind and its kind-specific fields before any lookup; it returns the BANK transfer date.
 func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 	switch r.GetKind() {
@@ -115,26 +134,19 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "transfer_date wajib (YYYY-MM-DD) untuk BANK", map[string]string{keyField: keyTransferDate})
 		}
 		return tdate, nil
-	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
+	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP, payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY,
+		payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
 		if n := r.GetNik(); n != "" && !nikPattern.MatchString(n) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "nik hanya huruf/angka (maks 15)", map[string]string{keyField: keyNIK})
 		}
 		return time.Time{}, nil
-	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
-		if r.GetNik() != "" { // D-93 (4): the per-NIK PDF arrives with T111
-			return time.Time{}, apperr.New(apperr.CodeValidation, "PPH_ANNUAL dengan nik belum didukung", map[string]string{keyField: keyNIK})
-		}
-		return time.Time{}, nil
-	case payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
-		// D-93 (4): added to the proto by T108, built by T109 to T111; refused until the wiring exists.
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind belum didukung", map[string]string{keyField: keyKind})
 	case payrollv1.ReportKind_REPORT_KIND_SALARY_RECON:
 		if b := r.GetYymmBefore(); b <= 0 || b >= r.GetYymm() {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})
 		}
 		return time.Time{}, nil
 	default:
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, atau PPH_ANNUAL", map[string]string{keyField: keyKind})
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, atau PPH_ANNUAL", map[string]string{keyField: keyKind})
 	}
 }
 
@@ -148,7 +160,7 @@ func reportErr(err error) error {
 	case errors.Is(err, report.ErrNoRun), errors.Is(err, report.ErrNoRows):
 		return apperr.New(apperr.CodeNotFound, err.Error(), nil)
 	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig), errors.Is(err, report.ErrNoPIIKey),
-		errors.Is(err, report.ErrNoBirthDate):
+		errors.Is(err, report.ErrNoBirthDate), errors.Is(err, report.ErrPPHMismatch):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
 	case errors.Is(err, report.ErrTooLarge): // D-92 (6b): no apperr code for it, so a plain gRPC status (fail passes it on)
 		return status.Error(codes.ResourceExhausted, err.Error())

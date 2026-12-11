@@ -23,6 +23,7 @@ const ActionExport = "REPORT_EXPORT"
 const (
 	keyPeriodStatus  = "period_status"
 	keySkippedNoHead = "skipped_no_head"
+	keyNIKFilter     = "nik_filter"
 	statusApproved   = "APPROVED"
 )
 

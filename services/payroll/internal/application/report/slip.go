@@ -141,7 +141,7 @@ func PeriodName(yymm int) string {
 	if m < 1 || m > 12 {
 		return fmt.Sprint(yymm)
 	}
-	return fmt.Sprintf("%s %d", months[m-1], 2000+yymm/100)
+	return fmt.Sprintf("%s %d", months[m-1], yymm/100)
 }
 
 // SlipSource renders the slips of one loaded run (cmd/mailer renders per item without reloading the run).
@@ -388,10 +388,19 @@ func (s *Service) slipsInTx(ctx context.Context, tx *sql.Tx, q Query, cfg SlipCo
 
 // slipPath is <dir>/<yymm>G<nik>.pdf; a NIK that could escape dir is rejected.
 func slipPath(dir string, yymm int, nik string) (string, error) {
+	name, err := docFileName(yymm, "G", nik)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, name), nil
+}
+
+// docFileName is <num><letter><nik>.pdf (slip G, PPh M/D/S); a NIK that could escape the directory is rejected.
+func docFileName(num int, letter, nik string) (string, error) {
 	if nik == "" || strings.ContainsAny(nik, `/\`) || strings.Contains(nik, "..") {
 		return "", fmt.Errorf("NIK tidak valid untuk nama berkas: %q", nik)
 	}
-	return filepath.Join(dir, fmt.Sprintf("%dG%s.pdf", yymm, nik)), nil
+	return fmt.Sprintf("%d%s%s.pdf", num, letter, nik), nil
 }
 
 func slipHeader(ctx context.Context, tx *sql.Tx, q Query, runID int64) (company, policy string, approvedAt time.Time, err error) {

@@ -160,6 +160,8 @@ func TestPPHDocMonthly(t *testing.T) {
 		{name: "annual remark", lines: terLines("62000", remarkAnnual), skipped: 1},
 		{name: "no p1", lines: terLines("0", "")[:5], nopph: 1},
 		{name: "p1 null without remark", lines: []pphDocLine{{P: true, ID: pphIDP1, Null: true}}, nopph: 1},
+		{name: "p1 null with remark", lines: []pphDocLine{{ID: 1, Tax: true, Amount: pd("5600000")},
+			{P: true, ID: pphIDP1, Null: true, Remark: remarkTER}}, mismatch: 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -216,11 +218,11 @@ func TestPPHDocDecSettle(t *testing.T) {
 		}
 	}
 	tests := []struct {
-		name               string
-		yymm               int
-		lines              []pphDocLine
-		want               string
-		resign             bool
+		name              string
+		yymm              int
+		lines             []pphDocLine
+		want              string
+		resign            bool
 		mismatch, skipped int
 	}{
 		{name: "december v1", yymm: 202712, lines: lines("62000", remarkAnnual), want: "62000"},
@@ -275,5 +277,38 @@ func TestPPHDocGross_MatchesEngine(t *testing.T) {
 	}
 	if g := pphGross(lines, pphIDTHRBonus); !g.Equal(pd("1030")) {
 		t.Fatalf("G without 75 = %s", g)
+	}
+}
+
+// T109 review: G <= 0. A zero gross lying in the band (the first TER band starts at 0) owes nothing and matches P1 = 0;
+// a negative gross is in no band, so the remark cannot be genuine and the NIK counts as mismatch; with THR the
+// check uses G + THR.
+func TestPPHDocMonthly_NonPositiveGross(t *testing.T) {
+	zero := "Kategori : A | Penghasilan : 0 - 5,400,000 | Tarif : 0.25 %"
+	thr := "Kategori : A | Penghasilan : 0 - 5,400,000 | Tarif : 0.25 % | THR : 1,000,000 | PPh THR : 0"
+	tests := []struct {
+		name     string
+		lines    []pphDocLine
+		wantOK   bool
+		wantPPh  string
+		mismatch int
+	}{
+		{name: "G = 0", lines: []pphDocLine{{P: true, ID: pphIDP1, Amount: pd("0"), Remark: zero}}, wantOK: true, wantPPh: "0"},
+		{name: "G = 0 but P1 > 0", lines: []pphDocLine{{P: true, ID: pphIDP1, Amount: pd("5"), Remark: zero}}, mismatch: 1},
+		{name: "G < 0", lines: []pphDocLine{{ID: 1, Tax: true, Amount: pd("100000")}, {P: true, ID: pphIDAbsen, Amount: pd("150000")},
+			{P: true, ID: pphIDP1, Amount: pd("0"), Remark: zero}}, mismatch: 1},
+		{name: "G < 0 rescued by THR", lines: []pphDocLine{{ID: 1, Tax: true, Amount: pd("100000")}, {P: true, ID: pphIDAbsen, Amount: pd("150000")},
+			{P: true, ID: pphIDP1, Amount: pd("2375"), Remark: thr}}, wantOK: true, wantPPh: "2375"}, // (−50,000 + 1,000,000) × 0.25 % = 2,375
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := buildPPHMonthly(docInput(202703, true, map[string][]pphDocLine{"A1": tt.lines}))
+			if d.Mismatch != tt.mismatch || (len(d.Emps) == 1) != tt.wantOK {
+				t.Fatalf("emps %+v counts %+v", d.Emps, d.PPHDocCounts)
+			}
+			if tt.wantOK && !d.Emps[0].PPh.Equal(pd(tt.wantPPh)) {
+				t.Fatalf("emp %+v", d.Emps[0])
+			}
+		})
 	}
 }

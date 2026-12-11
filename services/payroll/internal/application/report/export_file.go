@@ -26,6 +26,9 @@ type File struct {
 	// SkippedNoHead is the number of NIKs left out because they have detail lines but no head row (D-70); a count
 	// only, kept apart from Skipped because that one means something else per kind.
 	SkippedNoHead int
+	// Mismatch is the number of NIKs of a PPh document download (PPH_MONTHLY, PPH_DEC_SETTLE) left out because the PPh
+	// remark could not be parsed or failed the cross check against P1 (D-93 (1)); the API adds it to the skipped count.
+	Mismatch int
 }
 
 // NewBankText builds the cover/title text of the bank file from the report configuration and the transfer date; the
@@ -165,7 +168,7 @@ func (s *Service) SlipFile(ctx context.Context, q Query, cfg SlipConfig) (File, 
 			return err
 		}
 		return s.writeAudit(ctx, tx, q, "payslip", f.Rows, map[string]any{keyPeriodStatus: src.d.Status,
-			"skipped": f.Skipped, "nik_filter": cfg.OnlyNIK != ""})
+			"skipped": f.Skipped, keyNIKFilter: cfg.OnlyNIK != ""})
 	})
 	if err != nil {
 		return File{}, err
@@ -201,10 +204,8 @@ func (s *SlipSource) oneSlip(q Query, nik string) (File, error) {
 
 func (s *SlipSource) slipZip(q Query) (File, error) {
 	period := PeriodName(q.YYMM)
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
+	zf := newZipFiles(s.approvedAt, maxSlipZip)
 	f := File{Name: fileNameExt("slip", q, "zip")}
-	total := 0
 	for _, nik := range s.NIKs() {
 		_, enc, err := s.Render(nik, period)
 		if errors.Is(err, pdf.ErrNoBirthDate) {
@@ -214,33 +215,63 @@ func (s *SlipSource) slipZip(q Query) (File, error) {
 		if err != nil {
 			return File{}, err
 		}
-		if total += len(enc); total > maxSlipZip {
-			return File{}, ErrTooLarge
-		}
 		name, err := slipPath("", q.YYMM, nik)
 		if err != nil {
 			return File{}, err
 		}
-		w, err := zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Store, Modified: s.approvedAt})
-		if err != nil {
-			return File{}, err
-		}
-		if _, err := w.Write(enc); err != nil {
+		if err := zf.add(name, enc); err != nil {
 			return File{}, err
 		}
 		f.Rows++
 	}
-	if err := zw.Close(); err != nil {
-		return File{}, err
-	}
 	if f.Rows == 0 {
 		return File{}, fmt.Errorf("%w: tidak ada slip (tanpa tanggal lahir: %d)", ErrNoRows, f.Skipped)
 	}
-	if buf.Len() > maxSlipZip {
-		return File{}, ErrTooLarge
+	var err error
+	if f.Content, err = zf.finish(); err != nil {
+		return File{}, err
 	}
-	f.Content = buf.Bytes()
 	return f, nil
+}
+
+// zipFiles builds the download zip shared by the slip and the PPh documents: store method (the PDFs are already
+// encrypted), entries in the order added, mtime fixed by the caller (= approval time), so the layout is deterministic.
+// It refuses to grow past limit bytes (ErrTooLarge).
+type zipFiles struct {
+	buf      bytes.Buffer
+	zw       *zip.Writer
+	modified time.Time
+	limit    int
+	total    int
+}
+
+func newZipFiles(modified time.Time, limit int) *zipFiles {
+	z := &zipFiles{modified: modified, limit: limit}
+	z.zw = zip.NewWriter(&z.buf)
+	return z
+}
+
+func (z *zipFiles) add(name string, content []byte) error {
+	if z.total += len(content); z.total > z.limit {
+		return ErrTooLarge
+	}
+	w, err := z.zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Store, Modified: z.modified})
+	if err != nil {
+		return err
+	}
+	_, err = w.Write(content)
+	return err
+}
+
+// finish closes the archive; the container itself (headers included) counts against the limit too.
+func (z *zipFiles) finish() ([]byte, error) {
+	if err := z.zw.Close(); err != nil {
+		return nil, err
+	}
+	if z.buf.Len() > z.limit {
+		return nil, ErrTooLarge
+	}
+	return z.buf.Bytes(), nil
 }
 
 // fileName is <kind>_<division>_<yymm>.xlsx with the division reduced to [A-Za-z0-9_-] (it ends up in a header).
