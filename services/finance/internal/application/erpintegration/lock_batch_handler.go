@@ -4,7 +4,7 @@ package erpintegration
 // design Part 2 §9.4; §5.3 RECONCILED → LOCKED). It runs only after the
 // period's ADJ heads are posted in Oracle (read-only probe) on a RECONCILED
 // LIVE batch, under the G11 lock with G10, and changes Oracle only through
-// the OracleWriter port (PKG_GOAPPS_ADJ.LOCK_BATCH). ORA-20904 (the package
+// the OracleWriter port (PKG_GAP_ADJ.LOCK_BATCH). ORA-20904 (the package
 // refusing a not-yet-posted period) maps to ErrAdjNotPosted. No preview is
 // needed: the call changes only the GoApps batch header in Oracle.
 

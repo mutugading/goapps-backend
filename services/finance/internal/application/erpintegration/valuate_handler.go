@@ -7,7 +7,7 @@ package erpintegration
 // and the PG finalization) live in approve_adj_handler.go and
 // restore_adj_handler.go.
 //
-// Oracle is changed ONLY through the OracleWriter port (one PKG_GOAPPS_ADJ
+// Oracle is changed ONLY through the OracleWriter port (one PKG_GAP_ADJ
 // package call per attempt, period-wide, P_BATCH_ID only); everything else
 // here reads Oracle through the read-only snapshot reader.
 //

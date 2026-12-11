@@ -842,8 +842,9 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	}
 
 	// ERP cost integration writer (P0-T14). Always non-nil and fails closed to
-	// "disabled": nothing here opens a GOAPPS_IF connection (that lands in
-	// P8-T2), so the service boots unchanged when Oracle is absent.
+	// "disabled". In oracle mode the oracle_if pool is opened lazily (no
+	// connection until a call), so the service boots unchanged when Oracle is
+	// absent; the server only reads the mode (G2), the worker does the calls.
 	erpWriter := setupErpWriter(cfg)
 
 	// Oracle BI ETL runners (optional — graceful degradation when Oracle is unavailable).
@@ -902,7 +903,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		Create: erpInt.createBatch, Steps: erpInt.stepTrigger, Batches: erpInt.batches, Ack: erpInt.ackWarnings,
 		PushPrev: erpInt.pushPreview, ValPreview: erpInt.valuationPreview, Lock: erpInt.lock, Unlock: erpInt.unlock,
 		Previews: erpInt.previews, Schedule: erpInt.scheduleHandler, PeriodLock: periodlockapp.NewGetHandler(periodLockRepo),
-		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
+		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, AdjControl: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
 		LinkReport: erpInt.linkReadiness, Backtest: erpInt.backtest, Config: erpInt.cfgView,
 		Abandon: erpInt.abandon, LinkErp: erpInt.linkErp, CreateProduct: erpInt.createProduct, MasterSync: erpInt.masterSync,
 	})

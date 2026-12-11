@@ -12,7 +12,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const packageFile = "M-ERP-1c_pkg_goapps_adj.sql"
+// packageFiles may contain DML on legacy OT_ADJ_* tables and package COMMIT logic.
+var packageFiles = map[string]bool{
+	"M-ERP-1c_pkg_goapps_adj.sql": true,
+	"G-1c_pkg_gap_adj.sql":        true,
+}
 
 // Files that intentionally have no rollback twin (read-only, or backups are kept).
 var noRollbackTwin = map[string]bool{
@@ -20,6 +24,8 @@ var noRollbackTwin = map[string]bool{
 	"99_verify_readonly.sql":          true,
 	"M-ERP-3_operating_agreement.sql": true,
 	"M-ERP-4a_backup_ddl.sql":         true,
+	"G-00_preflight_readonly.sql":     true,
+	"G-99_verify_readonly.sql":        true,
 }
 
 var (
@@ -35,7 +41,7 @@ var (
 )
 
 // dropAllow lists the only DROP targets: new code objects that hold no data.
-var dropAllow = []string{"V_GOAPPS_", "PKG_GOAPPS_ADJ"}
+var dropAllow = []string{"V_GOAPPS_", "PKG_GOAPPS_ADJ", "PKG_GAP_ADJ"}
 
 func stripComments(s string) string { return reLineCmt.ReplaceAllString(s, "") }
 
@@ -86,8 +92,8 @@ func checkScript(name, content string, isRollback bool) []string {
 		}
 	}
 
-	if name != packageFile && reLegacyDML.MatchString(code) {
-		v = append(v, "legacy-dml: DML on legacy table outside "+packageFile)
+	if !packageFiles[name] && reLegacyDML.MatchString(code) {
+		v = append(v, "legacy-dml: DML on legacy table outside a package file")
 	}
 	for _, m := range reIdent.FindAllStringSubmatch(code, -1) {
 		if !strings.Contains(m[1], "&") {
@@ -97,7 +103,7 @@ func checkScript(name, content string, isRollback bool) []string {
 	if !strings.Contains(strings.ToUpper(content), "WHENEVER SQLERROR") {
 		v = append(v, "whenever: missing WHENEVER SQLERROR")
 	}
-	if name != packageFile && reCommit.MatchString(code) {
+	if !packageFiles[name] && reCommit.MatchString(code) {
 		v = append(v, "commit: COMMIT outside package")
 	}
 	return v
@@ -130,4 +136,55 @@ func TestBadFixtureIsRejected(t *testing.T) {
 		kinds[strings.SplitN(m, ":", 2)[0]] = true
 	}
 	assert.GreaterOrEqual(t, len(kinds), 5, "violations: %v", got)
+}
+
+var (
+	// reGapForbidden: the GAP_ pack must not touch the old *GOAPPS* objects, the legacy
+	// std cost table, the GOAPPS_IF user, or DBA_* views (MGTDAT may lack access).
+	reGapForbidden = regexp.MustCompile(`(?i)(CST_GOAPPS|PKG_GOAPPS|SEQ_GOAPPS|OT_STD_COST_PRODUCTS_MGT|GOAPPS_IF|\bDBA_)`)
+	reGapNamed     = regexp.MustCompile(`(?i)\b(?:CONSTRAINT|INDEX)\s+(?:MGTDAT\.)?([A-Za-z0-9_$]+)`)
+)
+
+func TestGapPackIsolated(t *testing.T) {
+	files, err := filepath.Glob("G-*.sql")
+	require.NoError(t, err)
+	require.Len(t, files, 6)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		require.NoError(t, err)
+		code := stripComments(string(b))
+		assert.Empty(t, reGapForbidden.FindAllString(code, -1), f)
+		if f == "G-1a_gap_tables.sql" {
+			names := reGapNamed.FindAllStringSubmatch(code, -1)
+			assert.Len(t, names, 11, "9 named constraints + 2 CREATE INDEX in G-1a")
+			for _, m := range names {
+				assert.True(t, strings.HasPrefix(strings.ToUpper(m[1]), "GAP_"), "%s: %s", f, m[1])
+			}
+		}
+	}
+}
+
+// reFirstStmt marks the first SQL/PLSQL statement; the header above it must be pure comments.
+var reFirstStmt = regexp.MustCompile(`(?i)^\s*(CREATE|SELECT|DECLARE|BEGIN|ALTER)\b`)
+
+// sqlplusLine is a client command that is allowed in the header area (and commented in DataGrip copies).
+var reSqlplusLine = regexp.MustCompile(`(?i)^\s*(WHENEVER|SET|PROMPT|DEFINE)\b`)
+
+func TestGapHeaderLinesAreComments(t *testing.T) {
+	files, err := filepath.Glob("G-*.sql")
+	require.NoError(t, err)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		require.NoError(t, err)
+		for i, l := range strings.Split(string(b), "\n") {
+			if reFirstStmt.MatchString(l) {
+				break
+			}
+			tl := strings.TrimSpace(l)
+			if tl == "" || strings.HasPrefix(tl, "--") || reSqlplusLine.MatchString(l) {
+				continue
+			}
+			t.Errorf("%s:%d: header line is not a comment: %q", f, i+1, l)
+		}
+	}
 }

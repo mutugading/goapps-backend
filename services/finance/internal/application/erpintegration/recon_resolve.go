@@ -2,7 +2,7 @@ package erpintegration
 
 // recon_resolve.go settles STARTED / UNKNOWN Oracle call-log rows from the
 // recon read-back (plan-06 P5-T6; design Part 3 §14 "Unknown outcome":
-// "Read-only probe resolves it: W1 -> SELECT COUNT(*) FROM CST_GOAPPS_STD_COST
+// "Read-only probe resolves it: W1 -> SELECT COUNT(*) FROM GAP_STD_COST
 // WHERE GSC_BATCH_ID=:1 vs expected; W2 -> SELECT of the period-set items'
 // FLEX_13 + GSB_STATUS. Never blind re-execute").
 //
@@ -35,9 +35,9 @@ type CallResolution struct {
 // callEvidence is the read-only evidence for settling a call.
 type callEvidence struct {
 	batchID     int64
-	found       bool   // CST_GOAPPS_STD_BATCH row exists
+	found       bool   // GAP_STD_BATCH row exists
 	gsbStatus   string // GSB_STATUS
-	costRows    int64  // CST_GOAPPS_STD_COST rows of the batch
+	costRows    int64  // GAP_STD_COST rows of the batch
 	costMD5     string
 	expectRows  int64 // PG OK std rows
 	expectMD5   string
@@ -90,7 +90,7 @@ func (ev callEvidence) settle(key string) (domain.OracleCallStatus, string) {
 func (ev callEvidence) settleW1() (domain.OracleCallStatus, string) {
 	switch {
 	case !ev.found:
-		return domain.OracleCallFailed, "no CST_GOAPPS_STD_BATCH row for the batch"
+		return domain.OracleCallFailed, "no GAP_STD_BATCH row for the batch"
 	case ev.digestError == nil && ev.costRows == ev.expectRows && ev.costMD5 == ev.expectMD5:
 		return domain.OracleCallSuccess, fmt.Sprintf("header + %d cost rows, md5 equal", ev.costRows)
 	default:

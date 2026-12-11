@@ -25,7 +25,7 @@ var (
 	// §S-T2 verbs: any of these next to an Oracle object reference fails.
 	safetyVerbRe = regexp.MustCompile(`(?i)\b(DELETE|TRUNCATE|DROP|ALTER|CREATE|GRANT|REVOKE|MERGE|RENAME)\b|(?i)\bUPDATE\s+\w`)
 	// Oracle object references (MGTDAT schema and the ERP interface objects).
-	safetyOracleRe = regexp.MustCompile(`(?i)MGTDAT\.|OT_ADJ_|CST_GOAPPS_|PKG_GOAPPS_ADJ|OM_ITEM|OT_STD_COST`)
+	safetyOracleRe = regexp.MustCompile(`(?i)MGTDAT\.|OT_ADJ_|GAP_STD_|PKG_GAP_ADJ|OM_ITEM|OT_STD_COST`)
 	// Legacy ADJ / std-cost tables combined with any DML verb.
 	safetyLegacyTableRe = regexp.MustCompile(`(?i)OT_ADJ_ITEM|OT_ADJ_HEAD|OT_STD_COST_PRODUCTS_MGT`)
 	safetyDMLRe         = regexp.MustCompile(`(?i)\b(INSERT|UPDATE|DELETE|MERGE)\b`)
@@ -177,7 +177,7 @@ func TestSQLSafety_NoLegacyProcsInErpCode(t *testing.T) {
 }
 
 // TestSQLSafety_AllowlistIsOnlyWriteSource asserts the allowlist file itself
-// holds no destructive verb (only INSERT and PKG_GOAPPS_ADJ calls).
+// holds no destructive verb (only INSERT and PKG_GAP_ADJ calls).
 func TestSQLSafety_AllowlistIsOnlyWriteSource(t *testing.T) {
 	root := serviceRoot(t)
 	lits := stringLiterals(t, root, allowlistFile)
