@@ -129,6 +129,7 @@ Catatan T033h/T033h3:
   26 00:00 WIB. Itu bukti waktu sync, bukan bukti isi HRIS, jadi cek dulu dengan HRIS bahwa tanggal 25 memang kosong.
 
 `prune-excluded` tidak dipakai (cakupan D-35.1/D-43 sudah di `salary-legacy`). `dummy-*` **dilarang** di staging/production.
+Rotasi kunci PII (`PAYROLL_PII_KEY`/HMAC) sesudah go-live: `P/docs/runbook-pii-rotation.md` (`sync rotate-pii`/`verify-pii`, D-75).
 Semua langkah idempoten (ulang = no-op/sumber harus sama); setiap langkah satu transaksi, gagal = rollback langkah itu saja.
 
 ### 2.3 Menjalankan di cluster
