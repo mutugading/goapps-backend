@@ -33,6 +33,8 @@ const (
 	ErpIntegrationService_ExportErpRecon_FullMethodName               = "/finance.v1.ErpIntegrationService/ExportErpRecon"
 	ErpIntegrationService_AckErpWarnings_FullMethodName               = "/finance.v1.ErpIntegrationService/AckErpWarnings"
 	ErpIntegrationService_ListErpStdCost_FullMethodName               = "/finance.v1.ErpIntegrationService/ListErpStdCost"
+	ErpIntegrationService_ListErpAdjControlReport_FullMethodName      = "/finance.v1.ErpIntegrationService/ListErpAdjControlReport"
+	ErpIntegrationService_ExportErpAdjControlReport_FullMethodName    = "/finance.v1.ErpIntegrationService/ExportErpAdjControlReport"
 	ErpIntegrationService_PreviewErpPush_FullMethodName               = "/finance.v1.ErpIntegrationService/PreviewErpPush"
 	ErpIntegrationService_PushErpBatch_FullMethodName                 = "/finance.v1.ErpIntegrationService/PushErpBatch"
 	ErpIntegrationService_PreviewErpAdjOperation_FullMethodName       = "/finance.v1.ErpIntegrationService/PreviewErpAdjOperation"
@@ -105,6 +107,13 @@ type ErpIntegrationServiceClient interface {
 	// ListErpStdCost lists derived standard cost rows.
 	// Permission: finance.cost.erpintegration.view
 	ListErpStdCost(ctx context.Context, in *ListErpStdCostRequest, opts ...grpc.CallOption) (*ListErpStdCostResponse, error)
+	// ListErpAdjControlReport is the read-only pre-valuate control report: ADJ demand
+	// vs derived std cost per txn/item/grade/shade (PG only, no Oracle I/O).
+	// Permission: finance.cost.erpintegration.view
+	ListErpAdjControlReport(ctx context.Context, in *ListErpAdjControlReportRequest, opts ...grpc.CallOption) (*ListErpAdjControlReportResponse, error)
+	// ExportErpAdjControlReport exports the control report as xlsx.
+	// Permission: finance.cost.erpintegration.export
+	ExportErpAdjControlReport(ctx context.Context, in *ExportErpAdjControlReportRequest, opts ...grpc.CallOption) (*ExportErpAdjControlReportResponse, error)
 	// PreviewErpPush returns control totals, row count and hash (no Oracle I/O).
 	// Permission: finance.cost.erpintegration.push
 	PreviewErpPush(ctx context.Context, in *PreviewErpPushRequest, opts ...grpc.CallOption) (*PreviewErpPushResponse, error)
@@ -315,6 +324,26 @@ func (c *erpIntegrationServiceClient) ListErpStdCost(ctx context.Context, in *Li
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListErpStdCostResponse)
 	err := c.cc.Invoke(ctx, ErpIntegrationService_ListErpStdCost_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *erpIntegrationServiceClient) ListErpAdjControlReport(ctx context.Context, in *ListErpAdjControlReportRequest, opts ...grpc.CallOption) (*ListErpAdjControlReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListErpAdjControlReportResponse)
+	err := c.cc.Invoke(ctx, ErpIntegrationService_ListErpAdjControlReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *erpIntegrationServiceClient) ExportErpAdjControlReport(ctx context.Context, in *ExportErpAdjControlReportRequest, opts ...grpc.CallOption) (*ExportErpAdjControlReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportErpAdjControlReportResponse)
+	err := c.cc.Invoke(ctx, ErpIntegrationService_ExportErpAdjControlReport_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -589,6 +618,13 @@ type ErpIntegrationServiceServer interface {
 	// ListErpStdCost lists derived standard cost rows.
 	// Permission: finance.cost.erpintegration.view
 	ListErpStdCost(context.Context, *ListErpStdCostRequest) (*ListErpStdCostResponse, error)
+	// ListErpAdjControlReport is the read-only pre-valuate control report: ADJ demand
+	// vs derived std cost per txn/item/grade/shade (PG only, no Oracle I/O).
+	// Permission: finance.cost.erpintegration.view
+	ListErpAdjControlReport(context.Context, *ListErpAdjControlReportRequest) (*ListErpAdjControlReportResponse, error)
+	// ExportErpAdjControlReport exports the control report as xlsx.
+	// Permission: finance.cost.erpintegration.export
+	ExportErpAdjControlReport(context.Context, *ExportErpAdjControlReportRequest) (*ExportErpAdjControlReportResponse, error)
 	// PreviewErpPush returns control totals, row count and hash (no Oracle I/O).
 	// Permission: finance.cost.erpintegration.push
 	PreviewErpPush(context.Context, *PreviewErpPushRequest) (*PreviewErpPushResponse, error)
@@ -706,6 +742,12 @@ func (UnimplementedErpIntegrationServiceServer) AckErpWarnings(context.Context, 
 }
 func (UnimplementedErpIntegrationServiceServer) ListErpStdCost(context.Context, *ListErpStdCostRequest) (*ListErpStdCostResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListErpStdCost not implemented")
+}
+func (UnimplementedErpIntegrationServiceServer) ListErpAdjControlReport(context.Context, *ListErpAdjControlReportRequest) (*ListErpAdjControlReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListErpAdjControlReport not implemented")
+}
+func (UnimplementedErpIntegrationServiceServer) ExportErpAdjControlReport(context.Context, *ExportErpAdjControlReportRequest) (*ExportErpAdjControlReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportErpAdjControlReport not implemented")
 }
 func (UnimplementedErpIntegrationServiceServer) PreviewErpPush(context.Context, *PreviewErpPushRequest) (*PreviewErpPushResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PreviewErpPush not implemented")
@@ -1042,6 +1084,42 @@ func _ErpIntegrationService_ListErpStdCost_Handler(srv interface{}, ctx context.
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ErpIntegrationServiceServer).ListErpStdCost(ctx, req.(*ListErpStdCostRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ErpIntegrationService_ListErpAdjControlReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListErpAdjControlReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ErpIntegrationServiceServer).ListErpAdjControlReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ErpIntegrationService_ListErpAdjControlReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ErpIntegrationServiceServer).ListErpAdjControlReport(ctx, req.(*ListErpAdjControlReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ErpIntegrationService_ExportErpAdjControlReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportErpAdjControlReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ErpIntegrationServiceServer).ExportErpAdjControlReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ErpIntegrationService_ExportErpAdjControlReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ErpIntegrationServiceServer).ExportErpAdjControlReport(ctx, req.(*ExportErpAdjControlReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1504,6 +1582,14 @@ var ErpIntegrationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListErpStdCost",
 			Handler:    _ErpIntegrationService_ListErpStdCost_Handler,
+		},
+		{
+			MethodName: "ListErpAdjControlReport",
+			Handler:    _ErpIntegrationService_ListErpAdjControlReport_Handler,
+		},
+		{
+			MethodName: "ExportErpAdjControlReport",
+			Handler:    _ErpIntegrationService_ExportErpAdjControlReport_Handler,
 		},
 		{
 			MethodName: "PreviewErpPush",

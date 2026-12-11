@@ -439,6 +439,83 @@
         ]
       }
     },
+    "/api/v1/finance/erp-integration/batches/{batchId}/adj-control-report": {
+      "get": {
+        "summary": "ListErpAdjControlReport is the read-only pre-valuate control report: ADJ demand\nvs derived std cost per txn/item/grade/shade (PG only, no Oracle I/O).\nPermission: finance.cost.erpintegration.view",
+        "operationId": "ErpIntegrationService_ListErpAdjControlReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListErpAdjControlReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "flag",
+            "description": "Only rows carrying this flag; empty = all rows.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ErpIntegrationService"
+        ]
+      }
+    },
+    "/api/v1/finance/erp-integration/batches/{batchId}/adj-control-report/export": {
+      "get": {
+        "summary": "ExportErpAdjControlReport exports the control report as xlsx.\nPermission: finance.cost.erpintegration.export",
+        "operationId": "ErpIntegrationService_ExportErpAdjControlReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportErpAdjControlReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "flag",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ErpIntegrationService"
+        ]
+      }
+    },
     "/api/v1/finance/erp-integration/batches/{batchId}/adj-preview": {
       "post": {
         "summary": "PreviewErpAdjOperation snapshots and previews an ADJ operation (read-only Oracle).\nPermission: finance.cost.erpintegration.valuate / .approve / .restore per operation",
@@ -1668,6 +1745,97 @@
         }
       }
     },
+    "v1ErpAdjControlRow": {
+      "type": "object",
+      "properties": {
+        "txnCode": {
+          "type": "string"
+        },
+        "itemCode": {
+          "type": "string"
+        },
+        "itemName": {
+          "type": "string"
+        },
+        "grade1": {
+          "type": "string",
+          "description": "grade1 = grade_code, grade2 = shade_code."
+        },
+        "grade2": {
+          "type": "string"
+        },
+        "itemCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "qtyKg": {
+          "type": "string"
+        },
+        "oldMinRate": {
+          "type": "string"
+        },
+        "oldMaxRate": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newRate": {
+          "type": "string",
+          "description": "Derived std cost; empty when NOT_COVERED."
+        },
+        "newValue": {
+          "type": "string",
+          "description": "Round5(qty_kg * new_rate); empty when NOT_COVERED."
+        },
+        "delta": {
+          "type": "string",
+          "description": "new_value - old_value (old_value NULL counts as 0); empty when NOT_COVERED."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NOT_COVERED, RATE_GT_20, POSTED."
+        }
+      },
+      "description": "ErpAdjControlRow is one pre-valuate control line (decimals as strings, 5 dp)."
+    },
+    "v1ErpAdjControlTotals": {
+      "type": "object",
+      "properties": {
+        "rowCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "qtyKg": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "string"
+        },
+        "notCoveredCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rateGt20Count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "postedCount": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "ErpAdjControlTotals sums the (filtered) control rows."
+    },
     "v1ErpAdjHead": {
       "type": "object",
       "properties": {
@@ -2334,6 +2502,21 @@
         }
       }
     },
+    "v1ExportErpAdjControlReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte"
+        },
+        "fileName": {
+          "type": "string"
+        }
+      }
+    },
     "v1ExportErpCoverageResponse": {
       "type": "object",
       "properties": {
@@ -2510,6 +2693,25 @@
           "type": "string"
         }
       }
+    },
+    "v1ListErpAdjControlReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ErpAdjControlRow"
+          }
+        },
+        "totals": {
+          "$ref": "#/definitions/v1ErpAdjControlTotals"
+        }
+      },
+      "description": "The response returns every row (no pagination)."
     },
     "v1ListErpBatchesResponse": {
       "type": "object",

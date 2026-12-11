@@ -366,6 +366,8 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.ErpIntegrationService/ExportErpRecon":               "finance.cost.erpintegration.export",
 		"/finance.v1.ErpIntegrationService/AckErpWarnings":               "finance.cost.erpintegration.approve",
 		"/finance.v1.ErpIntegrationService/ListErpStdCost":               "finance.cost.erpintegration.view",
+		"/finance.v1.ErpIntegrationService/ListErpAdjControlReport":      "finance.cost.erpintegration.view",
+		"/finance.v1.ErpIntegrationService/ExportErpAdjControlReport":    "finance.cost.erpintegration.export",
 		"/finance.v1.ErpIntegrationService/PreviewErpPush":               "finance.cost.erpintegration.push",
 		"/finance.v1.ErpIntegrationService/PushErpBatch":                 "finance.cost.erpintegration.push",
 		"/finance.v1.ErpIntegrationService/PreviewErpAdjOperation":       "finance.cost.erpintegration.approve",
