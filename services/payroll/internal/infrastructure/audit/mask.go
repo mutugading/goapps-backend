@@ -45,6 +45,8 @@ var allowedKeys = toSet(
 	"months_closed", "run_kinds",
 	// PPh documents (T111, D-93 (4)): NIKs left out because the P1 remark did not parse or match (count), and detail rows without a head (count)
 	"mismatch", "skipped_no_head",
+	// GL journal API (T119, D-95): via=api marks a download through ExportReport (text only)
+	"via",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

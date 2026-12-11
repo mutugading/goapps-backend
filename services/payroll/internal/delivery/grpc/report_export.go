@@ -26,6 +26,7 @@ const (
 	kindBank        = "bank"
 	keyYYMMBefore   = "yymm_before"
 	keyNIK          = "nik"
+	permGLExport    = "payroll.gl.export.execute" // D-95 (4): seeded by IAM 000102
 )
 
 // nikPattern is the proto pattern of ExportReportRequest.nik (non-empty case), 1 to 15 characters.
@@ -42,6 +43,7 @@ type ReportExporter interface {
 	PPHMonthlyFile(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
 	PPHDecSettleFile(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
 	PPHAnnualPDF(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
+	GLFile(ctx context.Context, q report.Query) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -52,7 +54,8 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 
 // ExportReport returns the reco, bank, overtime, or master recon workbook of a period, the encrypted payslip PDF/zip (PAYSLIP, D-92), the
 // PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)), or the encrypted PPh PDF/zip (PPH_MONTHLY, PPH_DEC_SETTLE,
-// PPH_ANNUAL + nik, D-93 (4)). Order: permission (interceptor: report.data.view) →
+// PPH_ANNUAL + nik, D-93 (4)), or the GAJI journal workbook (GL, PREVIEW only, D-95, needs gl.export.execute). Order: permission
+// (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
 	if h.reports == nil {
@@ -66,8 +69,8 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	if err != nil {
 		return nil, fail(ctx, err)
 	}
-	if kind == payrollv1.ReportKind_REPORT_KIND_GL { // T118 -> T119: refused before any lookup or service call
-		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "kind GL belum didukung", map[string]string{keyField: keyKind}))
+	if err := checkGLRequest(ctx, r); err != nil {
+		return nil, fail(ctx, err)
 	}
 	cmd, err := h.periodCommand(ctx, r.GetYymm(), r.GetDivision(), "")
 	if err != nil {
@@ -87,15 +90,13 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP:
 		f, err = h.slipFile(ctx, q, r.GetNik()) // APPROVED/CLOSED + ENGINE only: no AllowOpen (D-92 (2))
 	case payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL:
-		if r.GetNik() != "" { // D-93 (4): one NIK = the PPHSLIP01 PDF, none = the division workbook
-			f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHAnnualPDF)
-		} else {
-			f, err = h.reports.PPHAnnualFile(ctx, q) // year = yymm/100, CLOSED months only, ENGINE or LEGACY (D-92 (3)(4))
-		}
+		f, err = h.pphAnnual(ctx, q, r.GetNik())
 	case payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY:
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHMonthlyFile) // APPROVED/CLOSED + ENGINE only (D-93 (2))
 	case payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHDecSettleFile)
+	case payrollv1.ReportKind_REPORT_KIND_GL:
+		f, err = h.reports.GLFile(ctx, q) // APPROVED/CLOSED only (no AllowOpen), always PREVIEW (D-95 (2)(5a))
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -106,6 +107,29 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	return &payrollv1.ExportReportResponse{Base: ok("OK"), FileContent: f.Content, FileName: f.Name,
 		RowCount: int32(f.Rows), SkippedCount: int32(f.Skipped + f.Mismatch), //nolint:gosec // bounded by employees
 		SkippedNoHeadCount: int32(f.SkippedNoHead)}, nil //nolint:gosec // bounded by employees
+}
+
+// checkGLRequest applies the GL-only rules before any lookup or service call (D-95 (4)): payroll.gl.export.execute on top
+// of the export permissions, and no NIK filter (the journal is per division). Other kinds pass.
+func checkGLRequest(ctx context.Context, r *payrollv1.ExportReportRequest) error {
+	if r.GetKind() != payrollv1.ReportKind_REPORT_KIND_GL {
+		return nil
+	}
+	if !HasPermission(ctx, permGLExport) {
+		return apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permGLExport, nil)
+	}
+	if r.GetNik() != "" {
+		return apperr.New(apperr.CodeValidation, "nik tidak berlaku untuk GL", map[string]string{keyField: keyNIK})
+	}
+	return nil
+}
+
+// pphAnnual: one NIK = the PPHSLIP01 PDF, none = the division workbook (D-93 (4)).
+func (h *RunHandler) pphAnnual(ctx context.Context, q report.Query, nik string) (report.File, error) {
+	if nik != "" {
+		return h.pphDocFile(ctx, q, nik, h.reports.PPHAnnualPDF)
+	}
+	return h.reports.PPHAnnualFile(ctx, q) // year = yymm/100, CLOSED months only, ENGINE or LEGACY (D-92 (3)(4))
 }
 
 // slipFile builds the payslip download (D-92): the layout settings and the PII key come from the server, never from the
@@ -149,8 +173,7 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 		}
 		return time.Time{}, nil
 	case payrollv1.ReportKind_REPORT_KIND_GL:
-		// T118: GL is accepted by the proto and the validation; the handler refuses it until T119 wires the export.
-		return time.Time{}, nil
+		return time.Time{}, nil // permission and the nik rule are checked in ExportReport
 	default:
 		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, atau GL", map[string]string{keyField: keyKind})
 	}
@@ -168,6 +191,11 @@ func reportErr(err error) error {
 	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig), errors.Is(err, report.ErrNoPIIKey),
 		errors.Is(err, report.ErrNoBirthDate), errors.Is(err, report.ErrPPHMismatch):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
+	case errors.Is(err, report.ErrGL), errors.Is(err, report.ErrNoBookRate):
+		// D-95 (5b): Error() only counts problems per code; GLError.Details() (with NIKs) is never read here
+		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
+	case errors.Is(err, report.ErrNoActor):
+		return apperr.New(apperr.CodeUnauthenticated, err.Error(), nil)
 	case errors.Is(err, report.ErrTooLarge): // D-92 (6b): no apperr code for it, so a plain gRPC status (fail passes it on)
 		return status.Error(codes.ResourceExhausted, err.Error())
 	default:

@@ -47,6 +47,9 @@ type Query struct {
 	// SALARY005 master recon sets it (D-87 (6a)); every other report, and thus every payment file, reads ENGINE runs only.
 	// Not exposed in the proto or the CLI.
 	AllowLegacy bool
+	// PreviewOnly makes ExportGL record PREVIEW whatever the period status and skip the FINAL check (API, D-95 (2)):
+	// the FINAL file of a run is only made by the CLI (`cmd/report gl`). Not exposed in the proto or the CLI.
+	PreviewOnly bool
 	// IP is the caller address recorded in the audit row (API only; the CLI leaves it empty).
 	IP string
 	// Extra is merged into the audit "after" (counts and flags only; never amounts, NIKs, or account numbers).

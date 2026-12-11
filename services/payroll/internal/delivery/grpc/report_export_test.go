@@ -71,6 +71,12 @@ func (f *fakeExporter) PPHAnnualPDF(_ context.Context, q report.Query, cfg repor
 	return report.File{Name: "2027S1001.pdf", Content: []byte("x"), Rows: 1}, f.err
 }
 
+func (f *fakeExporter) GLFile(_ context.Context, q report.Query) (report.File, error) {
+	f.calls++
+	f.q = q
+	return report.File{Name: "gl_SOLO_202701.xlsx", Content: []byte("x"), Rows: 3}, f.err
+}
+
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
 	f.calls++
 	f.q = q
@@ -101,18 +107,17 @@ func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
 	}
 	both := context.WithValue(context.Background(), AuthPermissionsKey, []string{permReportView, permSalaryAmount})
 	for name, r := range map[string]*payrollv1.ExportReportRequest{
-		"no kind":               {Yymm: 202701, Division: "SOLO"},
-		"recon, no before":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
-		"recon, same period":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
-		"recon, later before":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
-		"bank, no date":         {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
-		"payslip, bad nik":      {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
-		"payslip, long nik":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
-		"pph monthly, bad nik":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, Nik: "../x"},
-		"pph dec, bad nik":      {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001 OR 1=1"},
-		"pph annual, long nik":  {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1234567890123456"},
-		"gl, not yet supported": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL},
-		"bank, bad date":        {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
+		"no kind":              {Yymm: 202701, Division: "SOLO"},
+		"recon, no before":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON},
+		"recon, same period":   {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202701},
+		"recon, later before":  {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_SALARY_RECON, YymmBefore: 202702},
+		"bank, no date":        {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK},
+		"payslip, bad nik":     {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "../x"},
+		"payslip, long nik":    {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PAYSLIP, Nik: "1234567890123456"},
+		"pph monthly, bad nik": {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY, Nik: "../x"},
+		"pph dec, bad nik":     {Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, Nik: "1001 OR 1=1"},
+		"pph annual, long nik": {Yymm: 202705, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, Nik: "1234567890123456"},
+		"bank, bad date":       {Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "26-01-2027"},
 	} {
 		if _, err := h.ExportReport(both, r); func() apperr.Code { c, _ := CodeFromError(err); return c }() != apperr.CodeValidation {
 			t.Errorf("%s: %v", name, err)
@@ -138,6 +143,9 @@ func TestReportErr(t *testing.T) {
 		{report.ErrNoPIIKey, apperr.CodeBusinessRule},
 		{report.ErrNoBirthDate, apperr.CodeBusinessRule},
 		{fmt.Errorf("%w (tidak cocok: 2)", report.ErrPPHMismatch), apperr.CodeBusinessRule},
+		{&report.GLError{Problems: []report.GLProblem{{Code: "GL_UNMAPPED", NIK: "ZNIK0001"}}}, apperr.CodeBusinessRule},
+		{fmt.Errorf("%w (periode 202701: 0 baris)", report.ErrNoBookRate), apperr.CodeBusinessRule},
+		{report.ErrNoActor, apperr.CodeUnauthenticated},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
@@ -418,5 +426,54 @@ func TestExportReport_PPHDocs(t *testing.T) {
 	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
 	if _, err := h.ExportReport(only, &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY}); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+}
+
+func glCtx(t *testing.T, perms ...string) context.Context {
+	t.Helper()
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	return context.WithValue(ctx, AuthPermissionsKey, perms)
+}
+
+// GL (T119, D-95): payroll.gl.export.execute is required on top of report.data.view + salary.amount.view, checked before
+// any lookup or service call; a NIK filter is refused; the service gets no AllowOpen; NIKs of a GLError never reach the
+// client.
+func TestExportReport_GL(t *testing.T) {
+	req := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL}
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	code := func(err error) apperr.Code { c, _ := CodeFromError(err); return c }
+
+	noGL := glCtx(t, permReportView, permSalaryAmount)
+	if _, err := h.ExportReport(noGL, req); code(err) != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("without gl.export.execute: %v calls=%d", err, ex.calls)
+	}
+	noAmt := glCtx(t, permReportView, permGLExport)
+	if _, err := h.ExportReport(noAmt, req); code(err) != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+	all := glCtx(t, permReportView, permSalaryAmount, permGLExport)
+	withNIK := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL, Nik: "1001"}
+	if _, err := h.ExportReport(all, withNIK); code(err) != apperr.CodeValidation || ex.calls != 0 {
+		t.Fatalf("gl with nik: %v calls=%d", err, ex.calls)
+	}
+	resp, err := h.ExportReport(all, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.calls != 1 || ex.q.AllowOpen || ex.q.PreviewOnly || resp.GetFileName() != "gl_SOLO_202701.xlsx" || resp.GetRowCount() != 3 {
+		t.Fatalf("calls=%d q=%+v resp=%v", ex.calls, ex.q, resp)
+	}
+
+	// A journal error reaches the client as BUSINESS_RULE with the per-code count only, never the NIK.
+	ex = &fakeExporter{err: &report.GLError{Problems: []report.GLProblem{{Code: "GL_UNMAPPED", NIK: "ZNIK0001", Detail: "ZNIK0001 T9"}}}}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	resp, err = h.ExportReport(all, req)
+	if code(err) != apperr.CodeBusinessRule || resp != nil || !strings.Contains(err.Error(), "GL_UNMAPPED=1") || strings.Contains(err.Error(), "ZNIK0001") {
+		t.Fatalf("gl error: resp=%v err=%v", resp, err)
 	}
 }

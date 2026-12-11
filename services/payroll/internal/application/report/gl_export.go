@@ -1,6 +1,7 @@
 package report
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"database/sql"
@@ -55,7 +56,7 @@ const (
 )
 
 // ExportGL builds the GAJI journal of the run, lets write render it, records pyr_gl_export (PREVIEW, or FINAL when the
-// period is CLOSED) with the sha256 of the bytes and the totals, and writes the REPORT_EXPORT audit row, all in one
+// period is CLOSED and q.PreviewOnly is not set) with the sha256 of the bytes and the totals, and writes the REPORT_EXPORT audit row, all in one
 // transaction. Nothing is recorded when the journal is invalid (GLError) or write fails.
 func (s *Service) ExportGL(ctx context.Context, q Query, write func(GLJournal) ([]byte, error)) (GLJournal, error) {
 	var j GLJournal
@@ -78,12 +79,9 @@ func (s *Service) ExportGL(ctx context.Context, q Query, write func(GLJournal) (
 		if j, err = BuildGL(in); err != nil {
 			return err
 		}
-		status := "PREVIEW"
-		if st == statusClosed {
-			status = "FINAL"
-			if err := checkNoFinal(ctx, tx, runID); err != nil {
-				return err
-			}
+		status, err := glStatus(ctx, tx, st, runID, q.PreviewOnly)
+		if err != nil {
+			return err
 		}
 		b, err := write(j)
 		if err != nil {
@@ -101,6 +99,14 @@ func (s *Service) ExportGL(ctx context.Context, q Query, write func(GLJournal) (
 		return s.writeAudit(ctx, tx, q, "gl", len(j.Rows), map[string]any{"status": status, "nik": j.NIKCount, keyPeriodStatus: st})
 	})
 	return j, err
+}
+
+// glStatus is FINAL for a CLOSED period unless previewOnly (the API, D-95 (2)); a FINAL needs no earlier FINAL of the run.
+func glStatus(ctx context.Context, tx *sql.Tx, periodStatus string, runID int64, previewOnly bool) (string, error) {
+	if periodStatus != statusClosed || previewOnly {
+		return "PREVIEW", nil
+	}
+	return "FINAL", checkNoFinal(ctx, tx, runID)
 }
 
 // checkNoFinal rejects a second FINAL of the run (exports of the period are serialized by ExportGL's lock).
@@ -345,4 +351,28 @@ func (s *sheetWriter) glCheck(j GLJournal) {
 	s.put("Σ psh_net_pay", j.NetPay)
 	s.put("Σ (T − P − R) = Σ Salary Payables", j.Payables)
 	s.put("Selisih net_pay", j.NetPay.Sub(j.Payables))
+}
+
+// GLFile builds the GAJI journal workbook for the API (D-95): same ExportGL + WriteGL as `cmd/report gl`, but always
+// PREVIEW (PreviewOnly), so repeated downloads never hit ErrGLFinalExists and never use the FINAL slot. The audit row
+// carries via=api. Rows = journal rows; the file name is gl_<division>_<yymm>.xlsx. GLError and ErrNoBookRate pass
+// through unchanged for the caller to map.
+func (s *Service) GLFile(ctx context.Context, q Query) (File, error) {
+	var buf bytes.Buffer
+	f := File{Name: fileName("gl", q)}
+	q.PreviewOnly = true
+	q.Extra = map[string]any{"via": "api"}
+	j, err := s.ExportGL(ctx, q, func(j GLJournal) ([]byte, error) {
+		buf.Reset()
+		if err := WriteGL(j, &buf); err != nil {
+			return nil, err
+		}
+		return buf.Bytes(), nil
+	})
+	if err != nil {
+		return File{}, err
+	}
+	f.Rows = len(j.Rows)
+	f.Content = buf.Bytes()
+	return f, nil
 }
