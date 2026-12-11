@@ -3,7 +3,7 @@ package erpintegration
 // restore_adj_handler.go is the RESTORE_ADJ half of the ADJ execute step
 // (plan-06 P5-T5; design Part 2 §9.4; C-9). It runs only on the latest
 // batch of the period (VALUATED or RECONCILED, never ADJ-approved), with
-// the same preview and G6 gates as VALUATE. PKG_GOAPPS_ADJ.RESTORE_ADJ puts
+// the same preview and G6 gates as VALUATE. PKG_GAP_ADJ.RESTORE_ADJ puts
 // back the values from the Oracle-side snapshot; the batch then moves to
 // FAILED ("restored") and a read-only re-probe verifies that no ADJ row of
 // the period still carries the batch stamp.

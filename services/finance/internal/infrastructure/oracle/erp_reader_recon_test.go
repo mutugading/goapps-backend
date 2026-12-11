@@ -11,8 +11,8 @@ import (
 )
 
 const (
-	gsbTable = "MGTDAT.CST_GOAPPS_STD_BATCH"
-	gscTable = "MGTDAT.CST_GOAPPS_STD_COST"
+	gsbTable = "MGTDAT.GAP_STD_BATCH"
+	gscTable = "MGTDAT.GAP_STD_COST"
 )
 
 var (

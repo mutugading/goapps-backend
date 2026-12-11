@@ -516,8 +516,8 @@ func buildErpIntegrationExecutor(ctx context.Context, cfg *config.Config, db *po
 	derive := erpapp.NewDeriveStep(runner, postgres.NewErpRuleSetLoader(db), cfg.ERP.DemandMaxAge)
 	validate := erpapp.NewValidateStep(runner, prober, cfg.ERP.DemandMaxAge)
 	// W1 push (plan-06 P5-T3): the writer comes from the fail-closed factory
-	// (disabled by default; fake refused in production; oracle maps to
-	// disabled until P8-T2). A factory error leaves the disabled writer, so
+	// (disabled by default; fake refused in production; oracle needs a
+	// complete oracle_if block). A factory error leaves the disabled writer, so
 	// push jobs fail G2 with no Oracle call.
 	writer, writerMode, werr := oracle.NewErpWriter(cfg.ERP, cfg.OracleIF, cfg.App.Env, log.Logger)
 	if werr != nil {

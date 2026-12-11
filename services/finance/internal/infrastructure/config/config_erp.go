@@ -12,8 +12,10 @@ import (
 	"github.com/spf13/viper"
 )
 
-// OracleIFConfig is the dedicated ERP interface account (GOAPPS_IF). It is
-// separate from the legacy oracle block and must never share its credentials.
+// OracleIFConfig is the ERP writer connection (writer_mode=oracle). It holds
+// the MGTDAT credentials that own GAP_STD_* / PKG_GAP_ADJ (spec erp-push-oracle
+// D4/D11; no separate GOAPPS_IF user). It is a separate pool from the legacy
+// read-only oracle block and is configured only via ORACLE_IF_* env/secret.
 type OracleIFConfig struct {
 	Host            string        `mapstructure:"host"`
 	Port            int           `mapstructure:"port"`
