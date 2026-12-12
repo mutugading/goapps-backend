@@ -2,6 +2,8 @@ package e2e
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"net"
 	"strings"
 	"testing"
@@ -125,6 +127,40 @@ func TestReport_GLAPI(t *testing.T) {
 		t.Fatalf("after API 3: PREVIEW=%s FINAL=%s", count("PREVIEW"), count("FINAL"))
 	}
 
+	// GL_CSV (T122, D-96 (2)(4)): own PREVIEW rows with the sha256 of the CSV bytes, audit format=csv, FINAL untouched.
+	csvReq := &payrollv1.ExportReportRequest{Yymm: glAPIYYMM, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL_CSV}
+	if _, err := h.ExportReport(noGL, csvReq); code(err) != apperr.CodePermissionDenied || count("PREVIEW") != "3" {
+		t.Fatalf("gl_csv no gl permission: %v", err)
+	}
+	var csvHash string
+	for i := range 2 {
+		resp, err := h.ExportReport(withGL, csvReq)
+		if err != nil {
+			t.Fatalf("csv download %d: %v", i+1, err)
+		}
+		if resp.GetFileName() != "gl_SOLO_"+y+".csv" || resp.GetRowCount() != 3 {
+			t.Fatalf("csv download %d: %q rows %d", i+1, resp.GetFileName(), resp.GetRowCount())
+		}
+		body := string(resp.GetFileContent())
+		if !strings.HasPrefix(body, "No.,Processing Month,Dept,") || strings.Count(body, "\r\n") != 4 {
+			t.Fatalf("csv body: %q", body)
+		}
+		sum := sha256.Sum256(resp.GetFileContent())
+		csvHash = hex.EncodeToString(sum[:])
+	}
+	if count("PREVIEW") != "5" || count("FINAL") != "1" {
+		t.Fatalf("after CSV: PREVIEW=%s FINAL=%s, want 5 and 1", count("PREVIEW"), count("FINAL"))
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_gl_export x JOIN payroll.pyr_run r ON r.pr_id = x.pge_run_id
+	  WHERE r.pr_yymm = `+y+` AND pge_status = 'PREVIEW' AND pge_file_sha256 = '`+csvHash+`' AND pge_row_count = 3`); got != "2" {
+		t.Fatalf("csv export rows with the CSV hash = %s, want 2", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='gl'
+	  AND pal_after->>'yymm'='`+y+`' AND pal_after->>'status'='PREVIEW' AND pal_after->>'via'='api' AND pal_after->>'format'='csv'
+	  AND pal_after::text NOT LIKE '%ZREP%'`); got != "2" {
+		t.Fatalf("csv audit rows = %s", got)
+	}
+
 	// Unmapped line: BUSINESS_RULE with the per-code count only (no NIK), nothing recorded.
 	if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_gl_setup WHERE pgs_gl_group = 'ZGA Group' AND pgs_description = 'Hutang BPJS API'`); err != nil {
 		t.Fatal(err)
@@ -133,7 +169,7 @@ func TestReport_GLAPI(t *testing.T) {
 	if code(err) != apperr.CodeBusinessRule || resp != nil || !strings.Contains(err.Error(), "GL_UNMAPPED=1") || strings.Contains(err.Error(), "ZREP") {
 		t.Fatalf("unmapped: resp=%v err=%v", resp, err)
 	}
-	if count("PREVIEW") != "3" {
+	if count("PREVIEW") != "5" {
 		t.Fatalf("a rejected journal was recorded: PREVIEW=%s", count("PREVIEW"))
 	}
 

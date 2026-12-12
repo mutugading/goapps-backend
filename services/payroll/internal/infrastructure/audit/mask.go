@@ -46,7 +46,7 @@ var allowedKeys = toSet(
 	// PPh documents (T111, D-93 (4)): NIKs left out because the P1 remark did not parse or match (count), and detail rows without a head (count)
 	"mismatch", "skipped_no_head",
 	// GL journal API (T119, D-95): via=api marks a download through ExportReport (text only)
-	"via",
+	"via", "format", // T122 (D-96 (4)): format=csv marks the Orion CSV download (text only)
 	// GL journal CSV (T121, D-96 (4)): sha256 of the Orion CSV written next to the xlsx by the CLI (a hash, not personal data)
 	"csv_sha256",
 	// distribution (tujuan is already MaskEmail'd by the caller)

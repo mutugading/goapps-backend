@@ -44,6 +44,7 @@ type ReportExporter interface {
 	PPHDecSettleFile(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
 	PPHAnnualPDF(ctx context.Context, q report.Query, cfg report.PPHDocConfig) (report.File, error)
 	GLFile(ctx context.Context, q report.Query) (report.File, error)
+	GLCSVFile(ctx context.Context, q report.Query) (report.File, error)
 }
 
 // WithReports wires the report export (T030d); without it ExportReport answers UNIMPLEMENTED.
@@ -54,7 +55,7 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 
 // ExportReport returns the reco, bank, overtime, or master recon workbook of a period, the encrypted payslip PDF/zip (PAYSLIP, D-92), the
 // PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)), or the encrypted PPh PDF/zip (PPH_MONTHLY, PPH_DEC_SETTLE,
-// PPH_ANNUAL + nik, D-93 (4)), or the GAJI journal workbook (GL, PREVIEW only, D-95, needs gl.export.execute). Order: permission
+// PPH_ANNUAL + nik, D-93 (4)), or the GAJI journal workbook (GL, PREVIEW only, D-95, needs gl.export.execute), or its Orion CSV (GL_CSV, D-96). Order: permission
 // (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
@@ -95,8 +96,8 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHMonthlyFile) // APPROVED/CLOSED + ENGINE only (D-93 (2))
 	case payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHDecSettleFile)
-	case payrollv1.ReportKind_REPORT_KIND_GL:
-		f, err = h.reports.GLFile(ctx, q) // APPROVED/CLOSED only (no AllowOpen), always PREVIEW (D-95 (2)(5a))
+	case payrollv1.ReportKind_REPORT_KIND_GL, payrollv1.ReportKind_REPORT_KIND_GL_CSV:
+		f, err = h.glFile(ctx, q, kind) // APPROVED/CLOSED only (no AllowOpen), always PREVIEW (D-95 (2)(5a), D-96 (2))
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
 		f, err = h.reports.RecoFile(ctx, q, h.piiKey)
@@ -112,7 +113,7 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 // checkGLRequest applies the GL-only rules before any lookup or service call (D-95 (4)): payroll.gl.export.execute on top
 // of the export permissions, and no NIK filter (the journal is per division). Other kinds pass.
 func checkGLRequest(ctx context.Context, r *payrollv1.ExportReportRequest) error {
-	if r.GetKind() != payrollv1.ReportKind_REPORT_KIND_GL {
+	if k := r.GetKind(); k != payrollv1.ReportKind_REPORT_KIND_GL && k != payrollv1.ReportKind_REPORT_KIND_GL_CSV {
 		return nil
 	}
 	if !HasPermission(ctx, permGLExport) {
@@ -122,6 +123,14 @@ func checkGLRequest(ctx context.Context, r *payrollv1.ExportReportRequest) error
 		return apperr.New(apperr.CodeValidation, "nik tidak berlaku untuk GL", map[string]string{keyField: keyNIK})
 	}
 	return nil
+}
+
+// glFile is the GAJI journal as xlsx (GL) or as the Orion CSV (GL_CSV, D-96).
+func (h *RunHandler) glFile(ctx context.Context, q report.Query, kind payrollv1.ReportKind) (report.File, error) {
+	if kind == payrollv1.ReportKind_REPORT_KIND_GL_CSV {
+		return h.reports.GLCSVFile(ctx, q)
+	}
+	return h.reports.GLFile(ctx, q)
 }
 
 // pphAnnual: one NIK = the PPHSLIP01 PDF, none = the division workbook (D-93 (4)).
@@ -172,10 +181,10 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "yymm_before wajib diisi dan lebih awal dari yymm untuk SALARY_RECON", map[string]string{keyField: keyYYMMBefore})
 		}
 		return time.Time{}, nil
-	case payrollv1.ReportKind_REPORT_KIND_GL:
+	case payrollv1.ReportKind_REPORT_KIND_GL, payrollv1.ReportKind_REPORT_KIND_GL_CSV:
 		return time.Time{}, nil // permission and the nik rule are checked in ExportReport
 	default:
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, atau GL", map[string]string{keyField: keyKind})
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, GL, atau GL_CSV", map[string]string{keyField: keyKind})
 	}
 }
 

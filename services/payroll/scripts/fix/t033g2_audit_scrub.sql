@@ -57,7 +57,7 @@ SELECT ARRAY[
   'run_kind_before', 'run_kind_after',
   'months_closed', 'run_kinds',
   'mismatch', 'skipped_no_head',
-  'via',
+  'via', 'format',
   'csv_sha256',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'

@@ -357,13 +357,25 @@ func (s *sheetWriter) glCheck(j GLJournal) {
 // carries via=api. Rows = journal rows; the file name is gl_<division>_<yymm>.xlsx. GLError and ErrNoBookRate pass
 // through unchanged for the caller to map.
 func (s *Service) GLFile(ctx context.Context, q Query) (File, error) {
+	return s.glAPIFile(ctx, q, "xlsx", map[string]any{"via": "api"}, WriteGL)
+}
+
+// GLCSVFile is GLFile for the Orion import CSV (D-96 (2)(4)): the same journal, always PREVIEW, rendered by WriteGLCSV
+// as gl_<division>_<yymm>.csv. Its own pyr_gl_export row carries the sha256 of the CSV bytes, the audit row
+// format=csv + via=api.
+func (s *Service) GLCSVFile(ctx context.Context, q Query) (File, error) {
+	return s.glAPIFile(ctx, q, "csv", map[string]any{"via": "api", "format": "csv"}, WriteGLCSV)
+}
+
+func (s *Service) glAPIFile(ctx context.Context, q Query, ext string, extra map[string]any,
+	render func(GLJournal, io.Writer) error) (File, error) {
 	var buf bytes.Buffer
-	f := File{Name: fileName("gl", q)}
+	f := File{Name: fileNameExt("gl", q, ext)}
 	q.PreviewOnly = true
-	q.Extra = map[string]any{"via": "api"}
+	q.Extra = extra
 	j, err := s.ExportGL(ctx, q, func(j GLJournal) ([]byte, error) {
 		buf.Reset()
-		if err := WriteGL(j, &buf); err != nil {
+		if err := render(j, &buf); err != nil {
 			return nil, err
 		}
 		return buf.Bytes(), nil

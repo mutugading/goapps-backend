@@ -77,6 +77,12 @@ func (f *fakeExporter) GLFile(_ context.Context, q report.Query) (report.File, e
 	return report.File{Name: "gl_SOLO_202701.xlsx", Content: []byte("x"), Rows: 3}, f.err
 }
 
+func (f *fakeExporter) GLCSVFile(_ context.Context, q report.Query) (report.File, error) {
+	f.calls++
+	f.q = q
+	return report.File{Name: "gl_SOLO_202701.csv", Content: []byte("x"), Rows: 3}, f.err
+}
+
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
 	f.calls++
 	f.q = q
@@ -467,6 +473,33 @@ func TestExportReport_GL(t *testing.T) {
 	}
 	if ex.calls != 1 || ex.q.AllowOpen || ex.q.PreviewOnly || resp.GetFileName() != "gl_SOLO_202701.xlsx" || resp.GetRowCount() != 3 {
 		t.Fatalf("calls=%d q=%+v resp=%v", ex.calls, ex.q, resp)
+	}
+
+	// GL_CSV (T122, D-96 (2)): the same permission and NIK rules, answered with the .csv file.
+	csvReq := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL_CSV}
+	ex = &fakeExporter{}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if _, err := h.ExportReport(noGL, csvReq); code(err) != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("gl_csv without gl.export.execute: %v calls=%d", err, ex.calls)
+	}
+	if _, err := h.ExportReport(noAmt, csvReq); code(err) != apperr.CodePermissionDenied || ex.calls != 0 {
+		t.Fatalf("gl_csv without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+	csvNIK := &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_GL_CSV, Nik: "1001"}
+	if _, err := h.ExportReport(all, csvNIK); code(err) != apperr.CodeValidation || ex.calls != 0 {
+		t.Fatalf("gl_csv with nik: %v calls=%d", err, ex.calls)
+	}
+	resp, err = h.ExportReport(all, csvReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.calls != 1 || ex.q.AllowOpen || ex.q.PreviewOnly || resp.GetFileName() != "gl_SOLO_202701.csv" || resp.GetRowCount() != 3 {
+		t.Fatalf("gl_csv: calls=%d q=%+v resp=%v", ex.calls, ex.q, resp)
+	}
+	ex = &fakeExporter{err: &report.GLError{Problems: []report.GLProblem{{Code: "GL_UNMAPPED", NIK: "ZNIK0001"}}}}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	if resp, err = h.ExportReport(all, csvReq); code(err) != apperr.CodeBusinessRule || resp != nil || strings.Contains(err.Error(), "ZNIK0001") {
+		t.Fatalf("gl_csv error: resp=%v err=%v", resp, err)
 	}
 
 	// A journal error reaches the client as BUSINESS_RULE with the per-code count only, never the NIK.

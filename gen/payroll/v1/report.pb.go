@@ -61,21 +61,26 @@ const (
 	// a PREVIEW export (never the FINAL Orion file, which stays CLI-only). Needs
 	// payroll.gl.export.execute on top of the permissions above. nik is ignored.
 	ReportKind_REPORT_KIND_GL ReportKind = 9
+	// GL journal as the Orion import CSV (11§4.4, D-96): 13 columns of SALARY001,
+	// one header row, the same journal and rows as GL. Always a PREVIEW export.
+	// Needs payroll.gl.export.execute. nik is ignored.
+	ReportKind_REPORT_KIND_GL_CSV ReportKind = 10
 )
 
 // Enum value maps for ReportKind.
 var (
 	ReportKind_name = map[int32]string{
-		0: "REPORT_KIND_UNSPECIFIED",
-		1: "REPORT_KIND_RECO",
-		2: "REPORT_KIND_BANK",
-		3: "REPORT_KIND_OVERTIME",
-		4: "REPORT_KIND_SALARY_RECON",
-		5: "REPORT_KIND_PAYSLIP",
-		6: "REPORT_KIND_PPH_ANNUAL",
-		7: "REPORT_KIND_PPH_MONTHLY",
-		8: "REPORT_KIND_PPH_DEC_SETTLE",
-		9: "REPORT_KIND_GL",
+		0:  "REPORT_KIND_UNSPECIFIED",
+		1:  "REPORT_KIND_RECO",
+		2:  "REPORT_KIND_BANK",
+		3:  "REPORT_KIND_OVERTIME",
+		4:  "REPORT_KIND_SALARY_RECON",
+		5:  "REPORT_KIND_PAYSLIP",
+		6:  "REPORT_KIND_PPH_ANNUAL",
+		7:  "REPORT_KIND_PPH_MONTHLY",
+		8:  "REPORT_KIND_PPH_DEC_SETTLE",
+		9:  "REPORT_KIND_GL",
+		10: "REPORT_KIND_GL_CSV",
 	}
 	ReportKind_value = map[string]int32{
 		"REPORT_KIND_UNSPECIFIED":    0,
@@ -88,6 +93,7 @@ var (
 		"REPORT_KIND_PPH_MONTHLY":    7,
 		"REPORT_KIND_PPH_DEC_SETTLE": 8,
 		"REPORT_KIND_GL":             9,
+		"REPORT_KIND_GL_CSV":         10,
 	}
 )
 
@@ -335,7 +341,7 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\x93\x02\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xab\x02\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -347,7 +353,9 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x16REPORT_KIND_PPH_ANNUAL\x10\x06\x12\x1b\n" +
 	"\x17REPORT_KIND_PPH_MONTHLY\x10\a\x12\x1e\n" +
 	"\x1aREPORT_KIND_PPH_DEC_SETTLE\x10\b\x12\x12\n" +
-	"\x0eREPORT_KIND_GL\x10\tB\xa5\x01\n" +
+	"\x0eREPORT_KIND_GL\x10\t\x12\x16\n" +
+	"\x12REPORT_KIND_GL_CSV\x10\n" +
+	"B\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
