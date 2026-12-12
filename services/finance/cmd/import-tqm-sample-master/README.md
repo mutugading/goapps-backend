@@ -16,6 +16,64 @@ Env: `ORACLE_HOST/PORT/SERVICE/USER/PASSWORD` and the usual `DATABASE_*` (use a 
 Colors are imported in one transaction (all or nothing); legacy codes are kept verbatim and `last_seq`
 moves only for codes matching `<base>\d{3}`.
 
+## Running against staging / prod
+
+Staging first, then prod.
+
+### A. Inside the finance pod (preferred)
+
+The image ships `/app/import-tqm-sample-master` (no K8s Job on purpose; it's run by hand). The pod already
+has the `ORACLE_*` and `DATABASE_*` env from the staging/production overlays, so no credentials to copy.
+CSVs go to `/tmp` (`/app` is not writable by `appuser`) and are copied in/out with `kubectl cp`.
+
+```bash
+NS=goapps-staging   # or goapps-production
+POD=$(kubectl -n $NS get pod -l app=finance-service -o name | head -1 | cut -d/ -f2)
+X="kubectl -n $NS exec $POD -- /app/import-tqm-sample-master"
+$X                                   # dry-run: review counts + anomalies
+$X --apply                           # write
+$X --apply                           # rerun must report 0 inserted / 0 updated
+$X --proposal-csv /tmp/proposal.csv && kubectl -n $NS cp $POD:/tmp/proposal.csv ./proposal.csv
+# after TQM returns the approved CSV:
+kubectl -n $NS cp ./approved.csv $POD:/tmp/approved.csv
+$X --load-mapping /tmp/approved.csv            # dry-run
+$X --load-mapping /tmp/approved.csv --apply
+```
+The image must be a build that includes this binary, and migration 000633 must be applied.
+Files in `/tmp` vanish on pod restart; that's fine (copy the CSV out right away).
+
+### B. From an external host (fallback)
+
+Run it from a host that can reach both Oracle and the finance Postgres (bastion / VPS host / VPN'd machine).
+
+1. Build a static binary (`go-ora` is pure Go, so no CGO):
+   ```bash
+   cd services/finance
+   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /tmp/import-tqm-sample-master ./cmd/import-tqm-sample-master
+   scp /tmp/import-tqm-sample-master <host>:~/tqm-import/
+   ```
+2. On the host, in that **empty** dir (`config.Load` reads `./config.yaml` if present; env vars win, but
+   don't rely on it), create `tqm.env` with `chmod 600`. Take the values from the cluster secrets, never commit them:
+   ```bash
+   ORACLE_HOST=  ORACLE_PORT=1521  ORACLE_SERVICE=  ORACLE_USER=  ORACLE_PASSWORD=
+   DATABASE_HOST=  DATABASE_PORT=  DATABASE_USER=  DATABASE_PASSWORD=  DATABASE_NAME=finance_db  DATABASE_SSLMODE=
+   ```
+   Same DB endpoint/role the service uses is fine (it opens the pool via `postgres.NewConnection`).
+   Migration 000633 must already be applied in that environment.
+3. Check reachability: `nc -zv $ORACLE_HOST $ORACLE_PORT && nc -zv $DATABASE_HOST $DATABASE_PORT`.
+4. Run:
+   ```bash
+   set -a; . ./tqm.env; set +a
+   ./import-tqm-sample-master                 # dry-run: review counts + anomalies
+   ./import-tqm-sample-master --apply         # write
+   ./import-tqm-sample-master --apply         # rerun must report 0 inserted / 0 updated
+   ./import-tqm-sample-master --proposal-csv proposal.csv   # send to TQM for approval
+   # after TQM returns the approved CSV:
+   ./import-tqm-sample-master --load-mapping approved.csv            # dry-run
+   ./import-tqm-sample-master --load-mapping approved.csv --apply
+   ```
+5. Clean up: `rm tqm.env` (and the binary/CSVs if the host is shared).
+
 ## Oracle mapping (verified against ALL_TAB_COLUMNS, owner MGTDAT)
 
 | Oracle | -> | Postgres |
