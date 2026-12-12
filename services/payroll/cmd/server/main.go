@@ -163,11 +163,13 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 	auditWriter := auditinfra.NewWriter()
 	runSvc := runapp.NewService(db, rulesFunc, auditWriter)
 	periodSvc := periodapp.NewService(db, auditWriter, runSvc)
+	reportSvc := reportapp.NewService(db, auditWriter)
 	payrollv1.RegisterPayrollServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewPayrollHandler(
 		grpcdelivery.NewMasterHandler(masterSvc),
 		grpcdelivery.NewRunHandler(runSvc, periodSvc, postgres.NewRunQuery(db)).
 			WithDiff(reconapp.RunDiffSource{DB: db, Rules: rulesFunc}).
-			WithReports(reportapp.NewService(db, auditWriter), cfg.PII.EncKey, bankText)))
+			WithReports(reportSvc, cfg.PII.EncKey, bankText).
+			WithGL(reportSvc)))
 
 	// Start gRPC server.
 	go func() {

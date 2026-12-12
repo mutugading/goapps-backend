@@ -50,6 +50,12 @@ const uniqueFinalGL = "uix_pge_final"
 // glLockNS is the advisory lock namespace serializing GL exports per (company, period, division).
 const glLockNS = "payroll.gl_export"
 
+// keyVia/viaAPI mark an audit row written through the API (D-95 (5d)).
+const (
+	keyVia = "via"
+	viaAPI = "api"
+)
+
 const (
 	journalGaji  = "GAJI"
 	statusClosed = "CLOSED"
@@ -357,14 +363,14 @@ func (s *sheetWriter) glCheck(j GLJournal) {
 // carries via=api. Rows = journal rows; the file name is gl_<division>_<yymm>.xlsx. GLError and ErrNoBookRate pass
 // through unchanged for the caller to map.
 func (s *Service) GLFile(ctx context.Context, q Query) (File, error) {
-	return s.glAPIFile(ctx, q, "xlsx", map[string]any{"via": "api"}, WriteGL)
+	return s.glAPIFile(ctx, q, "xlsx", map[string]any{keyVia: viaAPI}, WriteGL)
 }
 
 // GLCSVFile is GLFile for the Orion import CSV (D-96 (2)(4)): the same journal, always PREVIEW, rendered by WriteGLCSV
 // as gl_<division>_<yymm>.csv. Its own pyr_gl_export row carries the sha256 of the CSV bytes, the audit row
 // format=csv + via=api.
 func (s *Service) GLCSVFile(ctx context.Context, q Query) (File, error) {
-	return s.glAPIFile(ctx, q, "csv", map[string]any{"via": "api", "format": "csv"}, WriteGLCSV)
+	return s.glAPIFile(ctx, q, "csv", map[string]any{keyVia: viaAPI, "format": "csv"}, WriteGLCSV)
 }
 
 func (s *Service) glAPIFile(ctx context.Context, q Query, ext string, extra map[string]any,
