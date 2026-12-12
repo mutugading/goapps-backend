@@ -1023,6 +1023,316 @@
         ]
       }
     },
+    "/api/v1/payroll/gl/exports": {
+      "get": {
+        "operationId": "PayrollService_ListGLExports",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLExportsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "0 = all companies in scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/fx-rates": {
+      "get": {
+        "operationId": "PayrollService_ListFxRates",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFxRatesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "fromCcy",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "toCcy",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "rateType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dateFrom",
+            "description": "Inclusive.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dateTo",
+            "description": "Inclusive.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/group-maps": {
+      "get": {
+        "operationId": "PayrollService_ListGLGroupMaps",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLGroupMapsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/preview": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nGL read (D-97, T124)\n---------------------------------------------------------------------------\nPreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.",
+        "operationId": "PayrollService_PreviewGLJournal",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PreviewGLJournalResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups": {
+      "get": {
+        "operationId": "PayrollService_ListGLSetups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLSetupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "journalType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "glGroup",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "lineKind",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "Only setups in force at this period (valid_from \u003c= yymm \u003c= valid_to).\n0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/periods": {
       "get": {
         "operationId": "PayrollService_ListPeriods",
@@ -2651,6 +2961,250 @@
       },
       "description": "ExportReportResponse contains the exported file (xlsx, pdf, or zip; see file_name)."
     },
+    "v1FxRate": {
+      "type": "object",
+      "properties": {
+        "rateDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "fromCcy": {
+          "type": "string"
+        },
+        "toCcy": {
+          "type": "string"
+        },
+        "rateType": {
+          "type": "string",
+          "description": "TAX, BOOK, PAY."
+        },
+        "rate": {
+          "type": "string",
+          "description": "Full precision decimal string."
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "description": "FxRate is one pyr_fx_rate row. FX rates are global (no company)."
+    },
+    "v1GLAccountTotal": {
+      "type": "object",
+      "properties": {
+        "main": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "fc": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "GLAccountTotal sums the journal per (main, sub, drcr), the `Check` sheet."
+    },
+    "v1GLExport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "runId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "PREVIEW, FINAL, VOID."
+        },
+        "rowCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "totalDebit": {
+          "type": "string"
+        },
+        "totalCredit": {
+          "type": "string"
+        },
+        "fileSha256": {
+          "type": "string"
+        },
+        "generatedBy": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        }
+      },
+      "description": "GLExport is one pyr_gl_export row joined with its run and period."
+    },
+    "v1GLGroupMap": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = all departments."
+        }
+      },
+      "description": "GLGroupMap maps a level (and optionally a department) to a GL group."
+    },
+    "v1GLJournalRow": {
+      "type": "object",
+      "properties": {
+        "dept": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Level/status group (Level_Status column)."
+        },
+        "group": {
+          "type": "string",
+          "description": "GL group."
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Cost group column (\"MGT MB Contract\")."
+        },
+        "main": {
+          "type": "string",
+          "description": "Main account."
+        },
+        "sub": {
+          "type": "string",
+          "description": "Sub account, empty = none."
+        },
+        "drcr": {
+          "type": "string",
+          "description": "D or C."
+        },
+        "desc": {
+          "type": "string"
+        },
+        "fc": {
+          "type": "string",
+          "description": "Foreign-currency amount (decimal string)."
+        },
+        "lc": {
+          "type": "string",
+          "description": "Local-currency amount = ROUND(fc x rate, 2) (decimal string)."
+        }
+      },
+      "description": "GLJournalRow is one line of the `upload` sheet (SALARY001 layout, 11§4.4), in\nsheet order."
+    },
+    "v1GLProblem": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "description": "GLProblem is one reason the journal cannot be built. nik is shown to the\ncaller only; it never goes to a log or the audit row (D-97 butir 3)."
+    },
+    "v1GLSetup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string",
+          "description": "GAJI, THR, BONUS."
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Empty = all."
+        },
+        "componentSysid": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "lineKind": {
+          "type": "string"
+        },
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string"
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM, 0 = open-ended."
+        }
+      },
+      "description": "GLSetup is one pyr_gl_setup row (pgs_legacy_row is not sent)."
+    },
     "v1GetCompanyResponse": {
       "type": "object",
       "properties": {
@@ -2845,6 +3399,84 @@
         }
       }
     },
+    "v1ListFxRatesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1FxRate"
+          },
+          "description": "Newest rate_date first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLExportsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExport"
+          },
+          "description": "Newest generated_at first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLGroupMapsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLGroupMap"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLSetupsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLSetup"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
     "v1ListPeriodsResponse": {
       "type": "object",
       "properties": {
@@ -2963,6 +3595,61 @@
         }
       },
       "description": "Period is the payroll period status per (yymm, division) (≈ pyr_period)."
+    },
+    "v1PreviewGLJournalResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLJournalRow"
+          }
+        },
+        "accountTotals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLAccountTotal"
+          }
+        },
+        "debit": {
+          "type": "string",
+          "description": "Sum of D rows (FC)."
+        },
+        "credit": {
+          "type": "string",
+          "description": "Sum of C rows (FC)."
+        },
+        "lcDebit": {
+          "type": "string"
+        },
+        "lcCredit": {
+          "type": "string"
+        },
+        "netPay": {
+          "type": "string"
+        },
+        "nikCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rate": {
+          "type": "string",
+          "description": "BOOK rate used, full precision."
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLProblem"
+          }
+        }
+      },
+      "description": "PreviewGLJournalResponse holds either the journal (rows, totals) or the\nproblems that stop it (problems only, rows empty); both are an OK response."
     },
     "v1PreviewLevelChangeResponse": {
       "type": "object",

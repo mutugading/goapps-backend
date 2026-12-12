@@ -56,6 +56,11 @@ const (
 	PayrollService_ClosePeriod_FullMethodName              = "/payroll.v1.PayrollService/ClosePeriod"
 	PayrollService_ReopenPeriod_FullMethodName             = "/payroll.v1.PayrollService/ReopenPeriod"
 	PayrollService_ExportReport_FullMethodName             = "/payroll.v1.PayrollService/ExportReport"
+	PayrollService_PreviewGLJournal_FullMethodName         = "/payroll.v1.PayrollService/PreviewGLJournal"
+	PayrollService_ListGLSetups_FullMethodName             = "/payroll.v1.PayrollService/ListGLSetups"
+	PayrollService_ListGLGroupMaps_FullMethodName          = "/payroll.v1.PayrollService/ListGLGroupMaps"
+	PayrollService_ListFxRates_FullMethodName              = "/payroll.v1.PayrollService/ListFxRates"
+	PayrollService_ListGLExports_FullMethodName            = "/payroll.v1.PayrollService/ListGLExports"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -121,6 +126,15 @@ type PayrollServiceClient interface {
 	ReopenPeriod(ctx context.Context, in *ReopenPeriodRequest, opts ...grpc.CallOption) (*ReopenPeriodResponse, error)
 	// ExportReport returns the reco or bank xlsx of a period, audited (07§6, T030d, D-67).
 	ExportReport(ctx context.Context, in *ExportReportRequest, opts ...grpc.CallOption) (*ExportReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL read (D-97, T124)
+	// ---------------------------------------------------------------------------
+	// PreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.
+	PreviewGLJournal(ctx context.Context, in *PreviewGLJournalRequest, opts ...grpc.CallOption) (*PreviewGLJournalResponse, error)
+	ListGLSetups(ctx context.Context, in *ListGLSetupsRequest, opts ...grpc.CallOption) (*ListGLSetupsResponse, error)
+	ListGLGroupMaps(ctx context.Context, in *ListGLGroupMapsRequest, opts ...grpc.CallOption) (*ListGLGroupMapsResponse, error)
+	ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error)
+	ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -501,6 +515,56 @@ func (c *payrollServiceClient) ExportReport(ctx context.Context, in *ExportRepor
 	return out, nil
 }
 
+func (c *payrollServiceClient) PreviewGLJournal(ctx context.Context, in *PreviewGLJournalRequest, opts ...grpc.CallOption) (*PreviewGLJournalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewGLJournalResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PreviewGLJournal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLSetups(ctx context.Context, in *ListGLSetupsRequest, opts ...grpc.CallOption) (*ListGLSetupsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLSetupsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLSetups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLGroupMaps(ctx context.Context, in *ListGLGroupMapsRequest, opts ...grpc.CallOption) (*ListGLGroupMapsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLGroupMapsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLGroupMaps_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListFxRatesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListFxRates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLExportsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLExports_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -564,6 +628,15 @@ type PayrollServiceServer interface {
 	ReopenPeriod(context.Context, *ReopenPeriodRequest) (*ReopenPeriodResponse, error)
 	// ExportReport returns the reco or bank xlsx of a period, audited (07§6, T030d, D-67).
 	ExportReport(context.Context, *ExportReportRequest) (*ExportReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL read (D-97, T124)
+	// ---------------------------------------------------------------------------
+	// PreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.
+	PreviewGLJournal(context.Context, *PreviewGLJournalRequest) (*PreviewGLJournalResponse, error)
+	ListGLSetups(context.Context, *ListGLSetupsRequest) (*ListGLSetupsResponse, error)
+	ListGLGroupMaps(context.Context, *ListGLGroupMapsRequest) (*ListGLGroupMapsResponse, error)
+	ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error)
+	ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -684,6 +757,21 @@ func (UnimplementedPayrollServiceServer) ReopenPeriod(context.Context, *ReopenPe
 }
 func (UnimplementedPayrollServiceServer) ExportReport(context.Context, *ExportReportRequest) (*ExportReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExportReport not implemented")
+}
+func (UnimplementedPayrollServiceServer) PreviewGLJournal(context.Context, *PreviewGLJournalRequest) (*PreviewGLJournalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewGLJournal not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLSetups(context.Context, *ListGLSetupsRequest) (*ListGLSetupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLSetups not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLGroupMaps(context.Context, *ListGLGroupMapsRequest) (*ListGLGroupMapsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLGroupMaps not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListFxRates not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLExports not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1372,6 +1460,96 @@ func _PayrollService_ExportReport_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_PreviewGLJournal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewGLJournalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PreviewGLJournal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PreviewGLJournal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PreviewGLJournal(ctx, req.(*PreviewGLJournalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLSetups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLSetupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLSetups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLSetups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLSetups(ctx, req.(*ListGLSetupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLGroupMaps_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLGroupMapsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLGroupMaps(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLGroupMaps_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLGroupMaps(ctx, req.(*ListGLGroupMapsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListFxRates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListFxRatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListFxRates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListFxRates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListFxRates(ctx, req.(*ListFxRatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLExports_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLExportsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLExports(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLExports_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLExports(ctx, req.(*ListGLExportsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1526,6 +1704,26 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExportReport",
 			Handler:    _PayrollService_ExportReport_Handler,
+		},
+		{
+			MethodName: "PreviewGLJournal",
+			Handler:    _PayrollService_PreviewGLJournal_Handler,
+		},
+		{
+			MethodName: "ListGLSetups",
+			Handler:    _PayrollService_ListGLSetups_Handler,
+		},
+		{
+			MethodName: "ListGLGroupMaps",
+			Handler:    _PayrollService_ListGLGroupMaps_Handler,
+		},
+		{
+			MethodName: "ListFxRates",
+			Handler:    _PayrollService_ListFxRates_Handler,
+		},
+		{
+			MethodName: "ListGLExports",
+			Handler:    _PayrollService_ListGLExports_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
