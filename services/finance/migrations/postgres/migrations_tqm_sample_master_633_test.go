@@ -1,4 +1,4 @@
-// Migration round-trip test for 000633 (TQM sample master data). Local PostgreSQL
+// Migration round-trip test for 20261212031116 (TQM sample master data). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	preTqmSampleMaster633 uint64 = 632
-	tqmSampleMaster633Ver uint64 = 633
+	preTqmSampleMaster633 uint64 = 20261212031115
+	tqmSampleMaster633Ver uint64 = 20261212031116
 )
 
 func TestTqmSampleMaster633Migration(t *testing.T) {

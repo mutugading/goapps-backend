@@ -1,4 +1,4 @@
-// Migration round-trip test for 000632 (mst_customer). Local PostgreSQL only, via
+// Migration round-trip test for 20261212031115 (mst_customer). Local PostgreSQL only, via
 // internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	preMstCustomer632 uint64 = 631
-	mstCustomer632Ver uint64 = 632
+	preMstCustomer632 uint64 = 20261212031114
+	mstCustomer632Ver uint64 = 20261212031115
 )
 
 func TestMstCustomer632Migration(t *testing.T) {

@@ -1,4 +1,4 @@
-// Migration round-trip test for 000631 (tqm_sample_doc_counter). Local PostgreSQL
+// Migration round-trip test for 20261212031114 (tqm_sample_doc_counter). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -15,7 +15,7 @@ import (
 
 const (
 	preTqmSampleDocCounter631 uint64 = 630
-	tqmSampleDocCounter631Ver uint64 = 631
+	tqmSampleDocCounter631Ver uint64 = 20261212031114
 )
 
 func TestTqmSampleDocCounter631Migration(t *testing.T) {
