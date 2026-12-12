@@ -17,7 +17,7 @@ const keyCompanyID = "company_id"
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"PreviewGLJournal", "ListGLSetups", "ListGLGroupMaps"} {
+	for _, m := range []string{"PreviewGLJournal", "ListGLSetups", "ListGLGroupMaps", "ListFxRates", "ListGLExports"} {
 		rpcPermissions[svc+m] = permReportView
 	}
 }
@@ -27,6 +27,8 @@ type GLReader interface {
 	PreviewGL(ctx context.Context, q report.Query) (report.GLPreview, error)
 	ListGLSetups(ctx context.Context, f report.GLSetupFilter) ([]report.GLSetup, string, error)
 	ListGLGroupMaps(ctx context.Context, f report.GLGroupMapFilter) ([]report.GLGroupMap, string, error)
+	ListFxRates(ctx context.Context, f report.FxRateFilter) ([]report.FxRate, string, error)
+	ListGLExports(ctx context.Context, f report.GLExportFilter) ([]report.GLExport, string, error)
 }
 
 // WithGL wires the GL read RPCs (T125–T127); without it they answer INTERNAL "not configured".
@@ -207,6 +209,89 @@ func (h *RunHandler) ListGLGroupMaps(ctx context.Context, r *payrollv1.ListGLGro
 	for _, g := range out {
 		resp.Data = append(resp.Data, &payrollv1.GLGroupMap{CompanyId: int32(g.CompanyID), Division: g.Division, Level: g.Level,
 			GlGroup: g.GLGroup, DeptCode: g.DeptCode})
+	}
+	return resp, nil
+}
+
+// validateListFxRates checks the cursor length; ccy, rate_type, dates and limit are validated by the service (the same
+// rules as the proto), so the handler is safe on its own.
+func validateListFxRates(r *payrollv1.ListFxRatesRequest) error {
+	if len(r.GetCursor()) > 100 {
+		return apperr.New(apperr.CodeValidation, "cursor tidak valid", map[string]string{keyField: "cursor"})
+	}
+	return nil
+}
+
+// ListFxRates lists the global FX rates (D-97 (5)): permissions → validation → service (which validates the filter
+// values). FX rates carry no company and no per-employee amount, so no salary.amount.view.
+func (h *RunHandler) ListFxRates(ctx context.Context, r *payrollv1.ListFxRatesRequest) (*payrollv1.ListFxRatesResponse, error) {
+	if h.gl == nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gl read is not configured", nil))
+	}
+	if err := requireGL(ctx, false); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := validateListFxRates(r); err != nil {
+		return nil, fail(ctx, err)
+	}
+	out, next, err := h.gl.ListFxRates(ctx, report.FxRateFilter{FromCCY: r.GetFromCcy(), ToCCY: r.GetToCcy(), RateType: r.GetRateType(),
+		DateFrom: r.GetDateFrom(), DateTo: r.GetDateTo(), Limit: int(r.GetLimit()), Cursor: r.GetCursor()})
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	resp := &payrollv1.ListFxRatesResponse{Base: ok("OK"), NextCursor: next}
+	for _, x := range out {
+		resp.Data = append(resp.Data, &payrollv1.FxRate{RateDate: x.RateDate, FromCcy: x.FromCCY, ToCcy: x.ToCCY, RateType: x.RateType,
+			Rate: x.Rate, Source: x.Source})
+	}
+	return resp, nil
+}
+
+// validateListGLExports repeats the proto rules.
+func validateListGLExports(r *payrollv1.ListGLExportsRequest) error {
+	bad := func(field string) error {
+		return apperr.New(apperr.CodeValidation, field+" tidak valid", map[string]string{keyField: field})
+	}
+	switch {
+	case r.GetCompanyId() < 0 || r.GetCompanyId() > 32767:
+		return bad(keyCompanyID)
+	case len(r.GetDivision()) > 30:
+		return bad(keyDivision)
+	case r.GetYymm() < 0 || r.GetYymm() > 999912:
+		return bad("yymm")
+	case !inSet(r.GetStatus(), "", "PREVIEW", "FINAL", "VOID"):
+		return bad("status")
+	case r.GetLimit() < 0 || r.GetLimit() > 200:
+		return bad("limit")
+	case len(r.GetCursor()) > 100:
+		return bad("cursor")
+	}
+	return nil
+}
+
+// ListGLExports lists the GL export history (D-97 (2)(5)): it carries nominals, so salary.amount.view and
+// payroll.gl.export.execute are both required (no masked variant). Company 0 = every company in scope; a company or
+// division outside the scope is refused by the service.
+func (h *RunHandler) ListGLExports(ctx context.Context, r *payrollv1.ListGLExportsRequest) (*payrollv1.ListGLExportsResponse, error) {
+	if h.gl == nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gl read is not configured", nil))
+	}
+	if err := requireGL(ctx, true); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := validateListGLExports(r); err != nil {
+		return nil, fail(ctx, err)
+	}
+	out, next, err := h.gl.ListGLExports(ctx, report.GLExportFilter{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(),
+		YYMM: int(r.GetYymm()), Status: r.GetStatus(), Limit: int(r.GetLimit()), Cursor: r.GetCursor()})
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	resp := &payrollv1.ListGLExportsResponse{Base: ok("OK"), NextCursor: next}
+	for _, x := range out {
+		resp.Data = append(resp.Data, &payrollv1.GLExport{Id: x.ID, RunId: x.RunID, CompanyId: int32(x.CompanyID), Yymm: int32(x.YYMM), //nolint:gosec // YYYYMM
+			Division: x.Division, JournalType: x.JournalType, Status: x.Status, RowCount: int32(x.RowCount), //nolint:gosec // bounded by journal rows
+			TotalDebit: x.TotalDebit, TotalCredit: x.TotalCredit, FileSha256: x.FileSHA256, GeneratedBy: x.GeneratedBy, GeneratedAt: x.GeneratedAt})
 	}
 	return resp, nil
 }

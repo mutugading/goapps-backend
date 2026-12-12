@@ -5,6 +5,9 @@ import (
 	"database/sql"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/shopspring/decimal"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
@@ -211,4 +214,320 @@ func (s *Service) ListGLGroupMaps(ctx context.Context, f GLGroupMapFilter) (out 
 		next = glMapCursor(out[len(out)-1])
 	}
 	return out, next, nil
+}
+
+// FxRateFilter filters ListFxRates (D-97 (5)). pyr_fx_rate is global (no company, no RLS): the caller only needs an
+// identity. Empty strings mean no filter; dates are YYYY-MM-DD, inclusive.
+type FxRateFilter struct {
+	FromCCY  string
+	ToCCY    string
+	RateType string
+	DateFrom string
+	DateTo   string
+	Limit    int
+	Cursor   string
+}
+
+// FxRate is one pyr_fx_rate row; Rate keeps the full stored precision (numeric(24,12)), never rounded.
+type FxRate struct {
+	RateDate string
+	FromCCY  string
+	ToCCY    string
+	RateType string
+	Rate     string
+	Source   string
+}
+
+const fxDateLayout = "2006-01-02"
+
+func fxDate(field, v string) error {
+	if v == "" {
+		return nil
+	}
+	if _, err := time.Parse(fxDateLayout, v); err != nil {
+		return glValidation(field, field+" harus YYYY-MM-DD")
+	}
+	return nil
+}
+
+func fxCCY(field, v string) error {
+	if v == "" || (len(v) == 3 && strings.ToUpper(v) == v) {
+		return nil
+	}
+	return glValidation(field, field+" harus 3 huruf kapital")
+}
+
+func fxRateType(v string) bool { return v == "" || v == "TAX" || v == "BOOK" || v == "PAY" }
+
+func (f FxRateFilter) validate() error {
+	if err := fxCCY("from_ccy", f.FromCCY); err != nil {
+		return err
+	}
+	if err := fxCCY("to_ccy", f.ToCCY); err != nil {
+		return err
+	}
+	if !fxRateType(f.RateType) {
+		return glValidation("rate_type", "rate_type harus TAX, BOOK, atau PAY")
+	}
+	if err := fxDate("date_from", f.DateFrom); err != nil {
+		return err
+	}
+	if err := fxDate("date_to", f.DateTo); err != nil {
+		return err
+	}
+	if f.DateFrom != "" && f.DateTo != "" && f.DateFrom > f.DateTo {
+		return glValidation("date_from", "date_from tidak boleh setelah date_to")
+	}
+	if f.Limit < 0 || f.Limit > glMaxLimit {
+		return glValidation("limit", "limit harus 0..200")
+	}
+	return nil
+}
+
+// fxCursor encodes the primary key of the last rate as "date|from|to|type".
+func fxCursor(r FxRate) string {
+	return strings.Join([]string{r.RateDate, r.FromCCY, r.ToCCY, r.RateType}, glCursorSep)
+}
+
+func parseFxCursor(c string) (date, from, to, typ string, err error) {
+	p := strings.Split(c, glCursorSep)
+	if len(p) != 4 || fxDate("cursor", p[0]) != nil || p[0] == "" || len(p[1]) != 3 || len(p[2]) != 3 || !fxRateType(p[3]) || p[3] == "" {
+		return "", "", "", "", glValidation("cursor", "cursor tidak valid")
+	}
+	return p[0], p[1], p[2], p[3], nil
+}
+
+const glFxListSQL = `SELECT pfr_rate_date::text, pfr_from_ccy::text, pfr_to_ccy::text, pfr_rate_type, pfr_rate::text, pfr_source
+FROM payroll.pyr_fx_rate
+WHERE ($1::text = '' OR pfr_from_ccy = $1::text) AND ($2::text = '' OR pfr_to_ccy = $2::text) AND ($3::text = '' OR pfr_rate_type = $3::text)
+  AND ($4::text = '' OR pfr_rate_date >= $4::date) AND ($5::text = '' OR pfr_rate_date <= $5::date)
+  AND ($6::boolean = false OR (pfr_rate_date, pfr_from_ccy, pfr_to_ccy, pfr_rate_type)
+       < ($7::date, $8::bpchar, $9::bpchar, $10::text))
+ORDER BY pfr_rate_date DESC, pfr_from_ccy DESC, pfr_to_ccy DESC, pfr_rate_type DESC LIMIT $11`
+
+// ListFxRates lists the global FX rates, newest rate_date first (keyset cursor = the last primary key). next is empty on
+// the last page.
+func (s *Service) ListFxRates(ctx context.Context, f FxRateFilter) (out []FxRate, next string, err error) {
+	if _, ok := scope.FromContext(ctx); !ok {
+		return nil, "", scope.ErrNoIdentity
+	}
+	if err = f.validate(); err != nil {
+		return nil, "", err
+	}
+	limit := f.Limit
+	if limit == 0 {
+		limit = glDefaultLimit
+	}
+	var date, from, to, typ string
+	if f.Cursor != "" {
+		if date, from, to, typ, err = parseFxCursor(f.Cursor); err != nil {
+			return nil, "", err
+		}
+	}
+	err = s.DB.ScopedTx(ctx, func(tx *sql.Tx) error {
+		out = nil
+		rows, e := tx.QueryContext(ctx, glFxListSQL, f.FromCCY, f.ToCCY, f.RateType, f.DateFrom, f.DateTo, f.Cursor != "", cursorDate(date), from, to, typ, limit+1)
+		if e != nil {
+			return e
+		}
+		defer closeRows(rows)
+		for rows.Next() {
+			var r FxRate
+			if e = rows.Scan(&r.RateDate, &r.FromCCY, &r.ToCCY, &r.RateType, &r.Rate, &r.Source); e != nil {
+				return e
+			}
+			d, e := decimal.NewFromString(r.Rate)
+			if e != nil {
+				return e
+			}
+			r.Rate = d.String()
+			out = append(out, r)
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, "", err
+	}
+	if len(out) > limit {
+		out = out[:limit]
+		next = fxCursor(out[len(out)-1])
+	}
+	return out, next, nil
+}
+
+// cursorDate keeps the unused cursor date parameter NULL (an empty string is not a date).
+func cursorDate(s string) any {
+	if s == "" {
+		return nil
+	}
+	return s
+}
+
+// GLExportFilter filters ListGLExports (D-97 (5)). CompanyID 0 = every company in the caller's scope; a company given
+// must be in scope, and so must a division given together with it. Status is the pge_status (PREVIEW, FINAL, VOID).
+type GLExportFilter struct {
+	CompanyID int16
+	Division  string
+	YYMM      int
+	Status    string
+	Limit     int
+	Cursor    string
+}
+
+// GLExport is one pyr_gl_export row joined with its run (company, yymm, division). Totals are 2-decimal strings.
+type GLExport struct {
+	ID          int64
+	RunID       int64
+	CompanyID   int16
+	YYMM        int
+	Division    string
+	JournalType string
+	Status      string
+	RowCount    int
+	TotalDebit  string
+	TotalCredit string
+	FileSHA256  string
+	GeneratedBy string
+	GeneratedAt string // RFC 3339, UTC
+}
+
+const glExportListSQL = `SELECT x.pge_id, x.pge_run_id, r.pr_company_id, r.pr_yymm, r.pr_division, x.pge_journal_type, x.pge_status,
+  COALESCE(x.pge_row_count,0), COALESCE(x.pge_total_debit,0)::text, COALESCE(x.pge_total_credit,0)::text,
+  COALESCE(x.pge_file_sha256,''), x.pge_generated_by, x.pge_generated_at
+FROM payroll.pyr_gl_export x JOIN payroll.pyr_run r ON r.pr_id = x.pge_run_id
+WHERE r.pr_company_id = ANY(string_to_array($1,',')::smallint[])
+  AND ($2 = '' OR r.pr_division = $2) AND ($3::int = 0 OR r.pr_yymm = $3::int) AND ($4 = '' OR x.pge_status = $4)
+  AND ($5::boolean = false OR (x.pge_generated_at, x.pge_id) < ($6::timestamptz, $7::bigint))
+ORDER BY x.pge_generated_at DESC, x.pge_id DESC LIMIT $8`
+
+func (f GLExportFilter) validate() error {
+	switch {
+	case f.YYMM < 0 || f.YYMM > 999912:
+		return glValidation("yymm", "yymm tidak valid")
+	case f.Status != "" && f.Status != "PREVIEW" && f.Status != "FINAL" && f.Status != "VOID":
+		return glValidation("status", "status harus PREVIEW, FINAL, atau VOID")
+	}
+	return nil
+}
+
+// glExportCompanies resolves the companies a ListGLExports call may read: the one asked for (checked against the scope)
+// or all the caller holds scope in.
+func glExportCompanies(ctx context.Context, f GLExportFilter) (string, int, error) {
+	if f.CompanyID > 0 {
+		limit, err := glListScope(ctx, f.CompanyID, f.Division, f.Limit)
+		return strconv.Itoa(int(f.CompanyID)), limit, err
+	}
+	id, ok := scope.FromContext(ctx)
+	switch {
+	case !ok:
+		return "", 0, scope.ErrNoIdentity
+	case f.CompanyID < 0:
+		return "", 0, glValidation("company_id", "company_id tidak valid")
+	case f.Limit < 0 || f.Limit > glMaxLimit:
+		return "", 0, glValidation("limit", "limit harus 0..200")
+	}
+	limit := f.Limit
+	if limit == 0 {
+		limit = glDefaultLimit
+	}
+	var cs []string
+	seen := map[int16]bool{}
+	for _, sc := range id.Scopes {
+		if !seen[sc.CompanyID()] {
+			seen[sc.CompanyID()] = true
+			cs = append(cs, strconv.Itoa(int(sc.CompanyID())))
+		}
+	}
+	return strings.Join(cs, ","), limit, nil
+}
+
+// glExportCursor encodes the last (generated_at, id) as "unix-microseconds|id".
+func glExportCursor(e GLExport, at time.Time) string {
+	return strconv.FormatInt(at.UnixMicro(), 10) + glCursorSep + strconv.FormatInt(e.ID, 10)
+}
+
+func parseGLExportCursor(c string) (at time.Time, id int64, err error) {
+	us, rest, found := strings.Cut(c, glCursorSep)
+	if !found {
+		return at, 0, glValidation("cursor", "cursor tidak valid")
+	}
+	micro, e1 := strconv.ParseInt(us, 10, 64)
+	id, e2 := strconv.ParseInt(rest, 10, 64)
+	if e1 != nil || e2 != nil || id < 0 {
+		return at, 0, glValidation("cursor", "cursor tidak valid")
+	}
+	return time.UnixMicro(micro).UTC(), id, nil
+}
+
+// ListGLExports lists the export history (newest generated_at first, keyset cursor (generated_at, id)). pyr_gl_export has
+// RLS through its run, on top of the company check here. next is empty on the last page.
+func (s *Service) ListGLExports(ctx context.Context, f GLExportFilter) (out []GLExport, next string, err error) {
+	companies, limit, err := glExportCompanies(ctx, f)
+	if err != nil {
+		return nil, "", err
+	}
+	if err = f.validate(); err != nil {
+		return nil, "", err
+	}
+	var after time.Time
+	var afterID int64
+	if f.Cursor != "" {
+		if after, afterID, err = parseGLExportCursor(f.Cursor); err != nil {
+			return nil, "", err
+		}
+	}
+	var lastAt time.Time
+	err = s.DB.ScopedTx(ctx, func(tx *sql.Tx) error {
+		out = nil
+		rows, e := tx.QueryContext(ctx, glExportListSQL, companies, f.Division, f.YYMM, f.Status, f.Cursor != "", after, afterID, limit+1)
+		if e != nil {
+			return e
+		}
+		defer closeRows(rows)
+		for rows.Next() {
+			x, at, e := scanGLExport(rows)
+			if e != nil {
+				return e
+			}
+			out = append(out, x)
+			if len(out) == limit {
+				lastAt = at
+			}
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, "", err
+	}
+	if len(out) > limit {
+		out = out[:limit]
+		next = glExportCursor(out[len(out)-1], lastAt)
+	}
+	return out, next, nil
+}
+
+// scanGLExport reads one export row; the totals become 2-decimal strings and generated_at is returned in UTC.
+func scanGLExport(rows *sql.Rows) (x GLExport, at time.Time, err error) {
+	var debit, credit string
+	if err = rows.Scan(&x.ID, &x.RunID, &x.CompanyID, &x.YYMM, &x.Division, &x.JournalType, &x.Status, &x.RowCount,
+		&debit, &credit, &x.FileSHA256, &x.GeneratedBy, &at); err != nil {
+		return x, at, err
+	}
+	if x.TotalDebit, err = fixed2(debit); err != nil {
+		return x, at, err
+	}
+	if x.TotalCredit, err = fixed2(credit); err != nil {
+		return x, at, err
+	}
+	at = at.UTC()
+	x.GeneratedAt = at.Format(time.RFC3339Nano)
+	return x, at, nil
+}
+
+func fixed2(s string) (string, error) {
+	d, err := decimal.NewFromString(s)
+	if err != nil {
+		return "", err
+	}
+	return d.StringFixed(2), nil
 }

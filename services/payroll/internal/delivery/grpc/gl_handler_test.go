@@ -29,6 +29,22 @@ type fakeGL struct {
 	mf    report.GLGroupMapFilter
 	maps  []report.GLGroupMap
 	next  string
+	ff    report.FxRateFilter
+	fx    []report.FxRate
+	ef    report.GLExportFilter
+	exps  []report.GLExport
+}
+
+func (f *fakeGL) ListFxRates(_ context.Context, fl report.FxRateFilter) ([]report.FxRate, string, error) {
+	f.calls++
+	f.ff = fl
+	return f.fx, f.next, f.err
+}
+
+func (f *fakeGL) ListGLExports(_ context.Context, fl report.GLExportFilter) ([]report.GLExport, string, error) {
+	f.calls++
+	f.ef = fl
+	return f.exps, f.next, f.err
 }
 
 func (f *fakeGL) ListGLSetups(_ context.Context, fl report.GLSetupFilter) ([]report.GLSetup, string, error) {
@@ -267,5 +283,110 @@ func TestListGL_Map(t *testing.T) {
 	m := mresp.GetData()[0]
 	if mresp.GetNextCursor() != "42" || m.GetLevel() != "Exec" || m.GetDeptCode() != "HRMC" || m.GetGlGroup() != "G" {
 		t.Fatalf("map resp %v", mresp)
+	}
+}
+
+func TestListFxExports_Mapped(t *testing.T) {
+	for _, m := range []string{"ListFxRates", "ListGLExports"} {
+		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permReportView {
+			t.Fatalf("%s mapped to %q", m, p)
+		}
+	}
+}
+
+// ListFxRates needs payroll.gl.export.execute only; ListGLExports (nominals) also needs salary.amount.view. Nothing
+// reaches the service for a refused request.
+func TestListFxExports_Rejects(t *testing.T) {
+	f := &fakeGL{}
+	h := (&RunHandler{}).WithGL(f)
+	noGL := glCtx(t, permReportView, permSalaryAmount)
+	noAmt := glCtx(t, permReportView, permGLExport)
+	full := glCtx(t, permReportView, permGLExport, permSalaryAmount)
+	for name, c := range map[string]struct {
+		ctx  context.Context
+		call func(context.Context) error
+		want apperr.Code
+	}{
+		"fx no gl perm": {noGL, func(c context.Context) error { _, err := h.ListFxRates(c, &payrollv1.ListFxRatesRequest{}); return err }, apperr.CodePermissionDenied},
+		"exports no gl perm": {noGL, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{})
+			return err
+		}, apperr.CodePermissionDenied},
+		"exports no amount perm": {noAmt, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{})
+			return err
+		}, apperr.CodePermissionDenied},
+		"exports bad status": {full, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{Status: "X"})
+			return err
+		}, apperr.CodeValidation},
+		"exports limit 201": {full, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{Limit: 201})
+			return err
+		}, apperr.CodeValidation},
+		"exports negative company": {full, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{CompanyId: -1})
+			return err
+		}, apperr.CodeValidation},
+		"exports yymm": {full, func(c context.Context) error {
+			_, err := h.ListGLExports(c, &payrollv1.ListGLExportsRequest{Yymm: 1000000})
+			return err
+		}, apperr.CodeValidation},
+		"fx long cursor": {noAmt, func(c context.Context) error {
+			_, err := h.ListFxRates(c, &payrollv1.ListFxRatesRequest{Cursor: strings.Repeat("x", 101)})
+			return err
+		}, apperr.CodeValidation},
+	} {
+		if err := c.call(c.ctx); glCode(err) != c.want {
+			t.Errorf("%s: %v, want %s", name, err, c.want)
+		}
+	}
+	if f.calls != 0 {
+		t.Fatalf("service called %d times for refused requests", f.calls)
+	}
+	if _, err := (&RunHandler{}).ListFxRates(full, &payrollv1.ListFxRatesRequest{}); err == nil {
+		t.Fatal("unconfigured handler must fail")
+	}
+	if _, err := (&RunHandler{}).ListGLExports(full, &payrollv1.ListGLExportsRequest{}); err == nil {
+		t.Fatal("unconfigured handler must fail")
+	}
+	// A fx list without amount permission is allowed (global rates, no employee amount).
+	if _, err := h.ListFxRates(noAmt, &payrollv1.ListFxRatesRequest{}); err != nil {
+		t.Fatalf("fx without amount perm: %v", err)
+	}
+	f.err = apperr.DivisionForbidden(2, "")
+	if _, err := h.ListGLExports(full, &payrollv1.ListGLExportsRequest{CompanyId: 2}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("scope: %v", err)
+	}
+}
+
+// Filters reach the service and rows map as-is (rate = full precision string); next_cursor passes through.
+func TestListFxExports_Map(t *testing.T) {
+	f := &fakeGL{next: "n1",
+		fx: []report.FxRate{{RateDate: "2026-10-01", FromCCY: "IDR", ToCCY: "USD", RateType: "BOOK", Rate: "0.000055561729", Source: "MANUAL"}},
+		exps: []report.GLExport{{ID: 5, RunID: 9, CompanyID: 1, YYMM: 202610, Division: "SOLO", JournalType: "GAJI", Status: "PREVIEW", RowCount: 12,
+			TotalDebit: "100.00", TotalCredit: "100.00", FileSHA256: "abc", GeneratedBy: "u1", GeneratedAt: "2026-10-26T01:02:03Z"}}}
+	h := (&RunHandler{}).WithGL(f)
+	ctx := glCtx(t, permReportView, permGLExport, permSalaryAmount)
+	fr, err := h.ListFxRates(ctx, &payrollv1.ListFxRatesRequest{FromCcy: "IDR", ToCcy: "USD", RateType: "BOOK", DateFrom: "2026-01-01", DateTo: "2026-12-31", Limit: 5, Cursor: "c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.ff != (report.FxRateFilter{FromCCY: "IDR", ToCCY: "USD", RateType: "BOOK", DateFrom: "2026-01-01", DateTo: "2026-12-31", Limit: 5, Cursor: "c"}) {
+		t.Fatalf("fx filter %+v", f.ff)
+	}
+	if d := fr.GetData()[0]; fr.GetNextCursor() != "n1" || d.GetRate() != "0.000055561729" || d.GetRateDate() != "2026-10-01" || d.GetSource() != "MANUAL" {
+		t.Fatalf("fx resp %v", fr)
+	}
+	er, err := h.ListGLExports(ctx, &payrollv1.ListGLExportsRequest{CompanyId: 1, Division: "SOLO", Yymm: 202610, Status: "PREVIEW", Limit: 7, Cursor: "k"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.ef != (report.GLExportFilter{CompanyID: 1, Division: "SOLO", YYMM: 202610, Status: "PREVIEW", Limit: 7, Cursor: "k"}) {
+		t.Fatalf("export filter %+v", f.ef)
+	}
+	if x := er.GetData()[0]; er.GetNextCursor() != "n1" || x.GetId() != 5 || x.GetRunId() != 9 || x.GetYymm() != 202610 || x.GetRowCount() != 12 ||
+		x.GetTotalDebit() != "100.00" || x.GetFileSha256() != "abc" || x.GetGeneratedBy() != "u1" || x.GetGeneratedAt() != "2026-10-26T01:02:03Z" {
+		t.Fatalf("export resp %v", er)
 	}
 }
