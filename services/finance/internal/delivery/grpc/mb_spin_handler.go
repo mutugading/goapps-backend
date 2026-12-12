@@ -34,6 +34,9 @@ type MBSpinHandler struct {
 	// unsupersedeHandler is nil unless WithUnsuperseder was called.
 	unsupersedeHandler *appmbspin.UnsupersedeHandler
 	validation         *ValidationHelper
+	// replaceHandler / previewReplaceHandler are nil unless WithReplacer was called.
+	replaceHandler        *appmbspin.ReplaceHandler
+	previewReplaceHandler *appmbspin.PreviewReplaceHandler
 }
 
 // NewMBSpinHandler constructs an MBSpinHandler without the duplicate/recalc
@@ -603,7 +606,12 @@ func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 		errors.Is(err, mbspin.ErrFgFollowsRecipe),
 		errors.Is(err, mbspin.ErrFgSpinNotLive),
 		errors.Is(err, mbspin.ErrFgNotPoy),
-		errors.Is(err, mbspin.ErrFgShadeMismatch):
+		errors.Is(err, mbspin.ErrFgShadeMismatch),
+		errors.Is(err, mbspin.ErrReplaceSameSpin),
+		errors.Is(err, mbspin.ErrReplaceOldNotLive),
+		errors.Is(err, mbspin.ErrReplaceNewNotReady),
+		errors.Is(err, mbspin.ErrReplaceSameHead),
+		errors.Is(err, mbspin.ErrReplaceShadeMismatch):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, mbspin.ErrParentCycle),
 		errors.Is(err, mbspin.ErrMaxDuplicateDepth),

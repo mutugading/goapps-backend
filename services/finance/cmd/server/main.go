@@ -276,6 +276,8 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// Un-supersede (restore a superseded spin); the lookup-sync trigger is added below when RabbitMQ is wired.
 	mbUnsupersedeRepo := postgres.NewMBUnsupersedeRepository(db)
 	mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, nil)
+	mbSpinReplaceRepo := postgres.NewMBSpinReplaceRepository(db)
+	mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, nil)
 	mbSpinHandler = mbSpinHandler.WithCrossSections(mbCrossSectionRepo)
 
 	mbCompositionHandler, err := grpcdelivery.NewMBCompositionHandler(mbCompositionRepo)
@@ -624,6 +626,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	if lookupSyncPublisher != nil {
 		mbHeadHandler = mbHeadHandler.WithLookupSyncTrigger(lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
 		mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
+		mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
 	}
 
 	// Fill-assignment repositories + handlers.

@@ -542,6 +542,9 @@ func getRequiredPermission(fullMethod string) string {
 		// Kode ini sudah di-seed (iam 000057:47) dan sudah dipakai CreateMBSpin ⇒ nol risiko fail-closed.
 		"/finance.v1.MBSpinService/DuplicateMBSpin":        "finance.yarnmaster.mbspin.create",
 		"/finance.v1.MBSpinService/DownloadMBSpinTemplate": "finance.yarnmaster.mbspin.view",
+		// Replace spin A with existing live spin A1 (supersede). Reuses .update: no IAM migration.
+		"/finance.v1.MBSpinService/PreviewReplaceMBSpin": "finance.yarnmaster.mbspin.update",
+		"/finance.v1.MBSpinService/ReplaceMBSpin":        "finance.yarnmaster.mbspin.update",
 
 		// MbCompositionService — composition rows are part of the MB head recipe, reuse its permissions.
 		"/finance.v1.MbCompositionService/CreateMbComposition":       "finance.mb.head.update",
