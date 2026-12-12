@@ -47,6 +47,8 @@ var allowedKeys = toSet(
 	"mismatch", "skipped_no_head",
 	// GL journal API (T119, D-95): via=api marks a download through ExportReport (text only)
 	"via",
+	// GL journal CSV (T121, D-96 (4)): sha256 of the Orion CSV written next to the xlsx by the CLI (a hash, not personal data)
+	"csv_sha256",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

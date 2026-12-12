@@ -327,8 +327,7 @@ func (s *sheetWriter) upload(j GLJournal) {
 	s.put("SALARY SETUP Gaji")
 	s.put()
 	s.put("Processing Month " + strconv.Itoa(j.YYMM))
-	s.put("No.", "Processing Month", "Dept", "Status", "Level Status", "MGT MB Contract", "Main Account", "Sub Account",
-		"Dr / Cr", "Description", "FC Amount", "Exchange Rate", "LC Amount")
+	s.put(glUploadHeader()...)
 	for i, r := range j.Rows {
 		s.put(i+1, j.YYMM, optStr(r.Dept), r.Group, r.Group, r.MGTMB(), r.Main, optStr(r.Sub), r.DrCr, r.Desc, r.FC, j.Rate, r.LC)
 	}

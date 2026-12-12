@@ -58,6 +58,7 @@ SELECT ARRAY[
   'months_closed', 'run_kinds',
   'mismatch', 'skipped_no_head',
   'via',
+  'csv_sha256',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

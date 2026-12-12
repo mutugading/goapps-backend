@@ -27,7 +27,7 @@ const usage = `usage:
   report recon-komponen -yymm 202701 -division SOLO [-company 1] [-allow-open] [-actor cli-report] -out x.xlsx -dsn <payroll_app dsn>
   report reco -yymm 202701 -division SOLO [-company 1] [-allow-open] [-actor cli-report] -out x.xlsx -dsn <payroll_app dsn> [-pii-key K | PAYROLL_PII_KEY]
   report bank -yymm 202701 -division SOLO -transfer-date 2027-01-26 [-bank MANDIRI] [-company 1] [-allow-open] [-actor cli-report] -out x.xlsx -dsn <payroll_app dsn> [-pii-key K | PAYROLL_PII_KEY]  (teks surat: PAYROLL_REPORT_*)
-  report gl -yymm 202701 -division SOLO [-company 1] [-allow-open] [-actor cli-report] -out x.xlsx -dsn <payroll_app dsn>  (jurnal GL sheet upload, F-2)
+  report gl -yymm 202701 -division SOLO [-company 1] [-allow-open] [-actor cli-report] [-csv x.csv] -out x.xlsx -dsn <payroll_app dsn>  (jurnal GL sheet upload, F-2; -csv = CSV impor Orion 11§4.4)
   report slip -yymm 202701 -division SOLO [-nik N] [-nopassword] [-company 1] [-allow-open] [-actor cli-report] -out dir -dsn <payroll_app dsn> [-pii-key K | PAYROLL_PII_KEY]  (logo/teks: PAYROLL_REPORT_LOGO, PAYROLL_SLIP_PERHATIAN, PAYROLL_SLIP_CONTACT_IT)`
 
 func main() {
@@ -373,6 +373,7 @@ func gl(ctx context.Context, args []string) error {
 	allowOpen := fs.Bool("allow-open", false, "izinkan periode belum APPROVED (gladi; tercatat di audit)")
 	actor := fs.String("actor", "cli-report", "identitas aktor untuk audit")
 	out := fs.String("out", "", "berkas xlsx keluaran (wajib; berisi nominal gaji, jangan di-commit)")
+	csvOut := fs.String("csv", "", "berkas CSV impor Orion (opsional, 11§4.4; satu ekspor dengan xlsx, hash CSV di audit)")
 	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_app", "PAYROLL_APP_DSN")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -380,6 +381,9 @@ func gl(ctx context.Context, args []string) error {
 	envDefault(dsn, "PAYROLL_APP_DSN")
 	if *yymm == 0 || anyEmpty(*division, *out, *dsn, *actor) {
 		return fmt.Errorf("-yymm, -division, -out, -actor, dan -dsn (atau PAYROLL_APP_DSN) wajib")
+	}
+	if *csvOut != "" && *csvOut == *out {
+		return fmt.Errorf("-csv dan -out harus berkas berbeda")
 	}
 	sc, err := scope.New(int16(*company), *division) //nolint:gosec // range checked by FK
 	if err != nil {
@@ -396,26 +400,50 @@ func gl(ctx context.Context, args []string) error {
 	}()
 	ctx = scope.WithIdentity(ctx, scope.Identity{UserID: *actor, Scopes: []scope.Scope{sc}})
 	svc := report.NewService(postgres.NewDBFromSQL(raw), audit.NewWriter())
-	tmp := *out + ".tmp"                                                              // renamed only after pyr_gl_export and the audit row committed
-	j, err := svc.ExportGL(ctx, report.Query{CompanyID: int16(*company), YYMM: *yymm, //nolint:gosec // as above
-		Division: *division, AllowOpen: *allowOpen}, func(j report.GLJournal) ([]byte, error) {
-		var buf bytes.Buffer
-		if err := report.WriteGL(j, &buf); err != nil {
+	tmp, csvTmp := *out+".tmp", *csvOut+".tmp"                 // renamed only after pyr_gl_export and the audit row committed
+	q := report.Query{CompanyID: int16(*company), YYMM: *yymm, //nolint:gosec // as above
+		Division: *division, AllowOpen: *allowOpen, Extra: map[string]any{}}
+	j, err := svc.ExportGL(ctx, q, func(j report.GLJournal) ([]byte, error) {
+		x, c, err := report.RenderGL(j, *csvOut != "", q.Extra) // the hash recorded in pyr_gl_export stays the xlsx one
+		if err != nil {
 			return nil, err
 		}
-		return buf.Bytes(), os.WriteFile(tmp, buf.Bytes(), 0o600)
+		if *csvOut != "" {
+			if err := os.WriteFile(csvTmp, c, 0o600); err != nil {
+				return nil, err
+			}
+		}
+		return x, os.WriteFile(tmp, x, 0o600)
 	})
 	if err == nil {
-		err = os.Rename(tmp, *out)
+		err = renameGL(tmp, *out, csvTmp, *csvOut)
 	}
 	if err != nil {
-		if rerr := os.Remove(tmp); rerr != nil && !os.IsNotExist(rerr) {
-			fmt.Fprintln(os.Stderr, "remove tmp:", rerr)
+		removeTmp(tmp)
+		if *csvOut != "" {
+			removeTmp(csvTmp)
 		}
 		return glProblems(err, *out)
 	}
-	fmt.Printf("out=%s baris=%d debit=%s credit=%s nik=%d\n", *out, len(j.Rows), j.Debit, j.Credit, j.NIKCount)
+	fmt.Printf("out=%s csv=%s baris=%d debit=%s credit=%s nik=%d\n", *out, *csvOut, len(j.Rows), j.Debit, j.Credit, j.NIKCount)
 	return nil
+}
+
+// renameGL moves the .tmp files into place after the export committed (the CSV is optional: csv == "").
+func renameGL(tmp, out, csvTmp, csv string) error {
+	if err := os.Rename(tmp, out); err != nil {
+		return err
+	}
+	if csv == "" {
+		return nil
+	}
+	return os.Rename(csvTmp, csv)
+}
+
+func removeTmp(f string) {
+	if err := os.Remove(f); err != nil && !os.IsNotExist(err) {
+		fmt.Fprintln(os.Stderr, "remove tmp:", err)
+	}
 }
 
 // glProblems writes the full problem list (with NIKs) to <out>.masalah.txt (0600) and returns the error, whose
