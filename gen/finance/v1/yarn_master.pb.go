@@ -21224,6 +21224,581 @@ func (x *UnsupersedeMBSpinResponse) GetSkipped() []*MBUnsupersedeSkippedParam {
 	return nil
 }
 
+// PreviewReplaceMBSpinRequest requests a replace preview.
+type PreviewReplaceMBSpinRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spin to be replaced (path parameter).
+	MbsId string `protobuf:"bytes,1,opt,name=mbs_id,json=mbsId,proto3" json:"mbs_id,omitempty"`
+	// Replacement spin (query parameter).
+	NewMbsId      string `protobuf:"bytes,2,opt,name=new_mbs_id,json=newMbsId,proto3" json:"new_mbs_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewReplaceMBSpinRequest) Reset() {
+	*x = PreviewReplaceMBSpinRequest{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[281]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewReplaceMBSpinRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewReplaceMBSpinRequest) ProtoMessage() {}
+
+func (x *PreviewReplaceMBSpinRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[281]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewReplaceMBSpinRequest.ProtoReflect.Descriptor instead.
+func (*PreviewReplaceMBSpinRequest) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{281}
+}
+
+func (x *PreviewReplaceMBSpinRequest) GetMbsId() string {
+	if x != nil {
+		return x.MbsId
+	}
+	return ""
+}
+
+func (x *PreviewReplaceMBSpinRequest) GetNewMbsId() string {
+	if x != nil {
+		return x.NewMbsId
+	}
+	return ""
+}
+
+// MBReplaceSpinInfo summarizes one side of a replace.
+type MBReplaceSpinInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spin UUID.
+	SpinId string `protobuf:"bytes,1,opt,name=spin_id,json=spinId,proto3" json:"spin_id,omitempty"`
+	// Spin code.
+	SpinCode string `protobuf:"bytes,2,opt,name=spin_code,json=spinCode,proto3" json:"spin_code,omitempty"`
+	// Shade code.
+	ShadeCode string `protobuf:"bytes,3,opt,name=shade_code,json=shadeCode,proto3" json:"shade_code,omitempty"`
+	// Head UUID.
+	HeadId string `protobuf:"bytes,4,opt,name=head_id,json=headId,proto3" json:"head_id,omitempty"`
+	// Head code.
+	HeadCode      string `protobuf:"bytes,5,opt,name=head_code,json=headCode,proto3" json:"head_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MBReplaceSpinInfo) Reset() {
+	*x = MBReplaceSpinInfo{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[282]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MBReplaceSpinInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MBReplaceSpinInfo) ProtoMessage() {}
+
+func (x *MBReplaceSpinInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[282]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MBReplaceSpinInfo.ProtoReflect.Descriptor instead.
+func (*MBReplaceSpinInfo) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{282}
+}
+
+func (x *MBReplaceSpinInfo) GetSpinId() string {
+	if x != nil {
+		return x.SpinId
+	}
+	return ""
+}
+
+func (x *MBReplaceSpinInfo) GetSpinCode() string {
+	if x != nil {
+		return x.SpinCode
+	}
+	return ""
+}
+
+func (x *MBReplaceSpinInfo) GetShadeCode() string {
+	if x != nil {
+		return x.ShadeCode
+	}
+	return ""
+}
+
+func (x *MBReplaceSpinInfo) GetHeadId() string {
+	if x != nil {
+		return x.HeadId
+	}
+	return ""
+}
+
+func (x *MBReplaceSpinInfo) GetHeadCode() string {
+	if x != nil {
+		return x.HeadCode
+	}
+	return ""
+}
+
+// MBReplaceAffectedProduct is a product whose params would be repointed.
+type MBReplaceAffectedProduct struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// cost_product_master id.
+	ProductSysId int64 `protobuf:"varint,1,opt,name=product_sys_id,json=productSysId,proto3" json:"product_sys_id,omitempty"`
+	// Product code.
+	ProductCode string `protobuf:"bytes,2,opt,name=product_code,json=productCode,proto3" json:"product_code,omitempty"`
+	// Product name.
+	ProductName string `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	// Param rows that would be repointed for this product.
+	ParamRows int32 `protobuf:"varint,4,opt,name=param_rows,json=paramRows,proto3" json:"param_rows,omitempty"`
+	// True when the product is locked and will be skipped.
+	Locked        bool `protobuf:"varint,5,opt,name=locked,proto3" json:"locked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MBReplaceAffectedProduct) Reset() {
+	*x = MBReplaceAffectedProduct{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[283]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MBReplaceAffectedProduct) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MBReplaceAffectedProduct) ProtoMessage() {}
+
+func (x *MBReplaceAffectedProduct) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[283]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MBReplaceAffectedProduct.ProtoReflect.Descriptor instead.
+func (*MBReplaceAffectedProduct) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{283}
+}
+
+func (x *MBReplaceAffectedProduct) GetProductSysId() int64 {
+	if x != nil {
+		return x.ProductSysId
+	}
+	return 0
+}
+
+func (x *MBReplaceAffectedProduct) GetProductCode() string {
+	if x != nil {
+		return x.ProductCode
+	}
+	return ""
+}
+
+func (x *MBReplaceAffectedProduct) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *MBReplaceAffectedProduct) GetParamRows() int32 {
+	if x != nil {
+		return x.ParamRows
+	}
+	return 0
+}
+
+func (x *MBReplaceAffectedProduct) GetLocked() bool {
+	if x != nil {
+		return x.Locked
+	}
+	return false
+}
+
+// MBReplacePreview is the replace preview payload.
+type MBReplacePreview struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spin being replaced.
+	OldSpin *MBReplaceSpinInfo `protobuf:"bytes,1,opt,name=old_spin,json=oldSpin,proto3" json:"old_spin,omitempty"`
+	// Replacement spin.
+	NewSpin *MBReplaceSpinInfo `protobuf:"bytes,2,opt,name=new_spin,json=newSpin,proto3" json:"new_spin,omitempty"`
+	// Products affected.
+	AffectedProducts []*MBReplaceAffectedProduct `protobuf:"bytes,3,rep,name=affected_products,json=affectedProducts,proto3" json:"affected_products,omitempty"`
+	// Total param rows that would be repointed.
+	TotalParamRows int32 `protobuf:"varint,4,opt,name=total_param_rows,json=totalParamRows,proto3" json:"total_param_rows,omitempty"`
+	// True if the old head would be deactivated.
+	WillDeactivateHead bool `protobuf:"varint,5,opt,name=will_deactivate_head,json=willDeactivateHead,proto3" json:"will_deactivate_head,omitempty"`
+	// True if the old MB product would be deactivated.
+	WillDeactivateProduct bool `protobuf:"varint,6,opt,name=will_deactivate_product,json=willDeactivateProduct,proto3" json:"will_deactivate_product,omitempty"`
+	// Warnings.
+	Warnings      []string `protobuf:"bytes,7,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MBReplacePreview) Reset() {
+	*x = MBReplacePreview{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[284]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MBReplacePreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MBReplacePreview) ProtoMessage() {}
+
+func (x *MBReplacePreview) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[284]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MBReplacePreview.ProtoReflect.Descriptor instead.
+func (*MBReplacePreview) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{284}
+}
+
+func (x *MBReplacePreview) GetOldSpin() *MBReplaceSpinInfo {
+	if x != nil {
+		return x.OldSpin
+	}
+	return nil
+}
+
+func (x *MBReplacePreview) GetNewSpin() *MBReplaceSpinInfo {
+	if x != nil {
+		return x.NewSpin
+	}
+	return nil
+}
+
+func (x *MBReplacePreview) GetAffectedProducts() []*MBReplaceAffectedProduct {
+	if x != nil {
+		return x.AffectedProducts
+	}
+	return nil
+}
+
+func (x *MBReplacePreview) GetTotalParamRows() int32 {
+	if x != nil {
+		return x.TotalParamRows
+	}
+	return 0
+}
+
+func (x *MBReplacePreview) GetWillDeactivateHead() bool {
+	if x != nil {
+		return x.WillDeactivateHead
+	}
+	return false
+}
+
+func (x *MBReplacePreview) GetWillDeactivateProduct() bool {
+	if x != nil {
+		return x.WillDeactivateProduct
+	}
+	return false
+}
+
+func (x *MBReplacePreview) GetWarnings() []string {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+// PreviewReplaceMBSpinResponse is the response for PreviewReplaceMBSpin.
+type PreviewReplaceMBSpinResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Standard response metadata.
+	Base *v1.BaseResponse `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	// Preview data.
+	Data          *MBReplacePreview `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewReplaceMBSpinResponse) Reset() {
+	*x = PreviewReplaceMBSpinResponse{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[285]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewReplaceMBSpinResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewReplaceMBSpinResponse) ProtoMessage() {}
+
+func (x *PreviewReplaceMBSpinResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[285]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewReplaceMBSpinResponse.ProtoReflect.Descriptor instead.
+func (*PreviewReplaceMBSpinResponse) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{285}
+}
+
+func (x *PreviewReplaceMBSpinResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *PreviewReplaceMBSpinResponse) GetData() *MBReplacePreview {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// ReplaceMBSpinRequest executes a replace.
+type ReplaceMBSpinRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spin to be replaced (path parameter).
+	MbsId string `protobuf:"bytes,1,opt,name=mbs_id,json=mbsId,proto3" json:"mbs_id,omitempty"`
+	// Replacement spin.
+	NewMbsId      string `protobuf:"bytes,2,opt,name=new_mbs_id,json=newMbsId,proto3" json:"new_mbs_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceMBSpinRequest) Reset() {
+	*x = ReplaceMBSpinRequest{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[286]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceMBSpinRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceMBSpinRequest) ProtoMessage() {}
+
+func (x *ReplaceMBSpinRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[286]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceMBSpinRequest.ProtoReflect.Descriptor instead.
+func (*ReplaceMBSpinRequest) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{286}
+}
+
+func (x *ReplaceMBSpinRequest) GetMbsId() string {
+	if x != nil {
+		return x.MbsId
+	}
+	return ""
+}
+
+func (x *ReplaceMBSpinRequest) GetNewMbsId() string {
+	if x != nil {
+		return x.NewMbsId
+	}
+	return ""
+}
+
+// MBReplaceResult is the replace result payload.
+type MBReplaceResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Batch id for audit/undo.
+	BatchId string `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	// Param rows repointed.
+	RepointedRows int32 `protobuf:"varint,2,opt,name=repointed_rows,json=repointedRows,proto3" json:"repointed_rows,omitempty"`
+	// Product sys ids affected.
+	AffectedProductIds []int64 `protobuf:"varint,3,rep,packed,name=affected_product_ids,json=affectedProductIds,proto3" json:"affected_product_ids,omitempty"`
+	// Heads deactivated.
+	DeactivatedHeadIds []string `protobuf:"bytes,4,rep,name=deactivated_head_ids,json=deactivatedHeadIds,proto3" json:"deactivated_head_ids,omitempty"`
+	// Product sys ids deactivated.
+	DeactivatedProductIds []int64 `protobuf:"varint,5,rep,packed,name=deactivated_product_ids,json=deactivatedProductIds,proto3" json:"deactivated_product_ids,omitempty"`
+	// Warnings (e.g. locked products skipped).
+	Warnings      []string `protobuf:"bytes,6,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MBReplaceResult) Reset() {
+	*x = MBReplaceResult{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[287]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MBReplaceResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MBReplaceResult) ProtoMessage() {}
+
+func (x *MBReplaceResult) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[287]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MBReplaceResult.ProtoReflect.Descriptor instead.
+func (*MBReplaceResult) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{287}
+}
+
+func (x *MBReplaceResult) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *MBReplaceResult) GetRepointedRows() int32 {
+	if x != nil {
+		return x.RepointedRows
+	}
+	return 0
+}
+
+func (x *MBReplaceResult) GetAffectedProductIds() []int64 {
+	if x != nil {
+		return x.AffectedProductIds
+	}
+	return nil
+}
+
+func (x *MBReplaceResult) GetDeactivatedHeadIds() []string {
+	if x != nil {
+		return x.DeactivatedHeadIds
+	}
+	return nil
+}
+
+func (x *MBReplaceResult) GetDeactivatedProductIds() []int64 {
+	if x != nil {
+		return x.DeactivatedProductIds
+	}
+	return nil
+}
+
+func (x *MBReplaceResult) GetWarnings() []string {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+// ReplaceMBSpinResponse is the response for ReplaceMBSpin.
+type ReplaceMBSpinResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Standard response metadata.
+	Base *v1.BaseResponse `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	// Result data.
+	Data          *MBReplaceResult `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceMBSpinResponse) Reset() {
+	*x = ReplaceMBSpinResponse{}
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[288]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceMBSpinResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceMBSpinResponse) ProtoMessage() {}
+
+func (x *ReplaceMBSpinResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_yarn_master_proto_msgTypes[288]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceMBSpinResponse.ProtoReflect.Descriptor instead.
+func (*ReplaceMBSpinResponse) Descriptor() ([]byte, []int) {
+	return file_finance_v1_yarn_master_proto_rawDescGZIP(), []int{288}
+}
+
+func (x *ReplaceMBSpinResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *ReplaceMBSpinResponse) GetData() *MBReplaceResult {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_finance_v1_yarn_master_proto protoreflect.FileDescriptor
 
 const file_finance_v1_yarn_master_proto_rawDesc = "" +
@@ -23180,7 +23755,50 @@ const file_finance_v1_yarn_master_proto_rawDesc = "" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12&\n" +
 	"\x04data\x18\x02 \x01(\v2\x12.finance.v1.MBSpinR\x04data\x12'\n" +
 	"\x0fparams_reverted\x18\x03 \x01(\x05R\x0eparamsReverted\x12?\n" +
-	"\askipped\x18\x04 \x03(\v2%.finance.v1.MBUnsupersedeSkippedParamR\askipped*\xbe\x01\n" +
+	"\askipped\x18\x04 \x03(\v2%.finance.v1.MBUnsupersedeSkippedParamR\askipped\"f\n" +
+	"\x1bPreviewReplaceMBSpinRequest\x12\x1f\n" +
+	"\x06mbs_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05mbsId\x12&\n" +
+	"\n" +
+	"new_mbs_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\bnewMbsId\"\x9e\x01\n" +
+	"\x11MBReplaceSpinInfo\x12\x17\n" +
+	"\aspin_id\x18\x01 \x01(\tR\x06spinId\x12\x1b\n" +
+	"\tspin_code\x18\x02 \x01(\tR\bspinCode\x12\x1d\n" +
+	"\n" +
+	"shade_code\x18\x03 \x01(\tR\tshadeCode\x12\x17\n" +
+	"\ahead_id\x18\x04 \x01(\tR\x06headId\x12\x1b\n" +
+	"\thead_code\x18\x05 \x01(\tR\bheadCode\"\xbd\x01\n" +
+	"\x18MBReplaceAffectedProduct\x12$\n" +
+	"\x0eproduct_sys_id\x18\x01 \x01(\x03R\fproductSysId\x12!\n" +
+	"\fproduct_code\x18\x02 \x01(\tR\vproductCode\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12\x1d\n" +
+	"\n" +
+	"param_rows\x18\x04 \x01(\x05R\tparamRows\x12\x16\n" +
+	"\x06locked\x18\x05 \x01(\bR\x06locked\"\x89\x03\n" +
+	"\x10MBReplacePreview\x128\n" +
+	"\bold_spin\x18\x01 \x01(\v2\x1d.finance.v1.MBReplaceSpinInfoR\aoldSpin\x128\n" +
+	"\bnew_spin\x18\x02 \x01(\v2\x1d.finance.v1.MBReplaceSpinInfoR\anewSpin\x12Q\n" +
+	"\x11affected_products\x18\x03 \x03(\v2$.finance.v1.MBReplaceAffectedProductR\x10affectedProducts\x12(\n" +
+	"\x10total_param_rows\x18\x04 \x01(\x05R\x0etotalParamRows\x120\n" +
+	"\x14will_deactivate_head\x18\x05 \x01(\bR\x12willDeactivateHead\x126\n" +
+	"\x17will_deactivate_product\x18\x06 \x01(\bR\x15willDeactivateProduct\x12\x1a\n" +
+	"\bwarnings\x18\a \x03(\tR\bwarnings\"}\n" +
+	"\x1cPreviewReplaceMBSpinResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x01(\v2\x1c.finance.v1.MBReplacePreviewR\x04data\"_\n" +
+	"\x14ReplaceMBSpinRequest\x12\x1f\n" +
+	"\x06mbs_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05mbsId\x12&\n" +
+	"\n" +
+	"new_mbs_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\bnewMbsId\"\x8b\x02\n" +
+	"\x0fMBReplaceResult\x12\x19\n" +
+	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12%\n" +
+	"\x0erepointed_rows\x18\x02 \x01(\x05R\rrepointedRows\x120\n" +
+	"\x14affected_product_ids\x18\x03 \x03(\x03R\x12affectedProductIds\x120\n" +
+	"\x14deactivated_head_ids\x18\x04 \x03(\tR\x12deactivatedHeadIds\x126\n" +
+	"\x17deactivated_product_ids\x18\x05 \x03(\x03R\x15deactivatedProductIds\x12\x1a\n" +
+	"\bwarnings\x18\x06 \x03(\tR\bwarnings\"u\n" +
+	"\x15ReplaceMBSpinResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12/\n" +
+	"\x04data\x18\x02 \x01(\v2\x1b.finance.v1.MBReplaceResultR\x04data*\xbe\x01\n" +
 	"\fMCTypeFilter\x12\x1e\n" +
 	"\x1aMC_TYPE_FILTER_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12MC_TYPE_FILTER_DTY\x10\x01\x12\x16\n" +
@@ -23255,7 +23873,7 @@ const file_finance_v1_yarn_master_proto_rawDesc = "" +
 	"\x12BulkValidateMBHead\x12%.finance.v1.BulkValidateMBHeadRequest\x1a&.finance.v1.BulkValidateMBHeadResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/finance/mb-heads/bulk-validate\x12\xab\x01\n" +
 	"\x16GetBulkMBHeadJobStatus\x12).finance.v1.GetBulkMBHeadJobStatusRequest\x1a*.finance.v1.GetBulkMBHeadJobStatusResponse\":\x82\xd3\xe4\x93\x024\x122/api/v1/finance/mb-heads/bulk-jobs/{job_id}/status\x12\xb6\x01\n" +
 	"\x19ListBulkMBHeadJobFailures\x12,.finance.v1.ListBulkMBHeadJobFailuresRequest\x1a-.finance.v1.ListBulkMBHeadJobFailuresResponse\"<\x82\xd3\xe4\x93\x026\x124/api/v1/finance/mb-heads/bulk-jobs/{job_id}/failures\x12\xac\x01\n" +
-	"\x16PreviewMBHeadSupersede\x12).finance.v1.PreviewMBHeadSupersedeRequest\x1a*.finance.v1.PreviewMBHeadSupersedeResponse\";\x82\xd3\xe4\x93\x025\x123/api/v1/finance/mb-heads/{mbh_id}/supersede-preview2\xd9\v\n" +
+	"\x16PreviewMBHeadSupersede\x12).finance.v1.PreviewMBHeadSupersedeRequest\x1a*.finance.v1.PreviewMBHeadSupersedeResponse\";\x82\xd3\xe4\x93\x025\x123/api/v1/finance/mb-heads/{mbh_id}/supersede-preview2\x8d\x0e\n" +
 	"\rMBSpinService\x12\x85\x01\n" +
 	"\fCreateMBSpin\x12\x1f.finance.v1.CreateMBSpinRequest\x1a .finance.v1.CreateMBSpinResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/finance/mb-heads/{mbh_id}/spins\x12\x82\x01\n" +
 	"\tGetMBSpin\x12\x1c.finance.v1.GetMBSpinRequest\x1a\x1d.finance.v1.GetMBSpinResponse\"8\x82\xd3\xe4\x93\x022\x120/api/v1/finance/mb-heads/{mbh_id}/spins/{mbs_id}\x12\x7f\n" +
@@ -23266,7 +23884,9 @@ const file_finance_v1_yarn_master_proto_rawDesc = "" +
 	"\rImportMBSpins\x12 .finance.v1.ImportMBSpinsRequest\x1a!.finance.v1.ImportMBSpinsResponse\"9\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/finance/mb-heads/{mbh_id}/spins/import\x12\xa9\x01\n" +
 	"\x16DownloadMBSpinTemplate\x12).finance.v1.DownloadMBSpinTemplateRequest\x1a*.finance.v1.DownloadMBSpinTemplateResponse\"8\x82\xd3\xe4\x93\x022\x120/api/v1/finance/mb-heads/{mbh_id}/spins/template\x12\xa1\x01\n" +
 	"\x0fDuplicateMBSpin\x12\".finance.v1.DuplicateMBSpinRequest\x1a#.finance.v1.DuplicateMBSpinResponse\"E\x82\xd3\xe4\x93\x02?:\x01*\":/api/v1/finance/mb-heads/{mbh_id}/spins/{mbs_id}/duplicate\x12\xa9\x01\n" +
-	"\x11UnsupersedeMBSpin\x12$.finance.v1.UnsupersedeMBSpinRequest\x1a%.finance.v1.UnsupersedeMBSpinResponse\"G\x82\xd3\xe4\x93\x02A:\x01*\"</api/v1/finance/mb-heads/{mbh_id}/spins/{mbs_id}/unsupersede2\xbc\r\n" +
+	"\x11UnsupersedeMBSpin\x12$.finance.v1.UnsupersedeMBSpinRequest\x1a%.finance.v1.UnsupersedeMBSpinResponse\"G\x82\xd3\xe4\x93\x02A:\x01*\"</api/v1/finance/mb-heads/{mbh_id}/spins/{mbs_id}/unsupersede\x12\xa4\x01\n" +
+	"\x14PreviewReplaceMBSpin\x12'.finance.v1.PreviewReplaceMBSpinRequest\x1a(.finance.v1.PreviewReplaceMBSpinResponse\"9\x82\xd3\xe4\x93\x023\x121/api/v1/finance/mb-spins/{mbs_id}/replace-preview\x12\x8a\x01\n" +
+	"\rReplaceMBSpin\x12 .finance.v1.ReplaceMBSpinRequest\x1a!.finance.v1.ReplaceMBSpinResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/finance/mb-spins/{mbs_id}/replace2\xbc\r\n" +
 	"\x13LookupMasterService\x12\x88\x01\n" +
 	"\x11ListLookupMasters\x12$.finance.v1.ListLookupMastersRequest\x1a%.finance.v1.ListLookupMastersResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/finance/lookup-masters\x12\xa1\x01\n" +
 	"\x17ListLookupMasterColumns\x12*.finance.v1.ListLookupMasterColumnsRequest\x1a+.finance.v1.ListLookupMasterColumnsResponse\"-\x82\xd3\xe4\x93\x02'\x12%/api/v1/finance/lookup-master-columns\x12\x8e\x01\n" +
@@ -23347,7 +23967,7 @@ func file_finance_v1_yarn_master_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_v1_yarn_master_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_finance_v1_yarn_master_proto_msgTypes = make([]protoimpl.MessageInfo, 283)
+var file_finance_v1_yarn_master_proto_msgTypes = make([]protoimpl.MessageInfo, 291)
 var file_finance_v1_yarn_master_proto_goTypes = []any{
 	(MCTypeFilter)(0),                             // 0: finance.v1.MCTypeFilter
 	(*Machine)(nil),                               // 1: finance.v1.Machine
@@ -23631,532 +24251,551 @@ var file_finance_v1_yarn_master_proto_goTypes = []any{
 	(*UnsupersedeMBSpinRequest)(nil),              // 279: finance.v1.UnsupersedeMBSpinRequest
 	(*MBUnsupersedeSkippedParam)(nil),             // 280: finance.v1.MBUnsupersedeSkippedParam
 	(*UnsupersedeMBSpinResponse)(nil),             // 281: finance.v1.UnsupersedeMBSpinResponse
-	nil,                                           // 282: finance.v1.GetLookupFillValuesResponse.NumericFillsEntry
-	nil,                                           // 283: finance.v1.GetLookupFillValuesResponse.TextFillsEntry
-	(*v1.AuditInfo)(nil),                          // 284: common.v1.AuditInfo
-	(*v1.BaseResponse)(nil),                       // 285: common.v1.BaseResponse
-	(ActiveFilter)(0),                             // 286: finance.v1.ActiveFilter
-	(*v1.PaginationResponse)(nil),                 // 287: common.v1.PaginationResponse
-	(*ImportError)(nil),                           // 288: finance.v1.ImportError
+	(*PreviewReplaceMBSpinRequest)(nil),           // 282: finance.v1.PreviewReplaceMBSpinRequest
+	(*MBReplaceSpinInfo)(nil),                     // 283: finance.v1.MBReplaceSpinInfo
+	(*MBReplaceAffectedProduct)(nil),              // 284: finance.v1.MBReplaceAffectedProduct
+	(*MBReplacePreview)(nil),                      // 285: finance.v1.MBReplacePreview
+	(*PreviewReplaceMBSpinResponse)(nil),          // 286: finance.v1.PreviewReplaceMBSpinResponse
+	(*ReplaceMBSpinRequest)(nil),                  // 287: finance.v1.ReplaceMBSpinRequest
+	(*MBReplaceResult)(nil),                       // 288: finance.v1.MBReplaceResult
+	(*ReplaceMBSpinResponse)(nil),                 // 289: finance.v1.ReplaceMBSpinResponse
+	nil,                                           // 290: finance.v1.GetLookupFillValuesResponse.NumericFillsEntry
+	nil,                                           // 291: finance.v1.GetLookupFillValuesResponse.TextFillsEntry
+	(*v1.AuditInfo)(nil),                          // 292: common.v1.AuditInfo
+	(*v1.BaseResponse)(nil),                       // 293: common.v1.BaseResponse
+	(ActiveFilter)(0),                             // 294: finance.v1.ActiveFilter
+	(*v1.PaginationResponse)(nil),                 // 295: common.v1.PaginationResponse
+	(*ImportError)(nil),                           // 296: finance.v1.ImportError
 }
 var file_finance_v1_yarn_master_proto_depIdxs = []int32{
-	284, // 0: finance.v1.Machine.audit:type_name -> common.v1.AuditInfo
-	285, // 1: finance.v1.CreateMachineResponse.base:type_name -> common.v1.BaseResponse
+	292, // 0: finance.v1.Machine.audit:type_name -> common.v1.AuditInfo
+	293, // 1: finance.v1.CreateMachineResponse.base:type_name -> common.v1.BaseResponse
 	1,   // 2: finance.v1.CreateMachineResponse.data:type_name -> finance.v1.Machine
-	285, // 3: finance.v1.GetMachineResponse.base:type_name -> common.v1.BaseResponse
+	293, // 3: finance.v1.GetMachineResponse.base:type_name -> common.v1.BaseResponse
 	1,   // 4: finance.v1.GetMachineResponse.data:type_name -> finance.v1.Machine
-	285, // 5: finance.v1.UpdateMachineResponse.base:type_name -> common.v1.BaseResponse
+	293, // 5: finance.v1.UpdateMachineResponse.base:type_name -> common.v1.BaseResponse
 	1,   // 6: finance.v1.UpdateMachineResponse.data:type_name -> finance.v1.Machine
-	285, // 7: finance.v1.DeleteMachineResponse.base:type_name -> common.v1.BaseResponse
-	286, // 8: finance.v1.ListMachinesRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 9: finance.v1.ListMachinesResponse.base:type_name -> common.v1.BaseResponse
+	293, // 7: finance.v1.DeleteMachineResponse.base:type_name -> common.v1.BaseResponse
+	294, // 8: finance.v1.ListMachinesRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 9: finance.v1.ListMachinesResponse.base:type_name -> common.v1.BaseResponse
 	1,   // 10: finance.v1.ListMachinesResponse.data:type_name -> finance.v1.Machine
-	287, // 11: finance.v1.ListMachinesResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 12: finance.v1.ExportMachinesRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 13: finance.v1.ExportMachinesResponse.base:type_name -> common.v1.BaseResponse
-	285, // 14: finance.v1.ImportMachinesResponse.base:type_name -> common.v1.BaseResponse
-	288, // 15: finance.v1.ImportMachinesResponse.errors:type_name -> finance.v1.ImportError
-	285, // 16: finance.v1.DownloadMachineTemplateResponse.base:type_name -> common.v1.BaseResponse
-	284, // 17: finance.v1.BoxBobbinCostRate.audit:type_name -> common.v1.AuditInfo
+	295, // 11: finance.v1.ListMachinesResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 12: finance.v1.ExportMachinesRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 13: finance.v1.ExportMachinesResponse.base:type_name -> common.v1.BaseResponse
+	293, // 14: finance.v1.ImportMachinesResponse.base:type_name -> common.v1.BaseResponse
+	296, // 15: finance.v1.ImportMachinesResponse.errors:type_name -> finance.v1.ImportError
+	293, // 16: finance.v1.DownloadMachineTemplateResponse.base:type_name -> common.v1.BaseResponse
+	292, // 17: finance.v1.BoxBobbinCostRate.audit:type_name -> common.v1.AuditInfo
 	18,  // 18: finance.v1.BoxBobbinCost.rates:type_name -> finance.v1.BoxBobbinCostRate
-	284, // 19: finance.v1.BoxBobbinCost.audit:type_name -> common.v1.AuditInfo
-	285, // 20: finance.v1.CreateBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
+	292, // 19: finance.v1.BoxBobbinCost.audit:type_name -> common.v1.AuditInfo
+	293, // 20: finance.v1.CreateBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
 	19,  // 21: finance.v1.CreateBoxBobbinCostResponse.data:type_name -> finance.v1.BoxBobbinCost
-	285, // 22: finance.v1.GetBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
+	293, // 22: finance.v1.GetBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
 	19,  // 23: finance.v1.GetBoxBobbinCostResponse.data:type_name -> finance.v1.BoxBobbinCost
-	285, // 24: finance.v1.UpdateBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
+	293, // 24: finance.v1.UpdateBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
 	19,  // 25: finance.v1.UpdateBoxBobbinCostResponse.data:type_name -> finance.v1.BoxBobbinCost
-	285, // 26: finance.v1.DeleteBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
-	286, // 27: finance.v1.ListBoxBobbinCostsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 28: finance.v1.ListBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 26: finance.v1.DeleteBoxBobbinCostResponse.base:type_name -> common.v1.BaseResponse
+	294, // 27: finance.v1.ListBoxBobbinCostsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 28: finance.v1.ListBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
 	19,  // 29: finance.v1.ListBoxBobbinCostsResponse.data:type_name -> finance.v1.BoxBobbinCost
-	287, // 30: finance.v1.ListBoxBobbinCostsResponse.pagination:type_name -> common.v1.PaginationResponse
-	285, // 31: finance.v1.CreateBoxBobbinCostRateResponse.base:type_name -> common.v1.BaseResponse
+	295, // 30: finance.v1.ListBoxBobbinCostsResponse.pagination:type_name -> common.v1.PaginationResponse
+	293, // 31: finance.v1.CreateBoxBobbinCostRateResponse.base:type_name -> common.v1.BaseResponse
 	18,  // 32: finance.v1.CreateBoxBobbinCostRateResponse.data:type_name -> finance.v1.BoxBobbinCostRate
-	285, // 33: finance.v1.DeleteBoxBobbinCostRateResponse.base:type_name -> common.v1.BaseResponse
-	286, // 34: finance.v1.ExportBoxBobbinCostsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 35: finance.v1.ExportBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
-	285, // 36: finance.v1.ImportBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
-	288, // 37: finance.v1.ImportBoxBobbinCostsResponse.errors:type_name -> finance.v1.ImportError
-	285, // 38: finance.v1.DownloadBoxBobbinCostTemplateResponse.base:type_name -> common.v1.BaseResponse
-	284, // 39: finance.v1.Intermingling.audit:type_name -> common.v1.AuditInfo
-	285, // 40: finance.v1.CreateInterminglingResponse.base:type_name -> common.v1.BaseResponse
+	293, // 33: finance.v1.DeleteBoxBobbinCostRateResponse.base:type_name -> common.v1.BaseResponse
+	294, // 34: finance.v1.ExportBoxBobbinCostsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 35: finance.v1.ExportBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 36: finance.v1.ImportBoxBobbinCostsResponse.base:type_name -> common.v1.BaseResponse
+	296, // 37: finance.v1.ImportBoxBobbinCostsResponse.errors:type_name -> finance.v1.ImportError
+	293, // 38: finance.v1.DownloadBoxBobbinCostTemplateResponse.base:type_name -> common.v1.BaseResponse
+	292, // 39: finance.v1.Intermingling.audit:type_name -> common.v1.AuditInfo
+	293, // 40: finance.v1.CreateInterminglingResponse.base:type_name -> common.v1.BaseResponse
 	40,  // 41: finance.v1.CreateInterminglingResponse.data:type_name -> finance.v1.Intermingling
-	285, // 42: finance.v1.GetInterminglingResponse.base:type_name -> common.v1.BaseResponse
+	293, // 42: finance.v1.GetInterminglingResponse.base:type_name -> common.v1.BaseResponse
 	40,  // 43: finance.v1.GetInterminglingResponse.data:type_name -> finance.v1.Intermingling
-	285, // 44: finance.v1.UpdateInterminglingResponse.base:type_name -> common.v1.BaseResponse
+	293, // 44: finance.v1.UpdateInterminglingResponse.base:type_name -> common.v1.BaseResponse
 	40,  // 45: finance.v1.UpdateInterminglingResponse.data:type_name -> finance.v1.Intermingling
-	285, // 46: finance.v1.DeleteInterminglingResponse.base:type_name -> common.v1.BaseResponse
-	286, // 47: finance.v1.ListInterminglingsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 48: finance.v1.ListInterminglingsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 46: finance.v1.DeleteInterminglingResponse.base:type_name -> common.v1.BaseResponse
+	294, // 47: finance.v1.ListInterminglingsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 48: finance.v1.ListInterminglingsResponse.base:type_name -> common.v1.BaseResponse
 	40,  // 49: finance.v1.ListInterminglingsResponse.data:type_name -> finance.v1.Intermingling
-	287, // 50: finance.v1.ListInterminglingsResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 51: finance.v1.ExportInterminglingsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 52: finance.v1.ExportInterminglingsResponse.base:type_name -> common.v1.BaseResponse
-	285, // 53: finance.v1.ImportInterminglingsResponse.base:type_name -> common.v1.BaseResponse
-	288, // 54: finance.v1.ImportInterminglingsResponse.errors:type_name -> finance.v1.ImportError
-	285, // 55: finance.v1.DownloadInterminglingTemplateResponse.base:type_name -> common.v1.BaseResponse
-	284, // 56: finance.v1.ProductGrade.audit:type_name -> common.v1.AuditInfo
-	285, // 57: finance.v1.CreateProductGradeResponse.base:type_name -> common.v1.BaseResponse
+	295, // 50: finance.v1.ListInterminglingsResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 51: finance.v1.ExportInterminglingsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 52: finance.v1.ExportInterminglingsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 53: finance.v1.ImportInterminglingsResponse.base:type_name -> common.v1.BaseResponse
+	296, // 54: finance.v1.ImportInterminglingsResponse.errors:type_name -> finance.v1.ImportError
+	293, // 55: finance.v1.DownloadInterminglingTemplateResponse.base:type_name -> common.v1.BaseResponse
+	292, // 56: finance.v1.ProductGrade.audit:type_name -> common.v1.AuditInfo
+	293, // 57: finance.v1.CreateProductGradeResponse.base:type_name -> common.v1.BaseResponse
 	57,  // 58: finance.v1.CreateProductGradeResponse.data:type_name -> finance.v1.ProductGrade
-	285, // 59: finance.v1.GetProductGradeResponse.base:type_name -> common.v1.BaseResponse
+	293, // 59: finance.v1.GetProductGradeResponse.base:type_name -> common.v1.BaseResponse
 	57,  // 60: finance.v1.GetProductGradeResponse.data:type_name -> finance.v1.ProductGrade
-	285, // 61: finance.v1.UpdateProductGradeResponse.base:type_name -> common.v1.BaseResponse
+	293, // 61: finance.v1.UpdateProductGradeResponse.base:type_name -> common.v1.BaseResponse
 	57,  // 62: finance.v1.UpdateProductGradeResponse.data:type_name -> finance.v1.ProductGrade
-	285, // 63: finance.v1.DeleteProductGradeResponse.base:type_name -> common.v1.BaseResponse
-	286, // 64: finance.v1.ListProductGradesRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 65: finance.v1.ListProductGradesResponse.base:type_name -> common.v1.BaseResponse
+	293, // 63: finance.v1.DeleteProductGradeResponse.base:type_name -> common.v1.BaseResponse
+	294, // 64: finance.v1.ListProductGradesRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 65: finance.v1.ListProductGradesResponse.base:type_name -> common.v1.BaseResponse
 	57,  // 66: finance.v1.ListProductGradesResponse.data:type_name -> finance.v1.ProductGrade
-	287, // 67: finance.v1.ListProductGradesResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 68: finance.v1.ExportProductGradesRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 69: finance.v1.ExportProductGradesResponse.base:type_name -> common.v1.BaseResponse
-	285, // 70: finance.v1.ImportProductGradesResponse.base:type_name -> common.v1.BaseResponse
-	288, // 71: finance.v1.ImportProductGradesResponse.errors:type_name -> finance.v1.ImportError
-	285, // 72: finance.v1.DownloadProductGradeTemplateResponse.base:type_name -> common.v1.BaseResponse
-	284, // 73: finance.v1.MBHead.audit:type_name -> common.v1.AuditInfo
+	295, // 67: finance.v1.ListProductGradesResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 68: finance.v1.ExportProductGradesRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 69: finance.v1.ExportProductGradesResponse.base:type_name -> common.v1.BaseResponse
+	293, // 70: finance.v1.ImportProductGradesResponse.base:type_name -> common.v1.BaseResponse
+	296, // 71: finance.v1.ImportProductGradesResponse.errors:type_name -> finance.v1.ImportError
+	293, // 72: finance.v1.DownloadProductGradeTemplateResponse.base:type_name -> common.v1.BaseResponse
+	292, // 73: finance.v1.MBHead.audit:type_name -> common.v1.AuditInfo
 	74,  // 74: finance.v1.MBHead.additional_shades:type_name -> finance.v1.MBHeadShade
 	75,  // 75: finance.v1.CreateMBHeadRequest.additional_shades:type_name -> finance.v1.MBHeadShadeInput
-	285, // 76: finance.v1.CreateMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 76: finance.v1.CreateMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 77: finance.v1.CreateMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 78: finance.v1.GetMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 78: finance.v1.GetMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 79: finance.v1.GetMBHeadResponse.data:type_name -> finance.v1.MBHead
 	75,  // 80: finance.v1.UpdateMBHeadRequest.additional_shades:type_name -> finance.v1.MBHeadShadeInput
-	285, // 81: finance.v1.UpdateMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 81: finance.v1.UpdateMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 82: finance.v1.UpdateMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 83: finance.v1.DeleteMBHeadResponse.base:type_name -> common.v1.BaseResponse
-	286, // 84: finance.v1.ListMBHeadsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 85: finance.v1.ListMBHeadsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 83: finance.v1.DeleteMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	294, // 84: finance.v1.ListMBHeadsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 85: finance.v1.ListMBHeadsResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 86: finance.v1.ListMBHeadsResponse.data:type_name -> finance.v1.MBHead
-	287, // 87: finance.v1.ListMBHeadsResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 88: finance.v1.ExportMBHeadsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 89: finance.v1.ExportMBHeadsResponse.base:type_name -> common.v1.BaseResponse
-	286, // 90: finance.v1.ExportMBRecipeFullRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 91: finance.v1.ExportMBRecipeFullResponse.base:type_name -> common.v1.BaseResponse
-	286, // 92: finance.v1.ExportMBCostCalcDetailRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 93: finance.v1.ExportMBCostCalcDetailResponse.base:type_name -> common.v1.BaseResponse
-	285, // 94: finance.v1.ImportMBHeadsResponse.base:type_name -> common.v1.BaseResponse
-	288, // 95: finance.v1.ImportMBHeadsResponse.errors:type_name -> finance.v1.ImportError
-	285, // 96: finance.v1.DownloadMBHeadTemplateResponse.base:type_name -> common.v1.BaseResponse
-	285, // 97: finance.v1.SubmitMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	295, // 87: finance.v1.ListMBHeadsResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 88: finance.v1.ExportMBHeadsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 89: finance.v1.ExportMBHeadsResponse.base:type_name -> common.v1.BaseResponse
+	294, // 90: finance.v1.ExportMBRecipeFullRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 91: finance.v1.ExportMBRecipeFullResponse.base:type_name -> common.v1.BaseResponse
+	294, // 92: finance.v1.ExportMBCostCalcDetailRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 93: finance.v1.ExportMBCostCalcDetailResponse.base:type_name -> common.v1.BaseResponse
+	293, // 94: finance.v1.ImportMBHeadsResponse.base:type_name -> common.v1.BaseResponse
+	296, // 95: finance.v1.ImportMBHeadsResponse.errors:type_name -> finance.v1.ImportError
+	293, // 96: finance.v1.DownloadMBHeadTemplateResponse.base:type_name -> common.v1.BaseResponse
+	293, // 97: finance.v1.SubmitMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 98: finance.v1.SubmitMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 99: finance.v1.ApproveMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 99: finance.v1.ApproveMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 100: finance.v1.ApproveMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 101: finance.v1.ValidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 101: finance.v1.ValidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 102: finance.v1.ValidateMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 103: finance.v1.UnApproveMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 103: finance.v1.UnApproveMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 104: finance.v1.UnApproveMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 105: finance.v1.RevokeMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 105: finance.v1.RevokeMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 106: finance.v1.RevokeMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 107: finance.v1.RejectMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 107: finance.v1.RejectMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 108: finance.v1.RejectMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 109: finance.v1.ReturnMBHeadToDraftResponse.base:type_name -> common.v1.BaseResponse
+	293, // 109: finance.v1.ReturnMBHeadToDraftResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 110: finance.v1.ReturnMBHeadToDraftResponse.data:type_name -> finance.v1.MBHead
-	285, // 111: finance.v1.UnrevokeMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 111: finance.v1.UnrevokeMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 112: finance.v1.UnrevokeMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 113: finance.v1.RequestUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 113: finance.v1.RequestUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 114: finance.v1.RequestUnlockMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 115: finance.v1.GrantUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 115: finance.v1.GrantUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 116: finance.v1.GrantUnlockMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 117: finance.v1.RejectUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 117: finance.v1.RejectUnlockMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	76,  // 118: finance.v1.RejectUnlockMBHeadResponse.data:type_name -> finance.v1.MBHead
-	285, // 119: finance.v1.BulkForceUnvalidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 119: finance.v1.BulkForceUnvalidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	125, // 120: finance.v1.BulkForceUnvalidateMBHeadResponse.data:type_name -> finance.v1.BulkMBHeadJobInfo
-	285, // 121: finance.v1.BulkSubmitMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 121: finance.v1.BulkSubmitMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	125, // 122: finance.v1.BulkSubmitMBHeadResponse.data:type_name -> finance.v1.BulkMBHeadJobInfo
-	285, // 123: finance.v1.BulkValidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 123: finance.v1.BulkValidateMBHeadResponse.base:type_name -> common.v1.BaseResponse
 	125, // 124: finance.v1.BulkValidateMBHeadResponse.data:type_name -> finance.v1.BulkMBHeadJobInfo
-	285, // 125: finance.v1.GetBulkMBHeadJobStatusResponse.base:type_name -> common.v1.BaseResponse
-	285, // 126: finance.v1.ListBulkMBHeadJobFailuresResponse.base:type_name -> common.v1.BaseResponse
+	293, // 125: finance.v1.GetBulkMBHeadJobStatusResponse.base:type_name -> common.v1.BaseResponse
+	293, // 126: finance.v1.ListBulkMBHeadJobFailuresResponse.base:type_name -> common.v1.BaseResponse
 	130, // 127: finance.v1.ListBulkMBHeadJobFailuresResponse.failures:type_name -> finance.v1.BulkMBHeadJobFailure
-	284, // 128: finance.v1.MBSpin.audit:type_name -> common.v1.AuditInfo
-	285, // 129: finance.v1.CreateMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	292, // 128: finance.v1.MBSpin.audit:type_name -> common.v1.AuditInfo
+	293, // 129: finance.v1.CreateMBSpinResponse.base:type_name -> common.v1.BaseResponse
 	131, // 130: finance.v1.CreateMBSpinResponse.data:type_name -> finance.v1.MBSpin
-	285, // 131: finance.v1.GetMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	293, // 131: finance.v1.GetMBSpinResponse.base:type_name -> common.v1.BaseResponse
 	131, // 132: finance.v1.GetMBSpinResponse.data:type_name -> finance.v1.MBSpin
-	285, // 133: finance.v1.UpdateMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	293, // 133: finance.v1.UpdateMBSpinResponse.base:type_name -> common.v1.BaseResponse
 	131, // 134: finance.v1.UpdateMBSpinResponse.data:type_name -> finance.v1.MBSpin
 	149, // 135: finance.v1.UpdateMBSpinResponse.skipped:type_name -> finance.v1.MBSpinRecalcSkipped
 	271, // 136: finance.v1.UpdateMBSpinResponse.impact_preview:type_name -> finance.v1.DozingImpactRow
-	285, // 137: finance.v1.DeleteMBSpinResponse.base:type_name -> common.v1.BaseResponse
-	286, // 138: finance.v1.ListMBSpinsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 139: finance.v1.ListMBSpinsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 137: finance.v1.DeleteMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	294, // 138: finance.v1.ListMBSpinsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 139: finance.v1.ListMBSpinsResponse.base:type_name -> common.v1.BaseResponse
 	131, // 140: finance.v1.ListMBSpinsResponse.data:type_name -> finance.v1.MBSpin
-	287, // 141: finance.v1.ListMBSpinsResponse.pagination:type_name -> common.v1.PaginationResponse
-	285, // 142: finance.v1.ExportMBSpinsResponse.base:type_name -> common.v1.BaseResponse
-	285, // 143: finance.v1.ImportMBSpinsResponse.base:type_name -> common.v1.BaseResponse
-	288, // 144: finance.v1.ImportMBSpinsResponse.errors:type_name -> finance.v1.ImportError
-	285, // 145: finance.v1.DownloadMBSpinTemplateResponse.base:type_name -> common.v1.BaseResponse
-	285, // 146: finance.v1.DuplicateMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	295, // 141: finance.v1.ListMBSpinsResponse.pagination:type_name -> common.v1.PaginationResponse
+	293, // 142: finance.v1.ExportMBSpinsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 143: finance.v1.ImportMBSpinsResponse.base:type_name -> common.v1.BaseResponse
+	296, // 144: finance.v1.ImportMBSpinsResponse.errors:type_name -> finance.v1.ImportError
+	293, // 145: finance.v1.DownloadMBSpinTemplateResponse.base:type_name -> common.v1.BaseResponse
+	293, // 146: finance.v1.DuplicateMBSpinResponse.base:type_name -> common.v1.BaseResponse
 	131, // 147: finance.v1.DuplicateMBSpinResponse.data:type_name -> finance.v1.MBSpin
 	149, // 148: finance.v1.DuplicateMBSpinResponse.skipped:type_name -> finance.v1.MBSpinRecalcSkipped
 	271, // 149: finance.v1.DuplicateMBSpinResponse.impact_preview:type_name -> finance.v1.DozingImpactRow
-	285, // 150: finance.v1.GetLookupFillValuesResponse.base:type_name -> common.v1.BaseResponse
-	282, // 151: finance.v1.GetLookupFillValuesResponse.numeric_fills:type_name -> finance.v1.GetLookupFillValuesResponse.NumericFillsEntry
-	283, // 152: finance.v1.GetLookupFillValuesResponse.text_fills:type_name -> finance.v1.GetLookupFillValuesResponse.TextFillsEntry
-	285, // 153: finance.v1.ListLookupMastersResponse.base:type_name -> common.v1.BaseResponse
+	293, // 150: finance.v1.GetLookupFillValuesResponse.base:type_name -> common.v1.BaseResponse
+	290, // 151: finance.v1.GetLookupFillValuesResponse.numeric_fills:type_name -> finance.v1.GetLookupFillValuesResponse.NumericFillsEntry
+	291, // 152: finance.v1.GetLookupFillValuesResponse.text_fills:type_name -> finance.v1.GetLookupFillValuesResponse.TextFillsEntry
+	293, // 153: finance.v1.ListLookupMastersResponse.base:type_name -> common.v1.BaseResponse
 	153, // 154: finance.v1.ListLookupMastersResponse.data:type_name -> finance.v1.LookupMaster
-	285, // 155: finance.v1.ListLookupMasterColumnsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 155: finance.v1.ListLookupMasterColumnsResponse.base:type_name -> common.v1.BaseResponse
 	156, // 156: finance.v1.ListLookupMasterColumnsResponse.data:type_name -> finance.v1.LookupMasterColumn
-	285, // 157: finance.v1.CreateLookupMasterResponse.base:type_name -> common.v1.BaseResponse
+	293, // 157: finance.v1.CreateLookupMasterResponse.base:type_name -> common.v1.BaseResponse
 	153, // 158: finance.v1.CreateLookupMasterResponse.data:type_name -> finance.v1.LookupMaster
-	285, // 159: finance.v1.DeleteLookupMasterResponse.base:type_name -> common.v1.BaseResponse
-	285, // 160: finance.v1.CreateLookupMasterColumnResponse.base:type_name -> common.v1.BaseResponse
+	293, // 159: finance.v1.DeleteLookupMasterResponse.base:type_name -> common.v1.BaseResponse
+	293, // 160: finance.v1.CreateLookupMasterColumnResponse.base:type_name -> common.v1.BaseResponse
 	156, // 161: finance.v1.CreateLookupMasterColumnResponse.data:type_name -> finance.v1.LookupMasterColumn
-	285, // 162: finance.v1.DeleteLookupMasterColumnResponse.base:type_name -> common.v1.BaseResponse
-	285, // 163: finance.v1.UpdateLookupMasterResponse.base:type_name -> common.v1.BaseResponse
+	293, // 162: finance.v1.DeleteLookupMasterColumnResponse.base:type_name -> common.v1.BaseResponse
+	293, // 163: finance.v1.UpdateLookupMasterResponse.base:type_name -> common.v1.BaseResponse
 	153, // 164: finance.v1.UpdateLookupMasterResponse.data:type_name -> finance.v1.LookupMaster
-	285, // 165: finance.v1.ListTableColumnsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 165: finance.v1.ListTableColumnsResponse.base:type_name -> common.v1.BaseResponse
 	169, // 166: finance.v1.ListTableColumnsResponse.data:type_name -> finance.v1.TableColumn
-	285, // 167: finance.v1.ListMasterOptionsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 167: finance.v1.ListMasterOptionsResponse.base:type_name -> common.v1.BaseResponse
 	172, // 168: finance.v1.ListMasterOptionsResponse.data:type_name -> finance.v1.MasterOption
-	285, // 169: finance.v1.ExportLookupMastersResponse.base:type_name -> common.v1.BaseResponse
-	285, // 170: finance.v1.ImportLookupMastersResponse.base:type_name -> common.v1.BaseResponse
-	284, // 171: finance.v1.MbComposition.audit:type_name -> common.v1.AuditInfo
-	284, // 172: finance.v1.MbLusture.audit:type_name -> common.v1.AuditInfo
-	284, // 173: finance.v1.MbParam.audit:type_name -> common.v1.AuditInfo
+	293, // 169: finance.v1.ExportLookupMastersResponse.base:type_name -> common.v1.BaseResponse
+	293, // 170: finance.v1.ImportLookupMastersResponse.base:type_name -> common.v1.BaseResponse
+	292, // 171: finance.v1.MbComposition.audit:type_name -> common.v1.AuditInfo
+	292, // 172: finance.v1.MbLusture.audit:type_name -> common.v1.AuditInfo
+	292, // 173: finance.v1.MbParam.audit:type_name -> common.v1.AuditInfo
 	183, // 174: finance.v1.MbParam.options:type_name -> finance.v1.MbParamOption
-	285, // 175: finance.v1.CreateMbCompositionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 175: finance.v1.CreateMbCompositionResponse.base:type_name -> common.v1.BaseResponse
 	179, // 176: finance.v1.CreateMbCompositionResponse.data:type_name -> finance.v1.MbComposition
-	285, // 177: finance.v1.UpdateMbCompositionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 177: finance.v1.UpdateMbCompositionResponse.base:type_name -> common.v1.BaseResponse
 	179, // 178: finance.v1.UpdateMbCompositionResponse.data:type_name -> finance.v1.MbComposition
-	285, // 179: finance.v1.DeleteMbCompositionResponse.base:type_name -> common.v1.BaseResponse
-	285, // 180: finance.v1.ListMbCompositionsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 179: finance.v1.DeleteMbCompositionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 180: finance.v1.ListMbCompositionsResponse.base:type_name -> common.v1.BaseResponse
 	179, // 181: finance.v1.ListMbCompositionsResponse.data:type_name -> finance.v1.MbComposition
-	285, // 182: finance.v1.ListMbCompositionVersionsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 182: finance.v1.ListMbCompositionVersionsResponse.base:type_name -> common.v1.BaseResponse
 	180, // 183: finance.v1.ListMbCompositionVersionsResponse.data:type_name -> finance.v1.MbCompositionVersion
-	285, // 184: finance.v1.CreateMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	293, // 184: finance.v1.CreateMbLustureResponse.base:type_name -> common.v1.BaseResponse
 	181, // 185: finance.v1.CreateMbLustureResponse.data:type_name -> finance.v1.MbLusture
-	285, // 186: finance.v1.UpdateMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	293, // 186: finance.v1.UpdateMbLustureResponse.base:type_name -> common.v1.BaseResponse
 	181, // 187: finance.v1.UpdateMbLustureResponse.data:type_name -> finance.v1.MbLusture
-	285, // 188: finance.v1.DeleteMbLustureResponse.base:type_name -> common.v1.BaseResponse
-	285, // 189: finance.v1.GetMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	293, // 188: finance.v1.DeleteMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	293, // 189: finance.v1.GetMbLustureResponse.base:type_name -> common.v1.BaseResponse
 	181, // 190: finance.v1.GetMbLustureResponse.data:type_name -> finance.v1.MbLusture
-	286, // 191: finance.v1.ListMbLustureRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 192: finance.v1.ListMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	294, // 191: finance.v1.ListMbLustureRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 192: finance.v1.ListMbLustureResponse.base:type_name -> common.v1.BaseResponse
 	181, // 193: finance.v1.ListMbLustureResponse.data:type_name -> finance.v1.MbLusture
-	287, // 194: finance.v1.ListMbLustureResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 195: finance.v1.ExportMbLustureRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 196: finance.v1.ExportMbLustureResponse.base:type_name -> common.v1.BaseResponse
-	285, // 197: finance.v1.ImportMbLustureResponse.base:type_name -> common.v1.BaseResponse
-	288, // 198: finance.v1.ImportMbLustureResponse.errors:type_name -> finance.v1.ImportError
-	285, // 199: finance.v1.DownloadMbLustureTemplateResponse.base:type_name -> common.v1.BaseResponse
-	285, // 200: finance.v1.CreateMbParamResponse.base:type_name -> common.v1.BaseResponse
+	295, // 194: finance.v1.ListMbLustureResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 195: finance.v1.ExportMbLustureRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 196: finance.v1.ExportMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	293, // 197: finance.v1.ImportMbLustureResponse.base:type_name -> common.v1.BaseResponse
+	296, // 198: finance.v1.ImportMbLustureResponse.errors:type_name -> finance.v1.ImportError
+	293, // 199: finance.v1.DownloadMbLustureTemplateResponse.base:type_name -> common.v1.BaseResponse
+	293, // 200: finance.v1.CreateMbParamResponse.base:type_name -> common.v1.BaseResponse
 	182, // 201: finance.v1.CreateMbParamResponse.data:type_name -> finance.v1.MbParam
-	285, // 202: finance.v1.UpdateMbParamResponse.base:type_name -> common.v1.BaseResponse
+	293, // 202: finance.v1.UpdateMbParamResponse.base:type_name -> common.v1.BaseResponse
 	182, // 203: finance.v1.UpdateMbParamResponse.data:type_name -> finance.v1.MbParam
-	285, // 204: finance.v1.DeleteMbParamResponse.base:type_name -> common.v1.BaseResponse
-	286, // 205: finance.v1.ListMbParamsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 206: finance.v1.ListMbParamsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 204: finance.v1.DeleteMbParamResponse.base:type_name -> common.v1.BaseResponse
+	294, // 205: finance.v1.ListMbParamsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 206: finance.v1.ListMbParamsResponse.base:type_name -> common.v1.BaseResponse
 	182, // 207: finance.v1.ListMbParamsResponse.data:type_name -> finance.v1.MbParam
-	287, // 208: finance.v1.ListMbParamsResponse.pagination:type_name -> common.v1.PaginationResponse
-	286, // 209: finance.v1.ExportMbParamsRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 210: finance.v1.ExportMbParamsResponse.base:type_name -> common.v1.BaseResponse
-	285, // 211: finance.v1.ImportMbParamsResponse.base:type_name -> common.v1.BaseResponse
-	288, // 212: finance.v1.ImportMbParamsResponse.errors:type_name -> finance.v1.ImportError
-	285, // 213: finance.v1.DownloadMbParamTemplateResponse.base:type_name -> common.v1.BaseResponse
-	285, // 214: finance.v1.CreateMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
+	295, // 208: finance.v1.ListMbParamsResponse.pagination:type_name -> common.v1.PaginationResponse
+	294, // 209: finance.v1.ExportMbParamsRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 210: finance.v1.ExportMbParamsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 211: finance.v1.ImportMbParamsResponse.base:type_name -> common.v1.BaseResponse
+	296, // 212: finance.v1.ImportMbParamsResponse.errors:type_name -> finance.v1.ImportError
+	293, // 213: finance.v1.DownloadMbParamTemplateResponse.base:type_name -> common.v1.BaseResponse
+	293, // 214: finance.v1.CreateMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
 	183, // 215: finance.v1.CreateMbParamOptionResponse.data:type_name -> finance.v1.MbParamOption
-	285, // 216: finance.v1.UpdateMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 216: finance.v1.UpdateMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
 	183, // 217: finance.v1.UpdateMbParamOptionResponse.data:type_name -> finance.v1.MbParamOption
-	285, // 218: finance.v1.DeleteMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
-	285, // 219: finance.v1.PreviewPushToHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 218: finance.v1.DeleteMbParamOptionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 219: finance.v1.PreviewPushToHeadResponse.base:type_name -> common.v1.BaseResponse
 	234, // 220: finance.v1.PreviewPushToHeadResponse.pushable:type_name -> finance.v1.PushableMbHead
 	235, // 221: finance.v1.PreviewPushToHeadResponse.skipped:type_name -> finance.v1.SkippedMbHead
-	285, // 222: finance.v1.ExecutePushToHeadResponse.base:type_name -> common.v1.BaseResponse
+	293, // 222: finance.v1.ExecutePushToHeadResponse.base:type_name -> common.v1.BaseResponse
 	185, // 223: finance.v1.ExecutePushToHeadResponse.data:type_name -> finance.v1.MbPushLog
-	285, // 224: finance.v1.ListMbPushLogsResponse.base:type_name -> common.v1.BaseResponse
+	293, // 224: finance.v1.ListMbPushLogsResponse.base:type_name -> common.v1.BaseResponse
 	185, // 225: finance.v1.ListMbPushLogsResponse.data:type_name -> finance.v1.MbPushLog
-	287, // 226: finance.v1.ListMbPushLogsResponse.pagination:type_name -> common.v1.PaginationResponse
-	285, // 227: finance.v1.ListMbWorkflowLogsResponse.base:type_name -> common.v1.BaseResponse
+	295, // 226: finance.v1.ListMbPushLogsResponse.pagination:type_name -> common.v1.PaginationResponse
+	293, // 227: finance.v1.ListMbWorkflowLogsResponse.base:type_name -> common.v1.BaseResponse
 	186, // 228: finance.v1.ListMbWorkflowLogsResponse.data:type_name -> finance.v1.MbWorkflowLog
-	285, // 229: finance.v1.TriggerMbBatchResponse.base:type_name -> common.v1.BaseResponse
+	293, // 229: finance.v1.TriggerMbBatchResponse.base:type_name -> common.v1.BaseResponse
 	244, // 230: finance.v1.TriggerMbBatchResponse.errors:type_name -> finance.v1.MbBatchError
-	284, // 231: finance.v1.MbCrossSection.audit:type_name -> common.v1.AuditInfo
-	284, // 232: finance.v1.MbCrossSectionFactor.audit:type_name -> common.v1.AuditInfo
-	285, // 233: finance.v1.CreateMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
+	292, // 231: finance.v1.MbCrossSection.audit:type_name -> common.v1.AuditInfo
+	292, // 232: finance.v1.MbCrossSectionFactor.audit:type_name -> common.v1.AuditInfo
+	293, // 233: finance.v1.CreateMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
 	246, // 234: finance.v1.CreateMbCrossSectionResponse.data:type_name -> finance.v1.MbCrossSection
-	285, // 235: finance.v1.GetMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 235: finance.v1.GetMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
 	246, // 236: finance.v1.GetMbCrossSectionResponse.data:type_name -> finance.v1.MbCrossSection
-	286, // 237: finance.v1.ListMbCrossSectionRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 238: finance.v1.ListMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
+	294, // 237: finance.v1.ListMbCrossSectionRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 238: finance.v1.ListMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
 	246, // 239: finance.v1.ListMbCrossSectionResponse.data:type_name -> finance.v1.MbCrossSection
-	287, // 240: finance.v1.ListMbCrossSectionResponse.pagination:type_name -> common.v1.PaginationResponse
-	285, // 241: finance.v1.UpdateMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
+	295, // 240: finance.v1.ListMbCrossSectionResponse.pagination:type_name -> common.v1.PaginationResponse
+	293, // 241: finance.v1.UpdateMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
 	246, // 242: finance.v1.UpdateMbCrossSectionResponse.data:type_name -> finance.v1.MbCrossSection
-	285, // 243: finance.v1.DeleteMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
-	285, // 244: finance.v1.CreateMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
+	293, // 243: finance.v1.DeleteMbCrossSectionResponse.base:type_name -> common.v1.BaseResponse
+	293, // 244: finance.v1.CreateMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
 	247, // 245: finance.v1.CreateMbCrossSectionFactorResponse.data:type_name -> finance.v1.MbCrossSectionFactor
-	285, // 246: finance.v1.GetMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
+	293, // 246: finance.v1.GetMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
 	247, // 247: finance.v1.GetMbCrossSectionFactorResponse.data:type_name -> finance.v1.MbCrossSectionFactor
-	286, // 248: finance.v1.ListMbCrossSectionFactorRequest.active_filter:type_name -> finance.v1.ActiveFilter
-	285, // 249: finance.v1.ListMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
+	294, // 248: finance.v1.ListMbCrossSectionFactorRequest.active_filter:type_name -> finance.v1.ActiveFilter
+	293, // 249: finance.v1.ListMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
 	247, // 250: finance.v1.ListMbCrossSectionFactorResponse.data:type_name -> finance.v1.MbCrossSectionFactor
-	287, // 251: finance.v1.ListMbCrossSectionFactorResponse.pagination:type_name -> common.v1.PaginationResponse
-	285, // 252: finance.v1.UpdateMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
+	295, // 251: finance.v1.ListMbCrossSectionFactorResponse.pagination:type_name -> common.v1.PaginationResponse
+	293, // 252: finance.v1.UpdateMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
 	247, // 253: finance.v1.UpdateMbCrossSectionFactorResponse.data:type_name -> finance.v1.MbCrossSectionFactor
-	285, // 254: finance.v1.DeleteMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
-	285, // 255: finance.v1.CalculateDozingResponse.base:type_name -> common.v1.BaseResponse
-	285, // 256: finance.v1.PreviewDozingImpactResponse.base:type_name -> common.v1.BaseResponse
+	293, // 254: finance.v1.DeleteMbCrossSectionFactorResponse.base:type_name -> common.v1.BaseResponse
+	293, // 255: finance.v1.CalculateDozingResponse.base:type_name -> common.v1.BaseResponse
+	293, // 256: finance.v1.PreviewDozingImpactResponse.base:type_name -> common.v1.BaseResponse
 	271, // 257: finance.v1.PreviewDozingImpactResponse.data:type_name -> finance.v1.DozingImpactRow
 	274, // 258: finance.v1.MBSupersedeCandidate.filled_by_counts:type_name -> finance.v1.MBSupersedeFilledByCount
 	275, // 259: finance.v1.MBSupersedeCandidate.affected_products:type_name -> finance.v1.MBSupersedeAffectedProduct
 	276, // 260: finance.v1.MBHeadSupersedePreview.candidates:type_name -> finance.v1.MBSupersedeCandidate
-	285, // 261: finance.v1.PreviewMBHeadSupersedeResponse.base:type_name -> common.v1.BaseResponse
+	293, // 261: finance.v1.PreviewMBHeadSupersedeResponse.base:type_name -> common.v1.BaseResponse
 	277, // 262: finance.v1.PreviewMBHeadSupersedeResponse.data:type_name -> finance.v1.MBHeadSupersedePreview
-	285, // 263: finance.v1.UnsupersedeMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	293, // 263: finance.v1.UnsupersedeMBSpinResponse.base:type_name -> common.v1.BaseResponse
 	131, // 264: finance.v1.UnsupersedeMBSpinResponse.data:type_name -> finance.v1.MBSpin
 	280, // 265: finance.v1.UnsupersedeMBSpinResponse.skipped:type_name -> finance.v1.MBUnsupersedeSkippedParam
-	2,   // 266: finance.v1.MachineService.CreateMachine:input_type -> finance.v1.CreateMachineRequest
-	4,   // 267: finance.v1.MachineService.GetMachine:input_type -> finance.v1.GetMachineRequest
-	10,  // 268: finance.v1.MachineService.ListMachines:input_type -> finance.v1.ListMachinesRequest
-	6,   // 269: finance.v1.MachineService.UpdateMachine:input_type -> finance.v1.UpdateMachineRequest
-	8,   // 270: finance.v1.MachineService.DeleteMachine:input_type -> finance.v1.DeleteMachineRequest
-	12,  // 271: finance.v1.MachineService.ExportMachines:input_type -> finance.v1.ExportMachinesRequest
-	14,  // 272: finance.v1.MachineService.ImportMachines:input_type -> finance.v1.ImportMachinesRequest
-	16,  // 273: finance.v1.MachineService.DownloadMachineTemplate:input_type -> finance.v1.DownloadMachineTemplateRequest
-	20,  // 274: finance.v1.BoxBobbinCostService.CreateBoxBobbinCost:input_type -> finance.v1.CreateBoxBobbinCostRequest
-	22,  // 275: finance.v1.BoxBobbinCostService.GetBoxBobbinCost:input_type -> finance.v1.GetBoxBobbinCostRequest
-	28,  // 276: finance.v1.BoxBobbinCostService.ListBoxBobbinCosts:input_type -> finance.v1.ListBoxBobbinCostsRequest
-	24,  // 277: finance.v1.BoxBobbinCostService.UpdateBoxBobbinCost:input_type -> finance.v1.UpdateBoxBobbinCostRequest
-	26,  // 278: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCost:input_type -> finance.v1.DeleteBoxBobbinCostRequest
-	30,  // 279: finance.v1.BoxBobbinCostService.CreateBoxBobbinCostRate:input_type -> finance.v1.CreateBoxBobbinCostRateRequest
-	32,  // 280: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCostRate:input_type -> finance.v1.DeleteBoxBobbinCostRateRequest
-	34,  // 281: finance.v1.BoxBobbinCostService.ExportBoxBobbinCosts:input_type -> finance.v1.ExportBoxBobbinCostsRequest
-	36,  // 282: finance.v1.BoxBobbinCostService.ImportBoxBobbinCosts:input_type -> finance.v1.ImportBoxBobbinCostsRequest
-	38,  // 283: finance.v1.BoxBobbinCostService.DownloadBoxBobbinCostTemplate:input_type -> finance.v1.DownloadBoxBobbinCostTemplateRequest
-	41,  // 284: finance.v1.InterminglingService.CreateIntermingling:input_type -> finance.v1.CreateInterminglingRequest
-	43,  // 285: finance.v1.InterminglingService.GetIntermingling:input_type -> finance.v1.GetInterminglingRequest
-	49,  // 286: finance.v1.InterminglingService.ListInterminglings:input_type -> finance.v1.ListInterminglingsRequest
-	45,  // 287: finance.v1.InterminglingService.UpdateIntermingling:input_type -> finance.v1.UpdateInterminglingRequest
-	47,  // 288: finance.v1.InterminglingService.DeleteIntermingling:input_type -> finance.v1.DeleteInterminglingRequest
-	51,  // 289: finance.v1.InterminglingService.ExportInterminglings:input_type -> finance.v1.ExportInterminglingsRequest
-	53,  // 290: finance.v1.InterminglingService.ImportInterminglings:input_type -> finance.v1.ImportInterminglingsRequest
-	55,  // 291: finance.v1.InterminglingService.DownloadInterminglingTemplate:input_type -> finance.v1.DownloadInterminglingTemplateRequest
-	58,  // 292: finance.v1.ProductGradeService.CreateProductGrade:input_type -> finance.v1.CreateProductGradeRequest
-	60,  // 293: finance.v1.ProductGradeService.GetProductGrade:input_type -> finance.v1.GetProductGradeRequest
-	66,  // 294: finance.v1.ProductGradeService.ListProductGrades:input_type -> finance.v1.ListProductGradesRequest
-	62,  // 295: finance.v1.ProductGradeService.UpdateProductGrade:input_type -> finance.v1.UpdateProductGradeRequest
-	64,  // 296: finance.v1.ProductGradeService.DeleteProductGrade:input_type -> finance.v1.DeleteProductGradeRequest
-	68,  // 297: finance.v1.ProductGradeService.ExportProductGrades:input_type -> finance.v1.ExportProductGradesRequest
-	70,  // 298: finance.v1.ProductGradeService.ImportProductGrades:input_type -> finance.v1.ImportProductGradesRequest
-	72,  // 299: finance.v1.ProductGradeService.DownloadProductGradeTemplate:input_type -> finance.v1.DownloadProductGradeTemplateRequest
-	77,  // 300: finance.v1.MBHeadService.CreateMBHead:input_type -> finance.v1.CreateMBHeadRequest
-	79,  // 301: finance.v1.MBHeadService.GetMBHead:input_type -> finance.v1.GetMBHeadRequest
-	85,  // 302: finance.v1.MBHeadService.ListMBHeads:input_type -> finance.v1.ListMBHeadsRequest
-	81,  // 303: finance.v1.MBHeadService.UpdateMBHead:input_type -> finance.v1.UpdateMBHeadRequest
-	83,  // 304: finance.v1.MBHeadService.DeleteMBHead:input_type -> finance.v1.DeleteMBHeadRequest
-	87,  // 305: finance.v1.MBHeadService.ExportMBHeads:input_type -> finance.v1.ExportMBHeadsRequest
-	89,  // 306: finance.v1.MBHeadService.ExportMBRecipeFull:input_type -> finance.v1.ExportMBRecipeFullRequest
-	91,  // 307: finance.v1.MBHeadService.ExportMBCostCalcDetail:input_type -> finance.v1.ExportMBCostCalcDetailRequest
-	93,  // 308: finance.v1.MBHeadService.ImportMBHeads:input_type -> finance.v1.ImportMBHeadsRequest
-	95,  // 309: finance.v1.MBHeadService.DownloadMBHeadTemplate:input_type -> finance.v1.DownloadMBHeadTemplateRequest
-	97,  // 310: finance.v1.MBHeadService.SubmitMBHead:input_type -> finance.v1.SubmitMBHeadRequest
-	99,  // 311: finance.v1.MBHeadService.ApproveMBHead:input_type -> finance.v1.ApproveMBHeadRequest
-	101, // 312: finance.v1.MBHeadService.ValidateMBHead:input_type -> finance.v1.ValidateMBHeadRequest
-	103, // 313: finance.v1.MBHeadService.UnApproveMBHead:input_type -> finance.v1.UnApproveMBHeadRequest
-	105, // 314: finance.v1.MBHeadService.RevokeMBHead:input_type -> finance.v1.RevokeMBHeadRequest
-	107, // 315: finance.v1.MBHeadService.RejectMBHead:input_type -> finance.v1.RejectMBHeadRequest
-	109, // 316: finance.v1.MBHeadService.ReturnMBHeadToDraft:input_type -> finance.v1.ReturnMBHeadToDraftRequest
-	111, // 317: finance.v1.MBHeadService.UnrevokeMBHead:input_type -> finance.v1.UnrevokeMBHeadRequest
-	113, // 318: finance.v1.MBHeadService.RequestUnlockMBHead:input_type -> finance.v1.RequestUnlockMBHeadRequest
-	115, // 319: finance.v1.MBHeadService.GrantUnlockMBHead:input_type -> finance.v1.GrantUnlockMBHeadRequest
-	117, // 320: finance.v1.MBHeadService.RejectUnlockMBHead:input_type -> finance.v1.RejectUnlockMBHeadRequest
-	119, // 321: finance.v1.MBHeadService.BulkForceUnvalidateMBHead:input_type -> finance.v1.BulkForceUnvalidateMBHeadRequest
-	121, // 322: finance.v1.MBHeadService.BulkSubmitMBHead:input_type -> finance.v1.BulkSubmitMBHeadRequest
-	123, // 323: finance.v1.MBHeadService.BulkValidateMBHead:input_type -> finance.v1.BulkValidateMBHeadRequest
-	126, // 324: finance.v1.MBHeadService.GetBulkMBHeadJobStatus:input_type -> finance.v1.GetBulkMBHeadJobStatusRequest
-	128, // 325: finance.v1.MBHeadService.ListBulkMBHeadJobFailures:input_type -> finance.v1.ListBulkMBHeadJobFailuresRequest
-	273, // 326: finance.v1.MBHeadService.PreviewMBHeadSupersede:input_type -> finance.v1.PreviewMBHeadSupersedeRequest
-	132, // 327: finance.v1.MBSpinService.CreateMBSpin:input_type -> finance.v1.CreateMBSpinRequest
-	134, // 328: finance.v1.MBSpinService.GetMBSpin:input_type -> finance.v1.GetMBSpinRequest
-	140, // 329: finance.v1.MBSpinService.ListMBSpins:input_type -> finance.v1.ListMBSpinsRequest
-	136, // 330: finance.v1.MBSpinService.UpdateMBSpin:input_type -> finance.v1.UpdateMBSpinRequest
-	138, // 331: finance.v1.MBSpinService.DeleteMBSpin:input_type -> finance.v1.DeleteMBSpinRequest
-	142, // 332: finance.v1.MBSpinService.ExportMBSpins:input_type -> finance.v1.ExportMBSpinsRequest
-	144, // 333: finance.v1.MBSpinService.ImportMBSpins:input_type -> finance.v1.ImportMBSpinsRequest
-	146, // 334: finance.v1.MBSpinService.DownloadMBSpinTemplate:input_type -> finance.v1.DownloadMBSpinTemplateRequest
-	148, // 335: finance.v1.MBSpinService.DuplicateMBSpin:input_type -> finance.v1.DuplicateMBSpinRequest
-	279, // 336: finance.v1.MBSpinService.UnsupersedeMBSpin:input_type -> finance.v1.UnsupersedeMBSpinRequest
-	154, // 337: finance.v1.LookupMasterService.ListLookupMasters:input_type -> finance.v1.ListLookupMastersRequest
-	157, // 338: finance.v1.LookupMasterService.ListLookupMasterColumns:input_type -> finance.v1.ListLookupMasterColumnsRequest
-	159, // 339: finance.v1.LookupMasterService.CreateLookupMaster:input_type -> finance.v1.CreateLookupMasterRequest
-	161, // 340: finance.v1.LookupMasterService.DeleteLookupMaster:input_type -> finance.v1.DeleteLookupMasterRequest
-	163, // 341: finance.v1.LookupMasterService.CreateLookupMasterColumn:input_type -> finance.v1.CreateLookupMasterColumnRequest
-	165, // 342: finance.v1.LookupMasterService.DeleteLookupMasterColumn:input_type -> finance.v1.DeleteLookupMasterColumnRequest
-	167, // 343: finance.v1.LookupMasterService.UpdateLookupMaster:input_type -> finance.v1.UpdateLookupMasterRequest
-	170, // 344: finance.v1.LookupMasterService.ListTableColumns:input_type -> finance.v1.ListTableColumnsRequest
-	173, // 345: finance.v1.LookupMasterService.ListMasterOptions:input_type -> finance.v1.ListMasterOptionsRequest
-	175, // 346: finance.v1.LookupMasterService.ExportLookupMasters:input_type -> finance.v1.ExportLookupMastersRequest
-	177, // 347: finance.v1.LookupMasterService.ImportLookupMasters:input_type -> finance.v1.ImportLookupMastersRequest
-	151, // 348: finance.v1.YarnLookupFillService.GetLookupFillValues:input_type -> finance.v1.GetLookupFillValuesRequest
-	187, // 349: finance.v1.MbCompositionService.CreateMbComposition:input_type -> finance.v1.CreateMbCompositionRequest
-	189, // 350: finance.v1.MbCompositionService.UpdateMbComposition:input_type -> finance.v1.UpdateMbCompositionRequest
-	191, // 351: finance.v1.MbCompositionService.DeleteMbComposition:input_type -> finance.v1.DeleteMbCompositionRequest
-	193, // 352: finance.v1.MbCompositionService.ListMbCompositions:input_type -> finance.v1.ListMbCompositionsRequest
-	195, // 353: finance.v1.MbCompositionService.ListMbCompositionVersions:input_type -> finance.v1.ListMbCompositionVersionsRequest
-	197, // 354: finance.v1.MbLustureService.CreateMbLusture:input_type -> finance.v1.CreateMbLustureRequest
-	199, // 355: finance.v1.MbLustureService.UpdateMbLusture:input_type -> finance.v1.UpdateMbLustureRequest
-	201, // 356: finance.v1.MbLustureService.DeleteMbLusture:input_type -> finance.v1.DeleteMbLustureRequest
-	203, // 357: finance.v1.MbLustureService.GetMbLusture:input_type -> finance.v1.GetMbLustureRequest
-	205, // 358: finance.v1.MbLustureService.ListMbLusture:input_type -> finance.v1.ListMbLustureRequest
-	207, // 359: finance.v1.MbLustureService.ExportMbLusture:input_type -> finance.v1.ExportMbLustureRequest
-	209, // 360: finance.v1.MbLustureService.ImportMbLusture:input_type -> finance.v1.ImportMbLustureRequest
-	211, // 361: finance.v1.MbLustureService.DownloadMbLustureTemplate:input_type -> finance.v1.DownloadMbLustureTemplateRequest
-	213, // 362: finance.v1.MbParamService.CreateMbParam:input_type -> finance.v1.CreateMbParamRequest
-	215, // 363: finance.v1.MbParamService.UpdateMbParam:input_type -> finance.v1.UpdateMbParamRequest
-	217, // 364: finance.v1.MbParamService.DeleteMbParam:input_type -> finance.v1.DeleteMbParamRequest
-	219, // 365: finance.v1.MbParamService.ListMbParams:input_type -> finance.v1.ListMbParamsRequest
-	227, // 366: finance.v1.MbParamService.CreateMbParamOption:input_type -> finance.v1.CreateMbParamOptionRequest
-	229, // 367: finance.v1.MbParamService.UpdateMbParamOption:input_type -> finance.v1.UpdateMbParamOptionRequest
-	231, // 368: finance.v1.MbParamService.DeleteMbParamOption:input_type -> finance.v1.DeleteMbParamOptionRequest
-	221, // 369: finance.v1.MbParamService.ExportMbParams:input_type -> finance.v1.ExportMbParamsRequest
-	223, // 370: finance.v1.MbParamService.ImportMbParams:input_type -> finance.v1.ImportMbParamsRequest
-	225, // 371: finance.v1.MbParamService.DownloadMbParamTemplate:input_type -> finance.v1.DownloadMbParamTemplateRequest
-	233, // 372: finance.v1.MbPushService.PreviewPushToHead:input_type -> finance.v1.PreviewPushToHeadRequest
-	237, // 373: finance.v1.MbPushService.ExecutePushToHead:input_type -> finance.v1.ExecutePushToHeadRequest
-	239, // 374: finance.v1.MbPushService.ListMbPushLogs:input_type -> finance.v1.ListMbPushLogsRequest
-	241, // 375: finance.v1.MbWorkflowLogService.ListMbWorkflowLogs:input_type -> finance.v1.ListMbWorkflowLogsRequest
-	243, // 376: finance.v1.MbBatchService.TriggerMbBatch:input_type -> finance.v1.TriggerMbBatchRequest
-	248, // 377: finance.v1.MbCrossSectionService.CreateMbCrossSection:input_type -> finance.v1.CreateMbCrossSectionRequest
-	250, // 378: finance.v1.MbCrossSectionService.GetMbCrossSection:input_type -> finance.v1.GetMbCrossSectionRequest
-	252, // 379: finance.v1.MbCrossSectionService.ListMbCrossSection:input_type -> finance.v1.ListMbCrossSectionRequest
-	254, // 380: finance.v1.MbCrossSectionService.UpdateMbCrossSection:input_type -> finance.v1.UpdateMbCrossSectionRequest
-	256, // 381: finance.v1.MbCrossSectionService.DeleteMbCrossSection:input_type -> finance.v1.DeleteMbCrossSectionRequest
-	258, // 382: finance.v1.MbCrossSectionFactorService.CreateMbCrossSectionFactor:input_type -> finance.v1.CreateMbCrossSectionFactorRequest
-	260, // 383: finance.v1.MbCrossSectionFactorService.GetMbCrossSectionFactor:input_type -> finance.v1.GetMbCrossSectionFactorRequest
-	262, // 384: finance.v1.MbCrossSectionFactorService.ListMbCrossSectionFactor:input_type -> finance.v1.ListMbCrossSectionFactorRequest
-	264, // 385: finance.v1.MbCrossSectionFactorService.UpdateMbCrossSectionFactor:input_type -> finance.v1.UpdateMbCrossSectionFactorRequest
-	266, // 386: finance.v1.MbCrossSectionFactorService.DeleteMbCrossSectionFactor:input_type -> finance.v1.DeleteMbCrossSectionFactorRequest
-	268, // 387: finance.v1.MBDozingService.CalculateDozing:input_type -> finance.v1.CalculateDozingRequest
-	270, // 388: finance.v1.MBDozingService.PreviewDozingImpact:input_type -> finance.v1.PreviewDozingImpactRequest
-	3,   // 389: finance.v1.MachineService.CreateMachine:output_type -> finance.v1.CreateMachineResponse
-	5,   // 390: finance.v1.MachineService.GetMachine:output_type -> finance.v1.GetMachineResponse
-	11,  // 391: finance.v1.MachineService.ListMachines:output_type -> finance.v1.ListMachinesResponse
-	7,   // 392: finance.v1.MachineService.UpdateMachine:output_type -> finance.v1.UpdateMachineResponse
-	9,   // 393: finance.v1.MachineService.DeleteMachine:output_type -> finance.v1.DeleteMachineResponse
-	13,  // 394: finance.v1.MachineService.ExportMachines:output_type -> finance.v1.ExportMachinesResponse
-	15,  // 395: finance.v1.MachineService.ImportMachines:output_type -> finance.v1.ImportMachinesResponse
-	17,  // 396: finance.v1.MachineService.DownloadMachineTemplate:output_type -> finance.v1.DownloadMachineTemplateResponse
-	21,  // 397: finance.v1.BoxBobbinCostService.CreateBoxBobbinCost:output_type -> finance.v1.CreateBoxBobbinCostResponse
-	23,  // 398: finance.v1.BoxBobbinCostService.GetBoxBobbinCost:output_type -> finance.v1.GetBoxBobbinCostResponse
-	29,  // 399: finance.v1.BoxBobbinCostService.ListBoxBobbinCosts:output_type -> finance.v1.ListBoxBobbinCostsResponse
-	25,  // 400: finance.v1.BoxBobbinCostService.UpdateBoxBobbinCost:output_type -> finance.v1.UpdateBoxBobbinCostResponse
-	27,  // 401: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCost:output_type -> finance.v1.DeleteBoxBobbinCostResponse
-	31,  // 402: finance.v1.BoxBobbinCostService.CreateBoxBobbinCostRate:output_type -> finance.v1.CreateBoxBobbinCostRateResponse
-	33,  // 403: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCostRate:output_type -> finance.v1.DeleteBoxBobbinCostRateResponse
-	35,  // 404: finance.v1.BoxBobbinCostService.ExportBoxBobbinCosts:output_type -> finance.v1.ExportBoxBobbinCostsResponse
-	37,  // 405: finance.v1.BoxBobbinCostService.ImportBoxBobbinCosts:output_type -> finance.v1.ImportBoxBobbinCostsResponse
-	39,  // 406: finance.v1.BoxBobbinCostService.DownloadBoxBobbinCostTemplate:output_type -> finance.v1.DownloadBoxBobbinCostTemplateResponse
-	42,  // 407: finance.v1.InterminglingService.CreateIntermingling:output_type -> finance.v1.CreateInterminglingResponse
-	44,  // 408: finance.v1.InterminglingService.GetIntermingling:output_type -> finance.v1.GetInterminglingResponse
-	50,  // 409: finance.v1.InterminglingService.ListInterminglings:output_type -> finance.v1.ListInterminglingsResponse
-	46,  // 410: finance.v1.InterminglingService.UpdateIntermingling:output_type -> finance.v1.UpdateInterminglingResponse
-	48,  // 411: finance.v1.InterminglingService.DeleteIntermingling:output_type -> finance.v1.DeleteInterminglingResponse
-	52,  // 412: finance.v1.InterminglingService.ExportInterminglings:output_type -> finance.v1.ExportInterminglingsResponse
-	54,  // 413: finance.v1.InterminglingService.ImportInterminglings:output_type -> finance.v1.ImportInterminglingsResponse
-	56,  // 414: finance.v1.InterminglingService.DownloadInterminglingTemplate:output_type -> finance.v1.DownloadInterminglingTemplateResponse
-	59,  // 415: finance.v1.ProductGradeService.CreateProductGrade:output_type -> finance.v1.CreateProductGradeResponse
-	61,  // 416: finance.v1.ProductGradeService.GetProductGrade:output_type -> finance.v1.GetProductGradeResponse
-	67,  // 417: finance.v1.ProductGradeService.ListProductGrades:output_type -> finance.v1.ListProductGradesResponse
-	63,  // 418: finance.v1.ProductGradeService.UpdateProductGrade:output_type -> finance.v1.UpdateProductGradeResponse
-	65,  // 419: finance.v1.ProductGradeService.DeleteProductGrade:output_type -> finance.v1.DeleteProductGradeResponse
-	69,  // 420: finance.v1.ProductGradeService.ExportProductGrades:output_type -> finance.v1.ExportProductGradesResponse
-	71,  // 421: finance.v1.ProductGradeService.ImportProductGrades:output_type -> finance.v1.ImportProductGradesResponse
-	73,  // 422: finance.v1.ProductGradeService.DownloadProductGradeTemplate:output_type -> finance.v1.DownloadProductGradeTemplateResponse
-	78,  // 423: finance.v1.MBHeadService.CreateMBHead:output_type -> finance.v1.CreateMBHeadResponse
-	80,  // 424: finance.v1.MBHeadService.GetMBHead:output_type -> finance.v1.GetMBHeadResponse
-	86,  // 425: finance.v1.MBHeadService.ListMBHeads:output_type -> finance.v1.ListMBHeadsResponse
-	82,  // 426: finance.v1.MBHeadService.UpdateMBHead:output_type -> finance.v1.UpdateMBHeadResponse
-	84,  // 427: finance.v1.MBHeadService.DeleteMBHead:output_type -> finance.v1.DeleteMBHeadResponse
-	88,  // 428: finance.v1.MBHeadService.ExportMBHeads:output_type -> finance.v1.ExportMBHeadsResponse
-	90,  // 429: finance.v1.MBHeadService.ExportMBRecipeFull:output_type -> finance.v1.ExportMBRecipeFullResponse
-	92,  // 430: finance.v1.MBHeadService.ExportMBCostCalcDetail:output_type -> finance.v1.ExportMBCostCalcDetailResponse
-	94,  // 431: finance.v1.MBHeadService.ImportMBHeads:output_type -> finance.v1.ImportMBHeadsResponse
-	96,  // 432: finance.v1.MBHeadService.DownloadMBHeadTemplate:output_type -> finance.v1.DownloadMBHeadTemplateResponse
-	98,  // 433: finance.v1.MBHeadService.SubmitMBHead:output_type -> finance.v1.SubmitMBHeadResponse
-	100, // 434: finance.v1.MBHeadService.ApproveMBHead:output_type -> finance.v1.ApproveMBHeadResponse
-	102, // 435: finance.v1.MBHeadService.ValidateMBHead:output_type -> finance.v1.ValidateMBHeadResponse
-	104, // 436: finance.v1.MBHeadService.UnApproveMBHead:output_type -> finance.v1.UnApproveMBHeadResponse
-	106, // 437: finance.v1.MBHeadService.RevokeMBHead:output_type -> finance.v1.RevokeMBHeadResponse
-	108, // 438: finance.v1.MBHeadService.RejectMBHead:output_type -> finance.v1.RejectMBHeadResponse
-	110, // 439: finance.v1.MBHeadService.ReturnMBHeadToDraft:output_type -> finance.v1.ReturnMBHeadToDraftResponse
-	112, // 440: finance.v1.MBHeadService.UnrevokeMBHead:output_type -> finance.v1.UnrevokeMBHeadResponse
-	114, // 441: finance.v1.MBHeadService.RequestUnlockMBHead:output_type -> finance.v1.RequestUnlockMBHeadResponse
-	116, // 442: finance.v1.MBHeadService.GrantUnlockMBHead:output_type -> finance.v1.GrantUnlockMBHeadResponse
-	118, // 443: finance.v1.MBHeadService.RejectUnlockMBHead:output_type -> finance.v1.RejectUnlockMBHeadResponse
-	120, // 444: finance.v1.MBHeadService.BulkForceUnvalidateMBHead:output_type -> finance.v1.BulkForceUnvalidateMBHeadResponse
-	122, // 445: finance.v1.MBHeadService.BulkSubmitMBHead:output_type -> finance.v1.BulkSubmitMBHeadResponse
-	124, // 446: finance.v1.MBHeadService.BulkValidateMBHead:output_type -> finance.v1.BulkValidateMBHeadResponse
-	127, // 447: finance.v1.MBHeadService.GetBulkMBHeadJobStatus:output_type -> finance.v1.GetBulkMBHeadJobStatusResponse
-	129, // 448: finance.v1.MBHeadService.ListBulkMBHeadJobFailures:output_type -> finance.v1.ListBulkMBHeadJobFailuresResponse
-	278, // 449: finance.v1.MBHeadService.PreviewMBHeadSupersede:output_type -> finance.v1.PreviewMBHeadSupersedeResponse
-	133, // 450: finance.v1.MBSpinService.CreateMBSpin:output_type -> finance.v1.CreateMBSpinResponse
-	135, // 451: finance.v1.MBSpinService.GetMBSpin:output_type -> finance.v1.GetMBSpinResponse
-	141, // 452: finance.v1.MBSpinService.ListMBSpins:output_type -> finance.v1.ListMBSpinsResponse
-	137, // 453: finance.v1.MBSpinService.UpdateMBSpin:output_type -> finance.v1.UpdateMBSpinResponse
-	139, // 454: finance.v1.MBSpinService.DeleteMBSpin:output_type -> finance.v1.DeleteMBSpinResponse
-	143, // 455: finance.v1.MBSpinService.ExportMBSpins:output_type -> finance.v1.ExportMBSpinsResponse
-	145, // 456: finance.v1.MBSpinService.ImportMBSpins:output_type -> finance.v1.ImportMBSpinsResponse
-	147, // 457: finance.v1.MBSpinService.DownloadMBSpinTemplate:output_type -> finance.v1.DownloadMBSpinTemplateResponse
-	150, // 458: finance.v1.MBSpinService.DuplicateMBSpin:output_type -> finance.v1.DuplicateMBSpinResponse
-	281, // 459: finance.v1.MBSpinService.UnsupersedeMBSpin:output_type -> finance.v1.UnsupersedeMBSpinResponse
-	155, // 460: finance.v1.LookupMasterService.ListLookupMasters:output_type -> finance.v1.ListLookupMastersResponse
-	158, // 461: finance.v1.LookupMasterService.ListLookupMasterColumns:output_type -> finance.v1.ListLookupMasterColumnsResponse
-	160, // 462: finance.v1.LookupMasterService.CreateLookupMaster:output_type -> finance.v1.CreateLookupMasterResponse
-	162, // 463: finance.v1.LookupMasterService.DeleteLookupMaster:output_type -> finance.v1.DeleteLookupMasterResponse
-	164, // 464: finance.v1.LookupMasterService.CreateLookupMasterColumn:output_type -> finance.v1.CreateLookupMasterColumnResponse
-	166, // 465: finance.v1.LookupMasterService.DeleteLookupMasterColumn:output_type -> finance.v1.DeleteLookupMasterColumnResponse
-	168, // 466: finance.v1.LookupMasterService.UpdateLookupMaster:output_type -> finance.v1.UpdateLookupMasterResponse
-	171, // 467: finance.v1.LookupMasterService.ListTableColumns:output_type -> finance.v1.ListTableColumnsResponse
-	174, // 468: finance.v1.LookupMasterService.ListMasterOptions:output_type -> finance.v1.ListMasterOptionsResponse
-	176, // 469: finance.v1.LookupMasterService.ExportLookupMasters:output_type -> finance.v1.ExportLookupMastersResponse
-	178, // 470: finance.v1.LookupMasterService.ImportLookupMasters:output_type -> finance.v1.ImportLookupMastersResponse
-	152, // 471: finance.v1.YarnLookupFillService.GetLookupFillValues:output_type -> finance.v1.GetLookupFillValuesResponse
-	188, // 472: finance.v1.MbCompositionService.CreateMbComposition:output_type -> finance.v1.CreateMbCompositionResponse
-	190, // 473: finance.v1.MbCompositionService.UpdateMbComposition:output_type -> finance.v1.UpdateMbCompositionResponse
-	192, // 474: finance.v1.MbCompositionService.DeleteMbComposition:output_type -> finance.v1.DeleteMbCompositionResponse
-	194, // 475: finance.v1.MbCompositionService.ListMbCompositions:output_type -> finance.v1.ListMbCompositionsResponse
-	196, // 476: finance.v1.MbCompositionService.ListMbCompositionVersions:output_type -> finance.v1.ListMbCompositionVersionsResponse
-	198, // 477: finance.v1.MbLustureService.CreateMbLusture:output_type -> finance.v1.CreateMbLustureResponse
-	200, // 478: finance.v1.MbLustureService.UpdateMbLusture:output_type -> finance.v1.UpdateMbLustureResponse
-	202, // 479: finance.v1.MbLustureService.DeleteMbLusture:output_type -> finance.v1.DeleteMbLustureResponse
-	204, // 480: finance.v1.MbLustureService.GetMbLusture:output_type -> finance.v1.GetMbLustureResponse
-	206, // 481: finance.v1.MbLustureService.ListMbLusture:output_type -> finance.v1.ListMbLustureResponse
-	208, // 482: finance.v1.MbLustureService.ExportMbLusture:output_type -> finance.v1.ExportMbLustureResponse
-	210, // 483: finance.v1.MbLustureService.ImportMbLusture:output_type -> finance.v1.ImportMbLustureResponse
-	212, // 484: finance.v1.MbLustureService.DownloadMbLustureTemplate:output_type -> finance.v1.DownloadMbLustureTemplateResponse
-	214, // 485: finance.v1.MbParamService.CreateMbParam:output_type -> finance.v1.CreateMbParamResponse
-	216, // 486: finance.v1.MbParamService.UpdateMbParam:output_type -> finance.v1.UpdateMbParamResponse
-	218, // 487: finance.v1.MbParamService.DeleteMbParam:output_type -> finance.v1.DeleteMbParamResponse
-	220, // 488: finance.v1.MbParamService.ListMbParams:output_type -> finance.v1.ListMbParamsResponse
-	228, // 489: finance.v1.MbParamService.CreateMbParamOption:output_type -> finance.v1.CreateMbParamOptionResponse
-	230, // 490: finance.v1.MbParamService.UpdateMbParamOption:output_type -> finance.v1.UpdateMbParamOptionResponse
-	232, // 491: finance.v1.MbParamService.DeleteMbParamOption:output_type -> finance.v1.DeleteMbParamOptionResponse
-	222, // 492: finance.v1.MbParamService.ExportMbParams:output_type -> finance.v1.ExportMbParamsResponse
-	224, // 493: finance.v1.MbParamService.ImportMbParams:output_type -> finance.v1.ImportMbParamsResponse
-	226, // 494: finance.v1.MbParamService.DownloadMbParamTemplate:output_type -> finance.v1.DownloadMbParamTemplateResponse
-	236, // 495: finance.v1.MbPushService.PreviewPushToHead:output_type -> finance.v1.PreviewPushToHeadResponse
-	238, // 496: finance.v1.MbPushService.ExecutePushToHead:output_type -> finance.v1.ExecutePushToHeadResponse
-	240, // 497: finance.v1.MbPushService.ListMbPushLogs:output_type -> finance.v1.ListMbPushLogsResponse
-	242, // 498: finance.v1.MbWorkflowLogService.ListMbWorkflowLogs:output_type -> finance.v1.ListMbWorkflowLogsResponse
-	245, // 499: finance.v1.MbBatchService.TriggerMbBatch:output_type -> finance.v1.TriggerMbBatchResponse
-	249, // 500: finance.v1.MbCrossSectionService.CreateMbCrossSection:output_type -> finance.v1.CreateMbCrossSectionResponse
-	251, // 501: finance.v1.MbCrossSectionService.GetMbCrossSection:output_type -> finance.v1.GetMbCrossSectionResponse
-	253, // 502: finance.v1.MbCrossSectionService.ListMbCrossSection:output_type -> finance.v1.ListMbCrossSectionResponse
-	255, // 503: finance.v1.MbCrossSectionService.UpdateMbCrossSection:output_type -> finance.v1.UpdateMbCrossSectionResponse
-	257, // 504: finance.v1.MbCrossSectionService.DeleteMbCrossSection:output_type -> finance.v1.DeleteMbCrossSectionResponse
-	259, // 505: finance.v1.MbCrossSectionFactorService.CreateMbCrossSectionFactor:output_type -> finance.v1.CreateMbCrossSectionFactorResponse
-	261, // 506: finance.v1.MbCrossSectionFactorService.GetMbCrossSectionFactor:output_type -> finance.v1.GetMbCrossSectionFactorResponse
-	263, // 507: finance.v1.MbCrossSectionFactorService.ListMbCrossSectionFactor:output_type -> finance.v1.ListMbCrossSectionFactorResponse
-	265, // 508: finance.v1.MbCrossSectionFactorService.UpdateMbCrossSectionFactor:output_type -> finance.v1.UpdateMbCrossSectionFactorResponse
-	267, // 509: finance.v1.MbCrossSectionFactorService.DeleteMbCrossSectionFactor:output_type -> finance.v1.DeleteMbCrossSectionFactorResponse
-	269, // 510: finance.v1.MBDozingService.CalculateDozing:output_type -> finance.v1.CalculateDozingResponse
-	272, // 511: finance.v1.MBDozingService.PreviewDozingImpact:output_type -> finance.v1.PreviewDozingImpactResponse
-	389, // [389:512] is the sub-list for method output_type
-	266, // [266:389] is the sub-list for method input_type
-	266, // [266:266] is the sub-list for extension type_name
-	266, // [266:266] is the sub-list for extension extendee
-	0,   // [0:266] is the sub-list for field type_name
+	283, // 266: finance.v1.MBReplacePreview.old_spin:type_name -> finance.v1.MBReplaceSpinInfo
+	283, // 267: finance.v1.MBReplacePreview.new_spin:type_name -> finance.v1.MBReplaceSpinInfo
+	284, // 268: finance.v1.MBReplacePreview.affected_products:type_name -> finance.v1.MBReplaceAffectedProduct
+	293, // 269: finance.v1.PreviewReplaceMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	285, // 270: finance.v1.PreviewReplaceMBSpinResponse.data:type_name -> finance.v1.MBReplacePreview
+	293, // 271: finance.v1.ReplaceMBSpinResponse.base:type_name -> common.v1.BaseResponse
+	288, // 272: finance.v1.ReplaceMBSpinResponse.data:type_name -> finance.v1.MBReplaceResult
+	2,   // 273: finance.v1.MachineService.CreateMachine:input_type -> finance.v1.CreateMachineRequest
+	4,   // 274: finance.v1.MachineService.GetMachine:input_type -> finance.v1.GetMachineRequest
+	10,  // 275: finance.v1.MachineService.ListMachines:input_type -> finance.v1.ListMachinesRequest
+	6,   // 276: finance.v1.MachineService.UpdateMachine:input_type -> finance.v1.UpdateMachineRequest
+	8,   // 277: finance.v1.MachineService.DeleteMachine:input_type -> finance.v1.DeleteMachineRequest
+	12,  // 278: finance.v1.MachineService.ExportMachines:input_type -> finance.v1.ExportMachinesRequest
+	14,  // 279: finance.v1.MachineService.ImportMachines:input_type -> finance.v1.ImportMachinesRequest
+	16,  // 280: finance.v1.MachineService.DownloadMachineTemplate:input_type -> finance.v1.DownloadMachineTemplateRequest
+	20,  // 281: finance.v1.BoxBobbinCostService.CreateBoxBobbinCost:input_type -> finance.v1.CreateBoxBobbinCostRequest
+	22,  // 282: finance.v1.BoxBobbinCostService.GetBoxBobbinCost:input_type -> finance.v1.GetBoxBobbinCostRequest
+	28,  // 283: finance.v1.BoxBobbinCostService.ListBoxBobbinCosts:input_type -> finance.v1.ListBoxBobbinCostsRequest
+	24,  // 284: finance.v1.BoxBobbinCostService.UpdateBoxBobbinCost:input_type -> finance.v1.UpdateBoxBobbinCostRequest
+	26,  // 285: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCost:input_type -> finance.v1.DeleteBoxBobbinCostRequest
+	30,  // 286: finance.v1.BoxBobbinCostService.CreateBoxBobbinCostRate:input_type -> finance.v1.CreateBoxBobbinCostRateRequest
+	32,  // 287: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCostRate:input_type -> finance.v1.DeleteBoxBobbinCostRateRequest
+	34,  // 288: finance.v1.BoxBobbinCostService.ExportBoxBobbinCosts:input_type -> finance.v1.ExportBoxBobbinCostsRequest
+	36,  // 289: finance.v1.BoxBobbinCostService.ImportBoxBobbinCosts:input_type -> finance.v1.ImportBoxBobbinCostsRequest
+	38,  // 290: finance.v1.BoxBobbinCostService.DownloadBoxBobbinCostTemplate:input_type -> finance.v1.DownloadBoxBobbinCostTemplateRequest
+	41,  // 291: finance.v1.InterminglingService.CreateIntermingling:input_type -> finance.v1.CreateInterminglingRequest
+	43,  // 292: finance.v1.InterminglingService.GetIntermingling:input_type -> finance.v1.GetInterminglingRequest
+	49,  // 293: finance.v1.InterminglingService.ListInterminglings:input_type -> finance.v1.ListInterminglingsRequest
+	45,  // 294: finance.v1.InterminglingService.UpdateIntermingling:input_type -> finance.v1.UpdateInterminglingRequest
+	47,  // 295: finance.v1.InterminglingService.DeleteIntermingling:input_type -> finance.v1.DeleteInterminglingRequest
+	51,  // 296: finance.v1.InterminglingService.ExportInterminglings:input_type -> finance.v1.ExportInterminglingsRequest
+	53,  // 297: finance.v1.InterminglingService.ImportInterminglings:input_type -> finance.v1.ImportInterminglingsRequest
+	55,  // 298: finance.v1.InterminglingService.DownloadInterminglingTemplate:input_type -> finance.v1.DownloadInterminglingTemplateRequest
+	58,  // 299: finance.v1.ProductGradeService.CreateProductGrade:input_type -> finance.v1.CreateProductGradeRequest
+	60,  // 300: finance.v1.ProductGradeService.GetProductGrade:input_type -> finance.v1.GetProductGradeRequest
+	66,  // 301: finance.v1.ProductGradeService.ListProductGrades:input_type -> finance.v1.ListProductGradesRequest
+	62,  // 302: finance.v1.ProductGradeService.UpdateProductGrade:input_type -> finance.v1.UpdateProductGradeRequest
+	64,  // 303: finance.v1.ProductGradeService.DeleteProductGrade:input_type -> finance.v1.DeleteProductGradeRequest
+	68,  // 304: finance.v1.ProductGradeService.ExportProductGrades:input_type -> finance.v1.ExportProductGradesRequest
+	70,  // 305: finance.v1.ProductGradeService.ImportProductGrades:input_type -> finance.v1.ImportProductGradesRequest
+	72,  // 306: finance.v1.ProductGradeService.DownloadProductGradeTemplate:input_type -> finance.v1.DownloadProductGradeTemplateRequest
+	77,  // 307: finance.v1.MBHeadService.CreateMBHead:input_type -> finance.v1.CreateMBHeadRequest
+	79,  // 308: finance.v1.MBHeadService.GetMBHead:input_type -> finance.v1.GetMBHeadRequest
+	85,  // 309: finance.v1.MBHeadService.ListMBHeads:input_type -> finance.v1.ListMBHeadsRequest
+	81,  // 310: finance.v1.MBHeadService.UpdateMBHead:input_type -> finance.v1.UpdateMBHeadRequest
+	83,  // 311: finance.v1.MBHeadService.DeleteMBHead:input_type -> finance.v1.DeleteMBHeadRequest
+	87,  // 312: finance.v1.MBHeadService.ExportMBHeads:input_type -> finance.v1.ExportMBHeadsRequest
+	89,  // 313: finance.v1.MBHeadService.ExportMBRecipeFull:input_type -> finance.v1.ExportMBRecipeFullRequest
+	91,  // 314: finance.v1.MBHeadService.ExportMBCostCalcDetail:input_type -> finance.v1.ExportMBCostCalcDetailRequest
+	93,  // 315: finance.v1.MBHeadService.ImportMBHeads:input_type -> finance.v1.ImportMBHeadsRequest
+	95,  // 316: finance.v1.MBHeadService.DownloadMBHeadTemplate:input_type -> finance.v1.DownloadMBHeadTemplateRequest
+	97,  // 317: finance.v1.MBHeadService.SubmitMBHead:input_type -> finance.v1.SubmitMBHeadRequest
+	99,  // 318: finance.v1.MBHeadService.ApproveMBHead:input_type -> finance.v1.ApproveMBHeadRequest
+	101, // 319: finance.v1.MBHeadService.ValidateMBHead:input_type -> finance.v1.ValidateMBHeadRequest
+	103, // 320: finance.v1.MBHeadService.UnApproveMBHead:input_type -> finance.v1.UnApproveMBHeadRequest
+	105, // 321: finance.v1.MBHeadService.RevokeMBHead:input_type -> finance.v1.RevokeMBHeadRequest
+	107, // 322: finance.v1.MBHeadService.RejectMBHead:input_type -> finance.v1.RejectMBHeadRequest
+	109, // 323: finance.v1.MBHeadService.ReturnMBHeadToDraft:input_type -> finance.v1.ReturnMBHeadToDraftRequest
+	111, // 324: finance.v1.MBHeadService.UnrevokeMBHead:input_type -> finance.v1.UnrevokeMBHeadRequest
+	113, // 325: finance.v1.MBHeadService.RequestUnlockMBHead:input_type -> finance.v1.RequestUnlockMBHeadRequest
+	115, // 326: finance.v1.MBHeadService.GrantUnlockMBHead:input_type -> finance.v1.GrantUnlockMBHeadRequest
+	117, // 327: finance.v1.MBHeadService.RejectUnlockMBHead:input_type -> finance.v1.RejectUnlockMBHeadRequest
+	119, // 328: finance.v1.MBHeadService.BulkForceUnvalidateMBHead:input_type -> finance.v1.BulkForceUnvalidateMBHeadRequest
+	121, // 329: finance.v1.MBHeadService.BulkSubmitMBHead:input_type -> finance.v1.BulkSubmitMBHeadRequest
+	123, // 330: finance.v1.MBHeadService.BulkValidateMBHead:input_type -> finance.v1.BulkValidateMBHeadRequest
+	126, // 331: finance.v1.MBHeadService.GetBulkMBHeadJobStatus:input_type -> finance.v1.GetBulkMBHeadJobStatusRequest
+	128, // 332: finance.v1.MBHeadService.ListBulkMBHeadJobFailures:input_type -> finance.v1.ListBulkMBHeadJobFailuresRequest
+	273, // 333: finance.v1.MBHeadService.PreviewMBHeadSupersede:input_type -> finance.v1.PreviewMBHeadSupersedeRequest
+	132, // 334: finance.v1.MBSpinService.CreateMBSpin:input_type -> finance.v1.CreateMBSpinRequest
+	134, // 335: finance.v1.MBSpinService.GetMBSpin:input_type -> finance.v1.GetMBSpinRequest
+	140, // 336: finance.v1.MBSpinService.ListMBSpins:input_type -> finance.v1.ListMBSpinsRequest
+	136, // 337: finance.v1.MBSpinService.UpdateMBSpin:input_type -> finance.v1.UpdateMBSpinRequest
+	138, // 338: finance.v1.MBSpinService.DeleteMBSpin:input_type -> finance.v1.DeleteMBSpinRequest
+	142, // 339: finance.v1.MBSpinService.ExportMBSpins:input_type -> finance.v1.ExportMBSpinsRequest
+	144, // 340: finance.v1.MBSpinService.ImportMBSpins:input_type -> finance.v1.ImportMBSpinsRequest
+	146, // 341: finance.v1.MBSpinService.DownloadMBSpinTemplate:input_type -> finance.v1.DownloadMBSpinTemplateRequest
+	148, // 342: finance.v1.MBSpinService.DuplicateMBSpin:input_type -> finance.v1.DuplicateMBSpinRequest
+	279, // 343: finance.v1.MBSpinService.UnsupersedeMBSpin:input_type -> finance.v1.UnsupersedeMBSpinRequest
+	282, // 344: finance.v1.MBSpinService.PreviewReplaceMBSpin:input_type -> finance.v1.PreviewReplaceMBSpinRequest
+	287, // 345: finance.v1.MBSpinService.ReplaceMBSpin:input_type -> finance.v1.ReplaceMBSpinRequest
+	154, // 346: finance.v1.LookupMasterService.ListLookupMasters:input_type -> finance.v1.ListLookupMastersRequest
+	157, // 347: finance.v1.LookupMasterService.ListLookupMasterColumns:input_type -> finance.v1.ListLookupMasterColumnsRequest
+	159, // 348: finance.v1.LookupMasterService.CreateLookupMaster:input_type -> finance.v1.CreateLookupMasterRequest
+	161, // 349: finance.v1.LookupMasterService.DeleteLookupMaster:input_type -> finance.v1.DeleteLookupMasterRequest
+	163, // 350: finance.v1.LookupMasterService.CreateLookupMasterColumn:input_type -> finance.v1.CreateLookupMasterColumnRequest
+	165, // 351: finance.v1.LookupMasterService.DeleteLookupMasterColumn:input_type -> finance.v1.DeleteLookupMasterColumnRequest
+	167, // 352: finance.v1.LookupMasterService.UpdateLookupMaster:input_type -> finance.v1.UpdateLookupMasterRequest
+	170, // 353: finance.v1.LookupMasterService.ListTableColumns:input_type -> finance.v1.ListTableColumnsRequest
+	173, // 354: finance.v1.LookupMasterService.ListMasterOptions:input_type -> finance.v1.ListMasterOptionsRequest
+	175, // 355: finance.v1.LookupMasterService.ExportLookupMasters:input_type -> finance.v1.ExportLookupMastersRequest
+	177, // 356: finance.v1.LookupMasterService.ImportLookupMasters:input_type -> finance.v1.ImportLookupMastersRequest
+	151, // 357: finance.v1.YarnLookupFillService.GetLookupFillValues:input_type -> finance.v1.GetLookupFillValuesRequest
+	187, // 358: finance.v1.MbCompositionService.CreateMbComposition:input_type -> finance.v1.CreateMbCompositionRequest
+	189, // 359: finance.v1.MbCompositionService.UpdateMbComposition:input_type -> finance.v1.UpdateMbCompositionRequest
+	191, // 360: finance.v1.MbCompositionService.DeleteMbComposition:input_type -> finance.v1.DeleteMbCompositionRequest
+	193, // 361: finance.v1.MbCompositionService.ListMbCompositions:input_type -> finance.v1.ListMbCompositionsRequest
+	195, // 362: finance.v1.MbCompositionService.ListMbCompositionVersions:input_type -> finance.v1.ListMbCompositionVersionsRequest
+	197, // 363: finance.v1.MbLustureService.CreateMbLusture:input_type -> finance.v1.CreateMbLustureRequest
+	199, // 364: finance.v1.MbLustureService.UpdateMbLusture:input_type -> finance.v1.UpdateMbLustureRequest
+	201, // 365: finance.v1.MbLustureService.DeleteMbLusture:input_type -> finance.v1.DeleteMbLustureRequest
+	203, // 366: finance.v1.MbLustureService.GetMbLusture:input_type -> finance.v1.GetMbLustureRequest
+	205, // 367: finance.v1.MbLustureService.ListMbLusture:input_type -> finance.v1.ListMbLustureRequest
+	207, // 368: finance.v1.MbLustureService.ExportMbLusture:input_type -> finance.v1.ExportMbLustureRequest
+	209, // 369: finance.v1.MbLustureService.ImportMbLusture:input_type -> finance.v1.ImportMbLustureRequest
+	211, // 370: finance.v1.MbLustureService.DownloadMbLustureTemplate:input_type -> finance.v1.DownloadMbLustureTemplateRequest
+	213, // 371: finance.v1.MbParamService.CreateMbParam:input_type -> finance.v1.CreateMbParamRequest
+	215, // 372: finance.v1.MbParamService.UpdateMbParam:input_type -> finance.v1.UpdateMbParamRequest
+	217, // 373: finance.v1.MbParamService.DeleteMbParam:input_type -> finance.v1.DeleteMbParamRequest
+	219, // 374: finance.v1.MbParamService.ListMbParams:input_type -> finance.v1.ListMbParamsRequest
+	227, // 375: finance.v1.MbParamService.CreateMbParamOption:input_type -> finance.v1.CreateMbParamOptionRequest
+	229, // 376: finance.v1.MbParamService.UpdateMbParamOption:input_type -> finance.v1.UpdateMbParamOptionRequest
+	231, // 377: finance.v1.MbParamService.DeleteMbParamOption:input_type -> finance.v1.DeleteMbParamOptionRequest
+	221, // 378: finance.v1.MbParamService.ExportMbParams:input_type -> finance.v1.ExportMbParamsRequest
+	223, // 379: finance.v1.MbParamService.ImportMbParams:input_type -> finance.v1.ImportMbParamsRequest
+	225, // 380: finance.v1.MbParamService.DownloadMbParamTemplate:input_type -> finance.v1.DownloadMbParamTemplateRequest
+	233, // 381: finance.v1.MbPushService.PreviewPushToHead:input_type -> finance.v1.PreviewPushToHeadRequest
+	237, // 382: finance.v1.MbPushService.ExecutePushToHead:input_type -> finance.v1.ExecutePushToHeadRequest
+	239, // 383: finance.v1.MbPushService.ListMbPushLogs:input_type -> finance.v1.ListMbPushLogsRequest
+	241, // 384: finance.v1.MbWorkflowLogService.ListMbWorkflowLogs:input_type -> finance.v1.ListMbWorkflowLogsRequest
+	243, // 385: finance.v1.MbBatchService.TriggerMbBatch:input_type -> finance.v1.TriggerMbBatchRequest
+	248, // 386: finance.v1.MbCrossSectionService.CreateMbCrossSection:input_type -> finance.v1.CreateMbCrossSectionRequest
+	250, // 387: finance.v1.MbCrossSectionService.GetMbCrossSection:input_type -> finance.v1.GetMbCrossSectionRequest
+	252, // 388: finance.v1.MbCrossSectionService.ListMbCrossSection:input_type -> finance.v1.ListMbCrossSectionRequest
+	254, // 389: finance.v1.MbCrossSectionService.UpdateMbCrossSection:input_type -> finance.v1.UpdateMbCrossSectionRequest
+	256, // 390: finance.v1.MbCrossSectionService.DeleteMbCrossSection:input_type -> finance.v1.DeleteMbCrossSectionRequest
+	258, // 391: finance.v1.MbCrossSectionFactorService.CreateMbCrossSectionFactor:input_type -> finance.v1.CreateMbCrossSectionFactorRequest
+	260, // 392: finance.v1.MbCrossSectionFactorService.GetMbCrossSectionFactor:input_type -> finance.v1.GetMbCrossSectionFactorRequest
+	262, // 393: finance.v1.MbCrossSectionFactorService.ListMbCrossSectionFactor:input_type -> finance.v1.ListMbCrossSectionFactorRequest
+	264, // 394: finance.v1.MbCrossSectionFactorService.UpdateMbCrossSectionFactor:input_type -> finance.v1.UpdateMbCrossSectionFactorRequest
+	266, // 395: finance.v1.MbCrossSectionFactorService.DeleteMbCrossSectionFactor:input_type -> finance.v1.DeleteMbCrossSectionFactorRequest
+	268, // 396: finance.v1.MBDozingService.CalculateDozing:input_type -> finance.v1.CalculateDozingRequest
+	270, // 397: finance.v1.MBDozingService.PreviewDozingImpact:input_type -> finance.v1.PreviewDozingImpactRequest
+	3,   // 398: finance.v1.MachineService.CreateMachine:output_type -> finance.v1.CreateMachineResponse
+	5,   // 399: finance.v1.MachineService.GetMachine:output_type -> finance.v1.GetMachineResponse
+	11,  // 400: finance.v1.MachineService.ListMachines:output_type -> finance.v1.ListMachinesResponse
+	7,   // 401: finance.v1.MachineService.UpdateMachine:output_type -> finance.v1.UpdateMachineResponse
+	9,   // 402: finance.v1.MachineService.DeleteMachine:output_type -> finance.v1.DeleteMachineResponse
+	13,  // 403: finance.v1.MachineService.ExportMachines:output_type -> finance.v1.ExportMachinesResponse
+	15,  // 404: finance.v1.MachineService.ImportMachines:output_type -> finance.v1.ImportMachinesResponse
+	17,  // 405: finance.v1.MachineService.DownloadMachineTemplate:output_type -> finance.v1.DownloadMachineTemplateResponse
+	21,  // 406: finance.v1.BoxBobbinCostService.CreateBoxBobbinCost:output_type -> finance.v1.CreateBoxBobbinCostResponse
+	23,  // 407: finance.v1.BoxBobbinCostService.GetBoxBobbinCost:output_type -> finance.v1.GetBoxBobbinCostResponse
+	29,  // 408: finance.v1.BoxBobbinCostService.ListBoxBobbinCosts:output_type -> finance.v1.ListBoxBobbinCostsResponse
+	25,  // 409: finance.v1.BoxBobbinCostService.UpdateBoxBobbinCost:output_type -> finance.v1.UpdateBoxBobbinCostResponse
+	27,  // 410: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCost:output_type -> finance.v1.DeleteBoxBobbinCostResponse
+	31,  // 411: finance.v1.BoxBobbinCostService.CreateBoxBobbinCostRate:output_type -> finance.v1.CreateBoxBobbinCostRateResponse
+	33,  // 412: finance.v1.BoxBobbinCostService.DeleteBoxBobbinCostRate:output_type -> finance.v1.DeleteBoxBobbinCostRateResponse
+	35,  // 413: finance.v1.BoxBobbinCostService.ExportBoxBobbinCosts:output_type -> finance.v1.ExportBoxBobbinCostsResponse
+	37,  // 414: finance.v1.BoxBobbinCostService.ImportBoxBobbinCosts:output_type -> finance.v1.ImportBoxBobbinCostsResponse
+	39,  // 415: finance.v1.BoxBobbinCostService.DownloadBoxBobbinCostTemplate:output_type -> finance.v1.DownloadBoxBobbinCostTemplateResponse
+	42,  // 416: finance.v1.InterminglingService.CreateIntermingling:output_type -> finance.v1.CreateInterminglingResponse
+	44,  // 417: finance.v1.InterminglingService.GetIntermingling:output_type -> finance.v1.GetInterminglingResponse
+	50,  // 418: finance.v1.InterminglingService.ListInterminglings:output_type -> finance.v1.ListInterminglingsResponse
+	46,  // 419: finance.v1.InterminglingService.UpdateIntermingling:output_type -> finance.v1.UpdateInterminglingResponse
+	48,  // 420: finance.v1.InterminglingService.DeleteIntermingling:output_type -> finance.v1.DeleteInterminglingResponse
+	52,  // 421: finance.v1.InterminglingService.ExportInterminglings:output_type -> finance.v1.ExportInterminglingsResponse
+	54,  // 422: finance.v1.InterminglingService.ImportInterminglings:output_type -> finance.v1.ImportInterminglingsResponse
+	56,  // 423: finance.v1.InterminglingService.DownloadInterminglingTemplate:output_type -> finance.v1.DownloadInterminglingTemplateResponse
+	59,  // 424: finance.v1.ProductGradeService.CreateProductGrade:output_type -> finance.v1.CreateProductGradeResponse
+	61,  // 425: finance.v1.ProductGradeService.GetProductGrade:output_type -> finance.v1.GetProductGradeResponse
+	67,  // 426: finance.v1.ProductGradeService.ListProductGrades:output_type -> finance.v1.ListProductGradesResponse
+	63,  // 427: finance.v1.ProductGradeService.UpdateProductGrade:output_type -> finance.v1.UpdateProductGradeResponse
+	65,  // 428: finance.v1.ProductGradeService.DeleteProductGrade:output_type -> finance.v1.DeleteProductGradeResponse
+	69,  // 429: finance.v1.ProductGradeService.ExportProductGrades:output_type -> finance.v1.ExportProductGradesResponse
+	71,  // 430: finance.v1.ProductGradeService.ImportProductGrades:output_type -> finance.v1.ImportProductGradesResponse
+	73,  // 431: finance.v1.ProductGradeService.DownloadProductGradeTemplate:output_type -> finance.v1.DownloadProductGradeTemplateResponse
+	78,  // 432: finance.v1.MBHeadService.CreateMBHead:output_type -> finance.v1.CreateMBHeadResponse
+	80,  // 433: finance.v1.MBHeadService.GetMBHead:output_type -> finance.v1.GetMBHeadResponse
+	86,  // 434: finance.v1.MBHeadService.ListMBHeads:output_type -> finance.v1.ListMBHeadsResponse
+	82,  // 435: finance.v1.MBHeadService.UpdateMBHead:output_type -> finance.v1.UpdateMBHeadResponse
+	84,  // 436: finance.v1.MBHeadService.DeleteMBHead:output_type -> finance.v1.DeleteMBHeadResponse
+	88,  // 437: finance.v1.MBHeadService.ExportMBHeads:output_type -> finance.v1.ExportMBHeadsResponse
+	90,  // 438: finance.v1.MBHeadService.ExportMBRecipeFull:output_type -> finance.v1.ExportMBRecipeFullResponse
+	92,  // 439: finance.v1.MBHeadService.ExportMBCostCalcDetail:output_type -> finance.v1.ExportMBCostCalcDetailResponse
+	94,  // 440: finance.v1.MBHeadService.ImportMBHeads:output_type -> finance.v1.ImportMBHeadsResponse
+	96,  // 441: finance.v1.MBHeadService.DownloadMBHeadTemplate:output_type -> finance.v1.DownloadMBHeadTemplateResponse
+	98,  // 442: finance.v1.MBHeadService.SubmitMBHead:output_type -> finance.v1.SubmitMBHeadResponse
+	100, // 443: finance.v1.MBHeadService.ApproveMBHead:output_type -> finance.v1.ApproveMBHeadResponse
+	102, // 444: finance.v1.MBHeadService.ValidateMBHead:output_type -> finance.v1.ValidateMBHeadResponse
+	104, // 445: finance.v1.MBHeadService.UnApproveMBHead:output_type -> finance.v1.UnApproveMBHeadResponse
+	106, // 446: finance.v1.MBHeadService.RevokeMBHead:output_type -> finance.v1.RevokeMBHeadResponse
+	108, // 447: finance.v1.MBHeadService.RejectMBHead:output_type -> finance.v1.RejectMBHeadResponse
+	110, // 448: finance.v1.MBHeadService.ReturnMBHeadToDraft:output_type -> finance.v1.ReturnMBHeadToDraftResponse
+	112, // 449: finance.v1.MBHeadService.UnrevokeMBHead:output_type -> finance.v1.UnrevokeMBHeadResponse
+	114, // 450: finance.v1.MBHeadService.RequestUnlockMBHead:output_type -> finance.v1.RequestUnlockMBHeadResponse
+	116, // 451: finance.v1.MBHeadService.GrantUnlockMBHead:output_type -> finance.v1.GrantUnlockMBHeadResponse
+	118, // 452: finance.v1.MBHeadService.RejectUnlockMBHead:output_type -> finance.v1.RejectUnlockMBHeadResponse
+	120, // 453: finance.v1.MBHeadService.BulkForceUnvalidateMBHead:output_type -> finance.v1.BulkForceUnvalidateMBHeadResponse
+	122, // 454: finance.v1.MBHeadService.BulkSubmitMBHead:output_type -> finance.v1.BulkSubmitMBHeadResponse
+	124, // 455: finance.v1.MBHeadService.BulkValidateMBHead:output_type -> finance.v1.BulkValidateMBHeadResponse
+	127, // 456: finance.v1.MBHeadService.GetBulkMBHeadJobStatus:output_type -> finance.v1.GetBulkMBHeadJobStatusResponse
+	129, // 457: finance.v1.MBHeadService.ListBulkMBHeadJobFailures:output_type -> finance.v1.ListBulkMBHeadJobFailuresResponse
+	278, // 458: finance.v1.MBHeadService.PreviewMBHeadSupersede:output_type -> finance.v1.PreviewMBHeadSupersedeResponse
+	133, // 459: finance.v1.MBSpinService.CreateMBSpin:output_type -> finance.v1.CreateMBSpinResponse
+	135, // 460: finance.v1.MBSpinService.GetMBSpin:output_type -> finance.v1.GetMBSpinResponse
+	141, // 461: finance.v1.MBSpinService.ListMBSpins:output_type -> finance.v1.ListMBSpinsResponse
+	137, // 462: finance.v1.MBSpinService.UpdateMBSpin:output_type -> finance.v1.UpdateMBSpinResponse
+	139, // 463: finance.v1.MBSpinService.DeleteMBSpin:output_type -> finance.v1.DeleteMBSpinResponse
+	143, // 464: finance.v1.MBSpinService.ExportMBSpins:output_type -> finance.v1.ExportMBSpinsResponse
+	145, // 465: finance.v1.MBSpinService.ImportMBSpins:output_type -> finance.v1.ImportMBSpinsResponse
+	147, // 466: finance.v1.MBSpinService.DownloadMBSpinTemplate:output_type -> finance.v1.DownloadMBSpinTemplateResponse
+	150, // 467: finance.v1.MBSpinService.DuplicateMBSpin:output_type -> finance.v1.DuplicateMBSpinResponse
+	281, // 468: finance.v1.MBSpinService.UnsupersedeMBSpin:output_type -> finance.v1.UnsupersedeMBSpinResponse
+	286, // 469: finance.v1.MBSpinService.PreviewReplaceMBSpin:output_type -> finance.v1.PreviewReplaceMBSpinResponse
+	289, // 470: finance.v1.MBSpinService.ReplaceMBSpin:output_type -> finance.v1.ReplaceMBSpinResponse
+	155, // 471: finance.v1.LookupMasterService.ListLookupMasters:output_type -> finance.v1.ListLookupMastersResponse
+	158, // 472: finance.v1.LookupMasterService.ListLookupMasterColumns:output_type -> finance.v1.ListLookupMasterColumnsResponse
+	160, // 473: finance.v1.LookupMasterService.CreateLookupMaster:output_type -> finance.v1.CreateLookupMasterResponse
+	162, // 474: finance.v1.LookupMasterService.DeleteLookupMaster:output_type -> finance.v1.DeleteLookupMasterResponse
+	164, // 475: finance.v1.LookupMasterService.CreateLookupMasterColumn:output_type -> finance.v1.CreateLookupMasterColumnResponse
+	166, // 476: finance.v1.LookupMasterService.DeleteLookupMasterColumn:output_type -> finance.v1.DeleteLookupMasterColumnResponse
+	168, // 477: finance.v1.LookupMasterService.UpdateLookupMaster:output_type -> finance.v1.UpdateLookupMasterResponse
+	171, // 478: finance.v1.LookupMasterService.ListTableColumns:output_type -> finance.v1.ListTableColumnsResponse
+	174, // 479: finance.v1.LookupMasterService.ListMasterOptions:output_type -> finance.v1.ListMasterOptionsResponse
+	176, // 480: finance.v1.LookupMasterService.ExportLookupMasters:output_type -> finance.v1.ExportLookupMastersResponse
+	178, // 481: finance.v1.LookupMasterService.ImportLookupMasters:output_type -> finance.v1.ImportLookupMastersResponse
+	152, // 482: finance.v1.YarnLookupFillService.GetLookupFillValues:output_type -> finance.v1.GetLookupFillValuesResponse
+	188, // 483: finance.v1.MbCompositionService.CreateMbComposition:output_type -> finance.v1.CreateMbCompositionResponse
+	190, // 484: finance.v1.MbCompositionService.UpdateMbComposition:output_type -> finance.v1.UpdateMbCompositionResponse
+	192, // 485: finance.v1.MbCompositionService.DeleteMbComposition:output_type -> finance.v1.DeleteMbCompositionResponse
+	194, // 486: finance.v1.MbCompositionService.ListMbCompositions:output_type -> finance.v1.ListMbCompositionsResponse
+	196, // 487: finance.v1.MbCompositionService.ListMbCompositionVersions:output_type -> finance.v1.ListMbCompositionVersionsResponse
+	198, // 488: finance.v1.MbLustureService.CreateMbLusture:output_type -> finance.v1.CreateMbLustureResponse
+	200, // 489: finance.v1.MbLustureService.UpdateMbLusture:output_type -> finance.v1.UpdateMbLustureResponse
+	202, // 490: finance.v1.MbLustureService.DeleteMbLusture:output_type -> finance.v1.DeleteMbLustureResponse
+	204, // 491: finance.v1.MbLustureService.GetMbLusture:output_type -> finance.v1.GetMbLustureResponse
+	206, // 492: finance.v1.MbLustureService.ListMbLusture:output_type -> finance.v1.ListMbLustureResponse
+	208, // 493: finance.v1.MbLustureService.ExportMbLusture:output_type -> finance.v1.ExportMbLustureResponse
+	210, // 494: finance.v1.MbLustureService.ImportMbLusture:output_type -> finance.v1.ImportMbLustureResponse
+	212, // 495: finance.v1.MbLustureService.DownloadMbLustureTemplate:output_type -> finance.v1.DownloadMbLustureTemplateResponse
+	214, // 496: finance.v1.MbParamService.CreateMbParam:output_type -> finance.v1.CreateMbParamResponse
+	216, // 497: finance.v1.MbParamService.UpdateMbParam:output_type -> finance.v1.UpdateMbParamResponse
+	218, // 498: finance.v1.MbParamService.DeleteMbParam:output_type -> finance.v1.DeleteMbParamResponse
+	220, // 499: finance.v1.MbParamService.ListMbParams:output_type -> finance.v1.ListMbParamsResponse
+	228, // 500: finance.v1.MbParamService.CreateMbParamOption:output_type -> finance.v1.CreateMbParamOptionResponse
+	230, // 501: finance.v1.MbParamService.UpdateMbParamOption:output_type -> finance.v1.UpdateMbParamOptionResponse
+	232, // 502: finance.v1.MbParamService.DeleteMbParamOption:output_type -> finance.v1.DeleteMbParamOptionResponse
+	222, // 503: finance.v1.MbParamService.ExportMbParams:output_type -> finance.v1.ExportMbParamsResponse
+	224, // 504: finance.v1.MbParamService.ImportMbParams:output_type -> finance.v1.ImportMbParamsResponse
+	226, // 505: finance.v1.MbParamService.DownloadMbParamTemplate:output_type -> finance.v1.DownloadMbParamTemplateResponse
+	236, // 506: finance.v1.MbPushService.PreviewPushToHead:output_type -> finance.v1.PreviewPushToHeadResponse
+	238, // 507: finance.v1.MbPushService.ExecutePushToHead:output_type -> finance.v1.ExecutePushToHeadResponse
+	240, // 508: finance.v1.MbPushService.ListMbPushLogs:output_type -> finance.v1.ListMbPushLogsResponse
+	242, // 509: finance.v1.MbWorkflowLogService.ListMbWorkflowLogs:output_type -> finance.v1.ListMbWorkflowLogsResponse
+	245, // 510: finance.v1.MbBatchService.TriggerMbBatch:output_type -> finance.v1.TriggerMbBatchResponse
+	249, // 511: finance.v1.MbCrossSectionService.CreateMbCrossSection:output_type -> finance.v1.CreateMbCrossSectionResponse
+	251, // 512: finance.v1.MbCrossSectionService.GetMbCrossSection:output_type -> finance.v1.GetMbCrossSectionResponse
+	253, // 513: finance.v1.MbCrossSectionService.ListMbCrossSection:output_type -> finance.v1.ListMbCrossSectionResponse
+	255, // 514: finance.v1.MbCrossSectionService.UpdateMbCrossSection:output_type -> finance.v1.UpdateMbCrossSectionResponse
+	257, // 515: finance.v1.MbCrossSectionService.DeleteMbCrossSection:output_type -> finance.v1.DeleteMbCrossSectionResponse
+	259, // 516: finance.v1.MbCrossSectionFactorService.CreateMbCrossSectionFactor:output_type -> finance.v1.CreateMbCrossSectionFactorResponse
+	261, // 517: finance.v1.MbCrossSectionFactorService.GetMbCrossSectionFactor:output_type -> finance.v1.GetMbCrossSectionFactorResponse
+	263, // 518: finance.v1.MbCrossSectionFactorService.ListMbCrossSectionFactor:output_type -> finance.v1.ListMbCrossSectionFactorResponse
+	265, // 519: finance.v1.MbCrossSectionFactorService.UpdateMbCrossSectionFactor:output_type -> finance.v1.UpdateMbCrossSectionFactorResponse
+	267, // 520: finance.v1.MbCrossSectionFactorService.DeleteMbCrossSectionFactor:output_type -> finance.v1.DeleteMbCrossSectionFactorResponse
+	269, // 521: finance.v1.MBDozingService.CalculateDozing:output_type -> finance.v1.CalculateDozingResponse
+	272, // 522: finance.v1.MBDozingService.PreviewDozingImpact:output_type -> finance.v1.PreviewDozingImpactResponse
+	398, // [398:523] is the sub-list for method output_type
+	273, // [273:398] is the sub-list for method input_type
+	273, // [273:273] is the sub-list for extension type_name
+	273, // [273:273] is the sub-list for extension extendee
+	0,   // [0:273] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_yarn_master_proto_init() }
@@ -24199,7 +24838,7 @@ func file_finance_v1_yarn_master_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_v1_yarn_master_proto_rawDesc), len(file_finance_v1_yarn_master_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   283,
+			NumMessages:   291,
 			NumExtensions: 0,
 			NumServices:   17,
 		},

@@ -4565,6 +4565,85 @@
         ]
       }
     },
+    "/api/v1/finance/mb-spins/{mbsId}/replace": {
+      "post": {
+        "summary": "ReplaceMBSpin repoints MB_SP_CODE params from mbs_id to new_mbs_id (no new spin row).",
+        "operationId": "MBSpinService_ReplaceMBSpin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ReplaceMBSpinResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mbsId",
+            "description": "Spin to be replaced (path parameter).",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MBSpinServiceReplaceMBSpinBody"
+            }
+          }
+        ],
+        "tags": [
+          "MBSpinService"
+        ]
+      }
+    },
+    "/api/v1/finance/mb-spins/{mbsId}/replace-preview": {
+      "get": {
+        "summary": "PreviewReplaceMBSpin previews replacing spin mbs_id with new_mbs_id (read-only).",
+        "operationId": "MBSpinService_PreviewReplaceMBSpin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PreviewReplaceMBSpinResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "mbsId",
+            "description": "Spin to be replaced (path parameter).",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "newMbsId",
+            "description": "Replacement spin (query parameter).",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MBSpinService"
+        ]
+      }
+    },
     "/api/v1/finance/product-grades": {
       "get": {
         "summary": "ListProductGrades lists Product Grades with search, filter, and pagination.",
@@ -5332,6 +5411,16 @@
         }
       },
       "description": "ImportMBSpinsRequest is the request for importing MB Spin records from Excel."
+    },
+    "MBSpinServiceReplaceMBSpinBody": {
+      "type": "object",
+      "properties": {
+        "newMbsId": {
+          "type": "string",
+          "description": "Replacement spin."
+        }
+      },
+      "description": "ReplaceMBSpinRequest executes a replace."
     },
     "MBSpinServiceUnsupersedeMBSpinBody": {
       "type": "object",
@@ -9096,6 +9185,147 @@
       },
       "description": "MBHeadSupersedePreview is the preview payload."
     },
+    "v1MBReplaceAffectedProduct": {
+      "type": "object",
+      "properties": {
+        "productSysId": {
+          "type": "string",
+          "format": "int64",
+          "description": "cost_product_master id."
+        },
+        "productCode": {
+          "type": "string",
+          "description": "Product code."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Product name."
+        },
+        "paramRows": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Param rows that would be repointed for this product."
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "True when the product is locked and will be skipped."
+        }
+      },
+      "description": "MBReplaceAffectedProduct is a product whose params would be repointed."
+    },
+    "v1MBReplacePreview": {
+      "type": "object",
+      "properties": {
+        "oldSpin": {
+          "$ref": "#/definitions/v1MBReplaceSpinInfo",
+          "description": "Spin being replaced."
+        },
+        "newSpin": {
+          "$ref": "#/definitions/v1MBReplaceSpinInfo",
+          "description": "Replacement spin."
+        },
+        "affectedProducts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1MBReplaceAffectedProduct"
+          },
+          "description": "Products affected."
+        },
+        "totalParamRows": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Total param rows that would be repointed."
+        },
+        "willDeactivateHead": {
+          "type": "boolean",
+          "description": "True if the old head would be deactivated."
+        },
+        "willDeactivateProduct": {
+          "type": "boolean",
+          "description": "True if the old MB product would be deactivated."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Warnings."
+        }
+      },
+      "description": "MBReplacePreview is the replace preview payload."
+    },
+    "v1MBReplaceResult": {
+      "type": "object",
+      "properties": {
+        "batchId": {
+          "type": "string",
+          "description": "Batch id for audit/undo."
+        },
+        "repointedRows": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Param rows repointed."
+        },
+        "affectedProductIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Product sys ids affected."
+        },
+        "deactivatedHeadIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Heads deactivated."
+        },
+        "deactivatedProductIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Product sys ids deactivated."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Warnings (e.g. locked products skipped)."
+        }
+      },
+      "description": "MBReplaceResult is the replace result payload."
+    },
+    "v1MBReplaceSpinInfo": {
+      "type": "object",
+      "properties": {
+        "spinId": {
+          "type": "string",
+          "description": "Spin UUID."
+        },
+        "spinCode": {
+          "type": "string",
+          "description": "Spin code."
+        },
+        "shadeCode": {
+          "type": "string",
+          "description": "Shade code."
+        },
+        "headId": {
+          "type": "string",
+          "description": "Head UUID."
+        },
+        "headCode": {
+          "type": "string",
+          "description": "Head code."
+        }
+      },
+      "description": "MBReplaceSpinInfo summarizes one side of a replace."
+    },
     "v1MBSpin": {
       "type": "object",
       "properties": {
@@ -10130,6 +10360,20 @@
       },
       "description": "PreviewPushToHeadResponse is the response listing pushable and skipped MB Heads for a period."
     },
+    "v1PreviewReplaceMBSpinResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse",
+          "description": "Standard response metadata."
+        },
+        "data": {
+          "$ref": "#/definitions/v1MBReplacePreview",
+          "description": "Preview data."
+        }
+      },
+      "description": "PreviewReplaceMBSpinResponse is the response for PreviewReplaceMBSpin."
+    },
     "v1ProductGrade": {
       "type": "object",
       "properties": {
@@ -10268,6 +10512,20 @@
         }
       },
       "description": "RejectUnlockMBHeadResponse is the response for refusing an MB Head unlock."
+    },
+    "v1ReplaceMBSpinResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse",
+          "description": "Standard response metadata."
+        },
+        "data": {
+          "$ref": "#/definitions/v1MBReplaceResult",
+          "description": "Result data."
+        }
+      },
+      "description": "ReplaceMBSpinResponse is the response for ReplaceMBSpin."
     },
     "v1RequestUnlockMBHeadResponse": {
       "type": "object",

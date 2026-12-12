@@ -2853,6 +2853,8 @@ const (
 	MBSpinService_DownloadMBSpinTemplate_FullMethodName = "/finance.v1.MBSpinService/DownloadMBSpinTemplate"
 	MBSpinService_DuplicateMBSpin_FullMethodName        = "/finance.v1.MBSpinService/DuplicateMBSpin"
 	MBSpinService_UnsupersedeMBSpin_FullMethodName      = "/finance.v1.MBSpinService/UnsupersedeMBSpin"
+	MBSpinService_PreviewReplaceMBSpin_FullMethodName   = "/finance.v1.MBSpinService/PreviewReplaceMBSpin"
+	MBSpinService_ReplaceMBSpin_FullMethodName          = "/finance.v1.MBSpinService/ReplaceMBSpin"
 )
 
 // MBSpinServiceClient is the client API for MBSpinService service.
@@ -2885,6 +2887,10 @@ type MBSpinServiceClient interface {
 	DuplicateMBSpin(ctx context.Context, in *DuplicateMBSpinRequest, opts ...grpc.CallOption) (*DuplicateMBSpinResponse, error)
 	// UnsupersedeMBSpin reverts a supersede, restoring the old spin and repointing params back.
 	UnsupersedeMBSpin(ctx context.Context, in *UnsupersedeMBSpinRequest, opts ...grpc.CallOption) (*UnsupersedeMBSpinResponse, error)
+	// PreviewReplaceMBSpin previews replacing spin mbs_id with new_mbs_id (read-only).
+	PreviewReplaceMBSpin(ctx context.Context, in *PreviewReplaceMBSpinRequest, opts ...grpc.CallOption) (*PreviewReplaceMBSpinResponse, error)
+	// ReplaceMBSpin repoints MB_SP_CODE params from mbs_id to new_mbs_id (no new spin row).
+	ReplaceMBSpin(ctx context.Context, in *ReplaceMBSpinRequest, opts ...grpc.CallOption) (*ReplaceMBSpinResponse, error)
 }
 
 type mBSpinServiceClient struct {
@@ -2995,6 +3001,26 @@ func (c *mBSpinServiceClient) UnsupersedeMBSpin(ctx context.Context, in *Unsuper
 	return out, nil
 }
 
+func (c *mBSpinServiceClient) PreviewReplaceMBSpin(ctx context.Context, in *PreviewReplaceMBSpinRequest, opts ...grpc.CallOption) (*PreviewReplaceMBSpinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewReplaceMBSpinResponse)
+	err := c.cc.Invoke(ctx, MBSpinService_PreviewReplaceMBSpin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mBSpinServiceClient) ReplaceMBSpin(ctx context.Context, in *ReplaceMBSpinRequest, opts ...grpc.CallOption) (*ReplaceMBSpinResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReplaceMBSpinResponse)
+	err := c.cc.Invoke(ctx, MBSpinService_ReplaceMBSpin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MBSpinServiceServer is the server API for MBSpinService service.
 // All implementations must embed UnimplementedMBSpinServiceServer
 // for forward compatibility.
@@ -3025,6 +3051,10 @@ type MBSpinServiceServer interface {
 	DuplicateMBSpin(context.Context, *DuplicateMBSpinRequest) (*DuplicateMBSpinResponse, error)
 	// UnsupersedeMBSpin reverts a supersede, restoring the old spin and repointing params back.
 	UnsupersedeMBSpin(context.Context, *UnsupersedeMBSpinRequest) (*UnsupersedeMBSpinResponse, error)
+	// PreviewReplaceMBSpin previews replacing spin mbs_id with new_mbs_id (read-only).
+	PreviewReplaceMBSpin(context.Context, *PreviewReplaceMBSpinRequest) (*PreviewReplaceMBSpinResponse, error)
+	// ReplaceMBSpin repoints MB_SP_CODE params from mbs_id to new_mbs_id (no new spin row).
+	ReplaceMBSpin(context.Context, *ReplaceMBSpinRequest) (*ReplaceMBSpinResponse, error)
 	mustEmbedUnimplementedMBSpinServiceServer()
 }
 
@@ -3064,6 +3094,12 @@ func (UnimplementedMBSpinServiceServer) DuplicateMBSpin(context.Context, *Duplic
 }
 func (UnimplementedMBSpinServiceServer) UnsupersedeMBSpin(context.Context, *UnsupersedeMBSpinRequest) (*UnsupersedeMBSpinResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnsupersedeMBSpin not implemented")
+}
+func (UnimplementedMBSpinServiceServer) PreviewReplaceMBSpin(context.Context, *PreviewReplaceMBSpinRequest) (*PreviewReplaceMBSpinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewReplaceMBSpin not implemented")
+}
+func (UnimplementedMBSpinServiceServer) ReplaceMBSpin(context.Context, *ReplaceMBSpinRequest) (*ReplaceMBSpinResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReplaceMBSpin not implemented")
 }
 func (UnimplementedMBSpinServiceServer) mustEmbedUnimplementedMBSpinServiceServer() {}
 func (UnimplementedMBSpinServiceServer) testEmbeddedByValue()                       {}
@@ -3266,6 +3302,42 @@ func _MBSpinService_UnsupersedeMBSpin_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MBSpinService_PreviewReplaceMBSpin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewReplaceMBSpinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MBSpinServiceServer).PreviewReplaceMBSpin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MBSpinService_PreviewReplaceMBSpin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MBSpinServiceServer).PreviewReplaceMBSpin(ctx, req.(*PreviewReplaceMBSpinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MBSpinService_ReplaceMBSpin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReplaceMBSpinRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MBSpinServiceServer).ReplaceMBSpin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MBSpinService_ReplaceMBSpin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MBSpinServiceServer).ReplaceMBSpin(ctx, req.(*ReplaceMBSpinRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MBSpinService_ServiceDesc is the grpc.ServiceDesc for MBSpinService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -3312,6 +3384,14 @@ var MBSpinService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnsupersedeMBSpin",
 			Handler:    _MBSpinService_UnsupersedeMBSpin_Handler,
+		},
+		{
+			MethodName: "PreviewReplaceMBSpin",
+			Handler:    _MBSpinService_PreviewReplaceMBSpin_Handler,
+		},
+		{
+			MethodName: "ReplaceMBSpin",
+			Handler:    _MBSpinService_ReplaceMBSpin_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
