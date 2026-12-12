@@ -215,6 +215,11 @@ func (w *MBActiveSyncWriter) supersedeExistingTx(ctx context.Context, tx *sql.Tx
 // mbasLockNewSpin locks the superseding spin (+ its head) and checks it is ready:
 // live, on a live head, with a shade and an FG (its row ran in an earlier phase).
 func mbasLockNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, res *mbactivesync.ItemResult) (*mbasImage, bool, error) {
+	return mbasReadReadyNewSpin(ctx, tx, newSpinID, true, res)
+}
+
+// mbasReadReadyNewSpin is mbasLockNewSpin with an optional lock (lock=false: read-only preview).
+func mbasReadReadyNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, lock bool, res *mbactivesync.ItemResult) (*mbasImage, bool, error) {
 	notReady := func(msg string) (*mbasImage, bool, error) {
 		_, err := mbasVerdict(res, mbactivesync.ResultSkipped, mbactivesync.ReasonNewSpinNotReady, msg)
 		return nil, false, err
@@ -222,7 +227,7 @@ func mbasLockNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, res *
 	if newSpinID == uuid.Nil {
 		return notReady("new spin not created yet")
 	}
-	img, found, err := readMBASImage(ctx, tx, newSpinID, true)
+	img, found, err := readMBASImage(ctx, tx, newSpinID, lock)
 	if err != nil {
 		return nil, false, err
 	}
