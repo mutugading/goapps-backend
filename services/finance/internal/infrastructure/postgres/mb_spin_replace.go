@@ -69,24 +69,17 @@ func (r *MBSpinReplaceRepository) ReplaceSpin(ctx context.Context, oldID, newID 
 	if oldID == newID {
 		return nil, mbspin.ErrReplaceSameSpin
 	}
-	tx, err := r.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, fmt.Errorf("begin tx: %w", err)
-	}
-	defer func() {
-		if err != nil {
-			_ = tx.Rollback() //nolint:errcheck // original error wins
+	err = r.db.Transaction(ctx, func(tx *sql.Tx) error {
+		old, newImg, cerr := replaceCheck(ctx, tx, oldID, newID, true)
+		if cerr != nil {
+			return cerr
 		}
-	}()
-	old, newImg, err := replaceCheck(ctx, tx, oldID, newID, true)
+		var rerr error
+		out, rerr = mbasRunSupersedeSteps(ctx, tx, []supersedeSpin{old}, newImg.Spin.headID, newID, supersedeSourceReplace, actor)
+		return rerr
+	})
 	if err != nil {
 		return nil, err
-	}
-	if out, err = mbasRunSupersedeSteps(ctx, tx, []supersedeSpin{old}, newImg.Spin.headID, newID, actor); err != nil {
-		return nil, err
-	}
-	if err = tx.Commit(); err != nil {
-		return nil, fmt.Errorf("commit: %w", err)
 	}
 	return out, nil
 }

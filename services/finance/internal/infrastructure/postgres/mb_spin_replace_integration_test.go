@@ -112,6 +112,27 @@ func TestMBSpinReplace(t *testing.T) {
 		require.True(t, f.spinSup(a).active)
 		require.Equal(t, a.String(), f.pointerOf(prod), "param restored")
 		require.True(t, f.headSup(oldHead).active)
+		// Replace batch: the pre-existing A1 keeps serving its own FG (not swapped out).
+		a1s := f.spinSup(a1)
+		require.True(t, a1s.active, "A1 stays live after undoing a replace")
+		require.False(t, a1s.supersededBy.Valid, "A1 is not linked to A")
+		require.Equal(t, 1, f.count(`SELECT COUNT(*) FROM mst_mb_workflow_log
+			WHERE mbwl_mbh_id = $1 AND mbwl_to_state = 'SUPERSEDE' AND mbwl_meta->>'source' = 'REPLACE'`, oldHead))
+	})
+
+	t.Run("undo of a replace still rejects a (shade, FG) conflict with the kept spin", func(t *testing.T) {
+		_, b1 := f.target(p+"7", "SR2")
+		bHead := f.head(true, "SR2")
+		g1 := f.poy(p+"8", "SR2")
+		b := f.spin(bHead, "SR2", 5, true, &g1)
+		_, err := repo.ReplaceSpin(f.ctx, b, b1, "tester")
+		require.NoError(t, err)
+		// B1 now takes B's (shade, FG): restoring B would create two live spins with it.
+		f.exec(`UPDATE mst_mb_spin SET mbs_fg_product_id = $2 WHERE mbs_id = $1`, b1, g1)
+		_, err = unsup.Unsupersede(f.ctx, bHead, b, "tester")
+		require.ErrorIs(t, err, mbspin.ErrUnsupersedeConflict)
+		require.False(t, f.spinSup(b).active, "nothing changed")
+		require.True(t, f.spinSup(b1).active)
 	})
 }
 

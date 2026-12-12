@@ -80,10 +80,7 @@ func unsupersedeTx(ctx context.Context, tx *sql.Tx, headID, spinID uuid.UUID, ac
 			return nil, mbspin.ErrUnsupersedeNoBatch
 		}
 	}
-	if err := checkUnsupersedeConflict(ctx, tx, spinID, old); err != nil {
-		return nil, err
-	}
-	if err := swapSpinsTx(ctx, tx, spinID, old.NewSpinID, actor); err != nil {
+	if err := restoreSpinTx(ctx, tx, headID, spinID, old, actor); err != nil {
 		return nil, err
 	}
 	res := &mbspin.UnsupersedeResult{BatchID: batchID, NewSpinID: old.NewSpinID}
@@ -137,6 +134,45 @@ func hasSupersedeLog(ctx context.Context, tx *sql.Tx, headID, newSpinID uuid.UUI
 	return ok, nil
 }
 
+// restoreSpinTx runs the conflict check and re-activates S_old. A Replace batch superseded
+// S_old by a PRE-EXISTING live spin that serves its own FG: that spin stays live and
+// untouched (no swap) and is no longer exempt from the conflict check. Every other
+// supersede (recipe validate, active-sync) swaps exactly as before.
+func restoreSpinTx(ctx context.Context, tx *sql.Tx, headID, spinID uuid.UUID, old unsupersedeSpinRow, actor string) error {
+	keepNew, err := isReplaceSupersede(ctx, tx, headID, spinID, old.NewSpinID)
+	if err != nil {
+		return err
+	}
+	if !keepNew {
+		if err := checkUnsupersedeConflict(ctx, tx, spinID, old.NewSpinID, old); err != nil {
+			return err
+		}
+		return swapSpinsTx(ctx, tx, spinID, old.NewSpinID, actor)
+	}
+	if err := checkUnsupersedeConflict(ctx, tx, spinID, spinID, old); err != nil {
+		return err
+	}
+	return reactivateSpinTx(ctx, tx, spinID, actor)
+}
+
+// isReplaceSupersede reports whether the latest SUPERSEDE row (role OLD) of headID that
+// superseded spinID by newSpinID was written by the Replace action.
+func isReplaceSupersede(ctx context.Context, tx *sql.Tx, headID, spinID, newSpinID uuid.UUID) (bool, error) {
+	var source string
+	err := tx.QueryRowContext(ctx, `
+		SELECT COALESCE(mbwl_meta->>'source', '') FROM mst_mb_workflow_log
+		WHERE mbwl_mbh_id = $1 AND mbwl_to_state = $2 AND mbwl_meta->>'role' = 'OLD'
+		  AND mbwl_meta->>'new_spin_id' = $3 AND mbwl_meta->'old_spin_ids' @> jsonb_build_array(CAST($4 AS text))
+		ORDER BY mbwl_actor_at DESC LIMIT 1`, headID, supersedeWorkflowLogToState, newSpinID.String(), spinID.String()).Scan(&source)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("unsupersede: read supersede source: %w", err)
+	}
+	return source == supersedeSourceReplace, nil
+}
+
 // lockUnsupersedeSpin locks S_old and validates it belongs to headID and is superseded.
 func lockUnsupersedeSpin(ctx context.Context, tx *sql.Tx, headID, spinID uuid.UUID) (unsupersedeSpinRow, error) {
 	var (
@@ -166,9 +202,10 @@ func lockUnsupersedeSpin(ctx context.Context, tx *sql.Tx, headID, spinID uuid.UU
 	return out, nil
 }
 
-// checkUnsupersedeConflict rejects when a live spin other than S_old / S_new holds the
-// same (shade, FG) identity (uix_mbs_shade_fg_live).
-func checkUnsupersedeConflict(ctx context.Context, tx *sql.Tx, spinID uuid.UUID, old unsupersedeSpinRow) error {
+// checkUnsupersedeConflict rejects when a live spin other than S_old / exclude holds the
+// same (shade, FG) identity (uix_mbs_shade_fg_live). exclude is S_new when the swap
+// deactivates it, else S_old itself (Replace: S_new stays live and must not collide).
+func checkUnsupersedeConflict(ctx context.Context, tx *sql.Tx, spinID, exclude uuid.UUID, old unsupersedeSpinRow) error {
 	if !old.FgID.Valid || old.FgID.Int64 <= 0 || old.Shade == "" {
 		return nil
 	}
@@ -178,7 +215,7 @@ func checkUnsupersedeConflict(ctx context.Context, tx *sql.Tx, spinID uuid.UUID,
 			WHERE s.deleted_at IS NULL AND s.mbs_is_active AND s.mbs_superseded_by_spin_id IS NULL
 			  AND s.mbs_fg_product_id = $1 AND UPPER(TRIM(s.mbs_shade_code)) = UPPER(TRIM($2))
 			  AND s.mbs_id <> $3 AND s.mbs_id <> $4)`,
-		old.FgID.Int64, old.Shade, spinID, old.NewSpinID).Scan(&exists); err != nil {
+		old.FgID.Int64, old.Shade, spinID, exclude).Scan(&exists); err != nil {
 		return fmt.Errorf("unsupersede: conflict check: %w", err)
 	}
 	if exists {
@@ -195,6 +232,11 @@ func swapSpinsTx(ctx context.Context, tx *sql.Tx, oldID, newID uuid.UUID, actor 
 		WHERE mbs_id = $1`, newID, oldID, actor); err != nil {
 		return fmt.Errorf("unsupersede: deactivate superseding spin: %w", err)
 	}
+	return reactivateSpinTx(ctx, tx, oldID, actor)
+}
+
+// reactivateSpinTx restores S_old (live, not superseded).
+func reactivateSpinTx(ctx context.Context, tx *sql.Tx, oldID uuid.UUID, actor string) error {
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE mst_mb_spin SET mbs_is_active = TRUE, mbs_superseded_by_spin_id = NULL,
 		       mbs_superseded_at = NULL, mbs_superseded_by = NULL, updated_at = NOW(), updated_by = $2

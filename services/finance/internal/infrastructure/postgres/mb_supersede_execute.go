@@ -62,7 +62,7 @@ func supersedeOnAutoGenTx(ctx context.Context, tx *sql.Tx, newHeadID uuid.UUID, 
 	if err := supersedeDeactivateOldProductsTx(ctx, tx, out, cands, oldIDs, actor); err != nil {
 		return nil, err
 	}
-	if err := supersedeWriteWorkflowLogsTx(ctx, tx, out, cands, newHeadID, actor); err != nil {
+	if err := supersedeWriteWorkflowLogsTx(ctx, tx, out, cands, newHeadID, "", actor); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -181,15 +181,23 @@ type supersedeLogMeta struct {
 	// supersede deactivated for that old head, so un-supersede restores only those.
 	DeactivatedProductIDs []int64     `json:"deactivated_product_ids,omitempty"`
 	DeactivatedHeadIDs    []uuid.UUID `json:"deactivated_head_ids,omitempty"`
+	// Source is set only by the user "Replace with" action (supersedeSourceReplace): there
+	// the new spin pre-existed and serves its own FG, so un-supersede must leave it live.
+	// Empty (omitted) for recipe-validate and active-sync supersedes: their JSON is unchanged.
+	Source string `json:"source,omitempty"`
 }
+
+// supersedeSourceReplace marks the supersede log rows written by MBSpinReplaceRepository.
+const supersedeSourceReplace = "REPLACE"
 
 // supersedeWriteWorkflowLogsTx is step 7: one mst_mb_workflow_log row for the new head and
 // one per old head (from_state = current status, to_state = SUPERSEDE, version unchanged).
-func supersedeWriteWorkflowLogsTx(ctx context.Context, tx *sql.Tx, out *mbhead.SupersedeOutcome, cands []supersedeSpin, newHeadID uuid.UUID, actor string) error {
+// source is "" except for the Replace action (supersedeSourceReplace).
+func supersedeWriteWorkflowLogsTx(ctx context.Context, tx *sql.Tx, out *mbhead.SupersedeOutcome, cands []supersedeSpin, newHeadID uuid.UUID, source, actor string) error {
 	meta := supersedeLogMeta{
 		Event: supersedeWorkflowLogToState, Role: "NEW", BatchID: out.BatchID, NewHeadID: newHeadID,
 		NewSpinID: out.NewSpinID, OldSpinIDs: out.OldSpinIDs,
-		AffectedProducts: out.AffectedProductIDs, RepointedRows: out.RepointedRows,
+		AffectedProducts: out.AffectedProductIDs, RepointedRows: out.RepointedRows, Source: source,
 	}
 	if err := insertSupersedeLogTx(ctx, tx, newHeadID, actor, "SUPERSEDE: superseded live spin(s) of other recipe(s) with the same shade and FG", meta); err != nil {
 		return err
