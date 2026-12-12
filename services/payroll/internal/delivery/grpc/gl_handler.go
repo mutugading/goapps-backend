@@ -13,9 +13,11 @@ import (
 // payroll.gl.export.execute in the handler; the ones carrying nominals also need payroll.salary.amount.view. There is
 // no masked variant: a missing permission is PERMISSION_DENIED.
 
+const keyCompanyID = "company_id"
+
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"PreviewGLJournal"} {
+	for _, m := range []string{"PreviewGLJournal", "ListGLSetups", "ListGLGroupMaps"} {
 		rpcPermissions[svc+m] = permReportView
 	}
 }
@@ -23,9 +25,11 @@ func init() {
 // GLReader reads the GL journal and setup (report.Service).
 type GLReader interface {
 	PreviewGL(ctx context.Context, q report.Query) (report.GLPreview, error)
+	ListGLSetups(ctx context.Context, f report.GLSetupFilter) ([]report.GLSetup, string, error)
+	ListGLGroupMaps(ctx context.Context, f report.GLGroupMapFilter) ([]report.GLGroupMap, string, error)
 }
 
-// WithGL wires the GL read RPCs (T125); without it they answer INTERNAL "not configured".
+// WithGL wires the GL read RPCs (T125–T127); without it they answer INTERNAL "not configured".
 func (h *RunHandler) WithGL(r GLReader) *RunHandler {
 	h.gl = r
 	return h
@@ -46,7 +50,7 @@ func requireGL(ctx context.Context, amounts bool) error {
 func validatePreviewGL(r *payrollv1.PreviewGLJournalRequest) error {
 	switch {
 	case r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767:
-		return apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: "company_id"})
+		return apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID})
 	case r.GetYymm() < 190001 || r.GetYymm() > 999912 || r.GetYymm()%100 < 1 || r.GetYymm()%100 > 12:
 		return apperr.New(apperr.CodeValidation, "yymm tidak valid (YYYYMM)", map[string]string{keyField: "yymm"})
 	case r.GetDivision() == "" || len(r.GetDivision()) > 30:
@@ -105,4 +109,104 @@ func previewResponse(p report.GLPreview) *payrollv1.PreviewGLJournalResponse {
 	resp.NikCount = int32(j.NIKCount) //nolint:gosec // bounded by employees
 	resp.Rate = j.Rate.String()
 	return resp
+}
+
+// validateGLList repeats the proto rules shared by the GL list requests (company required, limit 0..200).
+func validateGLList(company, limit int32) error {
+	switch {
+	case company <= 0 || company > 32767:
+		return apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID})
+	case limit < 0 || limit > 200:
+		return apperr.New(apperr.CodeValidation, "limit harus 0..200", map[string]string{keyField: "limit"})
+	}
+	return nil
+}
+
+func inSet(v string, set ...string) bool {
+	for _, s := range set {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
+// validateListGLSetups repeats the proto enum/length rules.
+func validateListGLSetups(r *payrollv1.ListGLSetupsRequest) error {
+	if err := validateGLList(r.GetCompanyId(), r.GetLimit()); err != nil {
+		return err
+	}
+	bad := func(field string) error {
+		return apperr.New(apperr.CodeValidation, field+" tidak valid", map[string]string{keyField: field})
+	}
+	switch {
+	case len(r.GetDivision()) > 30:
+		return bad(keyDivision)
+	case !inSet(r.GetJournalType(), "", "GAJI", "THR", "BONUS"):
+		return bad("journal_type")
+	case len(r.GetGlGroup()) > 50:
+		return bad("gl_group")
+	case !inSet(r.GetLineKind(), "", "COMPONENT", "EMPLOYEE_BALANCE", "LOAN_PRINCIPAL", "LOAN_INTEREST", "PAYABLE"):
+		return bad("line_kind")
+	case r.GetYymm() < 0 || r.GetYymm() > 999912:
+		return bad("yymm")
+	case len(r.GetCursor()) > 100:
+		return bad("cursor")
+	}
+	return nil
+}
+
+// ListGLSetups lists the GL setup rows of a company (D-97 (5)): permissions → validation → service (which checks the
+// company/division scope: outside it = DIVISION_FORBIDDEN, gRPC PERMISSION_DENIED). Setup carries no nominals.
+func (h *RunHandler) ListGLSetups(ctx context.Context, r *payrollv1.ListGLSetupsRequest) (*payrollv1.ListGLSetupsResponse, error) {
+	if h.gl == nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gl read is not configured", nil))
+	}
+	if err := requireGL(ctx, false); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := validateListGLSetups(r); err != nil {
+		return nil, fail(ctx, err)
+	}
+	out, next, err := h.gl.ListGLSetups(ctx, report.GLSetupFilter{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(),
+		JournalType: r.GetJournalType(), GLGroup: r.GetGlGroup(), LineKind: r.GetLineKind(), YYMM: int(r.GetYymm()),
+		Limit: int(r.GetLimit()), Cursor: r.GetCursor()})
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	resp := &payrollv1.ListGLSetupsResponse{Base: ok("OK"), NextCursor: next}
+	for _, g := range out {
+		resp.Data = append(resp.Data, &payrollv1.GLSetup{Id: g.ID, CompanyId: int32(g.CompanyID), Division: g.Division, JournalType: g.JournalType,
+			GlGroup: g.GLGroup, CostGroup: g.CostGroup, ComponentSysid: g.ComponentSysid, LineKind: g.LineKind, AccountMain: g.AccountMain,
+			AccountSub: g.AccountSub, SubFromEmployee: g.SubFromEmployee, Drcr: g.DrCr, Description: g.Description,
+			ValidFrom: int32(g.ValidFrom), ValidTo: int32(g.ValidTo)}) //nolint:gosec // YYYYMM
+	}
+	return resp, nil
+}
+
+// ListGLGroupMaps lists the level→GL group mapping of a company (D-97 (5)); same order of checks as ListGLSetups.
+func (h *RunHandler) ListGLGroupMaps(ctx context.Context, r *payrollv1.ListGLGroupMapsRequest) (*payrollv1.ListGLGroupMapsResponse, error) {
+	if h.gl == nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gl read is not configured", nil))
+	}
+	if err := requireGL(ctx, false); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := validateGLList(r.GetCompanyId(), r.GetLimit()); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if len(r.GetDivision()) > 30 || len(r.GetCursor()) > 100 {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "division/cursor terlalu panjang", map[string]string{keyField: keyDivision}))
+	}
+	out, next, err := h.gl.ListGLGroupMaps(ctx, report.GLGroupMapFilter{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(),
+		Limit: int(r.GetLimit()), Cursor: r.GetCursor()})
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	resp := &payrollv1.ListGLGroupMapsResponse{Base: ok("OK"), NextCursor: next}
+	for _, g := range out {
+		resp.Data = append(resp.Data, &payrollv1.GLGroupMap{CompanyId: int32(g.CompanyID), Division: g.Division, Level: g.Level,
+			GlGroup: g.GLGroup, DeptCode: g.DeptCode})
+	}
+	return resp, nil
 }

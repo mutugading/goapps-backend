@@ -24,6 +24,23 @@ type fakeGL struct {
 	q     report.Query
 	p     report.GLPreview
 	err   error
+	sf    report.GLSetupFilter
+	setup []report.GLSetup
+	mf    report.GLGroupMapFilter
+	maps  []report.GLGroupMap
+	next  string
+}
+
+func (f *fakeGL) ListGLSetups(_ context.Context, fl report.GLSetupFilter) ([]report.GLSetup, string, error) {
+	f.calls++
+	f.sf = fl
+	return f.setup, f.next, f.err
+}
+
+func (f *fakeGL) ListGLGroupMaps(_ context.Context, fl report.GLGroupMapFilter) ([]report.GLGroupMap, string, error) {
+	f.calls++
+	f.mf = fl
+	return f.maps, f.next, f.err
 }
 
 func (f *fakeGL) PreviewGL(_ context.Context, q report.Query) (report.GLPreview, error) {
@@ -141,5 +158,114 @@ func TestPreviewGLJournal_ProblemsNotLogged(t *testing.T) {
 	}
 	if !strings.Contains(logs.String(), "boom") || strings.Contains(logs.String(), "ZNIK0001") {
 		t.Fatalf("log: %s", logs.String())
+	}
+}
+
+func TestListGL_Mapped(t *testing.T) {
+	for _, m := range []string{"ListGLSetups", "ListGLGroupMaps"} {
+		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permReportView {
+			t.Fatalf("%s mapped to %q", m, p)
+		}
+	}
+}
+
+// Lists need payroll.gl.export.execute (no amounts), validate the request, and refuse an unwired handler; nothing
+// reaches the service for a refused request. A company outside the caller's scope is the service's call (scope).
+func TestListGL_Rejects(t *testing.T) {
+	f := &fakeGL{}
+	h := (&RunHandler{}).WithGL(f)
+	noGL := glCtx(t, permReportView)
+	ok := glCtx(t, permReportView, permGLExport)
+	for name, c := range map[string]struct {
+		ctx  context.Context
+		call func(context.Context) error
+		want apperr.Code
+	}{
+		"setups no gl perm": {noGL, func(c context.Context) error {
+			_, err := h.ListGLSetups(c, &payrollv1.ListGLSetupsRequest{CompanyId: 1})
+			return err
+		}, apperr.CodePermissionDenied},
+		"maps no gl perm": {noGL, func(c context.Context) error {
+			_, err := h.ListGLGroupMaps(c, &payrollv1.ListGLGroupMapsRequest{CompanyId: 1})
+			return err
+		}, apperr.CodePermissionDenied},
+		"setups no company": {ok, func(c context.Context) error {
+			_, err := h.ListGLSetups(c, &payrollv1.ListGLSetupsRequest{})
+			return err
+		}, apperr.CodeValidation},
+		"setups limit 201": {ok, func(c context.Context) error {
+			_, err := h.ListGLSetups(c, &payrollv1.ListGLSetupsRequest{CompanyId: 1, Limit: 201})
+			return err
+		}, apperr.CodeValidation},
+		"setups bad journal": {ok, func(c context.Context) error {
+			_, err := h.ListGLSetups(c, &payrollv1.ListGLSetupsRequest{CompanyId: 1, JournalType: "X"})
+			return err
+		}, apperr.CodeValidation},
+		"setups bad line kind": {ok, func(c context.Context) error {
+			_, err := h.ListGLSetups(c, &payrollv1.ListGLSetupsRequest{CompanyId: 1, LineKind: "X"})
+			return err
+		}, apperr.CodeValidation},
+		"maps limit 201": {ok, func(c context.Context) error {
+			_, err := h.ListGLGroupMaps(c, &payrollv1.ListGLGroupMapsRequest{CompanyId: 1, Limit: 201})
+			return err
+		}, apperr.CodeValidation},
+		"maps no company": {ok, func(c context.Context) error {
+			_, err := h.ListGLGroupMaps(c, &payrollv1.ListGLGroupMapsRequest{})
+			return err
+		}, apperr.CodeValidation},
+	} {
+		if err := c.call(c.ctx); glCode(err) != c.want {
+			t.Errorf("%s: %v, want %s", name, err, c.want)
+		}
+	}
+	if f.calls != 0 {
+		t.Fatalf("service called %d times for refused requests", f.calls)
+	}
+	if _, err := (&RunHandler{}).ListGLSetups(ok, &payrollv1.ListGLSetupsRequest{CompanyId: 1}); err == nil {
+		t.Fatal("unconfigured handler must fail")
+	}
+	if _, err := (&RunHandler{}).ListGLGroupMaps(ok, &payrollv1.ListGLGroupMapsRequest{CompanyId: 1}); err == nil {
+		t.Fatal("unconfigured handler must fail")
+	}
+	// limit 200 is the maximum and passes; a scope error from the service is PERMISSION_DENIED.
+	if _, err := h.ListGLSetups(ok, &payrollv1.ListGLSetupsRequest{CompanyId: 1, Limit: 200}); err != nil {
+		t.Fatalf("limit 200: %v", err)
+	}
+	f.err = apperr.DivisionForbidden(2, "")
+	if _, err := h.ListGLSetups(ok, &payrollv1.ListGLSetupsRequest{CompanyId: 2}); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("scope: %v", err)
+	}
+}
+
+// The filters reach the service and rows map without pgs_legacy_row; next_cursor passes through.
+func TestListGL_Map(t *testing.T) {
+	f := &fakeGL{next: "42",
+		setup: []report.GLSetup{{ID: 7, CompanyID: 1, Division: "SOLO", JournalType: "GAJI", GLGroup: "G", CostGroup: "MGT", ComponentSysid: 9,
+			LineKind: "COMPONENT", AccountMain: "403000", AccountSub: "403001", SubFromEmployee: true, DrCr: "D", Description: "Gaji", ValidFrom: 202601, ValidTo: 0}},
+		maps: []report.GLGroupMap{{CompanyID: 1, Division: "SOLO", Level: "Exec", GLGroup: "G", DeptCode: "HRMC"}}}
+	h := (&RunHandler{}).WithGL(f)
+	ctx := glCtx(t, permReportView, permGLExport)
+	resp, err := h.ListGLSetups(ctx, &payrollv1.ListGLSetupsRequest{CompanyId: 1, Division: "SOLO", JournalType: "GAJI", GlGroup: "G",
+		LineKind: "COMPONENT", Yymm: 202701, Limit: 10, Cursor: "3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.sf != (report.GLSetupFilter{CompanyID: 1, Division: "SOLO", JournalType: "GAJI", GLGroup: "G", LineKind: "COMPONENT", YYMM: 202701, Limit: 10, Cursor: "3"}) {
+		t.Fatalf("filter %+v", f.sf)
+	}
+	g := resp.GetData()[0]
+	if resp.GetNextCursor() != "42" || g.GetId() != 7 || g.GetAccountSub() != "403001" || !g.GetSubFromEmployee() || g.GetValidTo() != 0 || g.GetComponentSysid() != 9 {
+		t.Fatalf("setup resp %v", resp)
+	}
+	mresp, err := h.ListGLGroupMaps(ctx, &payrollv1.ListGLGroupMapsRequest{CompanyId: 1, Division: "SOLO", Limit: 5, Cursor: "SOLO|Exec|"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.mf != (report.GLGroupMapFilter{CompanyID: 1, Division: "SOLO", Limit: 5, Cursor: "SOLO|Exec|"}) {
+		t.Fatalf("filter %+v", f.mf)
+	}
+	m := mresp.GetData()[0]
+	if mresp.GetNextCursor() != "42" || m.GetLevel() != "Exec" || m.GetDeptCode() != "HRMC" || m.GetGlGroup() != "G" {
+		t.Fatalf("map resp %v", mresp)
 	}
 }
