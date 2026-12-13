@@ -2,9 +2,12 @@ package grpc
 
 import (
 	"context"
+	"errors"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 )
 
@@ -16,7 +19,7 @@ const permSlipMailSend = "payroll.slip.mail.send"
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems"} {
+	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution"} {
 		rpcPermissions[svc+m] = permReportView
 	}
 }
@@ -26,6 +29,7 @@ type DistributionReader interface {
 	ListBatches(ctx context.Context, f distribution.BatchFilter) ([]distribution.Batch, string, error)
 	GetBatch(ctx context.Context, id int64) (distribution.BatchDetail, error)
 	ListItems(ctx context.Context, f distribution.ItemFilter) ([]distribution.Item, string, error)
+	Precheck(ctx context.Context, q report.Query, o distribution.CreateOptions) (distribution.PrecheckResult, error)
 }
 
 // WithDistribution wires the distribution read RPCs (T139); without it they answer INTERNAL "not configured".
@@ -144,4 +148,36 @@ func distributionBatchPB(b distribution.Batch) *payrollv1.DistributionBatch {
 		Yymm: int32(b.YYMM), Status: b.Status, Total: int32(b.Total), Sent: int32(b.Sent), Failed: int32(b.Failed), //nolint:gosec // YYYYMM and counters
 		Blocked: int32(b.Blocked), IsRevision: b.IsRevision, SupersedesBatchId: b.SupersedesID, ThrEventId: b.THREventID, //nolint:gosec // counters
 		ScheduledAt: b.ScheduledAt, CreatedBy: b.CreatedBy, CreatedAt: b.CreatedAt, FinishedAt: b.FinishedAt}
+}
+
+// PrecheckDistribution tells what `create` would do for a SLIP_GAJI period, read only (D-99 (3)): permissions → validation →
+// scope → service. The period must be APPROVED/CLOSED like create; an existing live batch is reported, not an error.
+func (h *RunHandler) PrecheckDistribution(ctx context.Context, r *payrollv1.PrecheckDistributionRequest) (*payrollv1.PrecheckDistributionResponse, error) {
+	if err := h.distReady(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	switch {
+	case r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767:
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
+	case r.GetDivision() == "" || len(r.GetDivision()) > 30:
+		return nil, fail(ctx, distBad(keyDivision))
+	case r.GetYymm() < 190001 || r.GetYymm() > 999912:
+		return nil, fail(ctx, distBad("yymm"))
+	}
+	company := i16(r.GetCompanyId())
+	if err := run.InScope(ctx, company, r.GetDivision()); err != nil {
+		return nil, fail(ctx, err)
+	}
+	q := report.Query{CompanyID: company, YYMM: int(r.GetYymm()), Division: r.GetDivision()}
+	p, err := h.dist.Precheck(ctx, q, distribution.CreateOptions{AllowDuplicateEmail: r.GetAllowDuplicateEmail()})
+	if err != nil {
+		if errors.Is(err, distribution.ErrNoTemplate) {
+			err = apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
+		}
+		return nil, fail(ctx, reportErr(err))
+	}
+	return &payrollv1.PrecheckDistributionResponse{Base: ok("OK"), Total: int32(p.Total), Queued: int32(p.Queued), //nolint:gosec // bounded by headcount
+		NoEmail: int32(p.NoEmail), NoBirthDate: int32(p.NoBirthDate), DuplicateEmail: int32(p.Dup), //nolint:gosec // bounded by headcount
+		NoEmailNiks: p.NoEmailNIK, NoBirthDateNiks: p.NoBirthDateNIK, DuplicateEmailNiks: p.DuplicateEmailNIK,
+		ExistingBatchId: p.ExistingBatchID}, nil
 }

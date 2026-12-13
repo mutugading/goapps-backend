@@ -7,6 +7,7 @@ import (
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 )
 
@@ -19,6 +20,15 @@ type fakeDist struct {
 	items   []distribution.Item
 	next    string
 	err     error
+	pq      report.Query
+	po      distribution.CreateOptions
+	pres    distribution.PrecheckResult
+}
+
+func (f *fakeDist) Precheck(_ context.Context, q report.Query, o distribution.CreateOptions) (distribution.PrecheckResult, error) {
+	f.calls++
+	f.pq, f.po = q, o
+	return f.pres, f.err
 }
 
 func (f *fakeDist) ListBatches(_ context.Context, fl distribution.BatchFilter) ([]distribution.Batch, string, error) {
@@ -39,13 +49,10 @@ func (f *fakeDist) ListItems(_ context.Context, fl distribution.ItemFilter) ([]d
 }
 
 func TestDistributionRPCs_Mapped(t *testing.T) {
-	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems"} {
+	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution"} {
 		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permReportView {
 			t.Errorf("%s mapped to %q", m, p)
 		}
-	}
-	if _, ok := rpcPermissions["/payroll.v1.PayrollService/PrecheckDistribution"]; ok {
-		t.Error("PrecheckDistribution is T140, not mapped yet")
 	}
 }
 
@@ -104,6 +111,26 @@ func TestDistributionRPCs_Rejects(t *testing.T) {
 			_, err := h.ListDistributionItems(ctx, &payrollv1.ListDistributionItemsRequest{Id: 1, Status: "DONE"})
 			return err
 		}, good, apperr.CodeValidation},
+		"precheck no mail.send": {func(ctx context.Context) error {
+			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 203605})
+			return err
+		}, noPerm, apperr.CodePermissionDenied},
+		"precheck no company": {func(ctx context.Context) error {
+			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{Division: "SOLO", Yymm: 203605})
+			return err
+		}, good, apperr.CodeValidation},
+		"precheck no division": {func(ctx context.Context) error {
+			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Yymm: 203605})
+			return err
+		}, good, apperr.CodeValidation},
+		"precheck bad yymm": {func(ctx context.Context) error {
+			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 1000000})
+			return err
+		}, good, apperr.CodeValidation},
+		"precheck other division": {func(ctx context.Context) error {
+			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "JAKARTA", Yymm: 203605})
+			return err
+		}, good, apperr.CodeDivisionForbidden},
 		"items limit": {func(ctx context.Context) error {
 			_, err := h.ListDistributionItems(ctx, &payrollv1.ListDistributionItemsRequest{Id: 1, Limit: -1})
 			return err
@@ -155,5 +182,31 @@ func TestDistributionRPCs_Mapping(t *testing.T) {
 	f.err = apperr.New(apperr.CodeNotFound, "batch distribusi tidak ditemukan", nil)
 	if _, err := h.GetDistributionBatch(ctx, &payrollv1.GetDistributionBatchRequest{Id: 9}); glCode(err) != apperr.CodeNotFound {
 		t.Fatalf("not found: %v", err)
+	}
+}
+
+// Precheck: the request reaches the service as a plain Query (no AllowOpen) and the counts/lists come back unchanged;
+// business errors keep their code.
+func TestPrecheckDistribution_Mapping(t *testing.T) {
+	f := &fakeDist{pres: distribution.PrecheckResult{ExistingBatchID: 5, CreateResult: distribution.CreateResult{
+		Total: 4, Queued: 1, NoEmail: 1, NoBirthDate: 1, Dup: 1,
+		NoEmailNIK: []string{"A"}, NoBirthDateNIK: []string{"B"}, DuplicateEmailNIK: []string{"C"}}}}
+	h := (&RunHandler{}).WithDistribution(f)
+	ctx := glCtx(t, permReportView, permSlipMailSend)
+	r, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 203605, AllowDuplicateEmail: true})
+	if err != nil || r.GetTotal() != 4 || r.GetQueued() != 1 || r.GetNoEmail() != 1 || r.GetNoBirthDate() != 1 || r.GetDuplicateEmail() != 1 ||
+		r.GetExistingBatchId() != 5 || r.GetNoEmailNiks()[0] != "A" || r.GetNoBirthDateNiks()[0] != "B" || r.GetDuplicateEmailNiks()[0] != "C" {
+		t.Fatalf("precheck: %v %v", r, err)
+	}
+	if f.pq.CompanyID != 1 || f.pq.Division != "SOLO" || f.pq.YYMM != 203605 || f.pq.AllowOpen || !f.po.AllowDuplicateEmail {
+		t.Fatalf("query %+v opts %+v", f.pq, f.po)
+	}
+	f.err = report.ErrPeriodNotApproved
+	if _, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 203605}); glCode(err) != apperr.CodeBusinessRule {
+		t.Fatalf("open period: %v", err)
+	}
+	f.err = distribution.ErrNoTemplate
+	if _, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 203605}); glCode(err) != apperr.CodeBusinessRule {
+		t.Fatalf("no template: %v", err)
 	}
 }
