@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog/log"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	distributionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
 	masterapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/master"
 	periodapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/period"
 	reconapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/recon"
@@ -170,7 +171,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithDiff(reconapp.RunDiffSource{DB: db, Rules: rulesFunc}).
 			WithReports(reportSvc, cfg.PII.EncKey, bankText).
 			WithGL(reportSvc).
-			WithGLWriter(reportSvc)))
+			WithGLWriter(reportSvc).
+			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{}))))
 
 	// Start gRPC server.
 	go func() {

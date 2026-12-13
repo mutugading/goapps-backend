@@ -67,6 +67,8 @@ type RunHandler struct {
 
 	gl  GLReader // T125 (D-97)
 	glw GLWriter // T132 (D-98)
+
+	dist DistributionReader // T139 (D-99)
 }
 
 // NewRunHandler creates a RunHandler.
