@@ -54,6 +54,7 @@ const glLockNS = "payroll.gl_export"
 const (
 	keyVia = "via"
 	viaAPI = "api"
+	keyNIK = "nik" // audit key: NIK count of the journal (never the NIKs)
 )
 
 const (
@@ -102,7 +103,7 @@ func (s *Service) ExportGL(ctx context.Context, q Query, write func(GLJournal) (
 			}
 			return fmt.Errorf("write gl export: %w", err)
 		}
-		return s.writeAudit(ctx, tx, q, "gl", len(j.Rows), map[string]any{"status": status, "nik": j.NIKCount, keyPeriodStatus: st})
+		return s.writeAudit(ctx, tx, q, "gl", len(j.Rows), map[string]any{"status": status, keyNIK: j.NIKCount, keyPeriodStatus: st})
 	})
 	return j, err
 }
@@ -203,6 +204,9 @@ WHERE to_char(pfr_rate_date, 'YYYYMM') = $1 AND pfr_from_ccy = 'IDR' AND pfr_to_
 func loadGLInput(ctx context.Context, tx *sql.Tx, q Query, runID int64) (GLInput, error) {
 	in := GLInput{YYMM: q.YYMM, Payables: map[string]GLAccount{}}
 	var err error
+	if in.Layout, err = loadGLLayout(ctx, tx); err != nil { // same transaction as the journal (D-98 (6))
+		return in, err
+	}
 	if in.Rate, err = loadBookRate(ctx, tx, q.YYMM); err != nil {
 		return in, err
 	}
@@ -308,9 +312,14 @@ func loadGLLines(ctx context.Context, tx *sql.Tx, runID int64) ([]GLLine, error)
 	return out, rows.Err()
 }
 
-// WriteGL writes the GL workbook: `upload` (3 title rows, header on row 4, 13 columns of SALARY001) and `Check`
+// WriteGL writes the GL workbook: `upload` (3 title rows, header on row 4, 13 columns of SALARY001, order and header
+// text from the journal's layout, D-98 (6)) and `Check`
 // (Σ per account and D/C, Σ D, Σ C, difference, NIK count, Σ net_pay).
 func WriteGL(j GLJournal, w io.Writer) error {
+	l, err := j.layoutOrDefault()
+	if err != nil {
+		return err
+	}
 	f := excelize.NewFile()
 	defer f.Close() //nolint:errcheck // in-memory workbook
 	if err := f.SetSheetName("Sheet1", SheetUpload); err != nil {
@@ -320,7 +329,7 @@ func WriteGL(j GLJournal, w io.Writer) error {
 		return fmt.Errorf("new sheet: %w", err)
 	}
 	sw := &sheetWriter{f: f}
-	sw.upload(j)
+	sw.upload(j, l)
 	sw.glCheck(j)
 	if sw.err != nil {
 		return sw.err
@@ -328,14 +337,14 @@ func WriteGL(j GLJournal, w io.Writer) error {
 	return f.Write(w)
 }
 
-func (s *sheetWriter) upload(j GLJournal) {
+func (s *sheetWriter) upload(j GLJournal, l GLLayout) {
 	s.start(SheetUpload)
 	s.put("SALARY SETUP Gaji")
 	s.put()
 	s.put("Processing Month " + strconv.Itoa(j.YYMM))
-	s.put(glUploadHeader()...)
+	s.put(l.headerCells()...)
 	for i, r := range j.Rows {
-		s.put(i+1, j.YYMM, optStr(r.Dept), r.Group, r.Group, r.MGTMB(), r.Main, optStr(r.Sub), r.DrCr, r.Desc, r.FC, j.Rate, r.LC)
+		s.put(l.xlsxRow(j, i+1, r)...)
 	}
 }
 

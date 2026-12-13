@@ -7,40 +7,27 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
-	"strconv"
 )
 
 // keyCSVSHA256 is the audit key holding the sha256 of the Orion CSV (D-96 (4)); the key is in the audit allowlist.
 const keyCSVSHA256 = "csv_sha256"
 
-// glUploadCols is the 13-column header of SALARY001 (11§4.4), shared by the xlsx sheet `upload` and the Orion CSV
-// so the two files cannot drift apart.
-var glUploadCols = []string{"No.", "Processing Month", "Dept", "Status", "Level Status", "MGT MB Contract", "Main Account",
-	"Sub Account", "Dr / Cr", "Description", "FC Amount", "Exchange Rate", "LC Amount"}
-
-// glUploadHeader is glUploadCols as cell values for sheetWriter.put.
-func glUploadHeader() []any {
-	h := make([]any, len(glUploadCols))
-	for i, c := range glUploadCols {
-		h[i] = c
-	}
-	return h
-}
-
 // WriteGLCSV writes the Orion import CSV of the journal (11§4.4, D-96 (1)(3)): RFC 4180 with CRLF, comma separator,
-// UTF-8 without BOM, one header row (no title rows) and the rows of sheet `upload` in the same order. Empty Dept/Sub
+// UTF-8 without BOM, one header row (no title rows) and the rows of sheet `upload` in the same order. The columns follow the journal's
+// layout (D-98 (6)): order and header text only, the cell of each field is unchanged. Empty Dept/Sub
 // are empty fields; FC and LC have 2 decimals, the exchange rate is written in full (never rounded).
 func WriteGLCSV(j GLJournal, w io.Writer) error {
+	l, err := j.layoutOrDefault()
+	if err != nil {
+		return err
+	}
 	cw := csv.NewWriter(w)
 	cw.UseCRLF = true
-	if err := cw.Write(glUploadCols); err != nil {
+	if err := cw.Write(l.Headers()); err != nil {
 		return fmt.Errorf("write csv header: %w", err)
 	}
-	ym, rate := strconv.Itoa(j.YYMM), j.Rate.String()
 	for i, r := range j.Rows {
-		rec := []string{strconv.Itoa(i + 1), ym, r.Dept, r.Group, r.Group, r.MGTMB(), r.Main, r.Sub, r.DrCr, r.Desc,
-			r.FC.StringFixed(2), rate, r.LC.StringFixed(2)}
-		if err := cw.Write(rec); err != nil {
+		if err := cw.Write(l.csvRow(j, i+1, r)); err != nil {
 			return fmt.Errorf("write csv row %d: %w", i+1, err)
 		}
 	}

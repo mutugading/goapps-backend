@@ -37,11 +37,15 @@ func (s *Service) PreviewGL(ctx context.Context, q Query) (GLPreview, error) {
 			return err
 		}
 		in, err := loadGLInput(ctx, tx, q, runID)
+		var ge *GLError
+		if errors.As(err, &ge) { // GL_LAYOUT_INVALID from the layout read: a problem, like those of BuildGL
+			p.Problems = ge.Problems
+			return s.writeAudit(ctx, tx, q, "gl", 0, map[string]any{keyNIK: 0, keyPeriodStatus: st})
+		}
 		if err != nil {
 			return err
 		}
 		j, err := BuildGL(in)
-		var ge *GLError
 		switch {
 		case errors.As(err, &ge):
 			p.Problems = ge.Problems
@@ -51,7 +55,7 @@ func (s *Service) PreviewGL(ctx context.Context, q Query) (GLPreview, error) {
 			p.Journal = j
 		}
 		// baris = journal rows (0 when problems stop it); nik = NIK count, never the NIKs themselves
-		return s.writeAudit(ctx, tx, q, "gl", len(p.Journal.Rows), map[string]any{"nik": len(in.Heads), keyPeriodStatus: st})
+		return s.writeAudit(ctx, tx, q, "gl", len(p.Journal.Rows), map[string]any{keyNIK: len(in.Heads), keyPeriodStatus: st})
 	})
 	if err != nil {
 		return GLPreview{}, err

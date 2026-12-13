@@ -56,6 +56,8 @@ REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_formula_version, payroll.pyr_formul
 -- riwayat status pajak hanya ditulis trigger SECURITY DEFINER di pyr_employee (000053, T033n) dan
 -- fn_correct_employee_tax (koreksi mundur, 000054, T033n2)
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
+-- layout kolom ekspor GL: app hanya membaca; edit oleh DBA lewat SQL (000062, D-98 (6))
+REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_export_layout FROM payroll_app;
 -- view THR hanya baca (000039)
 REVOKE INSERT, UPDATE, DELETE ON payroll.v_pyr_thr_main, payroll.v_pyr_thr_detail FROM payroll_app;
 
