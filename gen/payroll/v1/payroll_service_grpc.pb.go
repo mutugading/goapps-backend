@@ -71,6 +71,7 @@ const (
 	PayrollService_GetDistributionBatch_FullMethodName     = "/payroll.v1.PayrollService/GetDistributionBatch"
 	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
 	PayrollService_PrecheckDistribution_FullMethodName     = "/payroll.v1.PayrollService/PrecheckDistribution"
+	PayrollService_ExportDistributionReport_FullMethodName = "/payroll.v1.PayrollService/ExportDistributionReport"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -163,6 +164,8 @@ type PayrollServiceClient interface {
 	ListDistributionItems(ctx context.Context, in *ListDistributionItemsRequest, opts ...grpc.CallOption) (*ListDistributionItemsResponse, error)
 	// PrecheckDistribution classifies a period like create does, read only.
 	PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error)
+	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
+	ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -693,6 +696,16 @@ func (c *payrollServiceClient) PrecheckDistribution(ctx context.Context, in *Pre
 	return out, nil
 }
 
+func (c *payrollServiceClient) ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportDistributionReportResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ExportDistributionReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -783,6 +796,8 @@ type PayrollServiceServer interface {
 	ListDistributionItems(context.Context, *ListDistributionItemsRequest) (*ListDistributionItemsResponse, error)
 	// PrecheckDistribution classifies a period like create does, read only.
 	PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error)
+	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
+	ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -948,6 +963,9 @@ func (UnimplementedPayrollServiceServer) ListDistributionItems(context.Context, 
 }
 func (UnimplementedPayrollServiceServer) PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PrecheckDistribution not implemented")
+}
+func (UnimplementedPayrollServiceServer) ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportDistributionReport not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1906,6 +1924,24 @@ func _PayrollService_PrecheckDistribution_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ExportDistributionReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportDistributionReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ExportDistributionReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ExportDistributionReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ExportDistributionReport(ctx, req.(*ExportDistributionReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2120,6 +2156,10 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PrecheckDistribution",
 			Handler:    _PayrollService_PrecheckDistribution_Handler,
+		},
+		{
+			MethodName: "ExportDistributionReport",
+			Handler:    _PayrollService_ExportDistributionReport_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

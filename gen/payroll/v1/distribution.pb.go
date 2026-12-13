@@ -883,6 +883,124 @@ func (x *PrecheckDistributionResponse) GetExistingBatchId() int64 {
 	return 0
 }
 
+// ExportDistributionReportRequest: one batch by id.
+type ExportDistributionReportRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportDistributionReportRequest) Reset() {
+	*x = ExportDistributionReportRequest{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportDistributionReportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportDistributionReportRequest) ProtoMessage() {}
+
+func (x *ExportDistributionReportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportDistributionReportRequest.ProtoReflect.Descriptor instead.
+func (*ExportDistributionReportRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ExportDistributionReportRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+// ExportDistributionReportResponse carries the xlsx report. A batch outside the
+// caller's scope is NOT_FOUND.
+type ExportDistributionReportResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	// xlsx content as bytes.
+	FileContent []byte `protobuf:"bytes,2,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
+	// Suggested filename, e.g. distribusi_SOLO_2701_batch12.xlsx.
+	FileName string `protobuf:"bytes,3,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	// Item rows written (the figure recorded in the audit row).
+	RowCount      int32 `protobuf:"varint,4,opt,name=row_count,json=rowCount,proto3" json:"row_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportDistributionReportResponse) Reset() {
+	*x = ExportDistributionReportResponse{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportDistributionReportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportDistributionReportResponse) ProtoMessage() {}
+
+func (x *ExportDistributionReportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportDistributionReportResponse.ProtoReflect.Descriptor instead.
+func (*ExportDistributionReportResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ExportDistributionReportResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *ExportDistributionReportResponse) GetFileContent() []byte {
+	if x != nil {
+		return x.FileContent
+	}
+	return nil
+}
+
+func (x *ExportDistributionReportResponse) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *ExportDistributionReportResponse) GetRowCount() int32 {
+	if x != nil {
+		return x.RowCount
+	}
+	return 0
+}
+
 var File_payroll_v1_distribution_proto protoreflect.FileDescriptor
 
 const file_payroll_v1_distribution_proto_rawDesc = "" +
@@ -979,7 +1097,14 @@ const file_payroll_v1_distribution_proto_rawDesc = "" +
 	"\x12no_birth_date_niks\x18\b \x03(\tR\x0fnoBirthDateNiks\x120\n" +
 	"\x14duplicate_email_niks\x18\t \x03(\tR\x12duplicateEmailNiks\x12*\n" +
 	"\x11existing_batch_id\x18\n" +
-	" \x01(\x03R\x0fexistingBatchIdB\xab\x01\n" +
+	" \x01(\x03R\x0fexistingBatchId\":\n" +
+	"\x1fExportDistributionReportRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\"\xac\x01\n" +
+	" ExportDistributionReportResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
+	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
+	"\trow_count\x18\x04 \x01(\x05R\browCountB\xab\x01\n" +
 	"\x0ecom.payroll.v1B\x11DistributionProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
@@ -996,35 +1121,38 @@ func file_payroll_v1_distribution_proto_rawDescGZIP() []byte {
 	return file_payroll_v1_distribution_proto_rawDescData
 }
 
-var file_payroll_v1_distribution_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_payroll_v1_distribution_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_payroll_v1_distribution_proto_goTypes = []any{
-	(*DistributionBatch)(nil),               // 0: payroll.v1.DistributionBatch
-	(*DistributionItem)(nil),                // 1: payroll.v1.DistributionItem
-	(*ListDistributionBatchesRequest)(nil),  // 2: payroll.v1.ListDistributionBatchesRequest
-	(*ListDistributionBatchesResponse)(nil), // 3: payroll.v1.ListDistributionBatchesResponse
-	(*GetDistributionBatchRequest)(nil),     // 4: payroll.v1.GetDistributionBatchRequest
-	(*GetDistributionBatchResponse)(nil),    // 5: payroll.v1.GetDistributionBatchResponse
-	(*ListDistributionItemsRequest)(nil),    // 6: payroll.v1.ListDistributionItemsRequest
-	(*ListDistributionItemsResponse)(nil),   // 7: payroll.v1.ListDistributionItemsResponse
-	(*PrecheckDistributionRequest)(nil),     // 8: payroll.v1.PrecheckDistributionRequest
-	(*PrecheckDistributionResponse)(nil),    // 9: payroll.v1.PrecheckDistributionResponse
-	nil,                                     // 10: payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
-	(*v1.BaseResponse)(nil),                 // 11: common.v1.BaseResponse
+	(*DistributionBatch)(nil),                // 0: payroll.v1.DistributionBatch
+	(*DistributionItem)(nil),                 // 1: payroll.v1.DistributionItem
+	(*ListDistributionBatchesRequest)(nil),   // 2: payroll.v1.ListDistributionBatchesRequest
+	(*ListDistributionBatchesResponse)(nil),  // 3: payroll.v1.ListDistributionBatchesResponse
+	(*GetDistributionBatchRequest)(nil),      // 4: payroll.v1.GetDistributionBatchRequest
+	(*GetDistributionBatchResponse)(nil),     // 5: payroll.v1.GetDistributionBatchResponse
+	(*ListDistributionItemsRequest)(nil),     // 6: payroll.v1.ListDistributionItemsRequest
+	(*ListDistributionItemsResponse)(nil),    // 7: payroll.v1.ListDistributionItemsResponse
+	(*PrecheckDistributionRequest)(nil),      // 8: payroll.v1.PrecheckDistributionRequest
+	(*PrecheckDistributionResponse)(nil),     // 9: payroll.v1.PrecheckDistributionResponse
+	(*ExportDistributionReportRequest)(nil),  // 10: payroll.v1.ExportDistributionReportRequest
+	(*ExportDistributionReportResponse)(nil), // 11: payroll.v1.ExportDistributionReportResponse
+	nil,                                      // 12: payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
+	(*v1.BaseResponse)(nil),                  // 13: common.v1.BaseResponse
 }
 var file_payroll_v1_distribution_proto_depIdxs = []int32{
-	11, // 0: payroll.v1.ListDistributionBatchesResponse.base:type_name -> common.v1.BaseResponse
+	13, // 0: payroll.v1.ListDistributionBatchesResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 1: payroll.v1.ListDistributionBatchesResponse.data:type_name -> payroll.v1.DistributionBatch
-	11, // 2: payroll.v1.GetDistributionBatchResponse.base:type_name -> common.v1.BaseResponse
+	13, // 2: payroll.v1.GetDistributionBatchResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 3: payroll.v1.GetDistributionBatchResponse.data:type_name -> payroll.v1.DistributionBatch
-	10, // 4: payroll.v1.GetDistributionBatchResponse.status_counts:type_name -> payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
-	11, // 5: payroll.v1.ListDistributionItemsResponse.base:type_name -> common.v1.BaseResponse
+	12, // 4: payroll.v1.GetDistributionBatchResponse.status_counts:type_name -> payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
+	13, // 5: payroll.v1.ListDistributionItemsResponse.base:type_name -> common.v1.BaseResponse
 	1,  // 6: payroll.v1.ListDistributionItemsResponse.data:type_name -> payroll.v1.DistributionItem
-	11, // 7: payroll.v1.PrecheckDistributionResponse.base:type_name -> common.v1.BaseResponse
-	8,  // [8:8] is the sub-list for method output_type
-	8,  // [8:8] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	13, // 7: payroll.v1.PrecheckDistributionResponse.base:type_name -> common.v1.BaseResponse
+	13, // 8: payroll.v1.ExportDistributionReportResponse.base:type_name -> common.v1.BaseResponse
+	9,  // [9:9] is the sub-list for method output_type
+	9,  // [9:9] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_distribution_proto_init() }
@@ -1038,7 +1166,7 @@ func file_payroll_v1_distribution_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_distribution_proto_rawDesc), len(file_payroll_v1_distribution_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
