@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog/log"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	attendanceapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/attendance"
 	distributionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
 	masterapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/master"
 	periodapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/period"
@@ -174,7 +175,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithGL(reportSvc).
 			WithGLWriter(reportSvc).
 			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{})).
-			WithRuleSets(rulesetapp.NewService(db, auditWriter))))
+			WithRuleSets(rulesetapp.NewService(db, auditWriter)).
+			WithAttendance(attendanceapp.NewService(db, auditWriter))))
 
 	// Start gRPC server.
 	go func() {

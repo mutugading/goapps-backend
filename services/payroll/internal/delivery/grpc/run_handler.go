@@ -71,6 +71,8 @@ type RunHandler struct {
 	dist DistributionReader // T139 (D-99)
 
 	rules RuleSetReader // T148 (D-103)
+
+	att AttendanceReader // T149 (D-103)
 }
 
 // NewRunHandler creates a RunHandler.
