@@ -1,6 +1,7 @@
 package grpc
 
 import (
+	"bytes"
 	"context"
 	"strings"
 	"testing"
@@ -23,6 +24,14 @@ type fakeDist struct {
 	pq      report.Query
 	po      distribution.CreateOptions
 	pres    distribution.PrecheckResult
+	rep     distribution.BatchReport
+	repID   int64
+}
+
+func (f *fakeDist) ExportReport(_ context.Context, id int64) (distribution.BatchReport, error) {
+	f.calls++
+	f.repID = id
+	return f.rep, f.err
 }
 
 func (f *fakeDist) Precheck(_ context.Context, q report.Query, o distribution.CreateOptions) (distribution.PrecheckResult, error) {
@@ -49,7 +58,7 @@ func (f *fakeDist) ListItems(_ context.Context, fl distribution.ItemFilter) ([]d
 }
 
 func TestDistributionRPCs_Mapped(t *testing.T) {
-	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution"} {
+	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution", "ExportDistributionReport"} {
 		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permReportView {
 			t.Errorf("%s mapped to %q", m, p)
 		}
@@ -131,6 +140,18 @@ func TestDistributionRPCs_Rejects(t *testing.T) {
 			_, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "JAKARTA", Yymm: 203605})
 			return err
 		}, good, apperr.CodeDivisionForbidden},
+		"export no mail.send": {func(ctx context.Context) error {
+			_, err := h.ExportDistributionReport(ctx, &payrollv1.ExportDistributionReportRequest{Id: 1})
+			return err
+		}, noPerm, apperr.CodePermissionDenied},
+		"export no id": {func(ctx context.Context) error {
+			_, err := h.ExportDistributionReport(ctx, &payrollv1.ExportDistributionReportRequest{})
+			return err
+		}, good, apperr.CodeValidation},
+		"export negative id": {func(ctx context.Context) error {
+			_, err := h.ExportDistributionReport(ctx, &payrollv1.ExportDistributionReportRequest{Id: -3})
+			return err
+		}, good, apperr.CodeValidation},
 		"items limit": {func(ctx context.Context) error {
 			_, err := h.ListDistributionItems(ctx, &payrollv1.ListDistributionItemsRequest{Id: 1, Limit: -1})
 			return err
@@ -208,5 +229,24 @@ func TestPrecheckDistribution_Mapping(t *testing.T) {
 	f.err = distribution.ErrNoTemplate
 	if _, err := h.PrecheckDistribution(ctx, &payrollv1.PrecheckDistributionRequest{CompanyId: 1, Division: "SOLO", Yymm: 203605}); glCode(err) != apperr.CodeBusinessRule {
 		t.Fatalf("no template: %v", err)
+	}
+}
+
+// Export: the id reaches the service; the workbook, name and row count come back; service errors keep their code.
+func TestExportDistributionReport_Mapping(t *testing.T) {
+	f := &fakeDist{rep: distribution.BatchReport{BatchID: 12, YYMM: 202701, Division: "SOLO", Status: "DONE", Total: 1, Sent: 1,
+		Rows: []distribution.ItemRow{{ItemID: 1, NIK: "N1", Nama: "Satu", Email: "s***@example.test", Status: "SENT", Message: "<secret@payroll>"}}}}
+	h := (&RunHandler{}).WithDistribution(f)
+	ctx := glCtx(t, permReportView, permSlipMailSend)
+	r, err := h.ExportDistributionReport(ctx, &payrollv1.ExportDistributionReportRequest{Id: 12})
+	if err != nil || f.repID != 12 || r.GetFileName() != "distribusi_SOLO_2701_batch12.xlsx" || r.GetRowCount() != 1 || len(r.GetFileContent()) == 0 {
+		t.Fatalf("export: %v %v", r, err)
+	}
+	if bytes.Contains(r.GetFileContent(), []byte("secret@payroll")) {
+		t.Fatal("Message-ID leaked")
+	}
+	f.err = apperr.New(apperr.CodeNotFound, "batch distribusi tidak ditemukan", nil)
+	if _, err := h.ExportDistributionReport(ctx, &payrollv1.ExportDistributionReportRequest{Id: 12}); glCode(err) != apperr.CodeNotFound {
+		t.Fatalf("not found: %v", err)
 	}
 }

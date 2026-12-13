@@ -1,6 +1,7 @@
 package grpc
 
 import (
+	"bytes"
 	"context"
 	"errors"
 
@@ -19,7 +20,7 @@ const permSlipMailSend = "payroll.slip.mail.send"
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution"} {
+	for _, m := range []string{"ListDistributionBatches", "GetDistributionBatch", "ListDistributionItems", "PrecheckDistribution", "ExportDistributionReport"} {
 		rpcPermissions[svc+m] = permReportView
 	}
 }
@@ -30,6 +31,7 @@ type DistributionReader interface {
 	GetBatch(ctx context.Context, id int64) (distribution.BatchDetail, error)
 	ListItems(ctx context.Context, f distribution.ItemFilter) ([]distribution.Item, string, error)
 	Precheck(ctx context.Context, q report.Query, o distribution.CreateOptions) (distribution.PrecheckResult, error)
+	ExportReport(ctx context.Context, id int64) (distribution.BatchReport, error)
 }
 
 // WithDistribution wires the distribution read RPCs (T139); without it they answer INTERNAL "not configured".
@@ -180,4 +182,25 @@ func (h *RunHandler) PrecheckDistribution(ctx context.Context, r *payrollv1.Prec
 		NoEmail: int32(p.NoEmail), NoBirthDate: int32(p.NoBirthDate), DuplicateEmail: int32(p.Dup), //nolint:gosec // bounded by headcount
 		NoEmailNiks: p.NoEmailNIK, NoBirthDateNiks: p.NoBirthDateNIK, DuplicateEmailNiks: p.DuplicateEmailNIK,
 		ExistingBatchId: p.ExistingBatchID}, nil
+}
+
+// ExportDistributionReport returns the batch report workbook (D-102): permissions → id → service (scope, one audit row). Read
+// only; masked addresses, scrubbed last_error, no Message-ID. A batch outside the scope is NOT_FOUND.
+func (h *RunHandler) ExportDistributionReport(ctx context.Context, r *payrollv1.ExportDistributionReportRequest) (*payrollv1.ExportDistributionReportResponse, error) {
+	if err := h.distReady(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if r.GetId() <= 0 {
+		return nil, fail(ctx, distBad("id"))
+	}
+	br, err := h.dist.ExportReport(ctx, r.GetId())
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	var buf bytes.Buffer
+	if err := distribution.WriteExportReport(br, &buf); err != nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gagal menulis laporan", nil))
+	}
+	return &payrollv1.ExportDistributionReportResponse{Base: ok("OK"), FileContent: buf.Bytes(), FileName: distribution.ExportFileName(br),
+		RowCount: int32(len(br.Rows))}, nil //nolint:gosec // bounded by batch size
 }
