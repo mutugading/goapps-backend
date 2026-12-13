@@ -60,6 +60,7 @@ SELECT ARRAY[
   'via', 'format',
   'csv_sha256',
   'journaltype', 'glgroup', 'componentsysid', 'linekind', 'accountmain', 'accountsub', 'subfromemployee', 'drcr', 'description',
+  'deptcode', 'ratedate', 'fromccy', 'toccy', 'ratetype', 'rate',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

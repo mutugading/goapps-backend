@@ -1259,7 +1259,7 @@
         "parameters": [
           {
             "name": "body",
-            "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level).",
+            "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level,\ndept_code; empty dept_code = the all-departments row).",
             "in": "body",
             "required": true,
             "schema": {
@@ -1292,7 +1292,7 @@
         "parameters": [
           {
             "name": "body",
-            "description": "DeleteGLGroupMapRequest physically deletes the row (effect shows up as\nGL_UNMAPPED in the next preview/export).",
+            "description": "DeleteGLGroupMapRequest physically deletes exactly one row, addressed by\n(company_id, division, level, dept_code) (effect shows up as GL_UNMAPPED in\nthe next preview/export).",
             "in": "body",
             "required": true,
             "schema": {
@@ -2863,9 +2863,13 @@
         },
         "level": {
           "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = the all-departments row (dept_code IS NULL); same semantics as\nPutGLGroupMapRequest.dept_code. Does not touch rows of other departments."
         }
       },
-      "description": "DeleteGLGroupMapRequest physically deletes the row (effect shows up as\nGL_UNMAPPED in the next preview/export)."
+      "description": "DeleteGLGroupMapRequest physically deletes exactly one row, addressed by\n(company_id, division, level, dept_code) (effect shows up as GL_UNMAPPED in\nthe next preview/export)."
     },
     "v1DeleteGLGroupMapResponse": {
       "type": "object",
@@ -4083,7 +4087,7 @@
           "description": "Empty = all departments."
         }
       },
-      "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level)."
+      "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level,\ndept_code; empty dept_code = the all-departments row)."
     },
     "v1PutGLGroupMapResponse": {
       "type": "object",

@@ -2,11 +2,13 @@ package grpc
 
 import (
 	"context"
+	"errors"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/scope"
 )
 
 // GL read RPCs (D-97, T124–T127). Every RPC is mapped to payroll.report.data.view (interceptor) and additionally needs
@@ -301,7 +303,9 @@ func (h *RunHandler) ListGLExports(ctx context.Context, r *payrollv1.ListGLExpor
 	return resp, nil
 }
 
-// GL setup write RPCs (D-98 (1)(2), T132): CreateGLSetup, UpdateGLSetup, CloseGLSetup. Mapped to payroll.gl.setup.update
+// GL write RPCs (D-98 (1)(2), T132/T133): CreateGLSetup, UpdateGLSetup, CloseGLSetup, PutGLGroupMap, DeleteGLGroupMap and
+// UpsertFxRate (D-100: group-map rows are addressed by dept_code too; the FX rate is global, so only the permission and an
+// identity apply). Mapped to payroll.gl.setup.update
 // (interceptor) and checked again in the handler; no nominals, so no salary.amount.view. Order: permission →
 // validation → scope (Create; Update/Close find the row through RLS: outside the scope = NOT_FOUND) → service.
 
@@ -309,7 +313,7 @@ const permGLSetup = "payroll.gl.setup.update" // D-98 (2): seeded by IAM 000102
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup"} {
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate"} {
 		rpcPermissions[svc+m] = permGLSetup
 	}
 }
@@ -319,9 +323,12 @@ type GLWriter interface {
 	CreateGLSetup(ctx context.Context, in report.GLSetupInput, ip string) (report.GLSetup, error)
 	UpdateGLSetup(ctx context.Context, u report.GLSetupUpdate, ip string) (report.GLSetup, error)
 	CloseGLSetup(ctx context.Context, id int64, validTo int, ip string) (report.GLSetup, error)
+	PutGLGroupMap(ctx context.Context, in report.GLGroupMapInput, ip string) (report.GLGroupMap, error)
+	DeleteGLGroupMap(ctx context.Context, k report.GLGroupMapKey, ip string) (report.GLGroupMap, error)
+	UpsertFxRate(ctx context.Context, in report.FxRate, ip string) (report.FxRate, error)
 }
 
-// WithGLWriter wires the GL write RPCs (T132); without it they answer INTERNAL "not configured".
+// WithGLWriter wires the GL write RPCs (T132, T133); without it they answer INTERNAL "not configured".
 func (h *RunHandler) WithGLWriter(w GLWriter) *RunHandler {
 	h.glw = w
 	return h
@@ -393,4 +400,79 @@ func (h *RunHandler) CloseGLSetup(ctx context.Context, r *payrollv1.CloseGLSetup
 		return nil, fail(ctx, err)
 	}
 	return &payrollv1.CloseGLSetupResponse{Base: ok("setup GL ditutup"), Data: glSetupPB(g)}, nil
+}
+
+// glWriteFail maps a missing identity/actor (no authenticated caller) to UNAUTHENTICATED, then fails as usual.
+func glWriteFail(ctx context.Context, err error) error {
+	if errors.Is(err, report.ErrNoActor) || errors.Is(err, scope.ErrNoIdentity) {
+		return fail(ctx, apperr.New(apperr.CodeUnauthenticated, err.Error(), nil))
+	}
+	return fail(ctx, err)
+}
+
+func glMapPB(g report.GLGroupMap) *payrollv1.GLGroupMap {
+	return &payrollv1.GLGroupMap{CompanyId: int32(g.CompanyID), Division: g.Division, Level: g.Level, GlGroup: g.GLGroup, DeptCode: g.DeptCode}
+}
+
+func fxPB(r report.FxRate) *payrollv1.FxRate {
+	return &payrollv1.FxRate{RateDate: r.RateDate, FromCcy: r.FromCCY, ToCcy: r.ToCCY, RateType: r.RateType, Rate: r.Rate, Source: r.Source}
+}
+
+// PutGLGroupMap upserts the group-map row of (company, division, level, dept_code); empty dept_code = all departments.
+func (h *RunHandler) PutGLGroupMap(ctx context.Context, r *payrollv1.PutGLGroupMapRequest) (*payrollv1.PutGLGroupMapResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	in := report.GLGroupMapInput{GLGroupMapKey: report.GLGroupMapKey{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(),
+		Level: r.GetLevel(), DeptCode: r.GetDeptCode()}, GLGroup: r.GetGlGroup()}
+	if r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767 {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
+	}
+	if err := in.Validate(); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	if err := run.InScope(ctx, in.CompanyID, in.Division); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	g, err := h.glw.PutGLGroupMap(ctx, in, caller(ctx).IP)
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	return &payrollv1.PutGLGroupMapResponse{Base: ok("group map disimpan"), Data: glMapPB(g)}, nil
+}
+
+// DeleteGLGroupMap deletes exactly the row of (company, division, level, dept_code) (D-100); other departments stay.
+func (h *RunHandler) DeleteGLGroupMap(ctx context.Context, r *payrollv1.DeleteGLGroupMapRequest) (*payrollv1.DeleteGLGroupMapResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	k := report.GLGroupMapKey{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(), Level: r.GetLevel(), DeptCode: r.GetDeptCode()}
+	if r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767 {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
+	}
+	if err := k.Validate(); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	if err := run.InScope(ctx, k.CompanyID, k.Division); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	g, err := h.glw.DeleteGLGroupMap(ctx, k, caller(ctx).IP)
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	return &payrollv1.DeleteGLGroupMapResponse{Base: ok("group map dihapus"), Data: glMapPB(g)}, nil
+}
+
+// UpsertFxRate inserts or replaces one global FX rate (D-98 (5)); the rate stays a string end to end.
+func (h *RunHandler) UpsertFxRate(ctx context.Context, r *payrollv1.UpsertFxRateRequest) (*payrollv1.UpsertFxRateResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	in := report.FxRate{RateDate: r.GetRateDate(), FromCCY: r.GetFromCcy(), ToCCY: r.GetToCcy(), RateType: r.GetRateType(),
+		Rate: r.GetRate(), Source: r.GetSource()}
+	out, err := h.glw.UpsertFxRate(ctx, in, caller(ctx).IP)
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	return &payrollv1.UpsertFxRateResponse{Base: ok("kurs disimpan"), Data: fxPB(out)}, nil
 }

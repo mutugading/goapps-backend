@@ -1964,7 +1964,8 @@ func (x *CloseGLSetupResponse) GetData() *GLSetup {
 	return nil
 }
 
-// PutGLGroupMapRequest upserts on the key (company_id, division, level).
+// PutGLGroupMapRequest upserts on the key (company_id, division, level,
+// dept_code; empty dept_code = the all-departments row).
 type PutGLGroupMapRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CompanyId     int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
@@ -2093,13 +2094,17 @@ func (x *PutGLGroupMapResponse) GetData() *GLGroupMap {
 	return nil
 }
 
-// DeleteGLGroupMapRequest physically deletes the row (effect shows up as
-// GL_UNMAPPED in the next preview/export).
+// DeleteGLGroupMapRequest physically deletes exactly one row, addressed by
+// (company_id, division, level, dept_code) (effect shows up as GL_UNMAPPED in
+// the next preview/export).
 type DeleteGLGroupMapRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CompanyId     int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
-	Division      string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
-	Level         string                 `protobuf:"bytes,3,opt,name=level,proto3" json:"level,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	CompanyId int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	Division  string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
+	Level     string                 `protobuf:"bytes,3,opt,name=level,proto3" json:"level,omitempty"`
+	// Empty = the all-departments row (dept_code IS NULL); same semantics as
+	// PutGLGroupMapRequest.dept_code. Does not touch rows of other departments.
+	DeptCode      string `protobuf:"bytes,4,opt,name=dept_code,json=deptCode,proto3" json:"dept_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2151,6 +2156,13 @@ func (x *DeleteGLGroupMapRequest) GetDivision() string {
 func (x *DeleteGLGroupMapRequest) GetLevel() string {
 	if x != nil {
 		return x.Level
+	}
+	return ""
+}
+
+func (x *DeleteGLGroupMapRequest) GetDeptCode() string {
+	if x != nil {
+		return x.DeptCode
 	}
 	return ""
 }
@@ -2557,12 +2569,14 @@ const file_payroll_v1_gl_proto_rawDesc = "" +
 	"R\bdeptCode\"p\n" +
 	"\x15PutGLGroupMapResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12*\n" +
-	"\x04data\x18\x02 \x01(\v2\x16.payroll.v1.GLGroupMapR\x04data\"\x8d\x01\n" +
+	"\x04data\x18\x02 \x01(\v2\x16.payroll.v1.GLGroupMapR\x04data\"\xb3\x01\n" +
 	"\x17DeleteGLGroupMapRequest\x12*\n" +
 	"\n" +
 	"company_id\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x01 \x00R\tcompanyId\x12%\n" +
 	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x12\x1f\n" +
-	"\x05level\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\x05level\"s\n" +
+	"\x05level\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\x05level\x12$\n" +
+	"\tdept_code\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x18\n" +
+	"R\bdeptCode\"s\n" +
 	"\x18DeleteGLGroupMapResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12*\n" +
 	"\x04data\x18\x02 \x01(\v2\x16.payroll.v1.GLGroupMapR\x04data\"\xb1\x02\n" +

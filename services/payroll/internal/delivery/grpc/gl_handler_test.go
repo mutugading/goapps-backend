@@ -17,6 +17,7 @@ import (
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/scope"
 )
 
 type fakeGL struct {
@@ -393,6 +394,11 @@ func TestListFxExports_Map(t *testing.T) {
 
 type fakeGLW struct {
 	calls int
+	mk    report.GLGroupMapKey
+	mg    string
+	fx    report.FxRate
+	mout  report.GLGroupMap
+	fxout report.FxRate
 	in    report.GLSetupInput
 	u     report.GLSetupUpdate
 	id    int64
@@ -420,8 +426,26 @@ func (f *fakeGLW) CloseGLSetup(_ context.Context, id int64, to int, ip string) (
 	return f.out, f.err
 }
 
+func (f *fakeGLW) PutGLGroupMap(_ context.Context, in report.GLGroupMapInput, ip string) (report.GLGroupMap, error) {
+	f.calls++
+	f.mk, f.mg, f.ip = in.GLGroupMapKey, in.GLGroup, ip
+	return f.mout, f.err
+}
+
+func (f *fakeGLW) DeleteGLGroupMap(_ context.Context, k report.GLGroupMapKey, ip string) (report.GLGroupMap, error) {
+	f.calls++
+	f.mk, f.ip = k, ip
+	return f.mout, f.err
+}
+
+func (f *fakeGLW) UpsertFxRate(_ context.Context, in report.FxRate, ip string) (report.FxRate, error) {
+	f.calls++
+	f.fx, f.ip = in, ip
+	return f.fxout, f.err
+}
+
 func TestGLSetupWrite_Mapped(t *testing.T) {
-	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup"} {
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate"} {
 		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permGLSetup {
 			t.Fatalf("%s mapped to %q", m, p)
 		}
@@ -519,5 +543,140 @@ func TestGLSetupWrite_Mapped_Calls(t *testing.T) {
 	f.err = apperr.New(apperr.CodeConflict, "tumpang tindih", nil)
 	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606}); glCode(err) != apperr.CodeConflict {
 		t.Fatalf("conflict: %v", err)
+	}
+}
+
+// T133 (D-98 (4)(5), D-100): without payroll.gl.setup.update, with an invalid or out-of-scope request nothing reaches the
+// service (the FX rate is global: only the permission applies in the handler); an unwired handler fails closed.
+func TestGLMapFxWrite_Rejects(t *testing.T) {
+	f := &fakeGLW{}
+	h := (&RunHandler{}).WithGLWriter(f)
+	reader := glCtx(t, permReportView, permGLExport, permSalaryAmount)
+	w := glCtx(t, permGLSetup)
+	put := &payrollv1.PutGLGroupMapRequest{CompanyId: 1, Division: "SOLO", Level: "L1", GlGroup: "G"}
+	del := &payrollv1.DeleteGLGroupMapRequest{CompanyId: 1, Division: "SOLO", Level: "L1"}
+	fx := &payrollv1.UpsertFxRateRequest{RateDate: "2026-10-01", FromCcy: "IDR", ToCcy: "USD", RateType: "BOOK", Rate: "0.000055561729", Source: "MANUAL"}
+	cp := func(mut func(*payrollv1.PutGLGroupMapRequest)) *payrollv1.PutGLGroupMapRequest {
+		c := &payrollv1.PutGLGroupMapRequest{CompanyId: put.CompanyId, Division: put.Division, Level: put.Level, GlGroup: put.GlGroup}
+		mut(c)
+		return c
+	}
+	cd := func(mut func(*payrollv1.DeleteGLGroupMapRequest)) *payrollv1.DeleteGLGroupMapRequest {
+		c := &payrollv1.DeleteGLGroupMapRequest{CompanyId: del.CompanyId, Division: del.Division, Level: del.Level}
+		mut(c)
+		return c
+	}
+	for name, c := range map[string]struct {
+		call func() error
+		want apperr.Code
+	}{
+		"put no perm":    {func() error { _, e := h.PutGLGroupMap(reader, put); return e }, apperr.CodePermissionDenied},
+		"delete no perm": {func() error { _, e := h.DeleteGLGroupMap(reader, del); return e }, apperr.CodePermissionDenied},
+		"fx no perm":     {func() error { _, e := h.UpsertFxRate(reader, fx); return e }, apperr.CodePermissionDenied},
+		"put no company": {func() error {
+			_, e := h.PutGLGroupMap(w, cp(func(c *payrollv1.PutGLGroupMapRequest) { c.CompanyId = 0 }))
+			return e
+		}, apperr.CodeValidation},
+		"put empty level": {func() error {
+			_, e := h.PutGLGroupMap(w, cp(func(c *payrollv1.PutGLGroupMapRequest) { c.Level = "" }))
+			return e
+		}, apperr.CodeValidation},
+		"put dept star": {func() error {
+			_, e := h.PutGLGroupMap(w, cp(func(c *payrollv1.PutGLGroupMapRequest) { c.DeptCode = "*" }))
+			return e
+		}, apperr.CodeValidation},
+		"put division out": {func() error {
+			_, e := h.PutGLGroupMap(w, cp(func(c *payrollv1.PutGLGroupMapRequest) { c.Division = "JAKARTA" }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+		"put company out": {func() error {
+			_, e := h.PutGLGroupMap(w, cp(func(c *payrollv1.PutGLGroupMapRequest) { c.CompanyId = 2 }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+		"delete no company": {func() error {
+			_, e := h.DeleteGLGroupMap(w, cd(func(c *payrollv1.DeleteGLGroupMapRequest) { c.CompanyId = 0 }))
+			return e
+		}, apperr.CodeValidation},
+		"delete empty level": {func() error {
+			_, e := h.DeleteGLGroupMap(w, cd(func(c *payrollv1.DeleteGLGroupMapRequest) { c.Level = "" }))
+			return e
+		}, apperr.CodeValidation},
+		"delete dept long": {func() error {
+			_, e := h.DeleteGLGroupMap(w, cd(func(c *payrollv1.DeleteGLGroupMapRequest) { c.DeptCode = "01234567890" }))
+			return e
+		}, apperr.CodeValidation},
+		"delete division out": {func() error {
+			_, e := h.DeleteGLGroupMap(w, cd(func(c *payrollv1.DeleteGLGroupMapRequest) { c.Division = "JAKARTA" }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+		"delete company out": {func() error {
+			_, e := h.DeleteGLGroupMap(w, cd(func(c *payrollv1.DeleteGLGroupMapRequest) { c.CompanyId = 2 }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+	} {
+		if err := c.call(); glCode(err) != c.want {
+			t.Errorf("%s: %v, want %s", name, err, c.want)
+		}
+	}
+	if f.calls != 0 {
+		t.Fatalf("service called %d times for refused requests", f.calls)
+	}
+	un := &RunHandler{}
+	for name, call := range map[string]func() error{
+		"put":    func() error { _, e := un.PutGLGroupMap(w, put); return e },
+		"delete": func() error { _, e := un.DeleteGLGroupMap(w, del); return e },
+		"fx":     func() error { _, e := un.UpsertFxRate(w, fx); return e },
+	} {
+		if call() == nil {
+			t.Errorf("unconfigured %s must fail", name)
+		}
+	}
+}
+
+// T133 (D-100): dept_code travels from the request to the service key for Put and Delete (empty = all departments), the
+// FX rate stays a string, and the row comes back in the message.
+func TestGLMapFxWrite_Mapped_Calls(t *testing.T) {
+	f := &fakeGLW{
+		mout:  report.GLGroupMap{CompanyID: 1, Division: "SOLO", Level: "L1", GLGroup: "G", DeptCode: "HRMC"},
+		fxout: report.FxRate{RateDate: "2026-10-01", FromCCY: "IDR", ToCCY: "USD", RateType: "BOOK", Rate: "0.000055561729", Source: "MANUAL"},
+	}
+	h := (&RunHandler{}).WithGLWriter(f)
+	w := glCtx(t, permGLSetup)
+	pr, err := h.PutGLGroupMap(w, &payrollv1.PutGLGroupMapRequest{CompanyId: 1, Division: "SOLO", Level: "L1", GlGroup: "G", DeptCode: "HRMC"})
+	if err != nil || pr.GetData().GetDeptCode() != "HRMC" || pr.GetData().GetGlGroup() != "G" {
+		t.Fatalf("put: %v %+v", err, pr)
+	}
+	if k := f.mk; k != (report.GLGroupMapKey{CompanyID: 1, Division: "SOLO", Level: "L1", DeptCode: "HRMC"}) || f.mg != "G" {
+		t.Fatalf("put key %+v %q", k, f.mg)
+	}
+	for dept := range map[string]bool{"": true, "HRMC": true} {
+		dr, err := h.DeleteGLGroupMap(w, &payrollv1.DeleteGLGroupMapRequest{CompanyId: 1, Division: "SOLO", Level: "L1", DeptCode: dept})
+		if err != nil || dr.GetData().GetLevel() != "L1" {
+			t.Fatalf("delete %q: %v %+v", dept, err, dr)
+		}
+		if f.mk != (report.GLGroupMapKey{CompanyID: 1, Division: "SOLO", Level: "L1", DeptCode: dept}) {
+			t.Fatalf("delete key %+v for dept %q", f.mk, dept)
+		}
+	}
+	xr, err := h.UpsertFxRate(w, &payrollv1.UpsertFxRateRequest{RateDate: "2026-10-01", FromCcy: "IDR", ToCcy: "USD", RateType: "BOOK",
+		Rate: "0.000055561729", Source: "MANUAL"})
+	if err != nil || xr.GetData().GetRate() != "0.000055561729" || f.fx.Rate != "0.000055561729" || f.fx.RateType != "BOOK" {
+		t.Fatalf("fx: %v %+v %+v", err, xr, f.fx)
+	}
+	f.err = apperr.New(apperr.CodeConflict, "final", nil)
+	if _, err = h.UpsertFxRate(w, &payrollv1.UpsertFxRateRequest{}); glCode(err) != apperr.CodeConflict {
+		t.Fatalf("service error not propagated: %v", err)
+	}
+}
+
+// T133 review: a missing actor/identity from the FX upsert is UNAUTHENTICATED, not INTERNAL.
+func TestUpsertFxRate_NoActorUnauthenticated(t *testing.T) {
+	for _, e := range []error{report.ErrNoActor, scope.ErrNoIdentity} {
+		f := &fakeGLW{err: e}
+		h := (&RunHandler{}).WithGLWriter(f)
+		_, err := h.UpsertFxRate(glCtx(t, permGLSetup), &payrollv1.UpsertFxRateRequest{RateDate: "2026-10-01", FromCcy: "IDR", ToCcy: "USD", RateType: "BOOK", Rate: "1", Source: "M"})
+		if glCode(err) != apperr.CodeUnauthenticated {
+			t.Errorf("%v: got %v", e, err)
+		}
 	}
 }
