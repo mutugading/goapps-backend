@@ -612,6 +612,196 @@
         ]
       }
     },
+    "/api/v1/payroll/distributions": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nDistribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListDistributionBatches",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDistributionBatchesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "docType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetDistributionBatch",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDistributionBatchResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions/{id}/items": {
+      "get": {
+        "operationId": "PayrollService_ListDistributionItems",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDistributionItemsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Batch id.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions:precheck": {
+      "post": {
+        "summary": "PrecheckDistribution classifies a period like create does, read only.",
+        "operationId": "PayrollService_PrecheckDistribution",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PrecheckDistributionResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "PrecheckDistributionRequest: SLIP_GAJI (period) only. Same period rules as the\nCLI create; nothing is written except one audit row with counts.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PrecheckDistributionRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/employees": {
       "get": {
         "operationId": "PayrollService_ListEmployees",
@@ -2883,6 +3073,119 @@
       },
       "description": "DeleteGLGroupMapResponse returns the deleted row."
     },
+    "v1DistributionBatch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "docType": {
+          "type": "string",
+          "description": "SLIP_GAJI, THR, BONUS."
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "0 = none (THR/Bonus batches carry thr_event_id)."
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, RUNNING, DONE, CANCELLED, SUPERSEDED."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sent": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "failed": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "blocked": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "isRevision": {
+          "type": "boolean"
+        },
+        "supersedesBatchId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "thrEventId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "scheduledAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not scheduled."
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "finishedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not finished."
+        }
+      },
+      "description": "DistributionBatch is one pyr_distribution_batch row."
+    },
+    "v1DistributionItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "emailMasked": {
+          "type": "string",
+          "description": "Empty = no email on file."
+        },
+        "status": {
+          "type": "string",
+          "description": "PENDING, RENDERED, QUEUED, SENDING, SENT, FAILED, FAILED_FINAL, BOUNCED, BLOCKED_NO_EMAIL, BLOCKED_NO_PASSWORD, EXCLUDED."
+        },
+        "attempts": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not sent."
+        },
+        "lastError": {
+          "type": "string",
+          "description": "Email addresses inside are masked."
+        },
+        "resendReason": {
+          "type": "string"
+        }
+      },
+      "description": "DistributionItem is one pyr_distribution_item row. nik and nama are sent (same\nas the CLI batch report); the address is masked."
+    },
     "v1Division": {
       "type": "object",
       "properties": {
@@ -3595,6 +3898,26 @@
         }
       }
     },
+    "v1GetDistributionBatchResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1DistributionBatch"
+        },
+        "statusCounts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Item count per item status (GROUP BY, read only); absent status = 0."
+        }
+      },
+      "description": "GetDistributionBatchResponse: a batch outside the caller's scope is NOT_FOUND."
+    },
     "v1GetEmployeeComponentsResponse": {
       "type": "object",
       "properties": {
@@ -3697,6 +4020,46 @@
             "type": "object",
             "$ref": "#/definitions/v1Currency"
           }
+        }
+      }
+    },
+    "v1ListDistributionBatchesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DistributionBatch"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListDistributionItemsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DistributionItem"
+          },
+          "description": "Ascending item id."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
         }
       }
     },
@@ -3945,6 +4308,78 @@
         }
       },
       "description": "Period is the payroll period status per (yymm, division) (≈ pyr_period)."
+    },
+    "v1PrecheckDistributionRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "allowDuplicateEmail": {
+          "type": "boolean"
+        }
+      },
+      "description": "PrecheckDistributionRequest: SLIP_GAJI (period) only. Same period rules as the\nCLI create; nothing is written except one audit row with counts."
+    },
+    "v1PrecheckDistributionResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "queued": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noEmail": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noBirthDate": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "duplicateEmail": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noEmailNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "noBirthDateNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duplicateEmailNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "existingBatchId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Active batch that already exists for this company/division/period (create\nwould supersede or be refused); 0 = none. Not an error."
+        }
+      },
+      "description": "PrecheckDistributionResponse is what `create` would do on the same data."
     },
     "v1PreviewGLJournalResponse": {
       "type": "object",

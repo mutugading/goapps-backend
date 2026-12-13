@@ -67,6 +67,10 @@ const (
 	PayrollService_PutGLGroupMap_FullMethodName            = "/payroll.v1.PayrollService/PutGLGroupMap"
 	PayrollService_DeleteGLGroupMap_FullMethodName         = "/payroll.v1.PayrollService/DeleteGLGroupMap"
 	PayrollService_UpsertFxRate_FullMethodName             = "/payroll.v1.PayrollService/UpsertFxRate"
+	PayrollService_ListDistributionBatches_FullMethodName  = "/payroll.v1.PayrollService/ListDistributionBatches"
+	PayrollService_GetDistributionBatch_FullMethodName     = "/payroll.v1.PayrollService/GetDistributionBatch"
+	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
+	PayrollService_PrecheckDistribution_FullMethodName     = "/payroll.v1.PayrollService/PrecheckDistribution"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -151,6 +155,14 @@ type PayrollServiceClient interface {
 	PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error)
 	DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error)
+	// ---------------------------------------------------------------------------
+	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// ---------------------------------------------------------------------------
+	ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error)
+	GetDistributionBatch(ctx context.Context, in *GetDistributionBatchRequest, opts ...grpc.CallOption) (*GetDistributionBatchResponse, error)
+	ListDistributionItems(ctx context.Context, in *ListDistributionItemsRequest, opts ...grpc.CallOption) (*ListDistributionItemsResponse, error)
+	// PrecheckDistribution classifies a period like create does, read only.
+	PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -641,6 +653,46 @@ func (c *payrollServiceClient) UpsertFxRate(ctx context.Context, in *UpsertFxRat
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDistributionBatchesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListDistributionBatches_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetDistributionBatch(ctx context.Context, in *GetDistributionBatchRequest, opts ...grpc.CallOption) (*GetDistributionBatchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDistributionBatchResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetDistributionBatch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListDistributionItems(ctx context.Context, in *ListDistributionItemsRequest, opts ...grpc.CallOption) (*ListDistributionItemsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDistributionItemsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListDistributionItems_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrecheckDistributionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PrecheckDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -723,6 +775,14 @@ type PayrollServiceServer interface {
 	PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error)
 	DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error)
+	// ---------------------------------------------------------------------------
+	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// ---------------------------------------------------------------------------
+	ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error)
+	GetDistributionBatch(context.Context, *GetDistributionBatchRequest) (*GetDistributionBatchResponse, error)
+	ListDistributionItems(context.Context, *ListDistributionItemsRequest) (*ListDistributionItemsResponse, error)
+	// PrecheckDistribution classifies a period like create does, read only.
+	PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -876,6 +936,18 @@ func (UnimplementedPayrollServiceServer) DeleteGLGroupMap(context.Context, *Dele
 }
 func (UnimplementedPayrollServiceServer) UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpsertFxRate not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDistributionBatches not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetDistributionBatch(context.Context, *GetDistributionBatchRequest) (*GetDistributionBatchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDistributionBatch not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListDistributionItems(context.Context, *ListDistributionItemsRequest) (*ListDistributionItemsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDistributionItems not implemented")
+}
+func (UnimplementedPayrollServiceServer) PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrecheckDistribution not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1762,6 +1834,78 @@ func _PayrollService_UpsertFxRate_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListDistributionBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDistributionBatchesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListDistributionBatches(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListDistributionBatches_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListDistributionBatches(ctx, req.(*ListDistributionBatchesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetDistributionBatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDistributionBatchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetDistributionBatch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetDistributionBatch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetDistributionBatch(ctx, req.(*GetDistributionBatchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListDistributionItems_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDistributionItemsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListDistributionItems(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListDistributionItems_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListDistributionItems(ctx, req.(*ListDistributionItemsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_PrecheckDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrecheckDistributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PrecheckDistribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PrecheckDistribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PrecheckDistribution(ctx, req.(*PrecheckDistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1960,6 +2104,22 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpsertFxRate",
 			Handler:    _PayrollService_UpsertFxRate_Handler,
+		},
+		{
+			MethodName: "ListDistributionBatches",
+			Handler:    _PayrollService_ListDistributionBatches_Handler,
+		},
+		{
+			MethodName: "GetDistributionBatch",
+			Handler:    _PayrollService_GetDistributionBatch_Handler,
+		},
+		{
+			MethodName: "ListDistributionItems",
+			Handler:    _PayrollService_ListDistributionItems_Handler,
+		},
+		{
+			MethodName: "PrecheckDistribution",
+			Handler:    _PayrollService_PrecheckDistribution_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
