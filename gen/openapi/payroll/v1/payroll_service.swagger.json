@@ -16,6 +16,199 @@
     "application/json"
   ],
   "paths": {
+    "/api/v1/payroll/attendance/compare": {
+      "get": {
+        "summary": "CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.",
+        "operationId": "PayrollService_CompareAttendance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CompareAttendanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots": {
+      "get": {
+        "operationId": "PayrollService_ListAttSnapshots",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAttSnapshotsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetAttSnapshot",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAttSnapshotResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots/{id}/rows": {
+      "get": {
+        "operationId": "PayrollService_ListAttSnapshotRows",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAttSnapshotRowsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Snapshot id.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/companies": {
       "get": {
         "operationId": "PayrollService_ListCompanies",
@@ -2015,6 +2208,84 @@
         ]
       }
     },
+    "/api/v1/payroll/rule-sets": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nRule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListRuleSets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRuleSetsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/rule-sets/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetRuleSet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRuleSetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "description": "Empty = every division's rows. With a division: that division's rows AND\nthe all-divisions rows, each marked effective or overridden.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/runs": {
       "get": {
         "operationId": "PayrollService_ListRuns",
@@ -2531,6 +2802,169 @@
         }
       }
     },
+    "v1AttColumnDiff": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        }
+      },
+      "description": "AttColumnDiff is one differing column (old = snapshot / view, new = staging /\npayroll-derived)."
+    },
+    "v1AttCompareCategory": {
+      "type": "string",
+      "enum": [
+        "ATT_COMPARE_CATEGORY_UNSPECIFIED",
+        "ATT_COMPARE_CATEGORY_NEW_IN_HRIS",
+        "ATT_COMPARE_CATEGORY_MISSING_IN_HRIS",
+        "ATT_COMPARE_CATEGORY_CHANGED",
+        "ATT_COMPARE_CATEGORY_DIVISION_MISMATCH",
+        "ATT_COMPARE_CATEGORY_DERIVED_DIFF"
+      ],
+      "default": "ATT_COMPARE_CATEGORY_UNSPECIFIED",
+      "description": "AttCompareCategory is the 05 section 9 category. NIK_CHANGED is deferred (the\nstaging table has no hris_sys_id yet).\n\n - ATT_COMPARE_CATEGORY_NEW_IN_HRIS: In staging, not in the active payroll master.\n - ATT_COMPARE_CATEGORY_MISSING_IN_HRIS: Active payroll employee (sts_payroll = 2) without a rekap row.\n - ATT_COMPARE_CATEGORY_CHANGED: Staging differs from the latest SYNC snapshot, per column.\n - ATT_COMPARE_CATEGORY_DIVISION_MISMATCH: NIK in staging under another division, or master under another division.\n - ATT_COMPARE_CATEGORY_DERIVED_DIFF: Payroll-derived shift/otiw_decr differ from the view value."
+    },
+    "v1AttCompareGroup": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/v1AttCompareCategory"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Full count, even when items is truncated."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "True when count \u003e items."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttCompareItem"
+          }
+        }
+      },
+      "description": "AttCompareGroup is one category: the full count plus at most 2000 items."
+    },
+    "v1AttCompareItem": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttColumnDiff"
+          },
+          "description": "CHANGED and DERIVED_DIFF: the differing columns. Empty otherwise."
+        },
+        "otherDivision": {
+          "type": "string",
+          "description": "DIVISION_MISMATCH: the division the NIK is found under; empty otherwise."
+        }
+      },
+      "description": "AttCompareItem is one NIK in a category."
+    },
+    "v1AttSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "LEGACY (source_batch_ids empty) or SYNC."
+        },
+        "rowCounts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Rows per kind (REKAP, ADD, SCH); absent kind = 0."
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "checksum": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "runIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Runs that use it (pr_snapshot_id), newest first."
+        }
+      },
+      "description": "AttSnapshot is one pyr_att_snapshot row with counts."
+    },
+    "v1AttSnapshotRow": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "REKAP, ADD, SCH."
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "pasr_data: frozen MPAR columns, every value rendered as a string."
+        },
+        "premiFail": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Absent = not derived."
+        },
+        "berasFail": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "AttSnapshotRow is one pyr_att_snapshot_row row."
+    },
     "v1AuditInfo": {
       "type": "object",
       "properties": {
@@ -2628,6 +3062,27 @@
           "type": "string"
         }
       }
+    },
+    "v1CompareAttendanceResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttCompareGroup"
+          }
+        },
+        "snapshotId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Latest SYNC snapshot used for CHANGED; 0 = none (then CHANGED is empty)."
+        }
+      },
+      "description": "CompareAttendanceResponse always has one group per category (count 0 when\nclean), in enum order."
     },
     "v1Component": {
       "type": "object",
@@ -3913,6 +4368,18 @@
       },
       "description": "GLSetup is one pyr_gl_setup row (pgs_legacy_row is not sent)."
     },
+    "v1GetAttSnapshotResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1AttSnapshot"
+        }
+      },
+      "description": "GetAttSnapshotResponse: a snapshot outside the caller's scope is NOT_FOUND."
+    },
     "v1GetCompanyResponse": {
       "type": "object",
       "properties": {
@@ -4003,6 +4470,32 @@
         }
       }
     },
+    "v1GetRuleSetResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1RuleSet"
+        },
+        "constants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleConstant"
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleComponent"
+          }
+        }
+      },
+      "description": "GetRuleSetResponse: a rule set that does not exist is NOT_FOUND."
+    },
     "v1GetRunDiffResponse": {
       "type": "object",
       "properties": {
@@ -4026,6 +4519,46 @@
         },
         "data": {
           "$ref": "#/definitions/v1Run"
+        }
+      }
+    },
+    "v1ListAttSnapshotRowsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttSnapshotRow"
+          },
+          "description": "Ascending kind, NIK."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListAttSnapshotsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttSnapshot"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
         }
       }
     },
@@ -4257,6 +4790,22 @@
             "type": "object",
             "$ref": "#/definitions/v1Period"
           }
+        }
+      }
+    },
+    "v1ListRuleSetsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleSet"
+          },
+          "description": "Newest id first."
         }
       }
     },
@@ -4629,6 +5178,98 @@
           "$ref": "#/definitions/v1Component"
         }
       }
+    },
+    "v1RuleComponent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Tunjangan or Potongan."
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Component id within the type."
+        },
+        "name": {
+          "type": "string",
+          "description": "pyr_component_master name."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "formula": {
+          "type": "string",
+          "description": "Formula code in the Go registry."
+        },
+        "paramsJson": {
+          "type": "string",
+          "description": "JSON object as a string."
+        },
+        "remarkTpl": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "boolean",
+          "description": "Same meaning as RuleConstant.effective."
+        }
+      },
+      "description": "RuleComponent is one pyr_rule_component row joined with pyr_component_master."
+    },
+    "v1RuleConstant": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "description": "Decimal exactly as stored (numeric(20,6)), never a float."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "effective": {
+          "type": "boolean",
+          "description": "With a division filter: true when this row is the one the loader picks\n(the division override over the all-divisions row). Without a filter: true."
+        }
+      },
+      "description": "RuleConstant is one pyr_rule_constant row."
+    },
+    "v1RuleSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string"
+        },
+        "effectiveFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM period the rule set applies from."
+        },
+        "legacyCompat": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, ACTIVE, RETIRED."
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not approved."
+        }
+      },
+      "description": "RuleSet is one pyr_rule_set row."
     },
     "v1Run": {
       "type": "object",

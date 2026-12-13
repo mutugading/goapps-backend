@@ -72,6 +72,12 @@ const (
 	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
 	PayrollService_PrecheckDistribution_FullMethodName     = "/payroll.v1.PayrollService/PrecheckDistribution"
 	PayrollService_ExportDistributionReport_FullMethodName = "/payroll.v1.PayrollService/ExportDistributionReport"
+	PayrollService_ListRuleSets_FullMethodName             = "/payroll.v1.PayrollService/ListRuleSets"
+	PayrollService_GetRuleSet_FullMethodName               = "/payroll.v1.PayrollService/GetRuleSet"
+	PayrollService_ListAttSnapshots_FullMethodName         = "/payroll.v1.PayrollService/ListAttSnapshots"
+	PayrollService_GetAttSnapshot_FullMethodName           = "/payroll.v1.PayrollService/GetAttSnapshot"
+	PayrollService_ListAttSnapshotRows_FullMethodName      = "/payroll.v1.PayrollService/ListAttSnapshotRows"
+	PayrollService_CompareAttendance_FullMethodName        = "/payroll.v1.PayrollService/CompareAttendance"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -166,6 +172,16 @@ type PayrollServiceClient interface {
 	PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error)
 	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
 	ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListRuleSets(ctx context.Context, in *ListRuleSetsRequest, opts ...grpc.CallOption) (*ListRuleSetsResponse, error)
+	GetRuleSet(ctx context.Context, in *GetRuleSetRequest, opts ...grpc.CallOption) (*GetRuleSetResponse, error)
+	ListAttSnapshots(ctx context.Context, in *ListAttSnapshotsRequest, opts ...grpc.CallOption) (*ListAttSnapshotsResponse, error)
+	GetAttSnapshot(ctx context.Context, in *GetAttSnapshotRequest, opts ...grpc.CallOption) (*GetAttSnapshotResponse, error)
+	ListAttSnapshotRows(ctx context.Context, in *ListAttSnapshotRowsRequest, opts ...grpc.CallOption) (*ListAttSnapshotRowsResponse, error)
+	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
+	CompareAttendance(ctx context.Context, in *CompareAttendanceRequest, opts ...grpc.CallOption) (*CompareAttendanceResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -706,6 +722,66 @@ func (c *payrollServiceClient) ExportDistributionReport(ctx context.Context, in 
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListRuleSets(ctx context.Context, in *ListRuleSetsRequest, opts ...grpc.CallOption) (*ListRuleSetsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListRuleSetsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListRuleSets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetRuleSet(ctx context.Context, in *GetRuleSetRequest, opts ...grpc.CallOption) (*GetRuleSetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetRuleSetResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetRuleSet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAttSnapshots(ctx context.Context, in *ListAttSnapshotsRequest, opts ...grpc.CallOption) (*ListAttSnapshotsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAttSnapshotsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAttSnapshots_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetAttSnapshot(ctx context.Context, in *GetAttSnapshotRequest, opts ...grpc.CallOption) (*GetAttSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAttSnapshotResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetAttSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAttSnapshotRows(ctx context.Context, in *ListAttSnapshotRowsRequest, opts ...grpc.CallOption) (*ListAttSnapshotRowsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAttSnapshotRowsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAttSnapshotRows_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CompareAttendance(ctx context.Context, in *CompareAttendanceRequest, opts ...grpc.CallOption) (*CompareAttendanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompareAttendanceResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CompareAttendance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -798,6 +874,16 @@ type PayrollServiceServer interface {
 	PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error)
 	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
 	ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListRuleSets(context.Context, *ListRuleSetsRequest) (*ListRuleSetsResponse, error)
+	GetRuleSet(context.Context, *GetRuleSetRequest) (*GetRuleSetResponse, error)
+	ListAttSnapshots(context.Context, *ListAttSnapshotsRequest) (*ListAttSnapshotsResponse, error)
+	GetAttSnapshot(context.Context, *GetAttSnapshotRequest) (*GetAttSnapshotResponse, error)
+	ListAttSnapshotRows(context.Context, *ListAttSnapshotRowsRequest) (*ListAttSnapshotRowsResponse, error)
+	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
+	CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -966,6 +1052,24 @@ func (UnimplementedPayrollServiceServer) PrecheckDistribution(context.Context, *
 }
 func (UnimplementedPayrollServiceServer) ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExportDistributionReport not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListRuleSets(context.Context, *ListRuleSetsRequest) (*ListRuleSetsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRuleSets not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetRuleSet(context.Context, *GetRuleSetRequest) (*GetRuleSetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRuleSet not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAttSnapshots(context.Context, *ListAttSnapshotsRequest) (*ListAttSnapshotsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAttSnapshots not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetAttSnapshot(context.Context, *GetAttSnapshotRequest) (*GetAttSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAttSnapshot not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAttSnapshotRows(context.Context, *ListAttSnapshotRowsRequest) (*ListAttSnapshotRowsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAttSnapshotRows not implemented")
+}
+func (UnimplementedPayrollServiceServer) CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompareAttendance not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1942,6 +2046,114 @@ func _PayrollService_ExportDistributionReport_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListRuleSets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRuleSetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListRuleSets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListRuleSets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListRuleSets(ctx, req.(*ListRuleSetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetRuleSet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRuleSetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetRuleSet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetRuleSet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetRuleSet(ctx, req.(*GetRuleSetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAttSnapshots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAttSnapshotsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAttSnapshots(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAttSnapshots_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAttSnapshots(ctx, req.(*ListAttSnapshotsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetAttSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAttSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetAttSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetAttSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetAttSnapshot(ctx, req.(*GetAttSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAttSnapshotRows_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAttSnapshotRowsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAttSnapshotRows(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAttSnapshotRows_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAttSnapshotRows(ctx, req.(*ListAttSnapshotRowsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CompareAttendance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompareAttendanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CompareAttendance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CompareAttendance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CompareAttendance(ctx, req.(*CompareAttendanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2160,6 +2372,30 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExportDistributionReport",
 			Handler:    _PayrollService_ExportDistributionReport_Handler,
+		},
+		{
+			MethodName: "ListRuleSets",
+			Handler:    _PayrollService_ListRuleSets_Handler,
+		},
+		{
+			MethodName: "GetRuleSet",
+			Handler:    _PayrollService_GetRuleSet_Handler,
+		},
+		{
+			MethodName: "ListAttSnapshots",
+			Handler:    _PayrollService_ListAttSnapshots_Handler,
+		},
+		{
+			MethodName: "GetAttSnapshot",
+			Handler:    _PayrollService_GetAttSnapshot_Handler,
+		},
+		{
+			MethodName: "ListAttSnapshotRows",
+			Handler:    _PayrollService_ListAttSnapshotRows_Handler,
+		},
+		{
+			MethodName: "CompareAttendance",
+			Handler:    _PayrollService_CompareAttendance_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
