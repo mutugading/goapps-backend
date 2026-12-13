@@ -390,3 +390,134 @@ func TestListFxExports_Map(t *testing.T) {
 		t.Fatalf("export resp %v", er)
 	}
 }
+
+type fakeGLW struct {
+	calls int
+	in    report.GLSetupInput
+	u     report.GLSetupUpdate
+	id    int64
+	to    int
+	ip    string
+	out   report.GLSetup
+	err   error
+}
+
+func (f *fakeGLW) CreateGLSetup(_ context.Context, in report.GLSetupInput, ip string) (report.GLSetup, error) {
+	f.calls++
+	f.in, f.ip = in, ip
+	return f.out, f.err
+}
+
+func (f *fakeGLW) UpdateGLSetup(_ context.Context, u report.GLSetupUpdate, ip string) (report.GLSetup, error) {
+	f.calls++
+	f.u, f.ip = u, ip
+	return f.out, f.err
+}
+
+func (f *fakeGLW) CloseGLSetup(_ context.Context, id int64, to int, ip string) (report.GLSetup, error) {
+	f.calls++
+	f.id, f.to, f.ip = id, to, ip
+	return f.out, f.err
+}
+
+func TestGLSetupWrite_Mapped(t *testing.T) {
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup"} {
+		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permGLSetup {
+			t.Fatalf("%s mapped to %q", m, p)
+		}
+	}
+}
+
+// Without payroll.gl.setup.update (even with the read permissions) and with an invalid or out-of-scope request nothing
+// reaches the service; an unwired handler fails closed.
+func TestGLSetupWrite_Rejects(t *testing.T) {
+	f := &fakeGLW{}
+	h := (&RunHandler{}).WithGLWriter(f)
+	reader := glCtx(t, permReportView, permGLExport, permSalaryAmount)
+	w := glCtx(t, permGLSetup)
+	create := &payrollv1.CreateGLSetupRequest{CompanyId: 1, Division: "SOLO", JournalType: "GAJI", GlGroup: "G", LineKind: "PAYABLE",
+		AccountMain: "205012", Drcr: "C", ValidFrom: 202601}
+	cp := func(mut func(*payrollv1.CreateGLSetupRequest)) *payrollv1.CreateGLSetupRequest {
+		c := &payrollv1.CreateGLSetupRequest{}
+		*c = payrollv1.CreateGLSetupRequest{CompanyId: create.CompanyId, Division: create.Division, JournalType: create.JournalType,
+			GlGroup: create.GlGroup, LineKind: create.LineKind, AccountMain: create.AccountMain, Drcr: create.Drcr, ValidFrom: create.ValidFrom}
+		mut(c)
+		return c
+	}
+	for name, c := range map[string]struct {
+		call func() error
+		want apperr.Code
+	}{
+		"create no perm": {func() error { _, e := h.CreateGLSetup(reader, create); return e }, apperr.CodePermissionDenied},
+		"update no perm": {func() error {
+			_, e := h.UpdateGLSetup(reader, &payrollv1.UpdateGLSetupRequest{Id: 1, AccountMain: "1", Drcr: "D"})
+			return e
+		}, apperr.CodePermissionDenied},
+		"close no perm": {func() error {
+			_, e := h.CloseGLSetup(reader, &payrollv1.CloseGLSetupRequest{Id: 1, ValidTo: 202601})
+			return e
+		}, apperr.CodePermissionDenied},
+		"create no company": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.CompanyId = 0 }))
+			return e
+		}, apperr.CodeValidation},
+		"create bad drcr": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.Drcr = "X" }))
+			return e
+		}, apperr.CodeValidation},
+		"create bad range": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.ValidTo = 202512 }))
+			return e
+		}, apperr.CodeValidation},
+		"create division out": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.Division = "JAKARTA" }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+		"create company out": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.CompanyId = 2 }))
+			return e
+		}, apperr.CodeDivisionForbidden},
+		"update no id": {func() error {
+			_, e := h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{AccountMain: "1", Drcr: "D"})
+			return e
+		}, apperr.CodeValidation},
+		"close no id": {func() error { _, e := h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{ValidTo: 202601}); return e }, apperr.CodeValidation},
+	} {
+		if err := c.call(); glCode(err) != c.want {
+			t.Errorf("%s: %v, want %s", name, err, c.want)
+		}
+	}
+	if f.calls != 0 {
+		t.Fatalf("service called %d times for refused requests", f.calls)
+	}
+	if _, err := (&RunHandler{}).CreateGLSetup(w, create); err == nil {
+		t.Fatal("unconfigured handler must fail")
+	}
+}
+
+// A valid call reaches the service with the mapped fields and the row comes back in the message.
+func TestGLSetupWrite_Mapped_Calls(t *testing.T) {
+	f := &fakeGLW{out: report.GLSetup{ID: 7, CompanyID: 1, Division: "SOLO", JournalType: "GAJI", GLGroup: "G", LineKind: "PAYABLE",
+		AccountMain: "205012", DrCr: "C", ValidFrom: 202601, ValidTo: 202612}}
+	h := (&RunHandler{}).WithGLWriter(f)
+	w := glCtx(t, permGLSetup)
+	resp, err := h.CreateGLSetup(w, &payrollv1.CreateGLSetupRequest{CompanyId: 1, Division: "SOLO", JournalType: "GAJI", GlGroup: "G",
+		CostGroup: "MGT", ComponentSysid: 5, LineKind: "COMPONENT", AccountMain: "205012", AccountSub: "S", SubFromEmployee: true,
+		Drcr: "C", Description: "d", ValidFrom: 202601, ValidTo: 202612})
+	if err != nil || resp.GetData().GetId() != 7 || resp.GetData().GetValidTo() != 202612 {
+		t.Fatalf("create: %v %+v", err, resp)
+	}
+	if in := f.in; in.CompanyID != 1 || in.CostGroup != "MGT" || in.ComponentSysid != 5 || !in.SubFromEmployee || in.ValidTo != 202612 || in.AccountSub != "S" {
+		t.Fatalf("input %+v", in)
+	}
+	if _, err = h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{Id: 7, AccountMain: "9", Drcr: "D", Description: "x"}); err != nil || f.u.ID != 7 || f.u.AccountMain != "9" {
+		t.Fatalf("update: %v %+v", err, f.u)
+	}
+	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606}); err != nil || f.id != 7 || f.to != 202606 {
+		t.Fatalf("close: %v %d %d", err, f.id, f.to)
+	}
+	f.err = apperr.New(apperr.CodeConflict, "tumpang tindih", nil)
+	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606}); glCode(err) != apperr.CodeConflict {
+		t.Fatalf("conflict: %v", err)
+	}
+}

@@ -49,6 +49,8 @@ var allowedKeys = toSet(
 	"via", "format", // T122 (D-96 (4)): format=csv marks the Orion CSV download (text only)
 	// GL journal CSV (T121, D-96 (4)): sha256 of the Orion CSV written next to the xlsx by the CLI (a hash, not personal data)
 	"csv_sha256",
+	// GL setup mutation (T132, D-98): fields of report.GLSetup (accounts and group names, no personal data; pgs_legacy_row is never audited)
+	"journaltype", "glgroup", "componentsysid", "linekind", "accountmain", "accountsub", "subfromemployee", "drcr", "description",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

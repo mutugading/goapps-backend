@@ -59,6 +59,7 @@ SELECT ARRAY[
   'mismatch', 'skipped_no_head',
   'via', 'format',
   'csv_sha256',
+  'journaltype', 'glgroup', 'componentsysid', 'linekind', 'accountmain', 'accountsub', 'subfromemployee', 'drcr', 'description',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

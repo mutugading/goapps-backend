@@ -169,7 +169,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 		grpcdelivery.NewRunHandler(runSvc, periodSvc, postgres.NewRunQuery(db)).
 			WithDiff(reconapp.RunDiffSource{DB: db, Rules: rulesFunc}).
 			WithReports(reportSvc, cfg.PII.EncKey, bankText).
-			WithGL(reportSvc)))
+			WithGL(reportSvc).
+			WithGLWriter(reportSvc)))
 
 	// Start gRPC server.
 	go func() {

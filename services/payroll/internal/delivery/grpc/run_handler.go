@@ -65,7 +65,8 @@ type RunHandler struct {
 	piiKey   string
 	bankText report.TextLoader
 
-	gl GLReader // T125 (D-97)
+	gl  GLReader // T125 (D-97)
+	glw GLWriter // T132 (D-98)
 }
 
 // NewRunHandler creates a RunHandler.

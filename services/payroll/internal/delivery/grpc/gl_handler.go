@@ -178,12 +178,17 @@ func (h *RunHandler) ListGLSetups(ctx context.Context, r *payrollv1.ListGLSetups
 	}
 	resp := &payrollv1.ListGLSetupsResponse{Base: ok("OK"), NextCursor: next}
 	for _, g := range out {
-		resp.Data = append(resp.Data, &payrollv1.GLSetup{Id: g.ID, CompanyId: int32(g.CompanyID), Division: g.Division, JournalType: g.JournalType,
-			GlGroup: g.GLGroup, CostGroup: g.CostGroup, ComponentSysid: g.ComponentSysid, LineKind: g.LineKind, AccountMain: g.AccountMain,
-			AccountSub: g.AccountSub, SubFromEmployee: g.SubFromEmployee, Drcr: g.DrCr, Description: g.Description,
-			ValidFrom: int32(g.ValidFrom), ValidTo: int32(g.ValidTo)}) //nolint:gosec // YYYYMM
+		resp.Data = append(resp.Data, glSetupPB(g))
 	}
 	return resp, nil
+}
+
+// glSetupPB maps a setup row (without pgs_legacy_row) to its message.
+func glSetupPB(g report.GLSetup) *payrollv1.GLSetup {
+	return &payrollv1.GLSetup{Id: g.ID, CompanyId: int32(g.CompanyID), Division: g.Division, JournalType: g.JournalType,
+		GlGroup: g.GLGroup, CostGroup: g.CostGroup, ComponentSysid: g.ComponentSysid, LineKind: g.LineKind, AccountMain: g.AccountMain,
+		AccountSub: g.AccountSub, SubFromEmployee: g.SubFromEmployee, Drcr: g.DrCr, Description: g.Description,
+		ValidFrom: int32(g.ValidFrom), ValidTo: int32(g.ValidTo)} //nolint:gosec // YYYYMM
 }
 
 // ListGLGroupMaps lists the level→GL group mapping of a company (D-97 (5)); same order of checks as ListGLSetups.
@@ -294,4 +299,98 @@ func (h *RunHandler) ListGLExports(ctx context.Context, r *payrollv1.ListGLExpor
 			TotalDebit: x.TotalDebit, TotalCredit: x.TotalCredit, FileSha256: x.FileSHA256, GeneratedBy: x.GeneratedBy, GeneratedAt: x.GeneratedAt})
 	}
 	return resp, nil
+}
+
+// GL setup write RPCs (D-98 (1)(2), T132): CreateGLSetup, UpdateGLSetup, CloseGLSetup. Mapped to payroll.gl.setup.update
+// (interceptor) and checked again in the handler; no nominals, so no salary.amount.view. Order: permission →
+// validation → scope (Create; Update/Close find the row through RLS: outside the scope = NOT_FOUND) → service.
+
+const permGLSetup = "payroll.gl.setup.update" // D-98 (2): seeded by IAM 000102
+
+func init() {
+	const svc = "/payroll.v1.PayrollService/"
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup"} {
+		rpcPermissions[svc+m] = permGLSetup
+	}
+}
+
+// GLWriter writes the GL setup (report.Service).
+type GLWriter interface {
+	CreateGLSetup(ctx context.Context, in report.GLSetupInput, ip string) (report.GLSetup, error)
+	UpdateGLSetup(ctx context.Context, u report.GLSetupUpdate, ip string) (report.GLSetup, error)
+	CloseGLSetup(ctx context.Context, id int64, validTo int, ip string) (report.GLSetup, error)
+}
+
+// WithGLWriter wires the GL write RPCs (T132); without it they answer INTERNAL "not configured".
+func (h *RunHandler) WithGLWriter(w GLWriter) *RunHandler {
+	h.glw = w
+	return h
+}
+
+// requireGLSetup checks the handler side of the write permission and that the writer is wired.
+func (h *RunHandler) requireGLSetup(ctx context.Context) error {
+	if h.glw == nil {
+		return apperr.New(apperr.CodeInternal, "gl write is not configured", nil)
+	}
+	if !HasPermission(ctx, permGLSetup) {
+		return apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permGLSetup, nil)
+	}
+	return nil
+}
+
+// CreateGLSetup inserts a setup row (D-98 (3)): overlap of the validity range on the same key = CONFLICT.
+func (h *RunHandler) CreateGLSetup(ctx context.Context, r *payrollv1.CreateGLSetupRequest) (*payrollv1.CreateGLSetupResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	in := report.GLSetupInput{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(), JournalType: r.GetJournalType(),
+		GLGroup: r.GetGlGroup(), CostGroup: r.GetCostGroup(), ComponentSysid: r.GetComponentSysid(), LineKind: r.GetLineKind(),
+		AccountMain: r.GetAccountMain(), AccountSub: r.GetAccountSub(), SubFromEmployee: r.GetSubFromEmployee(), DrCr: r.GetDrcr(),
+		Description: r.GetDescription(), ValidFrom: int(r.GetValidFrom()), ValidTo: int(r.GetValidTo())}
+	if r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767 {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
+	}
+	if err := in.Validate(); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := run.InScope(ctx, in.CompanyID, in.Division); err != nil {
+		return nil, fail(ctx, err)
+	}
+	g, err := h.glw.CreateGLSetup(ctx, in, caller(ctx).IP)
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	return &payrollv1.CreateGLSetupResponse{Base: ok("setup GL dibuat"), Data: glSetupPB(g)}, nil
+}
+
+// UpdateGLSetup changes the mutable fields of a setup row; refused (CONFLICT) when a FINAL journal would change.
+func (h *RunHandler) UpdateGLSetup(ctx context.Context, r *payrollv1.UpdateGLSetupRequest) (*payrollv1.UpdateGLSetupResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	u := report.GLSetupUpdate{ID: r.GetId(), AccountMain: r.GetAccountMain(), AccountSub: r.GetAccountSub(),
+		SubFromEmployee: r.GetSubFromEmployee(), DrCr: r.GetDrcr(), Description: r.GetDescription()}
+	if err := u.Validate(); err != nil {
+		return nil, fail(ctx, err)
+	}
+	g, err := h.glw.UpdateGLSetup(ctx, u, caller(ctx).IP)
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	return &payrollv1.UpdateGLSetupResponse{Base: ok("setup GL diubah"), Data: glSetupPB(g)}, nil
+}
+
+// CloseGLSetup sets (or moves) valid_to; there is no physical delete.
+func (h *RunHandler) CloseGLSetup(ctx context.Context, r *payrollv1.CloseGLSetupRequest) (*payrollv1.CloseGLSetupResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if r.GetId() <= 0 {
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "id wajib diisi", map[string]string{keyField: "id"}))
+	}
+	g, err := h.glw.CloseGLSetup(ctx, r.GetId(), int(r.GetValidTo()), caller(ctx).IP)
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	return &payrollv1.CloseGLSetupResponse{Base: ok("setup GL ditutup"), Data: glSetupPB(g)}, nil
 }
