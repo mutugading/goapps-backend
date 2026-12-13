@@ -1517,6 +1517,836 @@ func (x *ListGLExportsResponse) GetNextCursor() string {
 	return ""
 }
 
+// CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,
+// journal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)
+// is immutable afterwards (D-98 butir 3); changing it = Close + Create.
+type CreateGLSetupRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CompanyId       int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	Division        string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
+	JournalType     string                 `protobuf:"bytes,3,opt,name=journal_type,json=journalType,proto3" json:"journal_type,omitempty"`
+	GlGroup         string                 `protobuf:"bytes,4,opt,name=gl_group,json=glGroup,proto3" json:"gl_group,omitempty"`
+	CostGroup       string                 `protobuf:"bytes,5,opt,name=cost_group,json=costGroup,proto3" json:"cost_group,omitempty"`                 // Empty = all.
+	ComponentSysid  int64                  `protobuf:"varint,6,opt,name=component_sysid,json=componentSysid,proto3" json:"component_sysid,omitempty"` // 0 = none.
+	LineKind        string                 `protobuf:"bytes,7,opt,name=line_kind,json=lineKind,proto3" json:"line_kind,omitempty"`
+	AccountMain     string                 `protobuf:"bytes,8,opt,name=account_main,json=accountMain,proto3" json:"account_main,omitempty"`
+	AccountSub      string                 `protobuf:"bytes,9,opt,name=account_sub,json=accountSub,proto3" json:"account_sub,omitempty"` // Empty = none.
+	SubFromEmployee bool                   `protobuf:"varint,10,opt,name=sub_from_employee,json=subFromEmployee,proto3" json:"sub_from_employee,omitempty"`
+	Drcr            string                 `protobuf:"bytes,11,opt,name=drcr,proto3" json:"drcr,omitempty"`
+	Description     string                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
+	ValidFrom       int32                  `protobuf:"varint,13,opt,name=valid_from,json=validFrom,proto3" json:"valid_from,omitempty"` // YYYYMM.
+	ValidTo         int32                  `protobuf:"varint,14,opt,name=valid_to,json=validTo,proto3" json:"valid_to,omitempty"`       // YYYYMM, 0 = open-ended; must be >= valid_from.
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CreateGLSetupRequest) Reset() {
+	*x = CreateGLSetupRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGLSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGLSetupRequest) ProtoMessage() {}
+
+func (x *CreateGLSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGLSetupRequest.ProtoReflect.Descriptor instead.
+func (*CreateGLSetupRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *CreateGLSetupRequest) GetCompanyId() int32 {
+	if x != nil {
+		return x.CompanyId
+	}
+	return 0
+}
+
+func (x *CreateGLSetupRequest) GetDivision() string {
+	if x != nil {
+		return x.Division
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetJournalType() string {
+	if x != nil {
+		return x.JournalType
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetGlGroup() string {
+	if x != nil {
+		return x.GlGroup
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetCostGroup() string {
+	if x != nil {
+		return x.CostGroup
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetComponentSysid() int64 {
+	if x != nil {
+		return x.ComponentSysid
+	}
+	return 0
+}
+
+func (x *CreateGLSetupRequest) GetLineKind() string {
+	if x != nil {
+		return x.LineKind
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetAccountMain() string {
+	if x != nil {
+		return x.AccountMain
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetAccountSub() string {
+	if x != nil {
+		return x.AccountSub
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetSubFromEmployee() bool {
+	if x != nil {
+		return x.SubFromEmployee
+	}
+	return false
+}
+
+func (x *CreateGLSetupRequest) GetDrcr() string {
+	if x != nil {
+		return x.Drcr
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateGLSetupRequest) GetValidFrom() int32 {
+	if x != nil {
+		return x.ValidFrom
+	}
+	return 0
+}
+
+func (x *CreateGLSetupRequest) GetValidTo() int32 {
+	if x != nil {
+		return x.ValidTo
+	}
+	return 0
+}
+
+type CreateGLSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *GLSetup               `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateGLSetupResponse) Reset() {
+	*x = CreateGLSetupResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGLSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGLSetupResponse) ProtoMessage() {}
+
+func (x *CreateGLSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGLSetupResponse.ProtoReflect.Descriptor instead.
+func (*CreateGLSetupResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CreateGLSetupResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *CreateGLSetupResponse) GetData() *GLSetup {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// UpdateGLSetupRequest changes only the mutable fields (D-98 butir 3). Every
+// field is sent in full (PUT semantics); the key and validity are not here.
+type UpdateGLSetupRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	AccountMain     string                 `protobuf:"bytes,2,opt,name=account_main,json=accountMain,proto3" json:"account_main,omitempty"`
+	AccountSub      string                 `protobuf:"bytes,3,opt,name=account_sub,json=accountSub,proto3" json:"account_sub,omitempty"` // Empty = none.
+	SubFromEmployee bool                   `protobuf:"varint,4,opt,name=sub_from_employee,json=subFromEmployee,proto3" json:"sub_from_employee,omitempty"`
+	Drcr            string                 `protobuf:"bytes,5,opt,name=drcr,proto3" json:"drcr,omitempty"`
+	Description     string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *UpdateGLSetupRequest) Reset() {
+	*x = UpdateGLSetupRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGLSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGLSetupRequest) ProtoMessage() {}
+
+func (x *UpdateGLSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGLSetupRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGLSetupRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *UpdateGLSetupRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UpdateGLSetupRequest) GetAccountMain() string {
+	if x != nil {
+		return x.AccountMain
+	}
+	return ""
+}
+
+func (x *UpdateGLSetupRequest) GetAccountSub() string {
+	if x != nil {
+		return x.AccountSub
+	}
+	return ""
+}
+
+func (x *UpdateGLSetupRequest) GetSubFromEmployee() bool {
+	if x != nil {
+		return x.SubFromEmployee
+	}
+	return false
+}
+
+func (x *UpdateGLSetupRequest) GetDrcr() string {
+	if x != nil {
+		return x.Drcr
+	}
+	return ""
+}
+
+func (x *UpdateGLSetupRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type UpdateGLSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *GLSetup               `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGLSetupResponse) Reset() {
+	*x = UpdateGLSetupResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGLSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGLSetupResponse) ProtoMessage() {}
+
+func (x *UpdateGLSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGLSetupResponse.ProtoReflect.Descriptor instead.
+func (*UpdateGLSetupResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *UpdateGLSetupResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *UpdateGLSetupResponse) GetData() *GLSetup {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// CloseGLSetupRequest sets (or shortens) valid_to; it must be >= valid_from.
+// There is no physical delete.
+type CloseGLSetupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ValidTo       int32                  `protobuf:"varint,2,opt,name=valid_to,json=validTo,proto3" json:"valid_to,omitempty"` // YYYYMM.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloseGLSetupRequest) Reset() {
+	*x = CloseGLSetupRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloseGLSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloseGLSetupRequest) ProtoMessage() {}
+
+func (x *CloseGLSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloseGLSetupRequest.ProtoReflect.Descriptor instead.
+func (*CloseGLSetupRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CloseGLSetupRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CloseGLSetupRequest) GetValidTo() int32 {
+	if x != nil {
+		return x.ValidTo
+	}
+	return 0
+}
+
+type CloseGLSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *GLSetup               `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloseGLSetupResponse) Reset() {
+	*x = CloseGLSetupResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloseGLSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloseGLSetupResponse) ProtoMessage() {}
+
+func (x *CloseGLSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloseGLSetupResponse.ProtoReflect.Descriptor instead.
+func (*CloseGLSetupResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *CloseGLSetupResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *CloseGLSetupResponse) GetData() *GLSetup {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// PutGLGroupMapRequest upserts on the key (company_id, division, level).
+type PutGLGroupMapRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CompanyId     int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	Division      string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
+	Level         string                 `protobuf:"bytes,3,opt,name=level,proto3" json:"level,omitempty"`
+	GlGroup       string                 `protobuf:"bytes,4,opt,name=gl_group,json=glGroup,proto3" json:"gl_group,omitempty"`
+	DeptCode      string                 `protobuf:"bytes,5,opt,name=dept_code,json=deptCode,proto3" json:"dept_code,omitempty"` // Empty = all departments.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutGLGroupMapRequest) Reset() {
+	*x = PutGLGroupMapRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutGLGroupMapRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutGLGroupMapRequest) ProtoMessage() {}
+
+func (x *PutGLGroupMapRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutGLGroupMapRequest.ProtoReflect.Descriptor instead.
+func (*PutGLGroupMapRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *PutGLGroupMapRequest) GetCompanyId() int32 {
+	if x != nil {
+		return x.CompanyId
+	}
+	return 0
+}
+
+func (x *PutGLGroupMapRequest) GetDivision() string {
+	if x != nil {
+		return x.Division
+	}
+	return ""
+}
+
+func (x *PutGLGroupMapRequest) GetLevel() string {
+	if x != nil {
+		return x.Level
+	}
+	return ""
+}
+
+func (x *PutGLGroupMapRequest) GetGlGroup() string {
+	if x != nil {
+		return x.GlGroup
+	}
+	return ""
+}
+
+func (x *PutGLGroupMapRequest) GetDeptCode() string {
+	if x != nil {
+		return x.DeptCode
+	}
+	return ""
+}
+
+type PutGLGroupMapResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *GLGroupMap            `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutGLGroupMapResponse) Reset() {
+	*x = PutGLGroupMapResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutGLGroupMapResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutGLGroupMapResponse) ProtoMessage() {}
+
+func (x *PutGLGroupMapResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutGLGroupMapResponse.ProtoReflect.Descriptor instead.
+func (*PutGLGroupMapResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *PutGLGroupMapResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *PutGLGroupMapResponse) GetData() *GLGroupMap {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// DeleteGLGroupMapRequest physically deletes the row (effect shows up as
+// GL_UNMAPPED in the next preview/export).
+type DeleteGLGroupMapRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CompanyId     int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	Division      string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
+	Level         string                 `protobuf:"bytes,3,opt,name=level,proto3" json:"level,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGLGroupMapRequest) Reset() {
+	*x = DeleteGLGroupMapRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGLGroupMapRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGLGroupMapRequest) ProtoMessage() {}
+
+func (x *DeleteGLGroupMapRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGLGroupMapRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGLGroupMapRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *DeleteGLGroupMapRequest) GetCompanyId() int32 {
+	if x != nil {
+		return x.CompanyId
+	}
+	return 0
+}
+
+func (x *DeleteGLGroupMapRequest) GetDivision() string {
+	if x != nil {
+		return x.Division
+	}
+	return ""
+}
+
+func (x *DeleteGLGroupMapRequest) GetLevel() string {
+	if x != nil {
+		return x.Level
+	}
+	return ""
+}
+
+// DeleteGLGroupMapResponse returns the deleted row.
+type DeleteGLGroupMapResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *GLGroupMap            `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGLGroupMapResponse) Reset() {
+	*x = DeleteGLGroupMapResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGLGroupMapResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGLGroupMapResponse) ProtoMessage() {}
+
+func (x *DeleteGLGroupMapResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGLGroupMapResponse.ProtoReflect.Descriptor instead.
+func (*DeleteGLGroupMapResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DeleteGLGroupMapResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *DeleteGLGroupMapResponse) GetData() *GLGroupMap {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// UpsertFxRateRequest inserts or replaces one pyr_fx_rate row. rate is a
+// decimal string > 0 (checked by the backend), at most 12 integer and 12
+// fraction digits (numeric(24,12)), stored in full without rounding.
+type UpsertFxRateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RateDate      string                 `protobuf:"bytes,1,opt,name=rate_date,json=rateDate,proto3" json:"rate_date,omitempty"` // YYYY-MM-DD.
+	FromCcy       string                 `protobuf:"bytes,2,opt,name=from_ccy,json=fromCcy,proto3" json:"from_ccy,omitempty"`
+	ToCcy         string                 `protobuf:"bytes,3,opt,name=to_ccy,json=toCcy,proto3" json:"to_ccy,omitempty"`
+	RateType      string                 `protobuf:"bytes,4,opt,name=rate_type,json=rateType,proto3" json:"rate_type,omitempty"`
+	Rate          string                 `protobuf:"bytes,5,opt,name=rate,proto3" json:"rate,omitempty"`
+	Source        string                 `protobuf:"bytes,6,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpsertFxRateRequest) Reset() {
+	*x = UpsertFxRateRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpsertFxRateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpsertFxRateRequest) ProtoMessage() {}
+
+func (x *UpsertFxRateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpsertFxRateRequest.ProtoReflect.Descriptor instead.
+func (*UpsertFxRateRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UpsertFxRateRequest) GetRateDate() string {
+	if x != nil {
+		return x.RateDate
+	}
+	return ""
+}
+
+func (x *UpsertFxRateRequest) GetFromCcy() string {
+	if x != nil {
+		return x.FromCcy
+	}
+	return ""
+}
+
+func (x *UpsertFxRateRequest) GetToCcy() string {
+	if x != nil {
+		return x.ToCcy
+	}
+	return ""
+}
+
+func (x *UpsertFxRateRequest) GetRateType() string {
+	if x != nil {
+		return x.RateType
+	}
+	return ""
+}
+
+func (x *UpsertFxRateRequest) GetRate() string {
+	if x != nil {
+		return x.Rate
+	}
+	return ""
+}
+
+func (x *UpsertFxRateRequest) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+type UpsertFxRateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *FxRate                `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpsertFxRateResponse) Reset() {
+	*x = UpsertFxRateResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpsertFxRateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpsertFxRateResponse) ProtoMessage() {}
+
+func (x *UpsertFxRateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpsertFxRateResponse.ProtoReflect.Descriptor instead.
+func (*UpsertFxRateResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UpsertFxRateResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *UpsertFxRateResponse) GetData() *FxRate {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_payroll_v1_gl_proto protoreflect.FileDescriptor
 
 const file_payroll_v1_gl_proto_rawDesc = "" +
@@ -1674,7 +2504,80 @@ const file_payroll_v1_gl_proto_rawDesc = "" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12(\n" +
 	"\x04data\x18\x02 \x03(\v2\x14.payroll.v1.GLExportR\x04data\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
-	"nextCursorB\xa1\x01\n" +
+	"nextCursor\"\xb5\x05\n" +
+	"\x14CreateGLSetupRequest\x12*\n" +
+	"\n" +
+	"company_id\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x01 \x00R\tcompanyId\x12%\n" +
+	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x12:\n" +
+	"\fjournal_type\x18\x03 \x01(\tB\x17\xbaH\x14r\x12R\x04GAJIR\x03THRR\x05BONUSR\vjournalType\x12$\n" +
+	"\bgl_group\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\aglGroup\x12&\n" +
+	"\n" +
+	"cost_group\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18\x0fR\tcostGroup\x120\n" +
+	"\x0fcomponent_sysid\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x0ecomponentSysid\x12g\n" +
+	"\tline_kind\x18\a \x01(\tBJ\xbaHGrER\tCOMPONENTR\x10EMPLOYEE_BALANCER\x0eLOAN_PRINCIPALR\rLOAN_INTERESTR\aPAYABLER\blineKind\x12,\n" +
+	"\faccount_main\x18\b \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\vaccountMain\x12(\n" +
+	"\vaccount_sub\x18\t \x01(\tB\a\xbaH\x04r\x02\x18\x14R\n" +
+	"accountSub\x12*\n" +
+	"\x11sub_from_employee\x18\n" +
+	" \x01(\bR\x0fsubFromEmployee\x12\x1f\n" +
+	"\x04drcr\x18\v \x01(\tB\v\xbaH\br\x06R\x01DR\x01CR\x04drcr\x12*\n" +
+	"\vdescription\x18\f \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\vdescription\x12,\n" +
+	"\n" +
+	"valid_from\x18\r \x01(\x05B\r\xbaH\n" +
+	"\x1a\b\x18\xf8\xe7\f(\xc1\x9a\fR\tvalidFrom\x12&\n" +
+	"\bvalid_to\x18\x0e \x01(\x05B\v\xbaH\b\x1a\x06\x18\xf8\xe7\f(\x00R\avalidTo\"m\n" +
+	"\x15CreateGLSetupResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12'\n" +
+	"\x04data\x18\x02 \x01(\v2\x13.payroll.v1.GLSetupR\x04data\"\x80\x02\n" +
+	"\x14UpdateGLSetupRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12,\n" +
+	"\faccount_main\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\vaccountMain\x12(\n" +
+	"\vaccount_sub\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\n" +
+	"accountSub\x12*\n" +
+	"\x11sub_from_employee\x18\x04 \x01(\bR\x0fsubFromEmployee\x12\x1f\n" +
+	"\x04drcr\x18\x05 \x01(\tB\v\xbaH\br\x06R\x01DR\x01CR\x04drcr\x12*\n" +
+	"\vdescription\x18\x06 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\vdescription\"m\n" +
+	"\x15UpdateGLSetupResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12'\n" +
+	"\x04data\x18\x02 \x01(\v2\x13.payroll.v1.GLSetupR\x04data\"X\n" +
+	"\x13CloseGLSetupRequest\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x02id\x12(\n" +
+	"\bvalid_to\x18\x02 \x01(\x05B\r\xbaH\n" +
+	"\x1a\b\x18\xf8\xe7\f(\xc1\x9a\fR\avalidTo\"l\n" +
+	"\x14CloseGLSetupResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12'\n" +
+	"\x04data\x18\x02 \x01(\v2\x13.payroll.v1.GLSetupR\x04data\"\xd6\x01\n" +
+	"\x14PutGLGroupMapRequest\x12*\n" +
+	"\n" +
+	"company_id\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x01 \x00R\tcompanyId\x12%\n" +
+	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x12\x1f\n" +
+	"\x05level\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\x05level\x12$\n" +
+	"\bgl_group\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\aglGroup\x12$\n" +
+	"\tdept_code\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18\n" +
+	"R\bdeptCode\"p\n" +
+	"\x15PutGLGroupMapResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12*\n" +
+	"\x04data\x18\x02 \x01(\v2\x16.payroll.v1.GLGroupMapR\x04data\"\x8d\x01\n" +
+	"\x17DeleteGLGroupMapRequest\x12*\n" +
+	"\n" +
+	"company_id\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x01 \x00R\tcompanyId\x12%\n" +
+	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x12\x1f\n" +
+	"\x05level\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x182R\x05level\"s\n" +
+	"\x18DeleteGLGroupMapResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12*\n" +
+	"\x04data\x18\x02 \x01(\v2\x16.payroll.v1.GLGroupMapR\x04data\"\xb1\x02\n" +
+	"\x13UpsertFxRateRequest\x127\n" +
+	"\trate_date\x18\x01 \x01(\tB\x1a\xbaH\x17r\x152\x13^\\d{4}-\\d{2}-\\d{2}$R\brateDate\x12,\n" +
+	"\bfrom_ccy\x18\x02 \x01(\tB\x11\xbaH\x0er\f2\n" +
+	"^[A-Z]{3}$R\afromCcy\x12(\n" +
+	"\x06to_ccy\x18\x03 \x01(\tB\x11\xbaH\x0er\f2\n" +
+	"^[A-Z]{3}$R\x05toCcy\x122\n" +
+	"\trate_type\x18\x04 \x01(\tB\x15\xbaH\x12r\x10R\x03TAXR\x04BOOKR\x03PAYR\brateType\x122\n" +
+	"\x04rate\x18\x05 \x01(\tB\x1e\xbaH\x1br\x192\x17^\\d{1,12}(\\.\\d{1,12})?$R\x04rate\x12!\n" +
+	"\x06source\x18\x06 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\x06source\"k\n" +
+	"\x14UpsertFxRateResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12&\n" +
+	"\x04data\x18\x02 \x01(\v2\x12.payroll.v1.FxRateR\x04dataB\xa1\x01\n" +
 	"\x0ecom.payroll.v1B\aGlProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
@@ -1691,7 +2594,7 @@ func file_payroll_v1_gl_proto_rawDescGZIP() []byte {
 	return file_payroll_v1_gl_proto_rawDescData
 }
 
-var file_payroll_v1_gl_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_payroll_v1_gl_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_payroll_v1_gl_proto_goTypes = []any{
 	(*GLJournalRow)(nil),             // 0: payroll.v1.GLJournalRow
 	(*GLAccountTotal)(nil),           // 1: payroll.v1.GLAccountTotal
@@ -1710,26 +2613,50 @@ var file_payroll_v1_gl_proto_goTypes = []any{
 	(*GLExport)(nil),                 // 14: payroll.v1.GLExport
 	(*ListGLExportsRequest)(nil),     // 15: payroll.v1.ListGLExportsRequest
 	(*ListGLExportsResponse)(nil),    // 16: payroll.v1.ListGLExportsResponse
-	(*v1.BaseResponse)(nil),          // 17: common.v1.BaseResponse
+	(*CreateGLSetupRequest)(nil),     // 17: payroll.v1.CreateGLSetupRequest
+	(*CreateGLSetupResponse)(nil),    // 18: payroll.v1.CreateGLSetupResponse
+	(*UpdateGLSetupRequest)(nil),     // 19: payroll.v1.UpdateGLSetupRequest
+	(*UpdateGLSetupResponse)(nil),    // 20: payroll.v1.UpdateGLSetupResponse
+	(*CloseGLSetupRequest)(nil),      // 21: payroll.v1.CloseGLSetupRequest
+	(*CloseGLSetupResponse)(nil),     // 22: payroll.v1.CloseGLSetupResponse
+	(*PutGLGroupMapRequest)(nil),     // 23: payroll.v1.PutGLGroupMapRequest
+	(*PutGLGroupMapResponse)(nil),    // 24: payroll.v1.PutGLGroupMapResponse
+	(*DeleteGLGroupMapRequest)(nil),  // 25: payroll.v1.DeleteGLGroupMapRequest
+	(*DeleteGLGroupMapResponse)(nil), // 26: payroll.v1.DeleteGLGroupMapResponse
+	(*UpsertFxRateRequest)(nil),      // 27: payroll.v1.UpsertFxRateRequest
+	(*UpsertFxRateResponse)(nil),     // 28: payroll.v1.UpsertFxRateResponse
+	(*v1.BaseResponse)(nil),          // 29: common.v1.BaseResponse
 }
 var file_payroll_v1_gl_proto_depIdxs = []int32{
-	17, // 0: payroll.v1.PreviewGLJournalResponse.base:type_name -> common.v1.BaseResponse
+	29, // 0: payroll.v1.PreviewGLJournalResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 1: payroll.v1.PreviewGLJournalResponse.rows:type_name -> payroll.v1.GLJournalRow
 	1,  // 2: payroll.v1.PreviewGLJournalResponse.account_totals:type_name -> payroll.v1.GLAccountTotal
 	2,  // 3: payroll.v1.PreviewGLJournalResponse.problems:type_name -> payroll.v1.GLProblem
-	17, // 4: payroll.v1.ListGLSetupsResponse.base:type_name -> common.v1.BaseResponse
+	29, // 4: payroll.v1.ListGLSetupsResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 5: payroll.v1.ListGLSetupsResponse.data:type_name -> payroll.v1.GLSetup
-	17, // 6: payroll.v1.ListGLGroupMapsResponse.base:type_name -> common.v1.BaseResponse
+	29, // 6: payroll.v1.ListGLGroupMapsResponse.base:type_name -> common.v1.BaseResponse
 	8,  // 7: payroll.v1.ListGLGroupMapsResponse.data:type_name -> payroll.v1.GLGroupMap
-	17, // 8: payroll.v1.ListFxRatesResponse.base:type_name -> common.v1.BaseResponse
+	29, // 8: payroll.v1.ListFxRatesResponse.base:type_name -> common.v1.BaseResponse
 	11, // 9: payroll.v1.ListFxRatesResponse.data:type_name -> payroll.v1.FxRate
-	17, // 10: payroll.v1.ListGLExportsResponse.base:type_name -> common.v1.BaseResponse
+	29, // 10: payroll.v1.ListGLExportsResponse.base:type_name -> common.v1.BaseResponse
 	14, // 11: payroll.v1.ListGLExportsResponse.data:type_name -> payroll.v1.GLExport
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	29, // 12: payroll.v1.CreateGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 13: payroll.v1.CreateGLSetupResponse.data:type_name -> payroll.v1.GLSetup
+	29, // 14: payroll.v1.UpdateGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 15: payroll.v1.UpdateGLSetupResponse.data:type_name -> payroll.v1.GLSetup
+	29, // 16: payroll.v1.CloseGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 17: payroll.v1.CloseGLSetupResponse.data:type_name -> payroll.v1.GLSetup
+	29, // 18: payroll.v1.PutGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
+	8,  // 19: payroll.v1.PutGLGroupMapResponse.data:type_name -> payroll.v1.GLGroupMap
+	29, // 20: payroll.v1.DeleteGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
+	8,  // 21: payroll.v1.DeleteGLGroupMapResponse.data:type_name -> payroll.v1.GLGroupMap
+	29, // 22: payroll.v1.UpsertFxRateResponse.base:type_name -> common.v1.BaseResponse
+	11, // 23: payroll.v1.UpsertFxRateResponse.data:type_name -> payroll.v1.FxRate
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_gl_proto_init() }
@@ -1743,7 +2670,7 @@ func file_payroll_v1_gl_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_gl_proto_rawDesc), len(file_payroll_v1_gl_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

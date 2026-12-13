@@ -61,6 +61,12 @@ const (
 	PayrollService_ListGLGroupMaps_FullMethodName          = "/payroll.v1.PayrollService/ListGLGroupMaps"
 	PayrollService_ListFxRates_FullMethodName              = "/payroll.v1.PayrollService/ListFxRates"
 	PayrollService_ListGLExports_FullMethodName            = "/payroll.v1.PayrollService/ListGLExports"
+	PayrollService_CreateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/CreateGLSetup"
+	PayrollService_UpdateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/UpdateGLSetup"
+	PayrollService_CloseGLSetup_FullMethodName             = "/payroll.v1.PayrollService/CloseGLSetup"
+	PayrollService_PutGLGroupMap_FullMethodName            = "/payroll.v1.PayrollService/PutGLGroupMap"
+	PayrollService_DeleteGLGroupMap_FullMethodName         = "/payroll.v1.PayrollService/DeleteGLGroupMap"
+	PayrollService_UpsertFxRate_FullMethodName             = "/payroll.v1.PayrollService/UpsertFxRate"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -135,6 +141,16 @@ type PayrollServiceClient interface {
 	ListGLGroupMaps(ctx context.Context, in *ListGLGroupMapsRequest, opts ...grpc.CallOption) (*ListGLGroupMapsResponse, error)
 	ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error)
 	ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// ---------------------------------------------------------------------------
+	CreateGLSetup(ctx context.Context, in *CreateGLSetupRequest, opts ...grpc.CallOption) (*CreateGLSetupResponse, error)
+	UpdateGLSetup(ctx context.Context, in *UpdateGLSetupRequest, opts ...grpc.CallOption) (*UpdateGLSetupResponse, error)
+	// CloseGLSetup sets valid_to; no physical delete of setups.
+	CloseGLSetup(ctx context.Context, in *CloseGLSetupRequest, opts ...grpc.CallOption) (*CloseGLSetupResponse, error)
+	PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error)
+	DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error)
+	UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -565,6 +581,66 @@ func (c *payrollServiceClient) ListGLExports(ctx context.Context, in *ListGLExpo
 	return out, nil
 }
 
+func (c *payrollServiceClient) CreateGLSetup(ctx context.Context, in *CreateGLSetupRequest, opts ...grpc.CallOption) (*CreateGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CreateGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateGLSetup(ctx context.Context, in *UpdateGLSetupRequest, opts ...grpc.CallOption) (*UpdateGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CloseGLSetup(ctx context.Context, in *CloseGLSetupRequest, opts ...grpc.CallOption) (*CloseGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CloseGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CloseGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PutGLGroupMapResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PutGLGroupMap_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteGLGroupMapResponse)
+	err := c.cc.Invoke(ctx, PayrollService_DeleteGLGroupMap_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpsertFxRateResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpsertFxRate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -637,6 +713,16 @@ type PayrollServiceServer interface {
 	ListGLGroupMaps(context.Context, *ListGLGroupMapsRequest) (*ListGLGroupMapsResponse, error)
 	ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error)
 	ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// ---------------------------------------------------------------------------
+	CreateGLSetup(context.Context, *CreateGLSetupRequest) (*CreateGLSetupResponse, error)
+	UpdateGLSetup(context.Context, *UpdateGLSetupRequest) (*UpdateGLSetupResponse, error)
+	// CloseGLSetup sets valid_to; no physical delete of setups.
+	CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error)
+	PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error)
+	DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error)
+	UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -772,6 +858,24 @@ func (UnimplementedPayrollServiceServer) ListFxRates(context.Context, *ListFxRat
 }
 func (UnimplementedPayrollServiceServer) ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListGLExports not implemented")
+}
+func (UnimplementedPayrollServiceServer) CreateGLSetup(context.Context, *CreateGLSetupRequest) (*CreateGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateGLSetup(context.Context, *UpdateGLSetupRequest) (*UpdateGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CloseGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PutGLGroupMap not implemented")
+}
+func (UnimplementedPayrollServiceServer) DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGLGroupMap not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpsertFxRate not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1550,6 +1654,114 @@ func _PayrollService_ListGLExports_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_CreateGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CreateGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CreateGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CreateGLSetup(ctx, req.(*CreateGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateGLSetup(ctx, req.(*UpdateGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CloseGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CloseGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CloseGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CloseGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CloseGLSetup(ctx, req.(*CloseGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_PutGLGroupMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PutGLGroupMapRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PutGLGroupMap(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PutGLGroupMap_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PutGLGroupMap(ctx, req.(*PutGLGroupMapRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_DeleteGLGroupMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGLGroupMapRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).DeleteGLGroupMap(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_DeleteGLGroupMap_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).DeleteGLGroupMap(ctx, req.(*DeleteGLGroupMapRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpsertFxRate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpsertFxRateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpsertFxRate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpsertFxRate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpsertFxRate(ctx, req.(*UpsertFxRateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1724,6 +1936,30 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListGLExports",
 			Handler:    _PayrollService_ListGLExports_Handler,
+		},
+		{
+			MethodName: "CreateGLSetup",
+			Handler:    _PayrollService_CreateGLSetup_Handler,
+		},
+		{
+			MethodName: "UpdateGLSetup",
+			Handler:    _PayrollService_UpdateGLSetup_Handler,
+		},
+		{
+			MethodName: "CloseGLSetup",
+			Handler:    _PayrollService_CloseGLSetup_Handler,
+		},
+		{
+			MethodName: "PutGLGroupMap",
+			Handler:    _PayrollService_PutGLGroupMap_Handler,
+		},
+		{
+			MethodName: "DeleteGLGroupMap",
+			Handler:    _PayrollService_DeleteGLGroupMap_Handler,
+		},
+		{
+			MethodName: "UpsertFxRate",
+			Handler:    _PayrollService_UpsertFxRate_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

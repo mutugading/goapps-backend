@@ -1157,6 +1157,37 @@
         "tags": [
           "PayrollService"
         ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpsertFxRate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertFxRateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "UpsertFxRateRequest inserts or replaces one pyr_fx_rate row. rate is a\ndecimal string \u003e 0 (checked by the backend), at most 12 integer and 12\nfraction digits (numeric(24,12)), stored in full without rounding.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpsertFxRateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
       }
     },
     "/api/v1/payroll/gl/group-maps": {
@@ -1203,6 +1234,70 @@
             "in": "query",
             "required": false,
             "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_PutGLGroupMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PutGLGroupMapResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PutGLGroupMapRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/group-maps:delete": {
+      "post": {
+        "operationId": "PayrollService_DeleteGLGroupMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteGLGroupMapResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "DeleteGLGroupMapRequest physically deletes the row (effect shows up as\nGL_UNMAPPED in the next preview/export).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeleteGLGroupMapRequest"
+            }
           }
         ],
         "tags": [
@@ -1326,6 +1421,117 @@
             "in": "query",
             "required": false,
             "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "post": {
+        "summary": "---------------------------------------------------------------------------\nGL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_CreateGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateGLSetupRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups/{id}": {
+      "put": {
+        "operationId": "PayrollService_UpdateGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpdateGLSetupBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups/{id}:close": {
+      "post": {
+        "summary": "CloseGLSetup sets valid_to; no physical delete of setups.",
+        "operationId": "PayrollService_CloseGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CloseGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceCloseGLSetupBody"
+            }
           }
         ],
         "tags": [
@@ -1839,6 +2045,17 @@
     "PayrollServiceApprovePeriodBody": {
       "type": "object"
     },
+    "PayrollServiceCloseGLSetupBody": {
+      "type": "object",
+      "properties": {
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        }
+      },
+      "description": "CloseGLSetupRequest sets (or shortens) valid_to; it must be \u003e= valid_from.\nThere is no physical delete."
+    },
     "PayrollServiceClosePeriodBody": {
       "type": "object"
     },
@@ -2007,6 +2224,28 @@
         }
       }
     },
+    "PayrollServiceUpdateGLSetupBody": {
+      "type": "object",
+      "properties": {
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "description": "UpdateGLSetupRequest changes only the mutable fields (D-98 butir 3). Every\nfield is sent in full (PUT semantics); the key and validity are not here."
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -2117,6 +2356,17 @@
         }
       },
       "description": "BaseResponse is the standard response wrapper for all API responses."
+    },
+    "v1CloseGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
     },
     "v1ClosePeriodResponse": {
       "type": "object",
@@ -2463,6 +2713,74 @@
         }
       }
     },
+    "v1CreateGLSetupRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Empty = all."
+        },
+        "componentSysid": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "lineKind": {
+          "type": "string"
+        },
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM, 0 = open-ended; must be \u003e= valid_from."
+        }
+      },
+      "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create."
+    },
+    "v1CreateGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
+    },
     "v1CreateRunRequest": {
       "type": "object",
       "properties": {
@@ -2532,6 +2850,34 @@
           "type": "string"
         }
       }
+    },
+    "v1DeleteGLGroupMapRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        }
+      },
+      "description": "DeleteGLGroupMapRequest physically deletes the row (effect shows up as\nGL_UNMAPPED in the next preview/export)."
+    },
+    "v1DeleteGLGroupMapResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLGroupMap"
+        }
+      },
+      "description": "DeleteGLGroupMapResponse returns the deleted row."
     },
     "v1Division": {
       "type": "object",
@@ -3716,6 +4062,40 @@
         }
       }
     },
+    "v1PutGLGroupMapRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = all departments."
+        }
+      },
+      "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level)."
+    },
+    "v1PutGLGroupMapResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLGroupMap"
+        }
+      }
+    },
     "v1ReopenPeriodResponse": {
       "type": "object",
       "properties": {
@@ -4196,6 +4576,53 @@
         },
         "data": {
           "$ref": "#/definitions/v1Employee"
+        }
+      }
+    },
+    "v1UpdateGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
+    },
+    "v1UpsertFxRateRequest": {
+      "type": "object",
+      "properties": {
+        "rateDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "fromCcy": {
+          "type": "string"
+        },
+        "toCcy": {
+          "type": "string"
+        },
+        "rateType": {
+          "type": "string"
+        },
+        "rate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "description": "UpsertFxRateRequest inserts or replaces one pyr_fx_rate row. rate is a\ndecimal string \u003e 0 (checked by the backend), at most 12 integer and 12\nfraction digits (numeric(24,12)), stored in full without rounding."
+    },
+    "v1UpsertFxRateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1FxRate"
         }
       }
     },
