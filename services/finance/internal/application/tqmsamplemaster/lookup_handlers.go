@@ -134,13 +134,19 @@ func (s *LookupService) importRow(ctx context.Context, row excel.ParsedRow, cmd 
 		res.fail(row.RowNumber, fieldCategory, err.Error())
 		return
 	}
-	_, err = s.repo.GetByCode(ctx, l.Category, l.Code)
+	existing, err := s.repo.GetByCode(ctx, l.Category, l.Code)
 	if err != nil && !errors.Is(err, tqm.ErrLookupNotFound) {
 		res.fail(row.RowNumber, fieldCode, err.Error())
 		return
 	}
 	if !applyDuplicate(cmd.DuplicateAction, err == nil, row.RowNumber, l.Code, res) {
 		return
+	}
+	if existing != nil { // the file has no Active column; keep the flag, and the sort order when its cell is blank
+		l.IsActive = existing.IsActive
+		if row.Cell(3) == "" {
+			l.SortOrder = existing.SortOrder
+		}
 	}
 	o, err := s.repo.UpsertByCode(ctx, *l)
 	if err != nil {

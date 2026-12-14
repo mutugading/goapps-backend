@@ -117,7 +117,7 @@ func (s *SupplierService) Import(ctx context.Context, cmd ImportCommand) (*Impor
 		if res.tooLong(row.RowNumber, fieldCode, code, maxSupplierCde) || res.tooLong(row.RowNumber, fieldName, name, maxSupplierNm) {
 			continue
 		}
-		_, err := s.repo.GetByCode(ctx, code)
+		existing, err := s.repo.GetByCode(ctx, code)
 		if err != nil && !errors.Is(err, tqm.ErrSupplierNotFound) {
 			res.fail(row.RowNumber, fieldCode, err.Error())
 			continue
@@ -125,8 +125,12 @@ func (s *SupplierService) Import(ctx context.Context, cmd ImportCommand) (*Impor
 		if !applyDuplicate(cmd.DuplicateAction, err == nil, row.RowNumber, code, res) {
 			continue
 		}
-		o, err := s.repo.UpsertByCode(ctx, tqm.Supplier{Code: code, Name: name, IsInternal: parseBool(row.Cell(2), false),
-			IsActive: parseBool(row.Cell(3), true), Audit: tqm.Audit{CreatedBy: cmd.Actor}})
+		internal, active := false, true // blank cells: new rows get defaults, existing rows keep their flags
+		if existing != nil {
+			internal, active = existing.IsInternal, existing.IsActive
+		}
+		o, err := s.repo.UpsertByCode(ctx, tqm.Supplier{Code: code, Name: name, IsInternal: parseBool(row.Cell(2), internal),
+			IsActive: parseBool(row.Cell(3), active), Audit: tqm.Audit{CreatedBy: cmd.Actor}})
 		if err != nil {
 			res.fail(row.RowNumber, fieldCode, err.Error())
 			continue

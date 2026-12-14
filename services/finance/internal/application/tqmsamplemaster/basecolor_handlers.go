@@ -112,7 +112,7 @@ func (s *BaseColorService) Import(ctx context.Context, cmd ImportCommand) (*Impo
 		if res.tooLong(row.RowNumber, fieldCode, code, maxBaseCode) || res.tooLong(row.RowNumber, fieldName, name, maxName) {
 			continue
 		}
-		_, err := s.repo.GetByCode(ctx, code)
+		existing, err := s.repo.GetByCode(ctx, code)
 		if err != nil && !errors.Is(err, tqm.ErrBaseColorNotFound) {
 			res.fail(row.RowNumber, fieldCode, err.Error())
 			continue
@@ -120,7 +120,11 @@ func (s *BaseColorService) Import(ctx context.Context, cmd ImportCommand) (*Impo
 		if !applyDuplicate(cmd.DuplicateAction, err == nil, row.RowNumber, code, res) {
 			continue
 		}
-		o, err := s.repo.UpsertByCode(ctx, tqm.BaseColor{Code: code, Name: name, IsActive: parseBool(row.Cell(2), true), Audit: tqm.Audit{CreatedBy: cmd.Actor}})
+		active := true // blank Active cell: new rows default active, existing rows keep their flag
+		if existing != nil {
+			active = existing.IsActive
+		}
+		o, err := s.repo.UpsertByCode(ctx, tqm.BaseColor{Code: code, Name: name, IsActive: parseBool(row.Cell(2), active), Audit: tqm.Audit{CreatedBy: cmd.Actor}})
 		if err != nil {
 			res.fail(row.RowNumber, fieldCode, err.Error())
 			continue

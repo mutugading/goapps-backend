@@ -40,3 +40,15 @@ WHERE r.role_code = 'SUPER_ADMIN'
     AND r.is_active = true
     AND p.is_active = true
 ON CONFLICT (role_id, permission_id) DO NOTHING;
+
+-- TQM request form's customer picker calls ListCustomers (finance.master.customer.view).
+INSERT INTO role_permissions (role_id, permission_id, assigned_by)
+SELECT r.role_id, p.permission_id, 'seed'
+FROM mst_role r
+CROSS JOIN mst_permission p
+WHERE r.role_code IN ('TQM_SAMPLE_REQUESTER', 'TQM_SAMPLE_OFFICER', 'TQM_SAMPLE_APPROVER',
+                      'TQM_SAMPLE_ADMIN', 'TQM_SAMPLE_LAB', 'TQM_SAMPLE_DESPATCH')
+    AND p.permission_code = 'finance.master.customer.view'
+    AND r.is_active = true
+    AND p.is_active = true
+ON CONFLICT (role_id, permission_id) DO NOTHING;
