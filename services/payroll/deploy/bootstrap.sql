@@ -38,10 +38,19 @@ REVOKE ALL     ON DATABASE payroll_db FROM PUBLIC;
 GRANT  CONNECT ON DATABASE payroll_db TO payroll_app, payroll_etl, payroll_recon, payroll_migrator;
 GRANT  TEMP    ON DATABASE payroll_db TO payroll_app, payroll_etl;  -- etl: TEMP lalu INSERT..SELECT (COPY ditolak di tabel ber-RLS)
 
--- Role payroll tidak boleh connect ke DB lain (pengganti pg_hba §13 di dev).
--- Eksplisit karena PUBLIC punya CONNECT secara default.
-REVOKE CONNECT ON DATABASE postgres  FROM PUBLIC;
-REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+-- Role operasional cluster (backup_ro, monitor; pola goapps-infra 20-db-grants.sql) tetap boleh CONNECT setelah
+-- REVOKE FROM PUBLIC di atas. Hanya diberikan bila role-nya ada: cluster dev/testcontainers tidak memilikinya.
+-- Pembatasan role payroll ke DB lain sengaja TIDAK dilakukan di sini: REVOKE CONNECT ON postgres/template1 FROM PUBLIC
+-- berdampak ke seluruh server (cluster bersama); itu urusan pg_hba (04§13, DevOps), bukan bootstrap (T166).
+DO $$
+DECLARE r text;
+BEGIN
+  FOREACH r IN ARRAY ARRAY['backup_ro','monitor'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+      EXECUTE format('GRANT CONNECT ON DATABASE payroll_db TO %I', r);
+    END IF;
+  END LOOP;
+END $$;
 
 ALTER ROLE payroll_migrator IN DATABASE payroll_db SET role = 'payroll_owner';
 
@@ -57,6 +66,18 @@ REVOKE ALL ON SCHEMA payroll, payroll_stg FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA payroll     TO payroll_app, payroll_ro, payroll_etl;  -- etl: hak objek dibatasi di grants.sql
 GRANT USAGE ON SCHEMA payroll_stg TO payroll_etl, payroll_app, payroll_ro;
+
+-- backup_ro (pg_dump): baca schema payroll & payroll_stg, termasuk objek yang dibuat migrasi nanti. Hanya bila role ada.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'backup_ro') THEN
+    GRANT USAGE ON SCHEMA payroll, payroll_stg TO backup_ro;
+    GRANT SELECT ON ALL TABLES    IN SCHEMA payroll, payroll_stg TO backup_ro;
+    GRANT SELECT ON ALL SEQUENCES IN SCHEMA payroll, payroll_stg TO backup_ro;
+    ALTER DEFAULT PRIVILEGES FOR ROLE payroll_owner IN SCHEMA payroll, payroll_stg GRANT SELECT ON TABLES    TO backup_ro;
+    ALTER DEFAULT PRIVILEGES FOR ROLE payroll_owner IN SCHEMA payroll, payroll_stg GRANT SELECT ON SEQUENCES TO backup_ro;
+  END IF;
+END $$;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA payroll;
 

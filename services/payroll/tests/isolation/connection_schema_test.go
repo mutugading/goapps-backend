@@ -123,7 +123,8 @@ func TestI2_PayrollAppCannotConnectOtherDB(t *testing.T) {
 	prepareOtherDB(t)
 	for _, role := range [][2]string{{"payroll_app", "payroll_app123"}, {"payroll_etl", "payroll_etl123"},
 		{"payroll_recon", "payroll_recon123"}, {"payroll_migrator", "payroll_mig123"}} {
-		for _, db := range []string{otherDB, "postgres", "template1"} {
+		// postgres/template1 tidak lagi di-REVOKE dari PUBLIC (T166: berdampak server, dibatasi lewat pg_hba oleh DevOps).
+		for _, db := range []string{otherDB} {
 			expectConnDenied(t, "I2 "+role[0]+"@"+db, ping(openAs(t, role[0], role[1], db)))
 		}
 	}
