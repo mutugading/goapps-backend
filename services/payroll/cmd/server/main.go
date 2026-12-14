@@ -23,6 +23,7 @@ import (
 	reportapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	rulesetapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/ruleset"
 	runapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	subsidyapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/subsidy"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/grpc"
 	httpdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/httpdelivery"
 	auditinfra "github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/audit"
@@ -178,7 +179,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{})).
 			WithRuleSets(rulesetapp.NewService(db, auditWriter)).
 			WithAttendance(attendanceapp.NewService(db, auditWriter)).
-			WithAuditLog(auditlogapp.NewService(db))))
+			WithAuditLog(auditlogapp.NewService(db)).
+			WithSubsidy(subsidyapp.NewService(db, auditWriter))))
 
 	// Start gRPC server.
 	go func() {
