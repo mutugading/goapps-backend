@@ -1,4 +1,5 @@
 -- [T165] Kembali ke keadaan 000063: pyr_rule_set dan pyr_static_value tabel global tanpa RLS.
+-- [T178] p_etl_upd kini hanya ada di pyr_static_value; DROP ... IF EXISTS tetap aman untuk kedua tabel.
 DO $$
 DECLARE t text;
 BEGIN

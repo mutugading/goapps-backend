@@ -61,7 +61,7 @@ etl_allow(rel, privs) AS (VALUES
   ('pyr_component', 'SIU'), ('pyr_component_legacy_map', 'SIU'), ('pyr_component_template', 'SIU'), ('pyr_component_template_owner', 'S'), ('pyr_level_rule', 'SIU'),
   ('pyr_migration_log', 'SI'),
   ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIUD'),
-  ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SIU'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
+  ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SI'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
   ('pyr_subsidi_pph', 'SIU'), ('pyr_tax_adj', 'SIU'), ('pyr_holiday', 'SIU'), ('pyr_addition', 'SIU'),
   ('pyr_abnormal_premi', 'SIU'), ('pyr_batal_premi', 'SIU'), ('pyr_subsidy_rule', 'SIU'),
   ('pyr_gl_setup', 'SIU'), ('pyr_gl_group_map', 'SIU'), ('pyr_fx_rate', 'SIU'),
