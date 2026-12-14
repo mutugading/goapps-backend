@@ -146,7 +146,7 @@ fn_line AS (
 global_tables(rel) AS (VALUES
   ('payroll.pyr_batal_premi'), ('payroll.pyr_company'), ('payroll.pyr_component_master'), ('payroll.pyr_currency'),
   ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_holiday'), ('payroll.pyr_level_rule'),
-  ('payroll.pyr_rule_set'), ('payroll.pyr_static_value'),
+  -- pyr_rule_set & pyr_static_value: global tapi ber-RLS sejak 000064 (ETL hanya rule set 1, D-105), jadi tidak di sini
   -- tabel versi golang-migrate (tanpa data karyawan; app hanya SELECT, lihat grants.sql)
   ('payroll.schema_migrations_payroll'), ('payroll.schema_migrations')
 ),

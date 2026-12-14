@@ -40,6 +40,11 @@ func TestRuleSetLoader_FromETL(t *testing.T) {
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_static_value WHERE psv_rule_set_id = 1`); n != "159" {
 		t.Fatalf("static values: %s, want 159", n)
 	}
+	// T165 (D-105): the rule set load is audited as ETL_RULE_SET.
+	if n := scalar(t, `SELECT pal_after->>'static_values' FROM payroll.pyr_audit_log WHERE pal_action='ETL_RULE_SET' AND pal_actor='etl'
+	  AND pal_entity_key='1' ORDER BY pal_id DESC LIMIT 1`); n != "159" {
+		t.Fatalf("ETL_RULE_SET audit static_values = %q, want 159", n)
+	}
 	seedSubsidy(t)
 	raw, err := sql.Open("pgx", appDSN)
 	if err != nil {

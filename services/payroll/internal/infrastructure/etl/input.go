@@ -657,7 +657,31 @@ func RunInputs(ctx context.Context, db *sql.DB, src Source, o InputOptions) ([]T
 	if err := checkExpected(reps, o); err != nil {
 		return reps, err
 	}
+	if err := auditRuleSet(ctx, tx, o.CompanyID, reps); err != nil {
+		return reps, err
+	}
 	return reps, tx.Commit()
+}
+
+// auditRuleSet records the legacy rule set load (pyr_rule_set/pyr_rule_constant/pyr_static_value, rule set 1) as one
+// ETL_RULE_SET audit row (T165, D-105): rule changes are audited, the ETL path included.
+func auditRuleSet(ctx context.Context, tx *sql.Tx, company int16, reps []TableReport) error {
+	var consts, statics int
+	checksum := "-"
+	for _, r := range reps {
+		switch r.Table {
+		case "pyr_rule_constant":
+			consts = r.DstRows
+		case TableStaticValue:
+			statics, checksum = r.DstRows, r.Checksum
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO payroll.pyr_audit_log (pal_actor, pal_action, pal_entity, pal_entity_key, pal_after, pal_company_id)
+VALUES ('etl','ETL_RULE_SET','pyr_rule_set',$1,jsonb_build_object('constants',$2::int,'static_values',$3::int,'checksum',$4::text),$5)`,
+		fmt.Sprint(legacyRuleSetID), consts, statics, checksum, company); err != nil {
+		return fmt.Errorf("audit rule set: %w", err)
+	}
+	return nil
 }
 
 // checkExpected rejects a source whose size differs from the production figure given in o (0 = unchecked).
