@@ -1003,6 +1003,15 @@ const mbSyncRootSpinFgQuery = `
 // of uix_mbs_shade_fg_live (same shade + FG already live on another spin) maps to
 // mbspin.ErrSpinShadeFgExists and rolls the whole update back.
 func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, actor string) error {
+	if fg := entity.FgProductID(); fg != nil {
+		holder, err := findRootShadeFgHolderTx(ctx, tx, entity.ID(), *fg)
+		if err != nil {
+			return err
+		}
+		if holder != "" {
+			return shadeFgExistsErr(ctx, tx, holder)
+		}
+	}
 	if _, err := tx.ExecContext(ctx, mbSyncRootSpinFgQuery,
 		entity.FgProductID(), entity.FgItemCode(), entity.ID(), actor,
 	); err != nil {
@@ -1012,4 +1021,28 @@ func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, ac
 		return fmt.Errorf("cascade mb head fg to root spin: %w", err)
 	}
 	return nil
+}
+
+// findRootShadeFgHolderTx returns another live spin that already holds
+// (root spin shade, fg) under the uix_mbs_shade_fg_live predicate, or "" when none. Only
+// live root spins of headID are checked: those are the rows mbSyncRootSpinFgQuery can make live.
+func findRootShadeFgHolderTx(ctx context.Context, tx *sql.Tx, headID uuid.UUID, fg int64) (string, error) {
+	var holder string
+	err := tx.QueryRowContext(ctx, `
+		SELECT CAST(o.mbs_id AS text)
+		  FROM mst_mb_spin r
+		  JOIN mst_mb_spin o
+		    ON UPPER(TRIM(o.mbs_shade_code)) = UPPER(TRIM(r.mbs_shade_code))
+		   AND o.mbs_fg_product_id = $2 AND o.mbs_id <> r.mbs_id
+		   AND o.deleted_at IS NULL AND o.mbs_is_active AND o.mbs_superseded_by_spin_id IS NULL
+		 WHERE r.mbs_mbh_id = $1 AND r.mbs_parent_spin_id IS NULL AND r.deleted_at IS NULL
+		   AND r.mbs_is_active AND r.mbs_superseded_by_spin_id IS NULL
+		 ORDER BY o.mbs_id LIMIT 1`, headID, fg).Scan(&holder)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("check root spin shade+fg holder: %w", err)
+	}
+	return holder, nil
 }

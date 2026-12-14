@@ -623,8 +623,9 @@ func (s *MBHeadCascadeSuite) TestCascade_Fg_ClearKeepsNonRecipeLinks() {
 // Another head's live spin already holds shade+FG: the FG sync maps to ErrSpinShadeFgExists.
 func (s *MBHeadCascadeSuite) seedOtherHeadFgSpin(shade string, poy int64) {
 	other := uuid.New()
-	s.exec(`INSERT INTO mst_mb_head (mbh_id, mbh_mb_costing, mbh_current_version, mbh_entry_status, created_by)
-		VALUES ($1, $2, 1, 'VALIDATED', 'itest')`, other, mbCascFixturePrefix+"OTF-"+uuid.NewString()[:6])
+	// Inactive head with a still-live spin: the real-world case (2231-01, 2026-12-14).
+	s.exec(`INSERT INTO mst_mb_head (mbh_id, mbh_mb_costing, mbh_current_version, mbh_entry_status, mbh_is_active, created_by)
+		VALUES ($1, $2, 1, 'VALIDATED', FALSE, 'itest')`, other, mbCascFixturePrefix+"OTF-"+uuid.NewString()[:6])
 	s.exec(`INSERT INTO mst_mb_spin (mbs_id, mbs_mbh_id, mbs_mgt_name, mbs_shade_code, mbs_fg_product_id, mbs_fg_link_source, created_by)
 		VALUES ($1, $2, 'other', $3, $4, 'MANUAL', 'itest')`, uuid.New(), other, shade, poy)
 }
@@ -637,6 +638,8 @@ func (s *MBHeadCascadeSuite) TestCascade_Fg_ShadeFgTakenByOtherHead() {
 	err := s.cascadeWithFg(&poy, &item)
 	require.Error(s.T(), err)
 	require.True(s.T(), errors.Is(err, mbspin.ErrSpinShadeFgExists))
+	require.Contains(s.T(), err.Error(), `held by spin "other"`, "names the holder spin")
+	require.Contains(s.T(), err.Error(), "INACTIVE", "holder head is inactive")
 	require.False(s.T(), s.fgOf(s.rootSpin).fg.Valid, "whole update rolled back")
 	require.Equal(s.T(), "KEEPSH", s.spin(s.rootSpin).shade.String, "shade cascade rolled back too")
 }
