@@ -16,7 +16,7 @@ import (
 const factoryTestPassword = "Sup3r-Secret-IF-pw" //nolint:gosec // synthetic test value, asserted absent from logs
 
 func completeIF() config.OracleIFConfig {
-	return config.OracleIFConfig{Host: "if-host", Port: 1521, Service: "SVC", User: "GOAPPS_IF", Password: factoryTestPassword}
+	return config.OracleIFConfig{Host: "if-host", Port: 1521, Service: "SVC", User: "MGTDAT_IF_TEST", Password: factoryTestPassword}
 }
 
 func TestNewErpWriter_Modes(t *testing.T) {
@@ -38,7 +38,7 @@ func TestNewErpWriter_Modes(t *testing.T) {
 		{"fake refused in production namespace", "fake", "goapps-production", completeIF(), domain.WriterModeDisabled, ErrFakeWriterInProduction, false},
 		{"fake in staging namespace", "fake", "goapps-staging", config.OracleIFConfig{}, domain.WriterModeFake, nil, true},
 		{"oracle without IF block", "oracle", "production", config.OracleIFConfig{Port: 1521}, domain.WriterModeDisabled, ErrOracleIFIncomplete, false},
-		{"oracle with IF block maps to disabled", "oracle", "production", completeIF(), domain.WriterModeDisabled, ErrOracleWriterUnavailable, false},
+		{"oracle with IF block is the real writer", "oracle", "production", completeIF(), domain.WriterModeOracle, nil, false},
 		{"invalid mode", "live", "development", completeIF(), domain.WriterModeDisabled, ErrInvalidWriterMode, false},
 	}
 	for _, tc := range cases {
@@ -61,7 +61,10 @@ func TestNewErpWriter_Modes(t *testing.T) {
 			if isFake != tc.wantFake {
 				t.Fatalf("fake = %v, want %v", isFake, tc.wantFake)
 			}
-			if !tc.wantFake {
+			if _, isReal := w.(*ErpOracleWriter); isReal != (tc.wantMode == domain.WriterModeOracle) {
+				t.Fatalf("real oracle writer = %v for mode %q", isReal, tc.wantMode)
+			}
+			if !tc.wantFake && tc.wantMode != domain.WriterModeOracle {
 				if _, err := w.LockBatch(context.Background(), 1); !errors.Is(err, domain.ErrWriterDisabled) {
 					t.Fatalf("fallback writer must be disabled, got %v", err)
 				}
@@ -75,13 +78,13 @@ func TestNewErpWriter_Modes(t *testing.T) {
 
 func TestNewErpWriter_MissingFieldsLoggedByNameOnly(t *testing.T) {
 	var buf bytes.Buffer
-	ifCfg := config.OracleIFConfig{Host: "secret-host-value", Port: 1521, User: "GOAPPS_IF", Password: factoryTestPassword}
+	ifCfg := config.OracleIFConfig{Host: "secret-host-value", Port: 1521, User: "MGTDAT_IF_TEST", Password: factoryTestPassword}
 	_, _, err := NewErpWriter(config.ErpIntegrationConfig{WriterMode: "oracle"}, ifCfg, "production", zerolog.New(&buf))
 	if !errors.Is(err, ErrOracleIFIncomplete) || !strings.Contains(err.Error(), "service") {
 		t.Fatalf("expected missing service, got %v", err)
 	}
 	out := buf.String() + err.Error()
-	for _, secret := range []string{factoryTestPassword, "secret-host-value", "GOAPPS_IF"} {
+	for _, secret := range []string{factoryTestPassword, "secret-host-value", "MGTDAT_IF_TEST"} {
 		if strings.Contains(out, secret) {
 			t.Fatalf("config value %q leaked: %s", secret, out)
 		}

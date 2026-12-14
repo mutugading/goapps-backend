@@ -15,12 +15,12 @@ import (
 // goldenAllowlist pins the exact allowlist (§S-T1). Changing, adding or
 // removing any statement must fail this test and needs CODEOWNERS review.
 var goldenAllowlist = map[StatementKey]string{
-	KeyW1InsertBatch: "b9ccaa2b3d92a561fef841b710382a28204024a8c1dbe3eb10cfc2106bb0caaf",
-	KeyW1InsertCost:  "4bc1d4c1b813d3df44c328ebad7d115a532435b8faee255ae24638f5b70627fb",
-	KeyW2ValuateAdj:  "3b0d443a11a13da5908bfb44f099dca4646338a5c68d7d819c03900fef3c9e68",
-	KeyW2ApproveAdj:  "711b467a7946f03aee241e91bb6064f06b0fb50403672ea2e8c89696abcde69e",
-	KeyW2RestoreAdj:  "60bccdd456da0f75eee62de79db0cd1891415f445d2fa59873d1b97cc24e9450",
-	KeyW2LockBatch:   "9b55df0b9424e103cd743bd8a8e726ed84963ad841733a40c66a427cddbbc9d6",
+	KeyW1InsertBatch: "87c162ce3f523013a6bec6747831d9ed7fabf0939160d9bb4eaf1e90e213133a",
+	KeyW1InsertCost:  "3bb2fa44e1fb783bc45977d644c8e769aed0c08a5aaff8fa66ef5e7b863cfa07",
+	KeyW2ValuateAdj:  "810dd33981ec98cc4486592c8979ff45ff1d4808b582ec7de0e6bdd20ac21d51",
+	KeyW2ApproveAdj:  "bcbe3ceeca5e2fd893aedacbe4d33e5067b89686c14803e30d4f5dfdc8a4272c",
+	KeyW2RestoreAdj:  "355d3e2cae6ee754331e453b7c194c70b340833d412c182f63ec259d96e1d785",
+	KeyW2LockBatch:   "17ab53f3dbdfd359c115c054100f18e8c53dde793751fe930138d61182e72f24",
 }
 
 func TestAllowlist_GoldenKeysAndHashes(t *testing.T) {
@@ -56,12 +56,12 @@ func TestAllowlist_TextShape(t *testing.T) {
 		}
 		switch {
 		case strings.HasPrefix(string(key), "W1_"):
-			if !strings.HasPrefix(text, "INSERT INTO MGTDAT.CST_GOAPPS_STD_") {
-				t.Errorf("%s must be an INSERT into CST_GOAPPS_STD_*: %s", key, text)
+			if !strings.HasPrefix(text, "INSERT INTO MGTDAT.GAP_STD_") {
+				t.Errorf("%s must be an INSERT into GAP_STD_*: %s", key, text)
 			}
 		case strings.HasPrefix(string(key), "W2_"):
-			if !strings.HasPrefix(text, "BEGIN MGTDAT.PKG_GOAPPS_ADJ.") || !strings.HasSuffix(text, "; END;") {
-				t.Errorf("%s must be a single PKG_GOAPPS_ADJ call: %s", key, text)
+			if !strings.HasPrefix(text, "BEGIN MGTDAT.PKG_GAP_ADJ.") || !strings.HasSuffix(text, "; END;") {
+				t.Errorf("%s must be a single PKG_GAP_ADJ call: %s", key, text)
 			}
 		default:
 			t.Errorf("unexpected key family %s", key)
@@ -82,6 +82,9 @@ func TestAllowlist_InsertCostBindCountMatchesColumns(t *testing.T) {
 		if !strings.Contains(text, col) {
 			t.Errorf("column %s missing from W1_INSERT_COST", col)
 		}
+	}
+	if len(binds) != 30 || W1InsertCostColumns[29] != "GSC_COST_VERSION" {
+		t.Errorf("W1_INSERT_COST must bind 30 columns ending with GSC_COST_VERSION")
 	}
 	if strings.Contains(text, "GSC_PUSHED_DT") {
 		t.Error("GSC_PUSHED_DT must not be bound")
@@ -136,6 +139,9 @@ func TestFakeWriter_HappyPathAndRerun(t *testing.T) {
 	}
 	if _, err := f.InsertBatch(ctx, erpintegration.PushBatch{BatchID: 7}, nil); err == nil {
 		t.Fatal("duplicate batch insert must fail (ORA-00001)")
+	}
+	if _, err := f.InsertBatch(ctx, erpintegration.PushBatch{BatchID: 8, Mode: erpintegration.ModeShadow}, nil); !errors.Is(err, erpintegration.ErrShadowNotPushable) {
+		t.Fatalf("SHADOW batch must be refused, got %v", err)
 	}
 }
 

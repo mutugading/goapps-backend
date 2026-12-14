@@ -75,6 +75,7 @@ type ErpIntegrationDeps struct {
 	PeriodLock erpPeriodLockGetter
 	Coverage   erpCoverageLister
 	StdCost    erpStdCostLister
+	AdjControl domain.AdjControlReader
 	Recon      erpReconLister
 	OracleCall erpOracleCallLister
 	Sanity     erpSanityReporter

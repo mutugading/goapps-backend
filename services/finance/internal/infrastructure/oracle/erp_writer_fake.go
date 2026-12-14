@@ -127,6 +127,9 @@ func (f *FakeWriter) InsertBatch(ctx context.Context, b erpintegration.PushBatch
 	if err := f.begin(ctx, FakeCall{Key: KeyW1InsertBatch, BatchID: b.BatchID, Rows: len(rows)}); err != nil {
 		return erpintegration.WriteResult{}, err
 	}
+	if b.Mode == erpintegration.ModeShadow { // same refusal as the real writer
+		return erpintegration.WriteResult{}, erpintegration.ErrShadowNotPushable
+	}
 	if _, exists := f.batches[b.BatchID]; exists {
 		return erpintegration.WriteResult{}, &erpintegration.OracleAppError{Code: 1, Message: "unique constraint (PK_GSB) violated"}
 	}

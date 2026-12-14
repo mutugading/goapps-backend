@@ -151,6 +151,10 @@ Every service owns exactly one database. Full decision: [`docs/adr/0001-one-data
   make migration-lint
   ```
   A justified exception goes in `scripts/migration-lint.allow` with a `# reason` (reviewed like code).
+- **Migration versions are UTC timestamps** — full guide: [`docs/migrations.md`](docs/migrations.md) (`20261210074500_add_x.up.sql`). Always create them with `make migrate-create NAME=add_x` in the service dir — never hand-number or copy an old file. Old `000001`–`000NNN` files stay as they are; timestamps sort after them.
+  - Why: golang-migrate stores only the **highest applied version**. A file with a lower version than what is already applied is **silently skipped** on staging/prod (no error). Timestamps stop two devs picking the same number; they do not stop that skip.
+  - The guard is lint rule **R8**: in CI every migration added by the PR must be a 14-digit timestamp **newer than every migration of that service on the target branch**. If someone merged a newer migration before you, R8 fails — rebase and rename your pair to a fresh timestamp (`make migrate-create` again, move the SQL in, delete the old pair). Only rename migrations that are **not merged yet**; a merged migration is never renamed or edited.
+  - Check locally before pushing: `git fetch upstream && make migration-lint BASE=upstream/main`.
 - **Optional local stack that matches staging/production** (Postgres 18 + PgBouncer, same roles and grants as the VPS):
   ```bash
   docker compose up -d redis rabbitmq minio minio-init mailpit   # shared infra, unchanged

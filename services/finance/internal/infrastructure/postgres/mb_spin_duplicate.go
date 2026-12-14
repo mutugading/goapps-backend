@@ -16,6 +16,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -56,7 +57,7 @@ func (r *MBSpinRepository) DuplicateSpin(ctx context.Context, in mbspin.Duplicat
 		}
 	}()
 
-	src, err := r.lockSourceSpin(ctx, tx, in.SourceSpinID)
+	src, err := r.lockSourceSpin(ctx, tx, in.SourceSpinID, in.RequireLiveHead)
 	if err != nil {
 		return mbspin.DuplicateOutput{}, err
 	}
@@ -256,6 +257,8 @@ type mbSpinCloneSource struct {
 	// source is itself a previously duplicated child, which DuplicateSpin must
 	// reject (ErrAlreadyDuplicated) before any further lineage/insert work.
 	ParentSpinID sql.NullString
+	// HeadLive is false when the parent MB head is soft-deleted or inactive.
+	HeadLive bool
 }
 
 // lockSourceSpin loads the clonable columns of the source under FOR UPDATE.
@@ -267,7 +270,7 @@ type mbSpinCloneSource struct {
 //
 // FOR UPDATE OF s pins only mst_mb_spin — the joined head must not be locked by
 // a duplicate.
-func (r *MBSpinRepository) lockSourceSpin(ctx context.Context, tx *sql.Tx, id uuid.UUID) (*mbSpinCloneSource, error) {
+func (r *MBSpinRepository) lockSourceSpin(ctx context.Context, tx *sql.Tx, id uuid.UUID, requireLiveHead bool) (*mbSpinCloneSource, error) {
 	var s mbSpinCloneSource
 	err := tx.QueryRowContext(ctx, `
 		SELECT s.mbs_mbh_id, s.mbs_mgt_name,
@@ -279,7 +282,8 @@ func (r *MBSpinRepository) lockSourceSpin(ctx context.Context, tx *sql.Tx, id uu
 		       s.mbs_vs_number, s.mbs_lusture_code,
 		       s.mbs_ldr_calculated_pct, s.mbs_ldr_adjustment_pct,
 		       s.mbs_ldr_type, s.mbs_ldr_is_actual,
-		       s.mbs_mb_costing, s.mbs_parent_spin_id
+		       s.mbs_mb_costing, s.mbs_parent_spin_id,
+		       (h.deleted_at IS NULL AND h.mbh_is_active)
 		  FROM mst_mb_spin s
 		  JOIN mst_mb_head h ON h.mbh_id = s.mbs_mbh_id
 		 WHERE s.mbs_id = $1 AND s.deleted_at IS NULL
@@ -294,13 +298,16 @@ func (r *MBSpinRepository) lockSourceSpin(ctx context.Context, tx *sql.Tx, id uu
 		&s.VSNumber, &s.LustureCode,
 		&s.LDRCalculatedPct, &s.LDRAdjustmentPct,
 		&s.LDRType, &s.LDRIsActual,
-		&s.MBCosting, &s.ParentSpinID,
+		&s.MBCosting, &s.ParentSpinID, &s.HeadLive,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, mbspin.ErrNotFound
 	}
 	if err != nil {
 		return nil, fmt.Errorf("lock source mb spin: %w", err)
+	}
+	if requireLiveHead && !s.HeadLive {
+		return nil, mbspin.ErrDuplicateSourceNotLive
 	}
 	return &s, nil
 }
@@ -334,16 +341,19 @@ func (r *MBSpinRepository) txParentLookup(ctx context.Context, tx *sql.Tx) mbspi
 //
 //	mbs_oracle_sys_id / mbs_orion_item_code                  => NULL (D19, unchanged)
 //	mbs_status                                                => 'R and D' (D5)
-//	mbs_ldr_is_fixed / mbs_dozing_is_fixed                    => FALSE, explicit
+//	mbs_ldr_is_fixed / mbs_dozing_is_fixed                    => FALSE, explicit (ldr_is_fixed TRUE when an explicit LDR is given)
 //	mbs_mb_costing                                            => COPIED from source (D31=B)
-//	mbs_shade_code / mbs_shade_name / mbs_cross_section       => COPIED from source
+//	mbs_shade_code / mbs_shade_name                           => COPIED from source
+//	mbs_cross_section                                         => DuplicateInput.CrossSection, else COPIED
 //	mbs_vs_number / mbs_lusture_code                          => COPIED from source
-//	mbs_ldr_calculated_pct / mbs_ldr_adjustment_pct           => COPIED from source (D32=A)
-//	mbs_ldr_type                                              => source value, except
-//	                                                              ACTUAL source downgrades
-//	                                                              to CALCULATED on the clone (D32=A)
-//	mbs_ldr_is_actual                                         => ALWAYS FALSE, regardless of
-//	                                                              source (D32=A)
+//	LDR, explicit DuplicateInput.RunLDRPct                    => run_ldr = calculated = value,
+//	                                                              adjustment NULL, ACTUAL, actual+fixed TRUE
+//	LDR, RunLDRPct nil (mb-doz-cross)                         => run_ldr NULL, calculated =
+//	                                                              DuplicateInput.LDRCalculatedPct (the
+//	                                                              application-scaled value) else source,
+//	                                                              adjustment NULL, CALCULATED
+//	                                                              (NOT_CALCULATED when calculated is NULL),
+//	                                                              actual/fixed FALSE
 //	mbs_fg_product_id / mbs_fg_item_code / mbs_fg_link_source => the chosen FG + item-code
 //	                                                              snapshot + 'DUPLICATE' when
 //	                                                              DuplicateInput.FgProductID is
@@ -366,12 +376,31 @@ func (r *MBSpinRepository) insertClone(
 		filament = sql.NullInt64{Int64: int64(*in.Filament), Valid: true}
 	}
 
-	// D32=A: a clone never inherits an ACTUAL LDR type — it is always demoted
-	// to CALCULATED, since mbs_ldr_is_actual on the clone is unconditionally
-	// FALSE below.
-	ldrType := src.LDRType
-	if ldrType == mbspin.LDRTypeActual {
+	crossSection := src.CrossSection
+	if in.CrossSection != nil {
+		crossSection = sql.NullString{String: *in.CrossSection, Valid: true}
+	}
+
+	// Default (no explicit LDR): the clone gets only a CALCULATED LDR — the
+	// source's scaled to the clone's denier/filament by the application layer
+	// (or copied verbatim when it could not be scaled). The parent's run_ldr and
+	// adjustment are never inherited: they belong to the parent's own plan.
+	ldrCalc := src.LDRCalculatedPct
+	if in.LDRCalculatedPct != nil {
+		ldrCalc = sql.NullFloat64{Float64: math.Round(*in.LDRCalculatedPct*1e4) / 1e4, Valid: true}
+	}
+	runLDR, ldrAdj, ldrActual := sql.NullFloat64{}, sql.NullFloat64{}, false
+	ldrType := mbspin.LDRTypeNotCalculated
+	if ldrCalc.Valid {
 		ldrType = mbspin.LDRTypeCalculated
+	}
+	// Explicit LDR for the clone: run_ldr = calculated = value, adjustment NULL,
+	// locked ACTUAL + fixed (SetActualLDR semantics) so the parent's cascade skips it.
+	if in.RunLDRPct != nil {
+		// Round to 4dp (the column scale) so the stored value is deterministic.
+		v := sql.NullFloat64{Float64: math.Round(*in.RunLDRPct*1e4) / 1e4, Valid: true}
+		runLDR, ldrCalc, ldrAdj, ldrActual = v, v, sql.NullFloat64{}, true
+		ldrType = mbspin.LDRTypeActual
 	}
 
 	// FG link: only when the caller chose one (validated by prepareCloneFg). The source's own
@@ -409,10 +438,10 @@ func (r *MBSpinRepository) insertClone(
 			$5, $6, $7,
 			$8, $9,
 			$10, $11, $12, $13, $14,
-			FALSE, FALSE,
+			$32, FALSE,
 			$15, $16, $17,
 			$18, $19,
-			$20, $21, $22, FALSE,
+			$20, $21, $22, $31,
 			$23, $24, $25,
 			$26,
 			$27, $28, $29,
@@ -422,14 +451,14 @@ func (r *MBSpinRepository) insertClone(
 		src.MBCosting,
 		denier, filament, src.Dozing,
 		src.CC, src.CostRateMkt,
-		mbspin.StatusRnD, src.MBSLdrPrsn, src.MBSRunLdrPct, src.MBSFinalProduct, src.Lesture,
-		src.ShadeCode, src.ShadeName, src.CrossSection,
+		mbspin.StatusRnD, src.MBSLdrPrsn, runLDR, src.MBSFinalProduct, src.Lesture,
+		src.ShadeCode, src.ShadeName, crossSection,
 		src.VSNumber, src.LustureCode,
-		src.LDRCalculatedPct, src.LDRAdjustmentPct, ldrType,
+		ldrCalc, ldrAdj, ldrType,
 		in.SourceSpinID, now, in.ActorUserID,
 		src.CostProductID,
 		fgID, fgItem, fgSource,
-		now,
+		now, ldrActual, ldrActual,
 	)
 	if err != nil {
 		if mapped := mapMBSpinUniqueErr(err); mapped != nil {

@@ -587,12 +587,13 @@ message CreateUOMRequest {
 1. **Always use migrations** - Never modify schema manually
 2. **Migrations are immutable** - Once merged, never modify
 3. **Include rollback** - Every up migration needs down migration
-4. **Descriptive names** - `000001_create_uom_table.up.sql`
+4. **Create with `make migrate-create NAME=snake_case_name`** from `services/<svc>/` - gives `20261210074500_create_mst_uom.up.sql` (UTC timestamp). Never hand-number. Full guide: [`docs/migrations.md`](docs/migrations.md)
+5. **Newer than main** - lint R8 rejects a new migration whose version is not above the service's newest one on the base branch (golang-migrate silently skips it)
 
 ### Migration Format
 
 ```sql
--- 000001_create_uom_table.up.sql
+-- 20261210074500_create_mst_uom.up.sql
 CREATE TABLE IF NOT EXISTS uom (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     code VARCHAR(10) NOT NULL UNIQUE,

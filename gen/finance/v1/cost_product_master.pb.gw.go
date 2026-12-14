@@ -516,6 +516,59 @@ func local_request_CostProductMasterService_ListRMDenierOverrides_0(ctx context.
 	return msg, metadata, err
 }
 
+var filter_CostProductMasterService_ListCostProductRmUsages_0 = &utilities.DoubleArray{Encoding: map[string]int{"product_sys_id": 0}, Base: []int{1, 1, 0}, Check: []int{0, 1, 2}}
+
+func request_CostProductMasterService_ListCostProductRmUsages_0(ctx context.Context, marshaler runtime.Marshaler, client CostProductMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListCostProductRmUsagesRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	val, ok := pathParams["product_sys_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "product_sys_id")
+	}
+	protoReq.ProductSysId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "product_sys_id", err)
+	}
+	if err := req.ParseForm(); err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_CostProductMasterService_ListCostProductRmUsages_0); err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	msg, err := client.ListCostProductRmUsages(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	return msg, metadata, err
+}
+
+func local_request_CostProductMasterService_ListCostProductRmUsages_0(ctx context.Context, marshaler runtime.Marshaler, server CostProductMasterServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListCostProductRmUsagesRequest
+		metadata runtime.ServerMetadata
+		err      error
+	)
+	val, ok := pathParams["product_sys_id"]
+	if !ok {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "missing parameter %s", "product_sys_id")
+	}
+	protoReq.ProductSysId, err = runtime.Int64(val)
+	if err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "type mismatch, parameter: %s, error: %v", "product_sys_id", err)
+	}
+	if err := req.ParseForm(); err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	if err := runtime.PopulateQueryParameters(&protoReq, req.Form, filter_CostProductMasterService_ListCostProductRmUsages_0); err != nil {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	msg, err := server.ListCostProductRmUsages(ctx, &protoReq)
+	return msg, metadata, err
+}
+
 func request_CostProductMasterService_UpsertRMDenierOverride_0(ctx context.Context, marshaler runtime.Marshaler, client CostProductMasterServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
 		protoReq UpsertRMDenierOverrideRequest
@@ -1018,6 +1071,26 @@ func RegisterCostProductMasterServiceHandlerServer(ctx context.Context, mux *run
 		}
 		forward_CostProductMasterService_ListRMDenierOverrides_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodGet, pattern_CostProductMasterService_ListCostProductRmUsages_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		var stream runtime.ServerTransportStream
+		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/finance.v1.CostProductMasterService/ListCostProductRmUsages", runtime.WithHTTPPathPattern("/api/v1/finance/cost-product-master/{product_sys_id}/rm-usages"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := local_request_CostProductMasterService_ListCostProductRmUsages_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_CostProductMasterService_ListCostProductRmUsages_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_CostProductMasterService_UpsertRMDenierOverride_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -1399,6 +1472,23 @@ func RegisterCostProductMasterServiceHandlerClient(ctx context.Context, mux *run
 		}
 		forward_CostProductMasterService_ListRMDenierOverrides_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodGet, pattern_CostProductMasterService_ListCostProductRmUsages_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/finance.v1.CostProductMasterService/ListCostProductRmUsages", runtime.WithHTTPPathPattern("/api/v1/finance/cost-product-master/{product_sys_id}/rm-usages"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := request_CostProductMasterService_ListCostProductRmUsages_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_CostProductMasterService_ListCostProductRmUsages_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_CostProductMasterService_UpsertRMDenierOverride_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -1518,6 +1608,7 @@ var (
 	pattern_CostProductMasterService_DownloadCostProductMasterTemplate_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 2, 4}, []string{"api", "v1", "finance", "cost-product-masters", "template"}, ""))
 	pattern_CostProductMasterService_DuplicateProduct_0                  = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "duplicate"}, ""))
 	pattern_CostProductMasterService_ListRMDenierOverrides_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "rm-denier-overrides"}, ""))
+	pattern_CostProductMasterService_ListCostProductRmUsages_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "rm-usages"}, ""))
 	pattern_CostProductMasterService_UpsertRMDenierOverride_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "rm-denier-overrides"}, ""))
 	pattern_CostProductMasterService_DeleteRMDenierOverride_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "rm-denier-overrides"}, ""))
 	pattern_CostProductMasterService_GetCostProductMbLink_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "v1", "finance", "cost-product-master", "product_sys_id", "mb-link"}, ""))
@@ -1540,6 +1631,7 @@ var (
 	forward_CostProductMasterService_DownloadCostProductMasterTemplate_0 = runtime.ForwardResponseMessage
 	forward_CostProductMasterService_DuplicateProduct_0                  = runtime.ForwardResponseMessage
 	forward_CostProductMasterService_ListRMDenierOverrides_0             = runtime.ForwardResponseMessage
+	forward_CostProductMasterService_ListCostProductRmUsages_0           = runtime.ForwardResponseMessage
 	forward_CostProductMasterService_UpsertRMDenierOverride_0            = runtime.ForwardResponseMessage
 	forward_CostProductMasterService_DeleteRMDenierOverride_0            = runtime.ForwardResponseMessage
 	forward_CostProductMasterService_GetCostProductMbLink_0              = runtime.ForwardResponseMessage

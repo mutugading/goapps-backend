@@ -27,8 +27,8 @@ const AdjFlexCount = 14
 // adjApprovedStatus is ADJH_APPR_STATUS of an approved head.
 const adjApprovedStatus = 3
 
-// adjValScale is the ADJI_VAL rounding of VALUATE_ADJ (ROUND(x, 7)).
-const adjValScale = 7
+// adjValScale is the ADJI_VAL rounding of PKG_GAP_ADJ.VALUATE_ADJ (ROUND(x, 5), spec D6).
+const adjValScale = 5
 
 // AdjFlex is the 14 FLEX text columns of one item; nil is NULL.
 type AdjFlex [AdjFlexCount]*string
@@ -209,7 +209,7 @@ func StdRowsByKey(rows []StdRow) map[ErpKey]StdRow {
 }
 
 // ProjectAdjRow fills the values VALUATE_ADJ writes from the matching std
-// row: RATE = std, VAL = ROUND(qty_bu/1000*std, 7) and FLEX_01..14 (numeric
+// row: RATE = std, VAL = ROUND(qty_bu/1000*std, 5) and FLEX_01..14 (numeric
 // flex via FormatFlexNull, text flex as-is, FLEX_13 = batch id, FLEX_14 =
 // source). The row is returned unchanged when std is nil (not valued).
 func ProjectAdjRow(r AdjSnapshotRow, std *StdRow, batchID int64) (AdjSnapshotRow, error) {

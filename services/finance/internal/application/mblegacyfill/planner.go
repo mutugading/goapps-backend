@@ -19,6 +19,9 @@ const (
 	DecisionReject  Decision = "REJECT"
 )
 
+// ReasonNameFollowsCosting rejects head mgt_name rows: the name is derived from MB Costing.
+const ReasonNameFollowsCosting = "mb_name_follows_costing"
+
 // Snapshot is the DB state read for a proposal inside one read-only tx.
 type Snapshot interface {
 	// Current returns the stored text value of a column. found=false means the
@@ -52,9 +55,10 @@ type Plan struct {
 // Spin orion (mbs_orion_item_code) is also unique among live spins: the lookup sync
 // MB_SP_* resolves by that code, so no other live spin may carry it.
 // uniqueFields are head fields that must stay unique among live heads (the same set
-// the UI UpdateHandler checks). mbh_code is a shade code shared by many heads, so it is
+// the UI UpdateHandler checks). mb_costing is NOT unique since migration 000619: the
+// MB name follows the Finance Excel, and two live heads may share it. mbh_code is a shade code shared by many heads, so it is
 // not unique; its guard is the FG shade check in the writer.
-var uniqueFields = map[string]bool{"mb_costing": true, "orion": true, "vs": true, "dev": true}
+var uniqueFields = map[string]bool{"orion": true, "vs": true, "dev": true}
 
 func needsUniqueCheck(r Row) bool {
 	if r.Entity == EntitySpin {
@@ -101,6 +105,9 @@ func decideRow(snap Snapshot, r Row) PlanRow {
 	switch {
 	case !found:
 		return reject("entity not found or deleted")
+	case r.Entity == EntityHead && r.Spec.Column == "mbh_mgt_name":
+		// MB Name always equals MB Costing (mb-comparison-p2 item 3); the writer guard is a backstop.
+		return reject(ReasonNameFollowsCosting)
 	case ValidateApplyRow(r) != nil:
 		return reject(ValidateApplyRow(r).Error())
 	case Equal(r.Spec.Kind, cur, r.LegacyValue):

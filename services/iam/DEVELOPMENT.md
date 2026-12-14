@@ -116,7 +116,7 @@ Connection string: `postgres://iam:iam123@localhost:5435/iam_db?sslmode=disable`
 ```bash
 make migrate-up                           # Apply all pending migrations
 make migrate-down                         # Rollback last migration
-make migrate-create NAME=create_xxx       # Create new migration files
+make migrate-create NAME=create_xxx       # snake_case; UTC timestamp version — see ../../docs/migrations.md
 ```
 
 ### Seeder

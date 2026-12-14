@@ -3,6 +3,8 @@ package lookupsync
 import (
 	"context"
 	"fmt"
+
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
 )
 
 func (r *Resolver) fillFromMachine(ctx context.Context, mcCode, triggerParamCode string) (FillResult, error) {
@@ -116,8 +118,14 @@ func (r *Resolver) fillFromProductGrade(ctx context.Context, pgCode, triggerPara
 	}, nil
 }
 
-func (r *Resolver) fillFromMBHead(ctx context.Context, mbCosting, triggerParamCode string) (FillResult, error) {
-	mbh, err := r.mbHeadRepo.GetByMBCosting(ctx, mbCosting)
+// fillFromMBHead resolves the key via mbhead.ResolveHead (UUID, oracle sys id, then name:
+// FG of the product in ctx, active rule). Ambiguous names return ErrMBCostingAmbiguous.
+func (r *Resolver) fillFromMBHead(ctx context.Context, key, triggerParamCode string) (FillResult, error) {
+	var pc mbhead.PickCtx
+	if id, ok := productSysIDFrom(ctx); ok {
+		pc.FGProductID = &id
+	}
+	mbh, err := mbhead.ResolveHead(ctx, r.mbHeadRepo, key, pc)
 	if err != nil {
 		return FillResult{}, err
 	}

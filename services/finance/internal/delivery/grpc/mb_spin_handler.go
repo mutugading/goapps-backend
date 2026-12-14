@@ -34,6 +34,9 @@ type MBSpinHandler struct {
 	// unsupersedeHandler is nil unless WithUnsuperseder was called.
 	unsupersedeHandler *appmbspin.UnsupersedeHandler
 	validation         *ValidationHelper
+	// replaceHandler / previewReplaceHandler are nil unless WithReplacer was called.
+	replaceHandler        *appmbspin.ReplaceHandler
+	previewReplaceHandler *appmbspin.PreviewReplaceHandler
 }
 
 // NewMBSpinHandler constructs an MBSpinHandler without the duplicate/recalc
@@ -90,6 +93,16 @@ func newMBSpinHandler(
 		h.updateHandler = h.updateHandler.WithManualFg(fgRepo)
 	}
 	return h, nil
+}
+
+// WithCrossSections enables the cross-section override on DuplicateMBSpin.
+// Without it any mbs_cross_section override is rejected. No-op when the
+// handler was built without the duplicate collaborators.
+func (h *MBSpinHandler) WithCrossSections(cs appmbspin.CrossSectionLookup) *MBSpinHandler {
+	if h.duplicateHandler != nil {
+		h.duplicateHandler = h.duplicateHandler.WithCrossSections(cs)
+	}
+	return h
 }
 
 // CreateMBSpin creates a new MB spin record.
@@ -369,6 +382,9 @@ func mbSpinEntityToProto(e *mbspin.Entity) *financev1.MBSpin {
 	p.MbsLdrCalculatedPct = e.LDRCalculatedPct()
 	p.MbsLdrAdjustmentPct = e.LDRAdjustmentPct()
 	p.MbsLdrIsActual = e.LDRIsActual()
+	if pid := e.ParentSpinID(); pid != nil {
+		p.ParentSpinId = pid.String()
+	}
 	p.MbsVsNumber = e.VSNumber()
 	if e.ShadeCode() != nil {
 		p.MbsShadeCode = *e.ShadeCode()
@@ -465,12 +481,15 @@ func (h *MBSpinHandler) DuplicateMBSpin(ctx context.Context, req *financev1.Dupl
 	}
 
 	result, err := h.duplicateHandler.Handle(ctx, appmbspin.DuplicateCommand{
-		FgProductID:  fgID,
-		SourceSpinID: spinID,
-		HeadID:       &headID,
-		MgtName:      req.MbsMgtName,
-		Denier:       req.MbsDenier,
-		Filament:     filament,
+		RequireLiveHead: true,
+		FgProductID:     fgID,
+		RunLDRPct:       req.MbsRunLdrPct,
+		CrossSection:    req.MbsCrossSection,
+		SourceSpinID:    spinID,
+		HeadID:          &headID,
+		MgtName:         req.MbsMgtName,
+		Denier:          req.MbsDenier,
+		Filament:        filament,
 		// OrionItemCode stays nil: D19 requires the clone's ERP keys to be NULL,
 		// which is why DuplicateMBSpinRequest carries no such field.
 		ActorUserID: getUserFromContext(ctx),
@@ -587,11 +606,19 @@ func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 		errors.Is(err, mbspin.ErrFgFollowsRecipe),
 		errors.Is(err, mbspin.ErrFgSpinNotLive),
 		errors.Is(err, mbspin.ErrFgNotPoy),
-		errors.Is(err, mbspin.ErrFgShadeMismatch):
+		errors.Is(err, mbspin.ErrFgShadeMismatch),
+		errors.Is(err, mbspin.ErrReplaceSameSpin),
+		errors.Is(err, mbspin.ErrReplaceOldNotLive),
+		errors.Is(err, mbspin.ErrReplaceNewNotReady),
+		errors.Is(err, mbspin.ErrReplaceSameHead),
+		errors.Is(err, mbspin.ErrReplaceShadeMismatch):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, mbspin.ErrParentCycle),
 		errors.Is(err, mbspin.ErrMaxDuplicateDepth),
 		errors.Is(err, mbspin.ErrAlreadyDeleted),
+		errors.Is(err, mbspin.ErrDuplicateSourceNotLive),
+		errors.Is(err, mbspin.ErrInvalidDuplicateLDR),
+		errors.Is(err, mbspin.ErrInvalidCrossSection),
 		errors.Is(err, mbspin.ErrLDRLockedActual):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, mbspin.ErrTooManyChildren):

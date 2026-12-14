@@ -21,7 +21,7 @@ var (
 	ErrInvalidWriterMode       = errors.New("oracle: invalid erp_integration.writer_mode")
 	ErrFakeWriterInProduction  = errors.New("oracle: fake writer refused in production")
 	ErrOracleIFIncomplete      = errors.New("oracle: oracle_if block incomplete")
-	ErrOracleWriterUnavailable = errors.New("oracle: real oracle writer not available before P8-T2")
+	ErrOracleWriterUnavailable = errors.New("oracle: real oracle writer could not be opened")
 )
 
 // productionEnvs are the app.env values treated as production (fake writer
@@ -62,8 +62,13 @@ func NewErpWriter(erp config.ErpIntegrationConfig, ifCfg config.OracleIFConfig, 
 		if !ifCfg.IsComplete() {
 			return disabled(fmt.Errorf("%w: missing %s", ErrOracleIFIncomplete, strings.Join(ifCfg.MissingFields(), ",")))
 		}
-		// The real writer lands in P8-T2; until then oracle maps to disabled.
-		return disabled(ErrOracleWriterUnavailable)
+		w, err := NewErpOracleWriter(ifCfg)
+		if err != nil {
+			// The driver error may echo the DSN; never surface it.
+			return disabled(ErrOracleWriterUnavailable)
+		}
+		logger.Warn().Str("effective_mode", string(mode)).Msg("erp writer: real oracle writer active (oracle_if)")
+		return w, mode, nil
 	default:
 		logger.Info().Str("effective_mode", string(domain.WriterModeDisabled)).Msg("erp writer: disabled")
 		return NewDisabledWriter(), domain.WriterModeDisabled, nil

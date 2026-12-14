@@ -16,8 +16,12 @@ type Repository interface {
 	// GetByID retrieves an MB Head by its UUID primary key.
 	GetByID(ctx context.Context, id uuid.UUID) (*Entity, error)
 
-	// GetByMBCosting retrieves an MB Head by its unique mb_costing value.
-	GetByMBCosting(ctx context.Context, mbCosting string) (*Entity, error)
+	// GetByOracleSysID retrieves the live MB Head with this (UNIQUE) mbh_oracle_sys_id.
+	GetByOracleSysID(ctx context.Context, sysID string) (*Entity, error)
+
+	// ListLiveByMBCosting returns every live MB Head with this mb_costing (name is NOT unique),
+	// ordered by created_at, mbh_id. Callers pick one with PickUnique / ResolveHead; never take [0].
+	ListLiveByMBCosting(ctx context.Context, mbCosting string) ([]*Entity, error)
 
 	// List retrieves MB Heads with filtering and pagination.
 	List(ctx context.Context, filter ListFilter) ([]*Entity, int64, error)
@@ -36,9 +40,6 @@ type Repository interface {
 
 	// SoftDelete marks an MB Head as deleted.
 	SoftDelete(ctx context.Context, id uuid.UUID, deletedBy string) error
-
-	// ExistsByMBCosting checks if an MB Head with the given mb_costing exists.
-	ExistsByMBCosting(ctx context.Context, mbCosting string) (bool, error)
 
 	// ExistsByID checks if an MB Head with the given UUID exists.
 	ExistsByID(ctx context.Context, id uuid.UUID) (bool, error)
@@ -143,6 +144,8 @@ type ListFilter struct {
 	// filter — this column is only populated once a head reaches VALIDATED
 	// (see mb_autogen_repository.go), so a still-DRAFT head is never matched here.
 	CostProductID *int64
+	// EntryStatuses filters by mbh_entry_status (OR-ed). Empty means no filter.
+	EntryStatuses []string
 }
 
 // Validate normalizes filter values to safe defaults.

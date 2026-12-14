@@ -217,6 +217,9 @@ func mbResolveRootSpinLDRPct(entity *mbhead.Entity) *float64 {
 //
 // Purely additive and non-duplicating: it UPDATEs the single existing root spin row identified by
 // mbs_mbh_id = headID AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL — it never INSERTs.
+// A root spin whose non-RECIPE FG POY has another shade is left alone (same rule as
+// checkCascadeFgShadeTx: never leave a spin whose shade differs from its FG POY). Legacy
+// heads carry several root spins with their own shade + FG (mb-active-sync KEEP_HEAD_SHADE).
 func syncRootSpinShadeFromHead(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity *mbhead.Entity, actorUserID string) error {
 	shadeCode := mbEmptyStringToPtr(entity.ShadeCode())
 	shadeName := mbEmptyStringToPtr(entity.ShadeName())
@@ -226,9 +229,14 @@ func syncRootSpinShadeFromHead(ctx context.Context, tx *sql.Tx, headID uuid.UUID
 	}
 	const q = `
 		UPDATE mst_mb_spin
-		SET mbs_shade_code = $1, mbs_shade_name = $2, mbs_cross_section = $3, mbs_cc = $1,
+		SET mbs_shade_code = CAST($1 AS text), mbs_shade_name = $2, mbs_cross_section = $3, mbs_cc = CAST($1 AS text),
 		    updated_at = NOW(), updated_by = $4
-		WHERE mbs_mbh_id = $5 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL`
+		WHERE mbs_mbh_id = $5 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL
+		  AND NOT EXISTS (
+		        SELECT 1 FROM cost_product_master p
+		         WHERE p.cpm_product_sys_id = mst_mb_spin.mbs_fg_product_id
+		           AND mst_mb_spin.mbs_fg_link_source IS DISTINCT FROM 'RECIPE'
+		           AND COALESCE(UPPER(TRIM(p.cpm_shade_code)), '') <> COALESCE(UPPER(TRIM(CAST($1 AS text))), ''))`
 	if _, err := tx.ExecContext(ctx, q, shadeCode, shadeName, crossSection, actorUserID, headID); err != nil {
 		return fmt.Errorf("mb_autogen: sync root spin shade from head: %w", err)
 	}
@@ -471,6 +479,19 @@ func mbEmptyStringToPtr(s string) *string {
 	return &s
 }
 
+// mbErpItemCode is the head's orion item code as an ERP link key (UPPER(TRIM)); nil unless it
+// starts with CMB (ERP coverage matches CMB items only). Same rule as migration 000626.
+func mbErpItemCode(entity *mbhead.Entity) *string {
+	if entity.OrionItemCode() == nil {
+		return nil
+	}
+	c := strings.ToUpper(strings.TrimSpace(*entity.OrionItemCode()))
+	if !strings.HasPrefix(c, "CMB") {
+		return nil
+	}
+	return &c
+}
+
 func mbResolveCostProductTypeID(ctx context.Context, tx *sql.Tx) (int32, error) {
 	const q = `SELECT cpt_type_id FROM cost_product_type WHERE cpt_type_code = $1 AND cpt_is_active = TRUE`
 	var typeID int32
@@ -497,12 +518,16 @@ func mbInsertCostProductMaster(ctx context.Context, tx *sql.Tx, typeID int32, en
 	const insertQ = `
 		INSERT INTO cost_product_master
 			(cpm_product_code, cpm_product_type_id, cpm_product_name, cpm_source, cpm_is_locked,
-			 cpm_shade_code, cpm_shade_name, cpm_grade_code, cpm_created_by, cpm_updated_by)
-		VALUES ($1, $2, $3, $4, TRUE, $5, $6, '', $7, $7)
+			 cpm_shade_code, cpm_shade_name, cpm_grade_code, cpm_created_by, cpm_updated_by, cpm_erp_item_code)
+		VALUES ($1, $2, $3, $4, TRUE, $5, $6, '', $7, $7,
+			(SELECT c FROM (SELECT CAST($8 AS VARCHAR) AS c) x
+			  WHERE c IS NOT NULL AND NOT EXISTS (
+			    SELECT 1 FROM cost_product_master o
+			    WHERE o.cpm_is_active AND UPPER(TRIM(o.cpm_erp_item_code)) = c)))
 		RETURNING cpm_product_sys_id`
 	var productSysID int64
 	err := tx.QueryRowContext(ctx, insertQ, code, typeID, entity.MBCosting(), mbCostProductSource,
-		mbEmptyStringToPtr(entity.ShadeCode()), mbEmptyStringToPtr(entity.ShadeName()), actorUserID).Scan(&productSysID)
+		mbEmptyStringToPtr(entity.ShadeCode()), mbEmptyStringToPtr(entity.ShadeName()), actorUserID, mbErpItemCode(entity)).Scan(&productSysID)
 	if err != nil {
 		return 0, fmt.Errorf("mb_autogen: insert cost_product_master: %w", err)
 	}

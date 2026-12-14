@@ -151,6 +151,10 @@ type loadedBundle struct {
 	oil map[int64]*OilInput
 	// superba is the per-product Superba Cost SP resolution (SUPERBA-class only).
 	superba map[int64]*SuperbaCost
+	// machineDefaults is paramCode -> machine default per product (000614).
+	machineDefaults map[int64]map[string]float64
+	// fixCostMin is the fixed cost floor per kg per product (000615).
+	fixCostMin map[int64]float64
 	// txWeight is the per-product TX Weight rules (TxWeightLoader), keyed by
 	// grade. Products whose type has no rule are absent (fallback formula).
 	txWeight map[int64]map[string]TxWeightRule
@@ -273,6 +277,16 @@ func (s *Service) bulkLoad(ctx context.Context, in ProcessChunkInput) (*loadedBu
 		return nil, err
 	}
 
+	machineDefaults, mdErr := s.loader.LoadMachineParamDefaults(ctx, in.Products)
+	if mdErr != nil {
+		// Non-fatal (like LoadSellingSnapshots): a missing/unreadable
+		// mst_machine_param_default (e.g. binary rolled out before 000614) must
+		// not abort the chunk; every product then computes its formulas as before.
+		log.Warn().Err(mdErr).Str("period", in.Period).
+			Msg("machine param defaults unavailable; computing MB_COST_MKT/STEAM_COST_CNG by formula")
+		machineDefaults = nil
+	}
+
 	b := &loadedBundle{
 		txWeight:          txWeight,
 		routes:            routes,
@@ -288,6 +302,8 @@ func (s *Service) bulkLoad(ctx context.Context, in ProcessChunkInput) (*loadedBu
 		rmLandedOrder:     s.loadRMLandedOrder(ctx),
 		oil:               oil,
 		superba:           superba,
+		machineDefaults:   machineDefaults,
+		fixCostMin:        s.loadFixCostMin(ctx, in),
 		typeCodes:         typeCodes,
 		upstreamSnapshots: upstreamSnapshots,
 	}
@@ -445,6 +461,10 @@ func (s *Service) computeOne(ctx context.Context, in ProcessChunkInput, pid int6
 	if sellingSnap == nil {
 		sellingSnap = map[string]float64{}
 	}
+	var fixCostMin *float64
+	if v, ok := loaded.fixCostMin[pid]; ok {
+		fixCostMin = &v
+	}
 	out, err := ComputeProduct(ctx, ComputeInput{
 		ProductSysID:     pid,
 		Period:           in.Period,
@@ -462,18 +482,20 @@ func (s *Service) computeOne(ctx context.Context, in ProcessChunkInput, pid int6
 		RMLandedOrder:    loaded.rmLandedOrder,
 		Oil:              loaded.oil[pid],
 		Superba:          loaded.superba[pid],
+		MachineDefaults:  loaded.machineDefaults[pid],
 		TxWeight:         loaded.txWeight[pid],
 		VBLoss: &VBLossInheritance{
 			ProductTypeCode:        loaded.typeCodes[pid],
 			UpstreamTypeCodes:      loaded.typeCodes,
 			UpstreamParamSnapshots: loaded.upstreamSnapshots,
 		},
-		RMRatioMode:       loaded.rmRatioModes[pid],
-		RMGroupDenier:     loaded.rmGroupDeniers,
-		RMGroupUseDraft:   loaded.rmGroupUseDraft,
-		UpstreamDenier:    loaded.upstreamDeniers,
-		RMDenierOverride:  loaded.rmDenierOverrides[pid],
-		UpstreamSnapshots: loaded.upstreamSnapshots,
+		RMRatioMode:         loaded.rmRatioModes[pid],
+		RMGroupDenier:       loaded.rmGroupDeniers,
+		RMGroupUseDraft:     loaded.rmGroupUseDraft,
+		UpstreamDenier:      loaded.upstreamDeniers,
+		RMDenierOverride:    loaded.rmDenierOverrides[pid],
+		UpstreamSnapshots:   loaded.upstreamSnapshots,
+		FixCostMinThreshold: fixCostMin,
 	})
 	if err != nil {
 		return s.recordComputeError(ctx, in, pid, err)
@@ -597,6 +619,19 @@ func extractCaptiveDeliveryCosts(snap map[string]float64) captiveDeliveryCosts {
 		cc.vb[i] = snap[k]
 	}
 	return cc
+}
+
+// loadFixCostMin loads the per-product fixed cost floor (000615). Non-fatal
+// like machine defaults: a binary rolled out before 000615 computes without
+// the floor.
+func (s *Service) loadFixCostMin(ctx context.Context, in ProcessChunkInput) map[int64]float64 {
+	out, err := s.loader.LoadFixCostMinThresholds(ctx, in.Products)
+	if err != nil {
+		log.Warn().Err(err).Str("period", in.Period).
+			Msg("fixed cost min thresholds unavailable; TOTAL_FIXEDCOST_PER_KG not floored")
+		return nil
+	}
+	return out
 }
 
 // persistResult upserts the cost result, writes audit-history on supersede,

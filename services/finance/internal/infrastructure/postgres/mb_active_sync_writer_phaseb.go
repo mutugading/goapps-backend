@@ -187,7 +187,7 @@ func (w *MBActiveSyncWriter) supersedeExistingTx(ctx context.Context, tx *sql.Tx
 	if st, reason, msg := mbasSupersedeBlocked(in, cands[0], newImg); reason != "" {
 		return mbasVerdict(res, st, reason, msg)
 	}
-	out, err := mbasRunSupersedeSteps(ctx, tx, cands, newImg.Spin.headID, in.NewSpinID, in.Actor)
+	out, err := mbasRunSupersedeSteps(ctx, tx, cands, newImg.Spin.headID, in.NewSpinID, "", in.Actor)
 	if err != nil {
 		return false, err
 	}
@@ -215,6 +215,11 @@ func (w *MBActiveSyncWriter) supersedeExistingTx(ctx context.Context, tx *sql.Tx
 // mbasLockNewSpin locks the superseding spin (+ its head) and checks it is ready:
 // live, on a live head, with a shade and an FG (its row ran in an earlier phase).
 func mbasLockNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, res *mbactivesync.ItemResult) (*mbasImage, bool, error) {
+	return mbasReadReadyNewSpin(ctx, tx, newSpinID, true, res)
+}
+
+// mbasReadReadyNewSpin is mbasLockNewSpin with an optional lock (lock=false: read-only preview).
+func mbasReadReadyNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, lock bool, res *mbactivesync.ItemResult) (*mbasImage, bool, error) {
 	notReady := func(msg string) (*mbasImage, bool, error) {
 		_, err := mbasVerdict(res, mbactivesync.ResultSkipped, mbactivesync.ReasonNewSpinNotReady, msg)
 		return nil, false, err
@@ -222,7 +227,7 @@ func mbasLockNewSpin(ctx context.Context, tx *sql.Tx, newSpinID uuid.UUID, res *
 	if newSpinID == uuid.Nil {
 		return notReady("new spin not created yet")
 	}
-	img, found, err := readMBASImage(ctx, tx, newSpinID, true)
+	img, found, err := readMBASImage(ctx, tx, newSpinID, lock)
 	if err != nil {
 		return nil, false, err
 	}
@@ -266,8 +271,9 @@ func mbasSupersedeBlocked(in mbactivesync.SupersedeInput, old supersedeSpin, new
 }
 
 // mbasRunSupersedeSteps calls the existing supersede step helpers in the order of
-// supersedeOnAutoGenTx, without createSpinOn (S_new already exists).
-func mbasRunSupersedeSteps(ctx context.Context, tx *sql.Tx, cands []supersedeSpin, newHeadID, newSpinID uuid.UUID, actor string) (*mbhead.SupersedeOutcome, error) {
+// supersedeOnAutoGenTx, without createSpinOn (S_new already exists). source is the
+// supersede log meta source ("" for active-sync, supersedeSourceReplace for Replace).
+func mbasRunSupersedeSteps(ctx context.Context, tx *sql.Tx, cands []supersedeSpin, newHeadID, newSpinID uuid.UUID, source, actor string) (*mbhead.SupersedeOutcome, error) {
 	out := &mbhead.SupersedeOutcome{BatchID: uuid.New(), NewSpinID: newSpinID}
 	oldIDs := make([]string, 0, len(cands))
 	for _, c := range cands {
@@ -289,7 +295,7 @@ func mbasRunSupersedeSteps(ctx context.Context, tx *sql.Tx, cands []supersedeSpi
 	if err := supersedeDeactivateOldProductsTx(ctx, tx, out, cands, oldIDs, actor); err != nil {
 		return nil, err
 	}
-	if err := supersedeWriteWorkflowLogsTx(ctx, tx, out, cands, newHeadID, actor); err != nil {
+	if err := supersedeWriteWorkflowLogsTx(ctx, tx, out, cands, newHeadID, source, actor); err != nil {
 		return nil, err
 	}
 	return out, nil

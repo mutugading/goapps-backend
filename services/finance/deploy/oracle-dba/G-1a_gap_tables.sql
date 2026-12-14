@@ -1,0 +1,173 @@
+-- ============================================================================
+-- G-1a: GAP_ interface tables, ADJ backup logs, guard triggers (erp-push-oracle)
+-- Purpose        : create NEW GAP_* objects only (no legacy object, no *GOAPPS* object
+--                  is touched). Supersedes M-ERP-1a (never run on MGTDAT).
+-- Target schema  : MGTDAT (Oracle 11.2.0.4, no IDENTITY), default tablespace of MGTDAT
+-- Executed by    : DBA / lead connected as MGTDAT (GoApps never runs this script)
+-- Prerequisite   : G-00_preflight_readonly.sql: the GATE query (c) returned 0 rows
+-- Rollback twin  : G-1a_gap_tables_rollback.sql (disables the guard triggers; no DROP)
+-- Re-runnable    : plain CREATEs are wrapped (ignore ORA-00955); triggers use
+--                  CREATE OR REPLACE. No DML, no COMMIT.
+-- Objects (15 in USER_OBJECTS; 17 with G-1c's PKG_GAP_ADJ spec+body): tables GAP_STD_BATCH, GAP_STD_COST, GAP_ADJ_LOG,
+--   GAP_ADJ_HEAD_LOG; sequence SEQ_GAP_ADJ_LOG; triggers TRG_GAP_BATCH_GUARD,
+--   TRG_GAP_COST_GUARD; indexes GAP_PK_STD_BATCH, GAP_UQ_GSB_PERIOD_SEQ,
+--   GAP_PK_STD_COST, GAP_IX_GSC_KEY, GAP_PK_ADJ_LOG, GAP_UQ_GAL_BATCH_ADJI,
+--   GAP_IX_GAL_BATCH, GAP_PK_ADJ_HEAD_LOG.
+-- sqlplus-only   : the WHENEVER line below; the DataGrip copy has it commented out.
+--                  In DataGrip run the whole file as a script ('/' terminators).
+-- ============================================================================
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+
+-- 1. Batch header (one row per GoApps push). GSB_BATCH_ID = GoApps ceib_batch_id (D1),
+--    supplied by GoApps; there is no batch sequence.
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE TABLE MGTDAT.GAP_STD_BATCH (
+  GSB_BATCH_ID     NUMBER(18)   NOT NULL,        -- = GoApps ceib_batch_id
+  GSB_PERIOD       VARCHAR2(6)  NOT NULL,        -- YYYYMM
+  GSB_SEQ          NUMBER(4)    NOT NULL,        -- = ceib_seq (= GSC_COST_VERSION)
+  GSB_STATUS       VARCHAR2(12) NOT NULL,        -- PUSHED|VALUATED|APPROVED|LOCKED|FAILED|SUPERSEDED
+  GSB_RULE_HASH    VARCHAR2(64),                 -- = ceib_rule_hash (rule snapshot)
+  GSB_ROW_COUNT    NUMBER       NOT NULL,        -- control totals declared by GoApps:
+  GSB_SUM_STD      NUMBER       NOT NULL,        -- SUM(GSC_STD_COST)
+  GSB_SUM_CONV     NUMBER       NOT NULL,        -- SUM(NVL(GSC_CONV_COST,0))
+  GSB_SUM_PVL      NUMBER       NOT NULL,        -- SUM(NVL(GSC_PROD_VAL_LOSS,0))
+  GSB_PUSHED_BY    VARCHAR2(64),                 -- GoApps user (not an Oracle user)
+  GSB_PUSHED_DT    DATE DEFAULT SYSDATE,
+  GSB_VALUATED_DT  DATE,
+  GSB_LOCKED_DT    DATE,
+  GSB_SUMMARY      VARCHAR2(4000),
+  GSB_ERROR        VARCHAR2(4000),
+  CONSTRAINT GAP_PK_STD_BATCH PRIMARY KEY (GSB_BATCH_ID),
+  CONSTRAINT GAP_UQ_GSB_PERIOD_SEQ UNIQUE (GSB_PERIOD, GSB_SEQ),
+  CONSTRAINT GAP_CK_GSB_STATUS CHECK (GSB_STATUS IN ('PUSHED','VALUATED','APPROVED','LOCKED','FAILED','SUPERSEDED'))
+) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+-- 2. Std cost copy (insert-only; re-push = new batch). Widths cover every OT_ADJ_ITEM
+--    key (ADJI_ITEM_CODE 20, ADJI_GRADE_CODE_1 12, ADJI_GRADE_CODE_2 40; D3).
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE TABLE MGTDAT.GAP_STD_COST (
+  GSC_BATCH_ID        NUMBER(18)   NOT NULL,
+  GSC_PERIOD          VARCHAR2(6)  NOT NULL,
+  GSC_COST_VERSION    NUMBER(4)    NOT NULL,     -- = GSB_SEQ (ceib_seq)
+  GSC_ITEM_CODE       VARCHAR2(20) NOT NULL,     -- = ADJI_ITEM_CODE
+  GSC_GRADE_CODE      VARCHAR2(12) NOT NULL,     -- = ADJI_GRADE_CODE_1
+  GSC_SHADE_CODE      VARCHAR2(40) NOT NULL,     -- = ADJI_GRADE_CODE_2
+  GSC_ITEM_NAME       VARCHAR2(240),
+  GSC_SHADE_NAME      VARCHAR2(240),
+  GSC_SOURCE          VARCHAR2(16) NOT NULL,     -- GOAPPS_AX|GOAPPS_DERIVED|GOAPPS_MB -> FLEX_14
+  GSC_STD_COST        NUMBER(20,5) NOT NULL,     -- -> ADJI_RATE
+  GSC_CONV_COST       NUMBER(20,5),              -- -> FLEX_01
+  GSC_CONV_COST1      NUMBER(20,5),
+  GSC_CONV_COST2      NUMBER(20,5),
+  GSC_CONV_COST4      NUMBER(20,5),
+  GSC_CONV_COST5      NUMBER(20,5),
+  GSC_CHP_CON_KG      NUMBER(20,5),              -- -> FLEX_02
+  GSC_CHP_COST        NUMBER(20,5),              -- -> FLEX_03
+  GSC_CHP_ITEM_CODE   VARCHAR2(50),              -- -> FLEX_04
+  GSC_FG_TYPE         VARCHAR2(15),              -- -> FLEX_05
+  GSC_BASIS           VARCHAR2(15),              -- -> FLEX_06
+  GSC_SELLING_PRICE   NUMBER(20,5),              -- -> FLEX_07
+  GSC_AX_COST         NUMBER(20,5),              -- -> FLEX_08
+  GSC_AX_CONV_COST    NUMBER(20,5),              -- -> FLEX_09
+  GSC_VALUE_LOSS      NUMBER(20,5),              -- -> FLEX_10
+  GSC_PROD_VAL_LOSS   NUMBER(20,5),              -- -> FLEX_11
+  GSC_MS_BATCH_ITEM   VARCHAR2(12),              -- -> FLEX_12
+  GSC_ITEM_TYPE       VARCHAR2(20),
+  GSC_PRD_PER_DAY     NUMBER,
+  GSC_AX_COST_SYS_ID  NUMBER(18),                -- audit: source cst_product_cost
+  GSC_AX_COST_VERSION NUMBER(6),
+  GSC_PUSHED_DT       DATE DEFAULT SYSDATE,
+  CONSTRAINT GAP_PK_STD_COST PRIMARY KEY (GSC_BATCH_ID, GSC_ITEM_CODE, GSC_GRADE_CODE, GSC_SHADE_CODE),
+  CONSTRAINT GAP_FK_GSC_BATCH FOREIGN KEY (GSC_BATCH_ID) REFERENCES MGTDAT.GAP_STD_BATCH (GSB_BATCH_ID),
+  CONSTRAINT GAP_CK_GSC_STD CHECK (GSC_STD_COST > 0)
+) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE INDEX MGTDAT.GAP_IX_GSC_KEY ON MGTDAT.GAP_STD_COST
+  (GSC_ITEM_CODE, GSC_GRADE_CODE, GSC_SHADE_CODE, GSC_PERIOD) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+-- 3. ADJ item before-values (RESTORE_ADJ source). One row per (batch, ADJ item).
+BEGIN EXECUTE IMMEDIATE 'CREATE SEQUENCE MGTDAT.SEQ_GAP_ADJ_LOG';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE TABLE MGTDAT.GAP_ADJ_LOG (
+  GAL_ID          NUMBER(18)  NOT NULL,
+  GAL_BATCH_ID    NUMBER(18)  NOT NULL,
+  GAL_ADJH_SYS_ID NUMBER      NOT NULL,
+  GAL_ADJI_SYS_ID NUMBER      NOT NULL,
+  OLD_ITEM_DESC   VARCHAR2(2000),                -- = ADJI_ITEM_DESC width
+  OLD_RATE NUMBER, OLD_VAL NUMBER,
+  OLD_FLEX_01 VARCHAR2(240), OLD_FLEX_02 VARCHAR2(240), OLD_FLEX_03 VARCHAR2(240), OLD_FLEX_04 VARCHAR2(240),
+  OLD_FLEX_05 VARCHAR2(240), OLD_FLEX_06 VARCHAR2(240), OLD_FLEX_07 VARCHAR2(240), OLD_FLEX_08 VARCHAR2(240),
+  OLD_FLEX_09 VARCHAR2(240), OLD_FLEX_10 VARCHAR2(240), OLD_FLEX_11 VARCHAR2(240), OLD_FLEX_12 VARCHAR2(240),
+  OLD_FLEX_13 VARCHAR2(240), OLD_FLEX_14 VARCHAR2(240),
+  GAL_DT DATE DEFAULT SYSDATE,
+  CONSTRAINT GAP_PK_ADJ_LOG PRIMARY KEY (GAL_ID),
+  CONSTRAINT GAP_UQ_GAL_BATCH_ADJI UNIQUE (GAL_BATCH_ID, GAL_ADJI_SYS_ID)
+) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE INDEX MGTDAT.GAP_IX_GAL_BATCH ON MGTDAT.GAP_ADJ_LOG (GAL_BATCH_ID) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+-- 4. ADJ head approval before-values (written by APPROVE_ADJ, read by RESTORE_ADJ).
+BEGIN EXECUTE IMMEDIATE q'[
+CREATE TABLE MGTDAT.GAP_ADJ_HEAD_LOG (
+  GHL_BATCH_ID      NUMBER(18)    NOT NULL,
+  GHL_ADJH_SYS_ID   NUMBER        NOT NULL,
+  OLD_APPR_STATUS   NUMBER,
+  OLD_APPR_UID      VARCHAR2(240),
+  OLD_APPR_DT       DATE,
+  GHL_LOGGED_AT     DATE DEFAULT SYSDATE NOT NULL,
+  CONSTRAINT GAP_PK_ADJ_HEAD_LOG PRIMARY KEY (GHL_BATCH_ID, GHL_ADJH_SYS_ID)
+) ]';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -955 THEN RAISE; END IF; END;
+/
+
+-- 5. Single-source guard (D4): only an MGTDAT session may change the GAP_ std tables.
+--    USER = session user, also inside the AUTHID DEFINER package.
+--    Codes: 20910 not MGTDAT, 20911 update/delete of std rows,
+--           20912 insert into a non-PUSHED or missing batch.
+CREATE OR REPLACE TRIGGER MGTDAT.TRG_GAP_BATCH_GUARD
+BEFORE INSERT OR UPDATE OR DELETE ON MGTDAT.GAP_STD_BATCH
+BEGIN
+  IF USER <> 'MGTDAT' THEN
+    RAISE_APPLICATION_ERROR(-20910, 'GAP_STD_BATCH may only be modified by MGTDAT (GoApps writer).');
+  END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER MGTDAT.TRG_GAP_COST_GUARD
+BEFORE INSERT OR UPDATE OR DELETE ON MGTDAT.GAP_STD_COST
+FOR EACH ROW
+DECLARE
+  v_status VARCHAR2(12);
+BEGIN
+  IF USER <> 'MGTDAT' THEN
+    RAISE_APPLICATION_ERROR(-20910, 'GAP_STD_COST may only be modified by MGTDAT (GoApps writer).');
+  END IF;
+  IF UPDATING OR DELETING THEN
+    RAISE_APPLICATION_ERROR(-20911, 'GAP_STD_COST is insert-only; a correction = push a new batch.');
+  END IF;
+  BEGIN
+    SELECT GSB_STATUS INTO v_status FROM MGTDAT.GAP_STD_BATCH WHERE GSB_BATCH_ID = :NEW.GSC_BATCH_ID;
+  EXCEPTION WHEN NO_DATA_FOUND THEN
+    RAISE_APPLICATION_ERROR(-20912, 'Batch '||:NEW.GSC_BATCH_ID||' does not exist; rows may not be added.');
+  END;
+  IF v_status <> 'PUSHED' THEN
+    RAISE_APPLICATION_ERROR(-20912, 'Batch '||:NEW.GSC_BATCH_ID||' has status '||v_status||'; rows may not be added.');
+  END IF;
+END;
+/
+-- No COMMIT: DDL commits implicitly; nothing else to commit.

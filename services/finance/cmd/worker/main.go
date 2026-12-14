@@ -3,6 +3,8 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"os"
 	"os/signal"
 	"syscall"
@@ -22,11 +24,13 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/costproductparameter"
 	erpapp "github.com/mutugading/goapps-backend/services/finance/internal/application/erpintegration"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsync"
+	"github.com/mutugading/goapps-backend/services/finance/internal/application/mbbatch"
 	appmbhead "github.com/mutugading/goapps-backend/services/finance/internal/application/mbhead"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/mbsourceautofill"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/oraclesync"
 	apprmcost "github.com/mutugading/goapps-backend/services/finance/internal/application/rmcost"
 	erpdomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/erpintegration"
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/job"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbsource"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/rmcost"
 	"github.com/mutugading/goapps-backend/services/finance/internal/infrastructure/config"
@@ -213,7 +217,7 @@ func run() error { //nolint:gocognit,gocyclo // linear setup function
 		appmbhead.NewSubmitHandlerWithComposition(mbHeadRepo, mbCompositionRepo),
 		appmbhead.NewValidateHandlerWithComposition(mbHeadRepo, mbParamRepo, mbCompositionRepo),
 		log.Logger,
-	)
+	).WithRevalidateRecompute(buildMBRecompute(db, mbHeadRepo, mbCompositionRepo))
 
 	// Bulk Edit Product Params (F4, B4). cppRepo is the SAME
 	// CostProductParameterRepository instance built above for the costing
@@ -248,6 +252,7 @@ func run() error { //nolint:gocognit,gocyclo // linear setup function
 		productParamBulkHandler,
 		productLookupSyncHandler,
 		erpMasterSync,
+		jobRepo,
 		erpExec,
 		cfg.RabbitMQ.ExportWorkerConcurrency,
 	)
@@ -308,6 +313,7 @@ func buildConsumers(
 	productParamBulkHandler *workerinternal.ProductParamBulkHandler,
 	productLookupSyncHandler *workerinternal.ProductLookupSyncHandler,
 	erpMasterSync *erpapp.MasterSyncHandler,
+	jobRepo job.Repository,
 	erpIntegration *erpapp.JobExecutor,
 	exportConcurrency int,
 ) []*rabbitmq.Consumer {
@@ -336,7 +342,7 @@ func buildConsumers(
 		return productLookupSyncHandler.Handle(ctx, msg)
 	}
 	erpMasterSyncMsgHandler := func(ctx context.Context, msg rabbitmq.JobMessage) error {
-		return runErpMasterSyncJob(ctx, erpMasterSync, msg)
+		return runErpMasterSyncJob(ctx, erpMasterSync, jobRepo, msg)
 	}
 	erpIntegrationMsgHandler := func(ctx context.Context, msg rabbitmq.JobMessage) error {
 		return runErpIntegrationJob(ctx, erpIntegration, msg)
@@ -382,13 +388,19 @@ func runOracleSyncJob(ctx context.Context, h *oraclesync.SyncHandler, msg rabbit
 }
 
 // runErpMasterSyncJob dispatches an erp_master_sync message. Subtype is ""
-// (all), om_item, om_grade or apply_grade_groups.
-func runErpMasterSyncJob(ctx context.Context, h *erpapp.MasterSyncHandler, msg rabbitmq.JobMessage) error {
+// (all), om_item, om_grade or apply_grade_groups. The job_execution row is
+// moved QUEUED → PROCESSING → SUCCESS/FAILED so the trigger's one-active-job
+// guard releases; a row that is not QUEUED (e.g. cancelled from the UI)
+// still runs the idempotent sync, only without status tracking.
+func runErpMasterSyncJob(ctx context.Context, h *erpapp.MasterSyncHandler, jobs job.Repository, msg rabbitmq.JobMessage) error {
+	exec := startErpMasterSyncJob(ctx, jobs, msg.JobID)
 	if h == nil {
 		log.Warn().Str("job_id", msg.JobID).Msg("ERP master sync job received but Oracle unavailable; skipping")
+		finishErpMasterSyncJob(ctx, jobs, exec, nil, errors.New("oracle unavailable on worker"))
 		return nil
 	}
 	res, err := h.Handle(ctx, msg.Subtype, msg.CreatedBy)
+	finishErpMasterSyncJob(ctx, jobs, exec, &res, err)
 	if err != nil {
 		log.Error().Err(err).Str("job_id", msg.JobID).Str("subtype", msg.Subtype).Msg("ERP master sync failed")
 		return err
@@ -405,6 +417,52 @@ func runErpMasterSyncJob(ctx context.Context, h *erpapp.MasterSyncHandler, msg r
 	}
 	ev.Msg("ERP master sync completed")
 	return nil
+}
+
+// startErpMasterSyncJob marks the job PROCESSING; nil when it cannot be tracked.
+func startErpMasterSyncJob(ctx context.Context, jobs job.Repository, rawID string) *job.Execution {
+	id, err := uuid.Parse(rawID)
+	if err != nil || jobs == nil {
+		return nil
+	}
+	exec, err := jobs.GetByID(ctx, id)
+	if err != nil {
+		log.Warn().Err(err).Str("job_id", rawID).Msg("ERP master sync: load job row")
+		return nil
+	}
+	if err := exec.Start(); err != nil {
+		log.Warn().Err(err).Str("job_id", rawID).Str("status", string(exec.Status())).Msg("ERP master sync: job not QUEUED; running untracked")
+		return nil
+	}
+	if err := jobs.UpdateStatus(ctx, exec); err != nil {
+		log.Warn().Err(err).Str("job_id", rawID).Msg("ERP master sync: mark PROCESSING")
+		return nil
+	}
+	return exec
+}
+
+// finishErpMasterSyncJob marks the tracked job SUCCESS (with the result
+// summary) or FAILED. Errors are logged only: the sync itself is committed.
+func finishErpMasterSyncJob(ctx context.Context, jobs job.Repository, exec *job.Execution, res *erpapp.MasterSyncResult, runErr error) {
+	if exec == nil {
+		return
+	}
+	var err error
+	if runErr != nil {
+		err = exec.Fail(runErr.Error())
+	} else {
+		summary, mErr := json.Marshal(res)
+		if mErr != nil {
+			summary = nil
+		}
+		err = exec.Complete(summary)
+	}
+	if err == nil {
+		err = jobs.UpdateStatus(ctx, exec)
+	}
+	if err != nil {
+		log.Warn().Err(err).Str("job_id", exec.ID().String()).Msg("ERP master sync: mark job finished")
+	}
 }
 
 // buildErpIntegrationExecutor wires the erp_integration batch-step executor
@@ -458,8 +516,8 @@ func buildErpIntegrationExecutor(ctx context.Context, cfg *config.Config, db *po
 	derive := erpapp.NewDeriveStep(runner, postgres.NewErpRuleSetLoader(db), cfg.ERP.DemandMaxAge)
 	validate := erpapp.NewValidateStep(runner, prober, cfg.ERP.DemandMaxAge)
 	// W1 push (plan-06 P5-T3): the writer comes from the fail-closed factory
-	// (disabled by default; fake refused in production; oracle maps to
-	// disabled until P8-T2). A factory error leaves the disabled writer, so
+	// (disabled by default; fake refused in production; oracle needs a
+	// complete oracle_if block). A factory error leaves the disabled writer, so
 	// push jobs fail G2 with no Oracle call.
 	writer, writerMode, werr := oracle.NewErpWriter(cfg.ERP, cfg.OracleIF, cfg.App.Env, log.Logger)
 	if werr != nil {
@@ -603,4 +661,23 @@ func setupIAMClient(cfg *config.Config) (iamclient.NotificationClient, func()) {
 		return iamclient.NewNopClient(), nil
 	}
 	return cli, func() { closeResource("iam-client", cli) }
+}
+
+// buildMBRecompute wires the MB_BATCH trigger used to refresh cost snapshots once a bulk
+// Validate batch finishes (same Service wiring as cmd/server's MB_BATCH).
+func buildMBRecompute(db *postgres.DB, mbHeadRepo *postgres.MBHeadRepository, mbCompositionRepo *postgres.MBCompositionRepository) *mbbatch.TriggerHandler {
+	calcJobRepo := postgres.NewCostCalcJobRepository(db)
+	costResultRepo := postgres.NewCostResultRepository(db)
+	svc := mbbatch.NewService(
+		db,
+		mbbatch.NewMBHeadReaderAdapter(mbHeadRepo),
+		mbbatch.NewMBEdgeReaderAdapter(mbCompositionRepo),
+		mbbatch.NewResultWriterAdapter(costResultRepo),
+		costcalc.NewProductLoader(db.DB), evaluator.NewCache(),
+		postgres.NewCostAuditHistoryRepository(db),
+		calcJobRepo,
+	)
+	return mbbatch.NewTriggerHandler(svc, calcJobRepo,
+		mbbatch.WithPeriodLock(postgres.NewPeriodLockRepository(db)),
+		mbbatch.WithSnapshotPeriods(costResultRepo))
 }

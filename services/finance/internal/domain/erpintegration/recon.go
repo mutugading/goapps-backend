@@ -126,8 +126,8 @@ func addNull(a, b decimal.NullDecimal) decimal.NullDecimal {
 	}
 }
 
-// OracleBatchReadBack is the read-back of CST_GOAPPS_STD_BATCH (header) and
-// CST_GOAPPS_STD_COST (rows) for one batch. Found is false when Oracle has
+// OracleBatchReadBack is the read-back of GAP_STD_BATCH (header) and
+// GAP_STD_COST (rows) for one batch. Found is false when Oracle has
 // no header row for the batch id. CostRows carry the digest columns only,
 // with Status DeriveOK (every pushed row is an OK row).
 type OracleBatchReadBack struct {

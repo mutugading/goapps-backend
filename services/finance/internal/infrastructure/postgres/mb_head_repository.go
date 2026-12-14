@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/lib/pq"
+	"github.com/rs/zerolog/log"
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbspin"
@@ -94,9 +96,31 @@ func (r *MBHeadRepository) GetByID(ctx context.Context, id uuid.UUID) (*mbhead.E
 	return r.scanOne(r.db.QueryRowContext(ctx, r.selectCols()+` WHERE mbh_id = $1 AND deleted_at IS NULL`, id))
 }
 
-// GetByMBCosting retrieves an MB Head by its unique mb_costing value.
-func (r *MBHeadRepository) GetByMBCosting(ctx context.Context, mbCosting string) (*mbhead.Entity, error) {
-	return r.scanOne(r.db.QueryRowContext(ctx, r.selectCols()+` WHERE mbh_mb_costing = $1 AND deleted_at IS NULL`, mbCosting))
+// GetByOracleSysID retrieves the live MB Head with this oracle sys id (UNIQUE).
+func (r *MBHeadRepository) GetByOracleSysID(ctx context.Context, sysID string) (*mbhead.Entity, error) {
+	return r.scanOne(r.db.QueryRowContext(ctx, r.selectCols()+` WHERE mbh_oracle_sys_id = $1 AND deleted_at IS NULL`, sysID))
+}
+
+// ListLiveByMBCosting returns all live MB Heads with this mb_costing (name is not unique).
+func (r *MBHeadRepository) ListLiveByMBCosting(ctx context.Context, mbCosting string) ([]*mbhead.Entity, error) {
+	rows, err := r.db.QueryContext(ctx, r.selectCols()+` WHERE mbh_mb_costing = $1 AND deleted_at IS NULL ORDER BY created_at, mbh_id`, mbCosting)
+	if err != nil {
+		return nil, fmt.Errorf("list live by mb_costing: %w", err)
+	}
+	defer func() {
+		if cErr := rows.Close(); cErr != nil {
+			log.Warn().Err(cErr).Msg("close mb head rows")
+		}
+	}()
+	var out []*mbhead.Entity
+	for rows.Next() {
+		e, sErr := r.scanRow(rows)
+		if sErr != nil {
+			return nil, sErr
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
 }
 
 // buildMBHeadListWhere renders the WHERE clause and its positional args for List, kept as
@@ -129,6 +153,11 @@ func buildMBHeadListWhere(filter mbhead.ListFilter) (string, []interface{}) {
 	if filter.CostProductID != nil {
 		base += fmt.Sprintf(` AND mbh_cost_product_id = $%d`, idx)
 		args = append(args, *filter.CostProductID)
+		idx++
+	}
+	if len(filter.EntryStatuses) > 0 {
+		base += fmt.Sprintf(` AND mbh_entry_status = ANY($%d)`, idx)
+		args = append(args, pq.Array(filter.EntryStatuses))
 	}
 
 	return base, args
@@ -176,8 +205,16 @@ func (r *MBHeadRepository) List(ctx context.Context, filter mbhead.ListFilter) (
 }
 
 // Update persists changes to an existing MB Head.
+//
+// An is_active flip made through here (the app's Update path) is guarded and cascaded in the
+// same transaction (mb-active-flag-rules 3+4), see applyActiveFlagTx.
 func (r *MBHeadRepository) Update(ctx context.Context, entity *mbhead.Entity) error {
-	return r.updateOn(ctx, r.db, entity)
+	return r.db.Transaction(ctx, func(tx *sql.Tx) error {
+		if err := applyActiveFlagTx(ctx, tx, entity); err != nil {
+			return err
+		}
+		return r.updateOn(ctx, tx, entity)
+	})
 }
 
 // UpdateWithCascade persists the head exactly like Update and, in the SAME transaction,
@@ -209,6 +246,9 @@ func (r *MBHeadRepository) UpdateWithCascade(ctx context.Context, entity *mbhead
 	}
 	var spinIDs []uuid.UUID
 	err := r.db.Transaction(ctx, func(tx *sql.Tx) error {
+		if err := applyActiveFlagTx(ctx, tx, entity); err != nil {
+			return err
+		}
 		if err := r.updateOn(ctx, tx, entity); err != nil {
 			return err
 		}
@@ -429,12 +469,19 @@ func cascadeHeadToSpinsTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity
 // in step with the head. The cpm_source guard keeps a hand-made product that happens to
 // be linked untouched. Shade code + name mirror syncCostProductMasterShadeFromHead: when
 // $6 (either is non-empty on the head) both are written as a pair — an empty one as NULL —
-// otherwise the product keeps its shade.
+// otherwise the product keeps its shade. cpm_erp_item_code ($8, CMB orion code) is fill-empty
+// only (a manual D-LINK value wins) and skipped when another active product already holds it.
 const mbCascadeProductQuery = `
 		UPDATE cost_product_master SET
 			cpm_product_name = $1,
 			cpm_shade_code   = CASE WHEN $6 THEN $2 ELSE cpm_shade_code END,
 			cpm_shade_name   = CASE WHEN $6 THEN $3 ELSE cpm_shade_name END,
+			cpm_erp_item_code = COALESCE(cpm_erp_item_code,
+				CASE WHEN CAST($8 AS VARCHAR) IS NOT NULL AND NOT EXISTS (
+					SELECT 1 FROM cost_product_master o
+					WHERE o.cpm_is_active AND o.cpm_product_sys_id <> $5
+					  AND UPPER(TRIM(o.cpm_erp_item_code)) = CAST($8 AS VARCHAR))
+				THEN CAST($8 AS VARCHAR) END),
 			cpm_updated_at   = NOW(),
 			cpm_updated_by   = $4
 		WHERE cpm_product_sys_id = $5 AND cpm_source = $7`
@@ -445,7 +492,7 @@ func cascadeHeadToCostProductTx(ctx context.Context, tx *sql.Tx, entity *mbhead.
 	writeShade := shadeCode != nil || shadeName != nil
 	if _, err := tx.ExecContext(ctx, mbCascadeProductQuery,
 		entity.MBCosting(), shadeCode, shadeName,
-		actor, productID, writeShade, mbCostProductSource,
+		actor, productID, writeShade, mbCostProductSource, mbErpItemCode(entity),
 	); err != nil {
 		return fmt.Errorf("cascade mb head to cost product: %w", err)
 	}
@@ -550,18 +597,6 @@ func (r *MBHeadRepository) SoftDelete(ctx context.Context, id uuid.UUID, deleted
 	return nil
 }
 
-// ExistsByMBCosting checks if an MB Head with the given mb_costing exists.
-func (r *MBHeadRepository) ExistsByMBCosting(ctx context.Context, mbCosting string) (bool, error) {
-	var exists bool
-	err := r.db.QueryRowContext(ctx,
-		`SELECT EXISTS(SELECT 1 FROM mst_mb_head WHERE mbh_mb_costing=$1 AND deleted_at IS NULL)`, mbCosting,
-	).Scan(&exists)
-	if err != nil {
-		return false, fmt.Errorf("exists by mb_costing: %w", err)
-	}
-	return exists, nil
-}
-
 // ExistsByID checks if an MB Head with the given UUID exists.
 func (r *MBHeadRepository) ExistsByID(ctx context.Context, id uuid.UUID) (bool, error) {
 	var exists bool
@@ -586,18 +621,53 @@ type MBHeadCandidate struct {
 	CurrentVersion int32
 }
 
-// ListValidated returns all VALIDATED MB Heads, the candidate set for a push-to-head
-// preview/execute pass (PR-01/PR-02), and — via CurrentVersion — for the mbbatch DAG
-// builder's per-mbh_id version resolution (Task 21b) without a separate GetByID call.
+// ListValidated returns the VALIDATED, ACTIVE, non-deleted MB Heads: the push-to-head
+// candidate set (rule 2 of mb-active-flag-rules; inactive heads are never pushed).
+// The MB batch uses ListBatchCandidates instead.
 func (r *MBHeadRepository) ListValidated(ctx context.Context) ([]MBHeadCandidate, error) {
-	rows, err := r.db.QueryContext(ctx, `
+	return r.listCandidates(ctx, listValidatedActiveSQL, "list validated mb heads")
+}
+
+const listValidatedActiveSQL = `
 		SELECT mbh_id, mbh_mb_costing, COALESCE(mbh_mgt_name, ''),
 		       COALESCE(mbh_cost_product_id, 0), mbh_is_boughtout, mbh_current_version
 		FROM mst_mb_head
-		WHERE mbh_entry_status = 'VALIDATED' AND deleted_at IS NULL
-	`)
+		WHERE mbh_entry_status = 'VALIDATED' AND mbh_is_active = TRUE AND deleted_at IS NULL
+	`
+
+// listBatchCandidatesSQL: VALIDATED+active heads, plus VALIDATED inactive heads reachable
+// transitively from an active head's CURRENT composition version through source_type='MB'
+// refs (rule 1). UNION (not UNION ALL) in the recursive CTE makes it cycle-safe.
+const listBatchCandidatesSQL = `
+		WITH RECURSIVE live AS (
+		    SELECT mbh_id FROM mst_mb_head
+		    WHERE mbh_entry_status = 'VALIDATED' AND mbh_is_active = TRUE AND deleted_at IS NULL
+		  UNION
+		    SELECT ref.mbh_id
+		    FROM live l
+		    JOIN mst_mb_head p ON p.mbh_id = l.mbh_id
+		    JOIN mst_mb_composition_version v
+		      ON v.mbcv_mbh_id = p.mbh_id AND v.mbcv_version = p.mbh_current_version
+		     AND v.mbcv_source_type = 'MB'
+		    JOIN mst_mb_head ref ON ref.mbh_id = v.mbcv_mb_ref_mbh_id
+		     AND ref.mbh_entry_status = 'VALIDATED' AND ref.deleted_at IS NULL
+		)
+		SELECT h.mbh_id, h.mbh_mb_costing, COALESCE(h.mbh_mgt_name, ''),
+		       COALESCE(h.mbh_cost_product_id, 0), h.mbh_is_boughtout, h.mbh_current_version
+		FROM mst_mb_head h
+		WHERE h.mbh_id IN (SELECT mbh_id FROM live)
+	`
+
+// ListBatchCandidates returns the MB batch candidate set (rules 1): see listBatchCandidatesSQL.
+// Also drives RecomputeRevalidated's DAG.
+func (r *MBHeadRepository) ListBatchCandidates(ctx context.Context) ([]MBHeadCandidate, error) {
+	return r.listCandidates(ctx, listBatchCandidatesSQL, "list mb batch candidates")
+}
+
+func (r *MBHeadRepository) listCandidates(ctx context.Context, q, what string) ([]MBHeadCandidate, error) {
+	rows, err := r.db.QueryContext(ctx, q)
 	if err != nil {
-		return nil, fmt.Errorf("list validated mb heads: %w", err)
+		return nil, fmt.Errorf("%s: %w", what, err)
 	}
 	defer closeRows(rows)
 
@@ -605,12 +675,12 @@ func (r *MBHeadRepository) ListValidated(ctx context.Context) ([]MBHeadCandidate
 	for rows.Next() {
 		var c MBHeadCandidate
 		if err := rows.Scan(&c.MBHID, &c.Code, &c.Name, &c.CostProductID, &c.IsBoughtout, &c.CurrentVersion); err != nil {
-			return nil, fmt.Errorf("scan validated mb head: %w", err)
+			return nil, fmt.Errorf("scan %s: %w", what, err)
 		}
 		out = append(out, c)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate validated mb heads: %w", err)
+		return nil, fmt.Errorf("iterate %s: %w", what, err)
 	}
 	return out, nil
 }

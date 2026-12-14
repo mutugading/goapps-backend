@@ -45,11 +45,12 @@ func (m WriterMode) IsValid() bool {
 	return false
 }
 
-// PushBatch is the header row of CST_GOAPPS_STD_BATCH (W1_INSERT_BATCH).
+// PushBatch is the header row of GAP_STD_BATCH (W1_INSERT_BATCH).
 type PushBatch struct {
 	BatchID  int64
 	Period   string // YYYYMM
-	Seq      int32
+	Seq      int32  // ceib_seq: GSB_SEQ and every row's GSC_COST_VERSION
+	Mode     BatchMode
 	RuleHash string
 	RowCount int64
 	SumStd   decimal.Decimal
@@ -58,8 +59,9 @@ type PushBatch struct {
 	PushedBy string
 }
 
-// PushRow is one CST_GOAPPS_STD_COST row (W1_INSERT_COST). GSC_BATCH_ID and
-// GSC_PERIOD come from the PushBatch; GSC_PUSHED_DT is set by Oracle.
+// PushRow is one GAP_STD_COST row (W1_INSERT_COST). GSC_BATCH_ID and
+// GSC_PERIOD and GSC_COST_VERSION (= PushBatch.Seq, ceib_seq) come from the
+// PushBatch; GSC_PUSHED_DT is set by Oracle.
 type PushRow struct {
 	ItemCode      string
 	GradeCode     string
@@ -96,7 +98,7 @@ type WriteResult struct {
 	CostRows  int64
 }
 
-// Summary is the P_SUMMARY text returned by a PKG_GOAPPS_ADJ call.
+// Summary is the P_SUMMARY text returned by a PKG_GAP_ADJ call.
 type Summary struct {
 	Text string
 }
@@ -114,7 +116,7 @@ var (
 	ErrOutcomeUnknown = errors.New("erpintegration: oracle call outcome unknown")
 )
 
-// Oracle application error codes raised by PKG_GOAPPS_ADJ and guard triggers.
+// Oracle application error codes raised by PKG_GAP_ADJ and guard triggers.
 const (
 	OraPeriodFrozen     = 20901
 	OraCode20902        = 20902

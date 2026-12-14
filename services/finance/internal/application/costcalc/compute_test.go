@@ -158,16 +158,43 @@ func TestComputeProduct_GroupRM_CascadesCrSrPr(t *testing.T) {
 		assert.InDelta(t, 3.25, out.CostPerUnit, 1e-9)
 	})
 
-	t.Run("all three zero -> zero cost, not an error", func(t *testing.T) {
-		out, err := ComputeProduct(context.Background(), baseIn(RMCostRates{
-			CostVal: 999.0,
-			CrRate:  0,
-			SrRate:  0,
-			PrRate:  0,
-		}))
+	t.Run("all three zero, cost_val 999 -> falls back to cost_val", func(t *testing.T) {
+		out, err := ComputeProduct(context.Background(), baseIn(RMCostRates{CostVal: 999.0}))
+		require.NoError(t, err)
+		assert.InDelta(t, 999.0, out.CostPerUnit, 1e-9)
+	})
+
+	t.Run("all four zero -> zero cost, not an error", func(t *testing.T) {
+		out, err := ComputeProduct(context.Background(), baseIn(RMCostRates{}))
 		require.NoError(t, err)
 		assert.InDelta(t, 0, out.CostPerUnit, 1e-9)
 	})
+}
+
+func TestResolveRMUnitCost_Group_CostValFallback(t *testing.T) {
+	rm := &costroute.Rm{RmType: costroute.RmTypeGroup, RmGroupCode: "GRP001"}
+	tests := []struct {
+		name    string
+		rates   map[string]RMCostRates
+		want    float64
+		wantErr error
+	}{
+		{"cr non-zero ignores cost_val", map[string]RMCostRates{"GRP001|": {CostVal: 5, CrRate: 3}}, 3, nil},
+		{"all zero uses cost_val", map[string]RMCostRates{"GRP001|": {CostVal: 5}}, 5, nil},
+		{"all zero + cost_val 0 is zero", map[string]RMCostRates{"GRP001|": {}}, 0, nil},
+		{"missing row errors", map[string]RMCostRates{}, 0, costcalcdom.ErrMissingRMCost},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := resolveRMUnitCost(ComputeInput{RMCosts: tt.rates}, rm)
+			if tt.wantErr != nil {
+				require.ErrorIs(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.InDelta(t, tt.want, got, 1e-9)
+		})
+	}
 }
 
 // TestComputeProduct_GroupRM_RespectsLoadedRMRateOrder proves that a

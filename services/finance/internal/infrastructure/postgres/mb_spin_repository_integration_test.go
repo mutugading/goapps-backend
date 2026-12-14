@@ -129,9 +129,9 @@ func baseTime() time.Time {
 	return time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)
 }
 
-// (a) Pattern MBB0000041: many spins on one key, only one active. The winner must be the
-// oldest row and must not change across repeated calls.
-func (s *MBSpinLookupDeterminismSuite) TestGetByMBCosting_DuplicateKey_WinnerIsStableOldestRow() {
+// (a) Pattern MBB0000041: many spins on one name, only one active. The name lookup lists
+// all of them (no winner; mbhead.Pick decides), oldest first, inactive included.
+func (s *MBSpinLookupDeterminismSuite) TestListLiveByMBCosting_DuplicateKey_ListsAllOldestFirst() {
 	key := mbSpinFixturePrefix + "DUP-MBC"
 	oldest := uuid.MustParse("00000000-0000-0000-0000-0000000000aa")
 
@@ -141,11 +141,10 @@ func (s *MBSpinLookupDeterminismSuite) TestGetByMBCosting_DuplicateKey_WinnerIsS
 		s.insertSpin(uuid.New(), key, nil, baseTime().Add(time.Duration(i)*time.Hour), i == 7)
 	}
 
-	for i := 0; i < 100; i++ {
-		got, err := s.repo.GetByMBCosting(s.ctx, key)
-		require.NoError(s.T(), err)
-		require.Equal(s.T(), oldest, got.ID(), "winner drifted on call %d", i)
-	}
+	got, err := s.repo.ListLiveByMBCosting(s.ctx, key)
+	require.NoError(s.T(), err)
+	require.Len(s.T(), got, 16)
+	require.Equal(s.T(), oldest, got[0].ID())
 }
 
 // Same guarantee for the ORION getter — the two getters must agree in behavior.
@@ -177,10 +176,11 @@ func (s *MBSpinLookupDeterminismSuite) TestLookups_KeyWithNoActiveSpins_StillRet
 	s.insertSpin(first, mbKey, &orionKey, baseTime(), false)
 	s.insertSpin(uuid.New(), mbKey, &orionKey, baseTime().Add(time.Hour), false)
 
-	byMB, err := s.repo.GetByMBCosting(s.ctx, mbKey)
-	require.NoError(s.T(), err, "must not be ErrNotFound — no mbs_is_active filter is allowed")
-	require.Equal(s.T(), first, byMB.ID())
-	require.False(s.T(), byMB.IsActive())
+	byMB, err := s.repo.ListLiveByMBCosting(s.ctx, mbKey)
+	require.NoError(s.T(), err)
+	require.Len(s.T(), byMB, 2, "no mbs_is_active filter is allowed")
+	require.Equal(s.T(), first, byMB[0].ID())
+	require.False(s.T(), byMB[0].IsActive())
 
 	byOrion, err := s.repo.GetByOrionItemCode(s.ctx, orionKey)
 	require.NoError(s.T(), err, "must not be ErrNotFound — no mbs_is_active filter is allowed")
@@ -203,9 +203,9 @@ func (s *MBSpinLookupDeterminismSuite) TestLookups_TiedCreatedAt_ResolvedByLowes
 	s.insertSpin(middle, mbKey, &orionKey, tie, true)
 
 	for i := 0; i < 25; i++ {
-		byMB, err := s.repo.GetByMBCosting(s.ctx, mbKey)
+		byMB, err := s.repo.ListLiveByMBCosting(s.ctx, mbKey)
 		require.NoError(s.T(), err)
-		require.Equal(s.T(), lowest, byMB.ID())
+		require.Equal(s.T(), []uuid.UUID{lowest, middle, highest}, []uuid.UUID{byMB[0].ID(), byMB[1].ID(), byMB[2].ID()})
 
 		byOrion, err := s.repo.GetByOrionItemCode(s.ctx, orionKey)
 		require.NoError(s.T(), err)
@@ -235,10 +235,11 @@ func (s *MBSpinLookupDeterminismSuite) TestGetByOrionItemCode_SoftDeletedSource_
 	_, err = s.repo.GetByOrionItemCode(s.ctx, orionKey)
 	require.ErrorIs(s.T(), err, mbspin.ErrNotFound, "must not resolve to the NULL-orion clone")
 
-	// The mb_costing lookup still works and now deterministically picks the clone.
-	byMB, err := s.repo.GetByMBCosting(s.ctx, mbKey)
+	// The mb_costing list drops the soft-deleted source and keeps only the clone.
+	byMB, err := s.repo.ListLiveByMBCosting(s.ctx, mbKey)
 	require.NoError(s.T(), err)
-	require.Equal(s.T(), clone, byMB.ID())
+	require.Len(s.T(), byMB, 1)
+	require.Equal(s.T(), clone, byMB[0].ID())
 }
 
 // ResolveUniqueByOrionItemCode is the SAVE-time resolver for cpp_value_mb_spin_id
@@ -293,4 +294,38 @@ func (s *MBSpinLookupDeterminismSuite) TestResolveUniqueByOrionItemCode_SoftDele
 	require.NoError(s.T(), err)
 	require.True(s.T(), ok, "soft-deleted duplicate must not make this ambiguous")
 	require.Equal(s.T(), live, id)
+}
+
+// List search must match mbs_shade_code and mbs_shade_name (case-insensitive, partial),
+// and total must equal the returned count.
+func (s *MBSpinLookupDeterminismSuite) TestList_Search_MatchesShadeCodeAndShadeName() {
+	byCode, byName := uuid.New(), uuid.New()
+	s.insertSpin(byCode, mbSpinFixturePrefix+"SHADE-A", nil, baseTime(), true)
+	s.insertSpin(byName, mbSpinFixturePrefix+"SHADE-B", nil, baseTime(), true)
+	_, err := s.db.ExecContext(s.ctx,
+		`UPDATE mst_mb_spin SET mbs_shade_code = 'SHC-QQ77' WHERE mbs_id = $1`, byCode)
+	require.NoError(s.T(), err)
+	_, err = s.db.ExecContext(s.ctx,
+		`UPDATE mst_mb_spin SET mbs_shade_name = 'Navy QQ88 Blue' WHERE mbs_id = $1`, byName)
+	require.NoError(s.T(), err)
+
+	list := func(search string) ([]*mbspin.Entity, int64) {
+		got, total, lerr := s.repo.List(s.ctx, mbspin.ListFilter{Search: search, Page: 1, PageSize: 50})
+		require.NoError(s.T(), lerr)
+		return got, total
+	}
+
+	got, total := list("qq77") // code only, lower-case partial
+	require.Len(s.T(), got, 1)
+	require.Equal(s.T(), int64(1), total)
+	require.Equal(s.T(), byCode, got[0].ID())
+
+	got, total = list("Qq88") // name only
+	require.Len(s.T(), got, 1)
+	require.Equal(s.T(), int64(1), total)
+	require.Equal(s.T(), byName, got[0].ID())
+
+	got, total = list("NOPE-ZZ99-NOMATCH")
+	require.Empty(s.T(), got)
+	require.Equal(s.T(), int64(0), total)
 }

@@ -66,6 +66,7 @@ func TestLegacyFillIntegration(t *testing.T) {
 		{"LegacyFillWriter_ClassS", lfCaseLegacyFillWriter_ClassS},
 		{"LegacyFillWriter_ClassD_CascadeSpinWins", lfCaseLegacyFillWriter_ClassD_CascadeSpinWins},
 		{"LegacyFillWriter_ClassD_UniquenessReject", lfCaseLegacyFillWriter_ClassD_UniquenessReject},
+		{"LegacyFillWriter_ClassD_CostingDuplicateAllowed", lfCaseLegacyFillWriter_ClassD_CostingDuplicateAllowed},
 		{"LegacyFillWriter_ClassS_Guards", lfCaseLegacyFillWriter_ClassS_Guards},
 		{"LegacyFillWriter_SavepointIsolation", lfCaseLegacyFillWriter_SavepointIsolation},
 		{"LegacyFillWriter_MissingAndDeletedSpin", lfCaseLegacyFillWriter_MissingAndDeletedSpin},
@@ -74,6 +75,8 @@ func TestLegacyFillIntegration(t *testing.T) {
 		{"LegacyFillWriter_Targeted_DevOnlyTouchesNoSpin", lfCaseLegacyFillWriter_Targeted_DevOnlyTouchesNoSpin},
 		{"LegacyFillWriter_Targeted_DenierFollowersOnly_AndRevert", lfCaseLegacyFillWriter_Targeted_DenierFollowersOnly_AndRevert},
 		{"LegacyFillWriter_Targeted_CostingRename", lfCaseLegacyFillWriter_Targeted_CostingRename},
+		{"LegacyFillWriter_CostingRename_NameFollowsAndRevert", lfCaseLegacyFillWriter_CostingRename_NameFollowsAndRevert},
+		{"LegacyFillWriter_HeadMgtNameRejected", lfCaseLegacyFillWriter_HeadMgtNameRejected},
 		{"LegacyFillWriter_ClassD_SpinOrionUniquenessReject", lfCaseLegacyFillWriter_ClassD_SpinOrionUniquenessReject},
 	}
 	for _, c := range cases {

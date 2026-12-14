@@ -276,6 +276,9 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// Un-supersede (restore a superseded spin); the lookup-sync trigger is added below when RabbitMQ is wired.
 	mbUnsupersedeRepo := postgres.NewMBUnsupersedeRepository(db)
 	mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, nil)
+	mbSpinReplaceRepo := postgres.NewMBSpinReplaceRepository(db)
+	mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, nil)
+	mbSpinHandler = mbSpinHandler.WithCrossSections(mbCrossSectionRepo)
 
 	mbCompositionHandler, err := grpcdelivery.NewMBCompositionHandler(mbCompositionRepo)
 	if err != nil {
@@ -479,6 +482,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	costProductMasterHandler.WithImportSupport(costImportJobRepo, storageSvc, rmqAdapter)
 	costProductMasterHandler.WithAuditSupport(costAuditLogRepo)
 	costProductMasterHandler.WithRMDenierOverrides(costProductMasterRepo)
+	costProductMasterHandler.WithRmUsages(postgres.NewCostProductRmUsageRepository(db))
 	costProductMasterHandler.WithMBSourceAutoFill(mbSourceAutoFill)
 	costProductMasterHandler.WithMBLink(mbLinkService)
 	costProductMasterHandler.WithShadeMaster(shadeRepo)
@@ -585,7 +589,8 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		WithParamRepo(parameterRepo).
 		WithFormulaRepo(formulaRepo).
 		WithAuditSupport(costAuditLogRepo).
-		WithSuperbaColours(costcalc.NewSuperbaColourLoader(db.DB))
+		WithSuperbaColours(costcalc.NewSuperbaColourLoader(db.DB)).
+		WithMachineParamDefaults(costcalc.NewMachineParamDefaultLoader(db.DB))
 
 	// Bulk Edit Product Params (F4, B4). productParamBulkPublisher is the SAME
 	// rmqAdapter every other job publisher above uses — nil when RabbitMQ is
@@ -621,6 +626,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	if lookupSyncPublisher != nil {
 		mbHeadHandler = mbHeadHandler.WithLookupSyncTrigger(lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
 		mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
+		mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
 	}
 
 	// Fill-assignment repositories + handlers.
@@ -791,7 +797,11 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		costAuditHistoryRepo,
 		calcJobRepo,
 	)
-	mbBatchTriggerHandler := mbbatch.NewTriggerHandler(mbBatchSvc, calcJobRepo, mbbatch.WithPeriodLock(periodLockRepo))
+	mbBatchTriggerHandler := mbbatch.NewTriggerHandler(mbBatchSvc, calcJobRepo, mbbatch.WithPeriodLock(periodLockRepo),
+		mbbatch.WithSnapshotPeriods(costResultRepo))
+	// Re-validating an already-costed recipe refreshes its snapshots (+ MB dependents) for
+	// every unlocked period that has one, after commit, detached from the approve request.
+	mbHeadHandler = mbHeadHandler.WithRevalidateRecompute(mbBatchTriggerHandler)
 	mbBatchHandler, err := grpcdelivery.NewMBBatchHandler(mbBatchTriggerHandler)
 	if err != nil {
 		return err
@@ -835,8 +845,9 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	}
 
 	// ERP cost integration writer (P0-T14). Always non-nil and fails closed to
-	// "disabled": nothing here opens a GOAPPS_IF connection (that lands in
-	// P8-T2), so the service boots unchanged when Oracle is absent.
+	// "disabled". In oracle mode the oracle_if pool is opened lazily (no
+	// connection until a call), so the service boots unchanged when Oracle is
+	// absent; the server only reads the mode (G2), the worker does the calls.
 	erpWriter := setupErpWriter(cfg)
 
 	// Oracle BI ETL runners (optional — graceful degradation when Oracle is unavailable).
@@ -889,12 +900,13 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// Core RPCs exposed via ErpIntegrationService (P6-T3a).
 	costProductMasterHandler.WithErpAttributes(cpmapp.NewUpdateErpAttributesHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
 	costProductMasterHandler.WithRMRatioMode(cpmapp.NewUpdateRMRatioModeHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
+	costProductMasterHandler.WithFixCostMinThreshold(cpmapp.NewUpdateFixCostMinThresholdHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
 	erpInt := setupErpIntegration(cfg, db, jobRepo, periodLockRepo, costAuditLogRepo, oracleClient, oracleErr, rmqAdapter, erpWriter, costProductMasterRepo, costProductTypeRepo)
 	erpIntegrationHandler := grpcdelivery.NewErpIntegrationGRPCHandler(grpcdelivery.ErpIntegrationDeps{
 		Create: erpInt.createBatch, Steps: erpInt.stepTrigger, Batches: erpInt.batches, Ack: erpInt.ackWarnings,
 		PushPrev: erpInt.pushPreview, ValPreview: erpInt.valuationPreview, Lock: erpInt.lock, Unlock: erpInt.unlock,
 		Previews: erpInt.previews, Schedule: erpInt.scheduleHandler, PeriodLock: periodlockapp.NewGetHandler(periodLockRepo),
-		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
+		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, AdjControl: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
 		LinkReport: erpInt.linkReadiness, Backtest: erpInt.backtest, Config: erpInt.cfgView,
 		Abandon: erpInt.abandon, LinkErp: erpInt.linkErp, CreateProduct: erpInt.createProduct, MasterSync: erpInt.masterSync,
 	})

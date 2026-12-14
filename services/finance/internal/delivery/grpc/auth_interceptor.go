@@ -366,6 +366,8 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.ErpIntegrationService/ExportErpRecon":               "finance.cost.erpintegration.export",
 		"/finance.v1.ErpIntegrationService/AckErpWarnings":               "finance.cost.erpintegration.approve",
 		"/finance.v1.ErpIntegrationService/ListErpStdCost":               "finance.cost.erpintegration.view",
+		"/finance.v1.ErpIntegrationService/ListErpAdjControlReport":      "finance.cost.erpintegration.view",
+		"/finance.v1.ErpIntegrationService/ExportErpAdjControlReport":    "finance.cost.erpintegration.export",
 		"/finance.v1.ErpIntegrationService/PreviewErpPush":               "finance.cost.erpintegration.push",
 		"/finance.v1.ErpIntegrationService/PushErpBatch":                 "finance.cost.erpintegration.push",
 		"/finance.v1.ErpIntegrationService/PreviewErpAdjOperation":       "finance.cost.erpintegration.approve",
@@ -425,17 +427,19 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.RMCategoryService/DownloadRMCategoryTemplate": "finance.master.rmcategory.view",
 
 		// CostCalc Service (S8a foundation; stubs return Unimplemented).
-		"/finance.v1.CostCalcService/TriggerCalcJob":      "finance.cost.caljob.trigger",
-		"/finance.v1.CostCalcService/GetCalcJob":          "finance.cost.caljob.view",
-		"/finance.v1.CostCalcService/ListCalcJobs":        "finance.cost.caljob.view",
-		"/finance.v1.CostCalcService/ListCalcJobChunks":   "finance.cost.caljob.view",
-		"/finance.v1.CostCalcService/ListCalcJobProducts": "finance.cost.caljob.view",
-		"/finance.v1.CostCalcService/CancelCalcJob":       "finance.cost.caljob.cancel",
-		"/finance.v1.CostCalcService/GetCostResult":       "finance.cost.result.view",
-		"/finance.v1.CostCalcService/GetCostBreakdown":    "finance.cost.result.view",
-		"/finance.v1.CostCalcService/ListCostHistory":     "finance.cost.history.view",
-		"/finance.v1.CostCalcService/VerifyCostResult":    "finance.cost.result.verify",
-		"/finance.v1.CostCalcService/ApproveCostResult":   "finance.cost.result.approve",
+		"/finance.v1.CostCalcService/TriggerCalcJob":         "finance.cost.caljob.trigger",
+		"/finance.v1.CostCalcService/GetCalcJob":             "finance.cost.caljob.view",
+		"/finance.v1.CostCalcService/ListCalcJobs":           "finance.cost.caljob.view",
+		"/finance.v1.CostCalcService/ListCalcJobChunks":      "finance.cost.caljob.view",
+		"/finance.v1.CostCalcService/ListCalcJobProducts":    "finance.cost.caljob.view",
+		"/finance.v1.CostCalcService/CancelCalcJob":          "finance.cost.caljob.cancel",
+		"/finance.v1.CostCalcService/GetCostResult":          "finance.cost.result.view",
+		"/finance.v1.CostCalcService/GetCostBreakdown":       "finance.cost.result.view",
+		"/finance.v1.CostCalcService/ListCostHistory":        "finance.cost.history.view",
+		"/finance.v1.CostCalcService/VerifyCostResult":       "finance.cost.result.verify",
+		"/finance.v1.CostCalcService/ApproveCostResult":      "finance.cost.result.approve",
+		"/finance.v1.CostCalcService/BulkVerifyCostResults":  "finance.cost.result.verify",
+		"/finance.v1.CostCalcService/BulkApproveCostResults": "finance.cost.result.approve",
 		// Service-to-service: invoked by finance-cost-worker. Same scope as triggering a job.
 		"/finance.v1.CostCalcService/ProcessChunkInternal": "finance.cost.caljob.trigger",
 
@@ -538,6 +542,9 @@ func getRequiredPermission(fullMethod string) string {
 		// Kode ini sudah di-seed (iam 000057:47) dan sudah dipakai CreateMBSpin ⇒ nol risiko fail-closed.
 		"/finance.v1.MBSpinService/DuplicateMBSpin":        "finance.yarnmaster.mbspin.create",
 		"/finance.v1.MBSpinService/DownloadMBSpinTemplate": "finance.yarnmaster.mbspin.view",
+		// Replace spin A with existing live spin A1 (supersede). Reuses .update: no IAM migration.
+		"/finance.v1.MBSpinService/PreviewReplaceMBSpin": "finance.yarnmaster.mbspin.update",
+		"/finance.v1.MBSpinService/ReplaceMBSpin":        "finance.yarnmaster.mbspin.update",
 
 		// MbCompositionService — composition rows are part of the MB head recipe, reuse its permissions.
 		"/finance.v1.MbCompositionService/CreateMbComposition":       "finance.mb.head.update",
@@ -664,6 +671,7 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.CostProductMasterService/GetCostProductMaster":              "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/GetCostProductMasterByCode":        "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/ListCostProductMasters":            "finance.product.route.view",
+		"/finance.v1.CostProductMasterService/ListCostProductRmUsages":           "finance.product.route.view",
 		"/finance.v1.CostProductMasterService/UpdateCostProductMasterErpLinkage": "finance.product.route.create",
 		"/finance.v1.CostProductMasterService/DeactivateCostProductMaster":       "finance.product.route.update",
 		"/finance.v1.CostProductMasterService/UnlockCostProductMaster":           "finance.product.route.update",

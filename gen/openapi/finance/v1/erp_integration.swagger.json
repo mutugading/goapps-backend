@@ -439,6 +439,83 @@
         ]
       }
     },
+    "/api/v1/finance/erp-integration/batches/{batchId}/adj-control-report": {
+      "get": {
+        "summary": "ListErpAdjControlReport is the read-only pre-valuate control report: ADJ demand\nvs derived std cost per txn/item/grade/shade (PG only, no Oracle I/O).\nPermission: finance.cost.erpintegration.view",
+        "operationId": "ErpIntegrationService_ListErpAdjControlReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListErpAdjControlReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "flag",
+            "description": "Only rows carrying this flag; empty = all rows.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ErpIntegrationService"
+        ]
+      }
+    },
+    "/api/v1/finance/erp-integration/batches/{batchId}/adj-control-report/export": {
+      "get": {
+        "summary": "ExportErpAdjControlReport exports the control report as xlsx.\nPermission: finance.cost.erpintegration.export",
+        "operationId": "ErpIntegrationService_ExportErpAdjControlReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportErpAdjControlReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "flag",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ErpIntegrationService"
+        ]
+      }
+    },
     "/api/v1/finance/erp-integration/batches/{batchId}/adj-preview": {
       "post": {
         "summary": "PreviewErpAdjOperation snapshots and previews an ADJ operation (read-only Oracle).\nPermission: finance.cost.erpintegration.valuate / .approve / .restore per operation",
@@ -1091,6 +1168,20 @@
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "search",
+            "description": "Case-insensitive contains match on item code or item name.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "backtestClass",
+            "description": "Backtest class filter; empty = all.",
+            "in": "query",
+            "required": false,
+            "type": "string"
           }
         ],
         "tags": [
@@ -1654,6 +1745,97 @@
         }
       }
     },
+    "v1ErpAdjControlRow": {
+      "type": "object",
+      "properties": {
+        "txnCode": {
+          "type": "string"
+        },
+        "itemCode": {
+          "type": "string"
+        },
+        "itemName": {
+          "type": "string"
+        },
+        "grade1": {
+          "type": "string",
+          "description": "grade1 = grade_code, grade2 = shade_code."
+        },
+        "grade2": {
+          "type": "string"
+        },
+        "itemCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "qtyKg": {
+          "type": "string"
+        },
+        "oldMinRate": {
+          "type": "string"
+        },
+        "oldMaxRate": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newRate": {
+          "type": "string",
+          "description": "Derived std cost; empty when NOT_COVERED."
+        },
+        "newValue": {
+          "type": "string",
+          "description": "Round5(qty_kg * new_rate); empty when NOT_COVERED."
+        },
+        "delta": {
+          "type": "string",
+          "description": "new_value - old_value (old_value NULL counts as 0); empty when NOT_COVERED."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "NOT_COVERED, RATE_GT_20, POSTED."
+        }
+      },
+      "description": "ErpAdjControlRow is one pre-valuate control line (decimals as strings, 5 dp)."
+    },
+    "v1ErpAdjControlTotals": {
+      "type": "object",
+      "properties": {
+        "rowCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "qtyKg": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "string"
+        },
+        "notCoveredCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rateGt20Count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "postedCount": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "ErpAdjControlTotals sums the (filtered) control rows."
+    },
     "v1ErpAdjHead": {
       "type": "object",
       "properties": {
@@ -1917,6 +2099,25 @@
         },
         "message": {
           "type": "string"
+        },
+        "shadeCode": {
+          "type": "string",
+          "description": "ERP shade code of the demand combo."
+        },
+        "shadeName": {
+          "type": "string",
+          "description": "Shade display name (from the ADJ demand snapshot)."
+        },
+        "itemName": {
+          "type": "string",
+          "description": "ERP item display name (from the ADJ demand snapshot)."
+        },
+        "gradeCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Grade codes of the combo."
         }
       },
       "description": "ErpCoverageLine is one demand line with its coverage result."
@@ -2177,6 +2378,85 @@
         },
         "shadeCode": {
           "type": "string"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Detail components from cst_erp_std_cost (decimals as 5 dp strings)."
+        },
+        "shadeName": {
+          "type": "string"
+        },
+        "gradeGroup": {
+          "type": "string"
+        },
+        "prodType": {
+          "type": "string"
+        },
+        "fgType": {
+          "type": "string"
+        },
+        "chpItemCode": {
+          "type": "string"
+        },
+        "chpCost": {
+          "type": "string"
+        },
+        "chpConKg": {
+          "type": "string"
+        },
+        "axConvCost": {
+          "type": "string"
+        },
+        "axCost": {
+          "type": "string"
+        },
+        "convCost": {
+          "type": "string"
+        },
+        "sellingPrice": {
+          "type": "string"
+        },
+        "valueLoss": {
+          "type": "string"
+        },
+        "prodValueLoss": {
+          "type": "string"
+        },
+        "axCostSysId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "axCostVersion": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "productSysId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "legacyRate": {
+          "type": "string",
+          "description": "Legacy backtest comparison (cst_erp_backtest_line), empty when no line."
+        },
+        "legacyDelta": {
+          "type": "string"
+        },
+        "legacyDeltaPct": {
+          "type": "string"
+        },
+        "backtestClass": {
+          "type": "string"
+        },
+        "qtyKg": {
+          "type": "string",
+          "description": "Adjusted demand quantity (kg) summed over transaction codes."
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Validation issue messages (cesc_validation)."
         }
       },
       "description": "ErpStdCostRow is one derived standard cost row."
@@ -2219,6 +2499,21 @@
         "batchId": {
           "type": "string",
           "format": "int64"
+        }
+      }
+    },
+    "v1ExportErpAdjControlReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte"
+        },
+        "fileName": {
+          "type": "string"
         }
       }
     },
@@ -2398,6 +2693,25 @@
           "type": "string"
         }
       }
+    },
+    "v1ListErpAdjControlReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ErpAdjControlRow"
+          }
+        },
+        "totals": {
+          "$ref": "#/definitions/v1ErpAdjControlTotals"
+        }
+      },
+      "description": "The response returns every row (no pagination)."
     },
     "v1ListErpBatchesResponse": {
       "type": "object",

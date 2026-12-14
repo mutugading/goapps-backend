@@ -154,6 +154,13 @@ func (h *MBHeadHandler) WithFgReader(r mbspin.FgProductReader) *MBHeadHandler {
 	return h
 }
 
+// WithRevalidateRecompute attaches the after-commit MB cost snapshot recompute run when an
+// already-costed recipe is re-validated (best-effort, detached). nil disables it.
+func (h *MBHeadHandler) WithRevalidateRecompute(r appmbhead.RevalidateRecomputer) *MBHeadHandler {
+	h.validateHandler.WithRevalidateRecompute(r)
+	return h
+}
+
 // WithLookupSyncTrigger attaches the after-commit lookup-sync port used when an edit of an
 // already-validated recipe cascades into its MB Spins (best-effort — a queueing failure
 // is logged and never fails the save). A nil trigger leaves it disabled. Returns the
@@ -403,10 +410,13 @@ func (h *MBHeadHandler) UpdateMBHead(ctx context.Context, req *financev1.UpdateM
 // domain mapping.
 func mbHeadWriteErrToBase(err error) *commonv1.BaseResponse {
 	if errors.Is(err, mbhead.ErrAlreadyExists) {
-		return ConflictResponse("MB Costing code already exists")
+		return ConflictResponse("MB Head already exists (duplicate Oracle sys id)")
 	}
 	if errors.Is(err, mbhead.ErrDuplicateOrionItemCode) {
 		return ConflictResponse("Orion Item Code already exists")
+	}
+	if errors.Is(err, mbhead.ErrDeactivateInUse) || errors.Is(err, mbhead.ErrReactivateSuperseded) {
+		return ConflictResponse(err.Error())
 	}
 	if resp := fgErrToBase(err); resp != nil {
 		return resp
@@ -506,7 +516,7 @@ func (h *MBHeadHandler) SubmitMBHead(ctx context.Context, req *financev1.SubmitM
 // freeze the 8 params, bump mbh_current_version, run the composition-sum gate, snapshot
 // the composition version, auto-generate the MB cost product, and lock the recipe.
 //
-// ⚠ Why not simply stop at APPROVED: mb_head_repository.ListValidated() filters
+// ⚠ Why not simply stop at APPROVED: mb_head_repository.ListValidated() (push; VALIDATED and active) and ListBatchCandidates() (batch) filter
 // WHERE mbh_entry_status = 'VALIDATED', and it feeds BOTH MB Push to Head
 // (application/mbpush) and Trigger MB Batch (application/mbbatch/dag.go). A workflow that
 // ended at APPROVED would leave those two permanently empty and stop MB costing dead.
@@ -739,6 +749,8 @@ func (h *MBHeadHandler) ListMBHeads(ctx context.Context, req *financev1.ListMBHe
 		costProductID := req.CostProductId
 		query.CostProductID = &costProductID
 	}
+
+	query.EntryStatuses = req.EntryStatuses // empty = no filter; values validated by buf.validate
 
 	result, err := h.listHandler.Handle(ctx, query)
 	if err != nil {

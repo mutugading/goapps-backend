@@ -2,6 +2,7 @@ package lookupsync
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/google/uuid"
@@ -10,6 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/machine"
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
+	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbspin"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/parameter"
 )
 
@@ -17,12 +20,16 @@ import (
 
 type fakeResolver struct {
 	results map[string]FillResult // master|key|trigger
+	errs    map[string]error
 	calls   map[string]int
 }
 
 func (f *fakeResolver) Resolve(_ context.Context, master, key, trigger string) (FillResult, error) {
 	k := master + "|" + key + "|" + trigger
 	f.calls[k]++
+	if err, ok := f.errs[k]; ok {
+		return FillResult{}, err
+	}
 	res, ok := f.results[k]
 	if !ok {
 		return FillResult{}, machine.ErrNotFound
@@ -341,6 +348,26 @@ func TestPlanSync_MBSpin_AmbiguousTextWithoutID(t *testing.T) {
 	assert.Equal(t, "4", pl.Items[1].Changes[0].NewValue)
 }
 
+func TestPlanSync_MBSpin_AmbiguousNameSkipsAndRunContinues(t *testing.T) {
+	f, rate, _ := mbSpinFixture(t)
+	f.reader.orionCounts["DUPNAME"] = 0
+	f.reader.orionCounts["ORI2"] = 1
+	f.res.errs = map[string]error{"MB_SPIN|DUPNAME|MB_SP_CODE": fmt.Errorf("%w: x", mbspin.ErrMBCostingAmbiguous)}
+	f.res.results["MB_SPIN|ORI2|MB_SP_CODE"] = FillResult{Numeric: map[string]float64{"MB_RATE": 4}}
+	f.reader.rows = []TriggerRow{
+		{ProductSysID: 1, TriggerParamCode: "MB_SP_CODE", LookupMasterCode: MasterMBSpin, StoredKey: "DUPNAME"},
+		{ProductSysID: 2, TriggerParamCode: "MB_SP_CODE", LookupMasterCode: MasterMBSpin, StoredKey: "ORI2"},
+	}
+	f.applicable(1, rate, nil)
+	f.applicable(2, rate, nil)
+	pl := plan(t, f.planner())
+	assert.Equal(t, SkipMBSpinNameAmbiguous, pl.Items[0].SkipReason)
+	assert.Equal(t, "MB_SPIN_NAME_AMBIGUOUS", SkipMBSpinNameAmbiguous)
+	assert.Equal(t, 1, pl.Summary.SkipCounts[SkipMBSpinNameAmbiguous])
+	assert.Empty(t, pl.Items[1].SkipReason)
+	assert.Equal(t, "4", pl.Items[1].Changes[0].NewValue)
+}
+
 func TestPlanSync_MemoizesResolvePerMasterKeyTrigger(t *testing.T) {
 	f := newFixture(t)
 	f.res.results["MACHINE|M1|MC_CODE"] = FillResult{Numeric: map[string]float64{"MC_SPEED": 1}}
@@ -424,4 +451,47 @@ func TestWalk_NilVisitReturnsSummary(t *testing.T) {
 	sum, err := f.planner().Walk(context.Background(), Scope{}, nil)
 	require.NoError(t, err)
 	assert.Equal(t, 1, sum.TotalValueChanges)
+}
+
+func TestPlanSync_MBHead_AmbiguousNameSkipsAndRunContinues(t *testing.T) {
+	f := newFixture(t)
+	code := newParam(t, "MB_X", parameter.DataTypeNumber, "MBH_CODE")
+	f.kids["MBH_CODE"] = []*parameter.Parameter{code}
+	f.res.errs = map[string]error{"MB_HEAD|DUP|MBH_CODE": fmt.Errorf("%w: x", mbhead.ErrMBCostingAmbiguous)}
+	f.res.results["MB_HEAD|OK|MBH_CODE"] = FillResult{Numeric: map[string]float64{"MB_X": 3}}
+	f.reader.rows = []TriggerRow{
+		{ProductSysID: 1, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "DUP"},
+		{ProductSysID: 2, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "OK"},
+	}
+	f.applicable(1, code, nil)
+	f.applicable(2, code, nil)
+	pl := plan(t, f.planner())
+	assert.Equal(t, SkipMBHeadAmbiguous, pl.Items[0].SkipReason)
+	assert.Equal(t, 1, pl.Summary.SkipCounts[SkipMBHeadAmbiguous])
+	assert.Empty(t, pl.Items[1].SkipReason)
+	assert.Equal(t, "3", pl.Items[1].Changes[0].NewValue)
+}
+
+// pidResolver returns a value derived from the product in ctx (FG-context pick differs per product).
+type pidResolver struct{}
+
+func (pidResolver) Resolve(ctx context.Context, _, _, _ string) (FillResult, error) {
+	pid, _ := productSysIDFrom(ctx)
+	return FillResult{Numeric: map[string]float64{"MB_X": float64(pid)}}, nil
+}
+
+func TestPlanSync_MBHead_MemoSeparatedPerProduct(t *testing.T) {
+	f := newFixture(t)
+	code := newParam(t, "MB_X", parameter.DataTypeNumber, "MBH_CODE")
+	f.kids["MBH_CODE"] = []*parameter.Parameter{code}
+	f.reader.rows = []TriggerRow{
+		{ProductSysID: 11, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "SAME"},
+		{ProductSysID: 22, TriggerParamCode: "MBH_CODE", LookupMasterCode: MasterMBHead, StoredKey: "SAME"},
+	}
+	f.applicable(11, code, nil)
+	f.applicable(22, code, nil)
+	pl := plan(t, NewPlanner(pidResolver{}, f.kids, f.reader))
+	require.Len(t, pl.Items, 2)
+	assert.Equal(t, "11", pl.Items[0].Changes[0].NewValue)
+	assert.Equal(t, "22", pl.Items[1].Changes[0].NewValue)
 }

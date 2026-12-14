@@ -9,7 +9,7 @@ package erpintegration
 //
 // Under the G11 lock:
 //
-//  1. read back the GoApps batch (CST_GOAPPS_STD_*) and the period's ADJ;
+//  1. read back the GoApps batch (GAP_STD_*) and the period's ADJ;
 //  2. resolve every STARTED / UNKNOWN call-log row of the batch from that
 //     evidence (SUCCESS / FAILED in the PG call log only; never a re-call);
 //  3. on a VALUATED / RECONCILED batch: compare totals + md5 (PG vs Oracle),
@@ -237,7 +237,7 @@ func reconReasons(sum ReconSummary, class domain.ReconClassification) []string {
 			out = append(out, msg)
 		}
 	}
-	add(!sum.OracleFound, "batch not found in CST_GOAPPS_STD_BATCH")
+	add(!sum.OracleFound, "batch not found in GAP_STD_BATCH")
 	add(sum.OracleFound && !sum.TotalsEqual, "control totals differ (PG vs Oracle header)")
 	add(sum.OracleFound && !sum.MD5Equal, "rows md5 differs (PG vs Oracle cost rows)")
 	add(sum.OracleFound && !sum.RuleHashOK, "rule hash differs")
