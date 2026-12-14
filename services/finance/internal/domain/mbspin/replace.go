@@ -22,7 +22,7 @@ var (
 	// ErrReplaceShadeMismatch: the shades differ beyond formatting.
 	ErrReplaceShadeMismatch = errors.New("old and new spin shades differ")
 	// ErrReplaceConflict: the spin to replace was superseded meanwhile (concurrent Replace /
-	// supersede), HTTP 409. Always joined with ErrReplaceOldNotLive, so errors.Is on either matches.
+	// supersede), HTTP 409. Always wraps ErrReplaceOldNotLive too, so errors.Is on either matches.
 	ErrReplaceConflict = errors.New("the spin to replace was superseded by another change")
 )
 

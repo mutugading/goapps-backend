@@ -172,7 +172,7 @@ func replaceOldNotLiveErr(ctx context.Context, tx *sql.Tx, oldID uuid.UUID) erro
 		return fmt.Errorf("check old spin: %w", err)
 	}
 	if superseded {
-		return errors.Join(mbspin.ErrReplaceConflict, mbspin.ErrReplaceOldNotLive)
+		return fmt.Errorf("%w: %w", mbspin.ErrReplaceConflict, mbspin.ErrReplaceOldNotLive) // one-line toast
 	}
 	return mbspin.ErrReplaceOldNotLive
 }
