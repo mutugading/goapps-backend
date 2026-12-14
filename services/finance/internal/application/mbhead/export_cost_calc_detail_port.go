@@ -175,6 +175,9 @@ type CostCalcDetailRow struct {
 	// CMBCode / VSNumber: appended last columns; empty string when unknown (never "0").
 	CMBCode  string
 	VSNumber string
+	// RMMBCosting / RMMBName: referenced MB's name for nested-MB RM lines; empty otherwise.
+	RMMBCosting string
+	RMMBName    string
 }
 
 // IsSnapshotStale is true when the cost snapshot was calculated BEFORE the head's current

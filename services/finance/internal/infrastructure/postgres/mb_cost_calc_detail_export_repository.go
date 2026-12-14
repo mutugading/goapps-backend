@@ -221,7 +221,10 @@ SELECT
     pc.cpc_calculated_at,
     cv.validated_at,
     COALESCE(NULLIF(TRIM(h.mbh_orion_item_code), ''), sp.orion, ''),
-    COALESCE(NULLIF(NULLIF(TRIM(h.mbh_vs_number), ''), '0'), sp.vs, '')
+    COALESCE(NULLIF(NULLIF(TRIM(h.mbh_vs_number), ''), '0'), sp.vs, ''),
+    -- Nested-MB name block, APPENDED: empty for non-MB RM lines.
+    COALESCE(rh.mbh_mb_costing, ''),
+    COALESCE(rh.mbh_mgt_name, '')
 FROM mst_mb_head h
 CROSS JOIN target_period tp
 JOIN cost_product_master p
@@ -275,6 +278,15 @@ LEFT JOIN cst_rm_cost rc
 LEFT JOIN cost_product_master rp
        ON rp.cpm_product_sys_id =
           NULLIF(substring(d.elem ->> 'ref_code' FROM '^product:([0-9]+)$'), '')::bigint
+-- rh: the MB head behind a nested-MB ref (rp is an MB product). LATERAL LIMIT 1 because
+-- mbh_cost_product_id is not unique; keeps the row count unchanged. NULL for non-MB lines.
+LEFT JOIN LATERAL (
+    SELECT x.mbh_mb_costing, x.mbh_mgt_name
+    FROM mst_mb_head x
+    WHERE x.mbh_cost_product_id = rp.cpm_product_sys_id AND x.deleted_at IS NULL
+    ORDER BY x.created_at, x.mbh_id
+    LIMIT 1
+) rh ON TRUE
 WHERE h.deleted_at IS NULL
   AND tp.period IS NOT NULL
   AND ($1::boolean IS NULL OR h.mbh_is_active = $1::boolean)
@@ -467,6 +479,8 @@ type costCalcDetailDTO struct {
 	CalculatedAt       sql.NullTime
 	ValidatedAt        sql.NullTime
 	CMBCode, VSNumber  string
+	RMMBCosting        string
+	RMMBName           string
 }
 
 func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) {
@@ -484,6 +498,7 @@ func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) 
 		&d.CLRate, &d.SLRate, &d.FLRate, &d.CRRate, &d.SRRate, &d.PRRate,
 		&d.CalcPeriod, &d.CompositionVersion, &d.CalculatedAt, &d.ValidatedAt,
 		&d.CMBCode, &d.VSNumber,
+		&d.RMMBCosting, &d.RMMBName,
 	)
 	if err != nil {
 		return appmbhead.CostCalcDetailRow{}, fmt.Errorf("mb_cost_calc_detail_export_repository: scan row: %w", err)
@@ -522,6 +537,8 @@ func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) 
 
 		CMBCode:                d.CMBCode,
 		VSNumber:               d.VSNumber,
+		RMMBCosting:            d.RMMBCosting,
+		RMMBName:               d.RMMBName,
 		CalcPeriod:             d.CalcPeriod,
 		CompositionVersion:     d.CompositionVersion,
 		SnapshotCalculatedAt:   nullTimePtr(d.CalculatedAt),
