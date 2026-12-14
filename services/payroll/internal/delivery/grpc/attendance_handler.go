@@ -14,7 +14,7 @@ import (
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"ListAttSnapshots", "GetAttSnapshot", "ListAttSnapshotRows"} {
+	for _, m := range []string{"ListAttSnapshots", "GetAttSnapshot", "ListAttSnapshotRows", "CompareAttendance"} {
 		rpcPermissions[svc+m] = permReportView
 	}
 }
@@ -24,6 +24,7 @@ type AttendanceReader interface {
 	ListSnapshots(ctx context.Context, f attendance.SnapshotFilter) ([]attendance.Snapshot, string, error)
 	GetSnapshot(ctx context.Context, id int64) (attendance.Snapshot, error)
 	ListRows(ctx context.Context, f attendance.RowFilter) ([]attendance.Row, string, error)
+	Compare(ctx context.Context, q attendance.CompareQuery) (attendance.CompareResult, error)
 }
 
 // WithAttendance wires the attendance snapshot read RPCs (T149); without it they answer INTERNAL "not configured".
@@ -128,4 +129,46 @@ func attSnapshotPB(s attendance.Snapshot) *payrollv1.AttSnapshot {
 	}
 	return &payrollv1.AttSnapshot{Id: s.ID, CompanyId: int32(s.CompanyID), Yymm: int32(s.YYMM), Division: s.Division, Source: s.Source, //nolint:gosec // YYYYMM small
 		RowCounts: counts, Locked: s.Locked, Checksum: s.Checksum, CreatedBy: s.CreatedBy, CreatedAt: s.CreatedAt, RunIds: s.RunIDs}
+}
+
+// attCategories maps the service categories to the proto enum (05§9; NIK_CHANGED deferred).
+var attCategories = map[string]payrollv1.AttCompareCategory{
+	attendance.CatNewInHRIS:        payrollv1.AttCompareCategory_ATT_COMPARE_CATEGORY_NEW_IN_HRIS,
+	attendance.CatMissingInHRIS:    payrollv1.AttCompareCategory_ATT_COMPARE_CATEGORY_MISSING_IN_HRIS,
+	attendance.CatChanged:          payrollv1.AttCompareCategory_ATT_COMPARE_CATEGORY_CHANGED,
+	attendance.CatDivisionMismatch: payrollv1.AttCompareCategory_ATT_COMPARE_CATEGORY_DIVISION_MISMATCH,
+	attendance.CatDerivedDiff:      payrollv1.AttCompareCategory_ATT_COMPARE_CATEGORY_DERIVED_DIFF,
+}
+
+// CompareAttendance compares staging, the active master and the newest SYNC snapshot of one period (05§9, T150). Read only;
+// one group per category in enum order, at most 2000 items each.
+func (h *RunHandler) CompareAttendance(ctx context.Context, r *payrollv1.CompareAttendanceRequest) (*payrollv1.CompareAttendanceResponse, error) {
+	if err := h.attReady(); err != nil {
+		return nil, fail(ctx, err)
+	}
+	switch y := r.GetYymm(); {
+	case r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767:
+		return nil, fail(ctx, companyBad())
+	case y < 190001 || y > 999912 || y%100 < 1 || y%100 > 12:
+		return nil, fail(ctx, distBad("yymm"))
+	case r.GetDivision() == "" || len(r.GetDivision()) > 30:
+		return nil, fail(ctx, distBad(keyDivision))
+	}
+	res, err := h.att.Compare(ctx, attendance.CompareQuery{CompanyID: i16(r.GetCompanyId()), YYMM: int(r.GetYymm()), Division: r.GetDivision()})
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
+	resp := &payrollv1.CompareAttendanceResponse{Base: ok("OK"), SnapshotId: res.SnapshotID}
+	for _, g := range res.Groups {
+		pg := &payrollv1.AttCompareGroup{Category: attCategories[g.Category], Count: int32(g.Count), Truncated: g.Truncated} //nolint:gosec // NIK count per division
+		for _, it := range g.Items {
+			pi := &payrollv1.AttCompareItem{Nik: it.NIK, Nama: it.Nama, OtherDivision: it.OtherDivision}
+			for _, d := range it.Diffs {
+				pi.Diffs = append(pi.Diffs, &payrollv1.AttColumnDiff{Column: d.Column, OldValue: d.Old, NewValue: d.New})
+			}
+			pg.Items = append(pg.Items, pi)
+		}
+		resp.Groups = append(resp.Groups, pg)
+	}
+	return resp, nil
 }

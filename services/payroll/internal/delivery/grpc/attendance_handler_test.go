@@ -17,6 +17,14 @@ type fakeAtt struct {
 	rows  []attendance.Row
 	next  string
 	err   error
+	cq    attendance.CompareQuery
+	cmp   attendance.CompareResult
+}
+
+func (f *fakeAtt) Compare(_ context.Context, q attendance.CompareQuery) (attendance.CompareResult, error) {
+	f.calls++
+	f.cq = q
+	return f.cmp, f.err
 }
 
 func (f *fakeAtt) ListSnapshots(_ context.Context, sf attendance.SnapshotFilter) ([]attendance.Snapshot, string, error) {
@@ -40,7 +48,7 @@ func (f *fakeAtt) ListRows(_ context.Context, rf attendance.RowFilter) ([]attend
 }
 
 func TestAttendanceRPCs_Mapped(t *testing.T) {
-	for _, m := range []string{"ListAttSnapshots", "GetAttSnapshot", "ListAttSnapshotRows"} {
+	for _, m := range []string{"ListAttSnapshots", "GetAttSnapshot", "ListAttSnapshotRows", "CompareAttendance"} {
 		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permReportView {
 			t.Errorf("%s mapped to %q", m, p)
 		}
@@ -77,6 +85,22 @@ func TestAttendanceRPCs_Rejects(t *testing.T) {
 		}, apperr.CodeValidation},
 		"list unwired": {func() error {
 			_, e := (&RunHandler{}).ListAttSnapshots(ctx, &payrollv1.ListAttSnapshotsRequest{CompanyId: 1})
+			return e
+		}, apperr.CodeInternal},
+		"compare no company": {func() error {
+			_, e := h.CompareAttendance(ctx, &payrollv1.CompareAttendanceRequest{Yymm: 202701, Division: "SOLO"})
+			return e
+		}, apperr.CodeValidation},
+		"compare bad month": {func() error {
+			_, e := h.CompareAttendance(ctx, &payrollv1.CompareAttendanceRequest{CompanyId: 1, Yymm: 202713, Division: "SOLO"})
+			return e
+		}, apperr.CodeValidation},
+		"compare no division": {func() error {
+			_, e := h.CompareAttendance(ctx, &payrollv1.CompareAttendanceRequest{CompanyId: 1, Yymm: 202701})
+			return e
+		}, apperr.CodeValidation},
+		"compare unwired": {func() error {
+			_, e := (&RunHandler{}).CompareAttendance(ctx, &payrollv1.CompareAttendanceRequest{CompanyId: 1, Yymm: 202701, Division: "SOLO"})
 			return e
 		}, apperr.CodeInternal},
 		"rows unwired": {func() error {
@@ -127,5 +151,38 @@ func TestAttendanceRPCs_Map(t *testing.T) {
 	f.err = apperr.New(apperr.CodeNotFound, "snapshot absensi tidak ditemukan", nil)
 	if _, err = h.GetAttSnapshot(ctx, &payrollv1.GetAttSnapshotRequest{Id: 9}); (func() apperr.Code { c, _ := CodeFromError(err); return c })() != apperr.CodeNotFound {
 		t.Fatalf("not found: %v", err)
+	}
+}
+
+func TestCompareAttendance_Map(t *testing.T) {
+	groups := make([]attendance.CompareGroup, 0, len(attendance.CompareCategories))
+	for _, c := range attendance.CompareCategories {
+		groups = append(groups, attendance.CompareGroup{Category: c, Items: []attendance.CompareItem{}})
+	}
+	groups[2] = attendance.CompareGroup{Category: attendance.CatChanged, Count: 2001, Truncated: true, Items: []attendance.CompareItem{
+		{NIK: "N1", Nama: "Satu", Diffs: []attendance.ColumnDiff{{Column: "MPAR_CUTI", Old: "1", New: "2"}}}}}
+	groups[3].Items = []attendance.CompareItem{{NIK: "N2", OtherDivision: "JAKARTA"}}
+	groups[3].Count = 1
+	f := &fakeAtt{cmp: attendance.CompareResult{SnapshotID: 11, Groups: groups}}
+	h := (&RunHandler{}).WithAttendance(f)
+	r, err := h.CompareAttendance(glCtx(t, permReportView), &payrollv1.CompareAttendanceRequest{CompanyId: 1, Yymm: 202701, Division: "SOLO"})
+	if err != nil || r.GetSnapshotId() != 11 || len(r.GetGroups()) != 5 {
+		t.Fatalf("compare: %v %v", r, err)
+	}
+	if f.cq != (attendance.CompareQuery{CompanyID: 1, YYMM: 202701, Division: "SOLO"}) {
+		t.Fatalf("query %+v", f.cq)
+	}
+	for i, g := range r.GetGroups() {
+		if int(g.GetCategory()) != i+1 {
+			t.Fatalf("group %d category %v", i, g.GetCategory())
+		}
+	}
+	ch := r.GetGroups()[2]
+	if ch.GetCount() != 2001 || !ch.GetTruncated() || len(ch.GetItems()) != 1 || ch.GetItems()[0].GetDiffs()[0].GetOldValue() != "1" ||
+		ch.GetItems()[0].GetDiffs()[0].GetNewValue() != "2" || ch.GetItems()[0].GetDiffs()[0].GetColumn() != "MPAR_CUTI" {
+		t.Fatalf("changed group %v", ch)
+	}
+	if dm := r.GetGroups()[3]; dm.GetItems()[0].GetOtherDivision() != "JAKARTA" {
+		t.Fatalf("mismatch group %v", dm)
 	}
 }
