@@ -609,21 +609,25 @@ func RunEmployees(ctx context.Context, db *sql.DB, src Source, o EmployeeOptions
 		return reps, err
 	}
 	// Source-level notes (repaired bytes, duplicate HRIS NIK) are not tied to one division: attach to the first report.
-	if len(reps) > 0 {
-		for _, n := range [][]string{emp.Notes, ce.Notes, hrisWarns} {
-			reps[0].Warnings = append(reps[0].Warnings, n...)
-		}
-	}
+	attachWarnings(reps, emp.Notes, ce.Notes, hrisWarns)
 	if o.Dry { // report only: the deferred Rollback discards upserts, prune and audit
-		if len(reps) > 0 {
-			reps[0].Warnings = append(reps[0].Warnings, "DRY: tidak ada perubahan yang disimpan (rollback)")
-		}
+		attachWarnings(reps, []string{"DRY: tidak ada perubahan yang disimpan (rollback)"})
 		return reps, nil
 	}
 	if err := logEmployees(ctx, tx, reps, o, len(emp.Rows), len(ce.Rows)); err != nil {
 		return reps, err
 	}
 	return reps, tx.Commit()
+}
+
+// attachWarnings appends notes to the first report's Warnings (no-op when there is no report).
+func attachWarnings(reps []TableReport, notes ...[]string) {
+	if len(reps) == 0 {
+		return
+	}
+	for _, n := range notes {
+		reps[0].Warnings = append(reps[0].Warnings, n...)
+	}
 }
 
 // readHRIS reads the optional HM_EMP_DATA spool; absent = nil map (pe_hris_sys_id stays empty).
