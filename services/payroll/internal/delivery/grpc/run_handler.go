@@ -73,6 +73,8 @@ type RunHandler struct {
 	rules RuleSetReader // T148 (D-103)
 
 	att AttendanceReader // T149 (D-103)
+
+	auditlog AuditLogReader // T155 (D-104)
 }
 
 // NewRunHandler creates a RunHandler.
