@@ -1023,8 +1023,25 @@ func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, ac
 		}
 		return fmt.Errorf("cascade mb head fg to root spin: %w", err)
 	}
+	if fg := entity.FgProductID(); fg != nil && !entity.IsActive() {
+		// The skipped live orphan must not keep a stale RECIPE link to the OLD FG (recipe and
+		// spin would disagree and the old shade+FG slot stays taken). Clearing never collides.
+		if _, err := tx.ExecContext(ctx, mbClearOrphanRecipeFgQuery, entity.ID(), *fg, actor); err != nil {
+			return fmt.Errorf("clear stale recipe fg on live orphan spin: %w", err)
+		}
+	}
 	return nil
 }
+
+// mbClearOrphanRecipeFgQuery clears a RECIPE FG link that differs from the inactive head's new
+// FG on its still-live root spins (legacy orphans skipped by mbSyncRootSpinFgQuery).
+const mbClearOrphanRecipeFgQuery = `
+		UPDATE mst_mb_spin SET
+			mbs_fg_product_id = NULL, mbs_fg_item_code = NULL, mbs_fg_link_source = NULL,
+			updated_at = NOW(), updated_by = $3
+		WHERE mbs_mbh_id = $1 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL
+		  AND mbs_is_active AND mbs_fg_link_source = 'RECIPE'
+		  AND mbs_fg_product_id IS DISTINCT FROM CAST($2 AS BIGINT)`
 
 // findRootShadeFgHolderTx returns another live spin that already holds
 // (root spin shade, fg) under the uix_mbs_shade_fg_live predicate, or "" when none. Only
