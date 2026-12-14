@@ -987,7 +987,9 @@ func isMBHeadUniqueViolation(err error) bool {
 // mbSyncRootSpinFgQuery points the head's root spin(s) at the head's FG (design §2.2).
 // Only rows whose FG really differs are written. When the head has NO FG ($1 NULL) only a
 // link this flow created (link_source RECIPE) is cleared; a MANUAL/DUPLICATE/BACKFILL link
-// is never wiped by a recipe edit.
+// is never wiped by a recipe edit. An INACTIVE head ($5 false) never sets an FG on a still-live
+// (legacy orphan) root spin: that spin is not the recipe's live identity and would only collide
+// on uix_mbs_shade_fg_live with the live spin of the active recipe.
 const mbSyncRootSpinFgQuery = `
 		UPDATE mst_mb_spin SET
 			mbs_fg_product_id = CAST($1 AS BIGINT),
@@ -997,13 +999,14 @@ const mbSyncRootSpinFgQuery = `
 		WHERE mbs_mbh_id = $3 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL
 		  AND (mbs_fg_product_id IS DISTINCT FROM CAST($1 AS BIGINT)
 		       OR mbs_fg_item_code IS DISTINCT FROM CAST($2 AS VARCHAR))
-		  AND (CAST($1 AS BIGINT) IS NOT NULL OR mbs_fg_link_source = 'RECIPE')`
+		  AND (CAST($1 AS BIGINT) IS NOT NULL OR mbs_fg_link_source = 'RECIPE')
+		  AND (CAST($1 AS BIGINT) IS NULL OR CAST($5 AS BOOLEAN) OR NOT mbs_is_active)`
 
 // syncRootSpinFgTx runs mbSyncRootSpinFgQuery inside the cascade transaction. A violation
 // of uix_mbs_shade_fg_live (same shade + FG already live on another spin) maps to
 // mbspin.ErrSpinShadeFgExists and rolls the whole update back.
 func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, actor string) error {
-	if fg := entity.FgProductID(); fg != nil {
+	if fg := entity.FgProductID(); fg != nil && entity.IsActive() {
 		holder, err := findRootShadeFgHolderTx(ctx, tx, entity.ID(), *fg)
 		if err != nil {
 			return err
@@ -1013,7 +1016,7 @@ func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, ac
 		}
 	}
 	if _, err := tx.ExecContext(ctx, mbSyncRootSpinFgQuery,
-		entity.FgProductID(), entity.FgItemCode(), entity.ID(), actor,
+		entity.FgProductID(), entity.FgItemCode(), entity.ID(), actor, entity.IsActive(),
 	); err != nil {
 		if isSpinShadeFgViolation(err) {
 			return mbspin.ErrSpinShadeFgExists

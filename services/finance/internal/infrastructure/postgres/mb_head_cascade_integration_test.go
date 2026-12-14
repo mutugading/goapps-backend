@@ -644,6 +644,24 @@ func (s *MBHeadCascadeSuite) TestCascade_Fg_ShadeFgTakenByOtherHead() {
 	require.Equal(s.T(), "KEEPSH", s.spin(s.rootSpin).shade.String, "shade cascade rolled back too")
 }
 
+// Editing an INACTIVE recipe whose root spin is still live (legacy orphan, case 2231-01) keeps
+// the FG on the head but never moves it onto that live spin, so the save cannot collide with
+// the live spin of the active recipe that already holds shade+FG.
+func (s *MBHeadCascadeSuite) TestCascade_Fg_InactiveHeadSkipsLiveOrphanSpin() {
+	poy := s.seedPoy("ERP-C-5")
+	s.seedOtherHeadFgSpin("NEWSH", poy)
+	s.exec(`UPDATE mst_mb_head SET mbh_is_active = FALSE WHERE mbh_id = $1`, s.mbhID) // orphan: spins stay live
+	e, _ := s.editedHead(nil)
+	item := "ERP-C-5"
+	require.NoError(s.T(), e.SetFg(&poy, &item))
+	_, err := s.headRepo.UpdateWithCascade(s.ctx, e, mbCascFixturePrefix+"OLD", nil)
+	require.NoError(s.T(), err)
+	require.False(s.T(), s.fgOf(s.rootSpin).fg.Valid, "live orphan root spin gets no FG")
+	var headFg sql.NullInt64
+	require.NoError(s.T(), s.db.QueryRowContext(s.ctx, `SELECT mbh_fg_product_id FROM mst_mb_head WHERE mbh_id = $1`, s.mbhID).Scan(&headFg))
+	require.Equal(s.T(), poy, headFg.Int64, "FG saved on the recipe")
+}
+
 // A shade-only cascade (FG already on the root) that lands on an existing live shade+FG
 // maps to ErrSpinShadeFgExists.
 func (s *MBHeadCascadeSuite) TestCascade_ShadeChange_CollidesOnShadeFgIndex() {
