@@ -34,8 +34,8 @@ Branch: `feat/tqm` in `goapps-shared-proto`, `goapps-backend` and `goapps-fronte
 | finance | `20261212031115_create_mst_customer` | `mst_customer` |
 | finance | `20261212031116_create_tqm_sample_master` | `tqm_sample_lookup`, `_base_color`, `_color`, `_supplier` |
 | finance | `20261212031117_create_tqm_sample_request` | Request header, details and history tables |
-| iam | `000102_seed_tqm_sample_roles_menus_permissions` | 6 `TQM_SAMPLE_*` roles, the `TQM` menu tree, `finance.tqmsample.*` permissions |
-| iam | `000103_seed_finance_customer_permissions` | `finance.master.customer.*` permissions |
+| iam | `20261214020738_seed_tqm_sample_roles_menus_permissions` | 6 `TQM_SAMPLE_*` roles, the `TQM` menu tree, `finance.tqmsample.*` permissions |
+| iam | `20261214020739_seed_finance_customer_permissions` | `finance.master.customer.*` permissions |
 
 ### Frontend (`goapps-frontend/src`)
 | Path | What |
@@ -108,7 +108,7 @@ cd goapps-frontend && npx tsc --noEmit && npm run lint && npx vitest run
 The order matters: proto first, then backend, IAM before finance, frontend last.
 
 1. **Merge the proto PR** (`goapps-shared-proto`). Generated code is already committed in backend and frontend, so check that `make gen-all` produces no diff.
-2. **Rebase the backend on `main` and run `make migration-lint BASE=upstream/main`.** golang-migrate stores only the highest version. A TQM migration with a timestamp older than one already on `main` is **skipped silently** in staging/prod. If R8 fails, regenerate the timestamps with `make migrate-create` (see `docs/migrations.md`). Do the same for the IAM numbers `000102`/`000103` if `main` has taken them.
+2. **Rebase the backend on `main` and run `make migration-lint BASE=upstream/main`.** golang-migrate stores only the highest version. A TQM migration with a timestamp older than one already on `main` is **skipped silently** in staging/prod. If R8 fails, regenerate the timestamps with `make migrate-create` (see `docs/migrations.md`), for both the finance and the IAM TQM migrations.
 3. **Merge the backend PR.** CI builds the images. ArgoCD rolls out finance and IAM.
 4. **Run migrations, IAM first** (the finance permission checks need the IAM seed):
    ```bash
@@ -131,7 +131,7 @@ The order matters: proto first, then backend, IAM before finance, frontend last.
 
 ### Rollback
 - Frontend and backend: roll back the image in ArgoCD. The new tables are unused by the old code, so leaving them is harmless.
-- Schema: `migrate ... down N` from the migrate job image, finance first, then IAM `000103`, `000102`. The down migrations **drop the TQM tables and their data**, so back up first.
+- Schema: `migrate ... down N` from the migrate job image, finance first, then IAM `20261214020739`, `20261214020738`. The down migrations **drop the TQM tables and their data**, so back up first.
 
 ## 5. Lookup proposal (one-off with TQM)
 

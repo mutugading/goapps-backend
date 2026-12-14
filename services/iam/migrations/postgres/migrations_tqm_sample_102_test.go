@@ -25,8 +25,8 @@ import (
 )
 
 const (
-	tqmUpFile   = "000102_seed_tqm_sample_roles_menus_permissions.up.sql"
-	tqmDownFile = "000102_seed_tqm_sample_roles_menus_permissions.down.sql"
+	tqmUpFile   = "20261214020738_seed_tqm_sample_roles_menus_permissions.up.sql"
+	tqmDownFile = "20261214020738_seed_tqm_sample_roles_menus_permissions.down.sql"
 	tqmApprove  = "finance.tqmsample.request.approve"
 )
 
@@ -54,7 +54,7 @@ func tqmCount(t *testing.T, db *sql.DB, q string, args ...any) int {
 	return n
 }
 
-// tqmScratchDB creates a fresh database and applies every up migration below 000102.
+// tqmScratchDB creates a fresh database and applies every up migration sorted before tqmUpFile.
 func tqmScratchDB(t *testing.T) *sql.DB {
 	t.Helper()
 	if os.Getenv("INTEGRATION_TEST") != "true" {
