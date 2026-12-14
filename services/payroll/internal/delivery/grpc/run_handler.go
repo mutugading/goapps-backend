@@ -77,6 +77,8 @@ type RunHandler struct {
 	auditlog AuditLogReader // T155 (D-104)
 
 	subsidy SubsidyReader // T156 (D-104)
+
+	addition AdditionReader // T157 (D-104)
 }
 
 // NewRunHandler creates a RunHandler.
