@@ -290,6 +290,7 @@ func (h *MBSpinHandler) ListMBSpins(ctx context.Context, req *financev1.ListMBSp
 		FgProductID:       req.GetFgProductId(),
 		FgSearch:          req.GetFgSearch(),
 		IncludeSuperseded: req.GetIncludeSuperseded(),
+		ShadeCode:         req.GetShadeCode(),
 	}
 
 	switch req.ActiveFilter {
