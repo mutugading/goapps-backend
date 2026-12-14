@@ -178,6 +178,9 @@ type CostCalcDetailRow struct {
 	// RMMBCosting / RMMBName: referenced MB's name for nested-MB RM lines; empty otherwise.
 	RMMBCosting string
 	RMMBName    string
+	// RMMBShadeCode / RMMBShadeName: that referenced MB's shade, in their own columns.
+	RMMBShadeCode string
+	RMMBShadeName string
 }
 
 // IsSnapshotStale is true when the cost snapshot was calculated BEFORE the head's current
