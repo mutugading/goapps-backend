@@ -81,7 +81,7 @@ func identityOf(ctx context.Context) (string, bool) {
 	return id.UserID, found
 }
 
-// canSeeAmounts requires payroll.salary.amount.view itself; no role bypasses it (seed IAM 000102 §4 excludes
+// canSeeAmounts requires payroll.salary.amount.view itself; no role bypasses it (seed IAM seed_payroll_menu_and_permissions §4 excludes
 // it from SUPER_ADMIN; D-73 (3), D-79 (4)).
 func canSeeAmounts(ctx context.Context) bool {
 	return HasPermission(ctx, permSalaryAmount)

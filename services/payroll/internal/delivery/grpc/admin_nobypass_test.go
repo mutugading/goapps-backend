@@ -53,10 +53,10 @@ func TestCallerRightsHash_IgnoresRoles(t *testing.T) {
 }
 
 // TestIAMSeedCoversPermissions: every permission the payroll service checks must be seeded by the IAM payroll
-// migrations (000102 grants SUPER_ADMIN all payroll.* except salary.amount.view; 000103-000105 grant what they
+// migrations (seed_payroll_menu_and_permissions grants SUPER_ADMIN all payroll.* except salary.amount.view; the other three seed_payroll_* grant what they
 // insert), otherwise admins are locked out now that the role bypass is gone (D-79 (4)).
 func TestIAMSeedCoversPermissions(t *testing.T) {
-	files, err := filepath.Glob("../../../../iam/migrations/postgres/00010[2-5]_*.up.sql")
+	files, err := filepath.Glob("../../../../iam/migrations/postgres/*_seed_payroll_*.up.sql")
 	if err != nil || len(files) != 4 {
 		t.Fatalf("IAM payroll seeds not found: %v %v", files, err)
 	}
@@ -74,7 +74,7 @@ func TestIAMSeedCoversPermissions(t *testing.T) {
 	}
 	for p := range want {
 		if !strings.Contains(seed.String(), "'"+p+"'") {
-			t.Errorf("%s is checked by payroll but not seeded in IAM 000102-000105", p)
+			t.Errorf("%s is checked by payroll but not seeded in IAM seed_payroll_* migrations", p)
 		}
 	}
 }
