@@ -78,6 +78,10 @@ const (
 	PayrollService_GetAttSnapshot_FullMethodName           = "/payroll.v1.PayrollService/GetAttSnapshot"
 	PayrollService_ListAttSnapshotRows_FullMethodName      = "/payroll.v1.PayrollService/ListAttSnapshotRows"
 	PayrollService_CompareAttendance_FullMethodName        = "/payroll.v1.PayrollService/CompareAttendance"
+	PayrollService_ListAuditLogs_FullMethodName            = "/payroll.v1.PayrollService/ListAuditLogs"
+	PayrollService_ListSubsidyRules_FullMethodName         = "/payroll.v1.PayrollService/ListSubsidyRules"
+	PayrollService_ListSubsidyOverrides_FullMethodName     = "/payroll.v1.PayrollService/ListSubsidyOverrides"
+	PayrollService_ListAdditions_FullMethodName            = "/payroll.v1.PayrollService/ListAdditions"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -182,6 +186,13 @@ type PayrollServiceClient interface {
 	ListAttSnapshotRows(ctx context.Context, in *ListAttSnapshotRowsRequest, opts ...grpc.CallOption) (*ListAttSnapshotRowsResponse, error)
 	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
 	CompareAttendance(ctx context.Context, in *CompareAttendanceRequest, opts ...grpc.CallOption) (*CompareAttendanceResponse, error)
+	// ---------------------------------------------------------------------------
+	// Audit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error)
+	ListSubsidyRules(ctx context.Context, in *ListSubsidyRulesRequest, opts ...grpc.CallOption) (*ListSubsidyRulesResponse, error)
+	ListSubsidyOverrides(ctx context.Context, in *ListSubsidyOverridesRequest, opts ...grpc.CallOption) (*ListSubsidyOverridesResponse, error)
+	ListAdditions(ctx context.Context, in *ListAdditionsRequest, opts ...grpc.CallOption) (*ListAdditionsResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -782,6 +793,46 @@ func (c *payrollServiceClient) CompareAttendance(ctx context.Context, in *Compar
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAuditLogsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAuditLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListSubsidyRules(ctx context.Context, in *ListSubsidyRulesRequest, opts ...grpc.CallOption) (*ListSubsidyRulesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSubsidyRulesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListSubsidyRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListSubsidyOverrides(ctx context.Context, in *ListSubsidyOverridesRequest, opts ...grpc.CallOption) (*ListSubsidyOverridesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSubsidyOverridesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListSubsidyOverrides_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAdditions(ctx context.Context, in *ListAdditionsRequest, opts ...grpc.CallOption) (*ListAdditionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAdditionsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAdditions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -884,6 +935,13 @@ type PayrollServiceServer interface {
 	ListAttSnapshotRows(context.Context, *ListAttSnapshotRowsRequest) (*ListAttSnapshotRowsResponse, error)
 	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
 	CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error)
+	// ---------------------------------------------------------------------------
+	// Audit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
+	ListSubsidyRules(context.Context, *ListSubsidyRulesRequest) (*ListSubsidyRulesResponse, error)
+	ListSubsidyOverrides(context.Context, *ListSubsidyOverridesRequest) (*ListSubsidyOverridesResponse, error)
+	ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -1070,6 +1128,18 @@ func (UnimplementedPayrollServiceServer) ListAttSnapshotRows(context.Context, *L
 }
 func (UnimplementedPayrollServiceServer) CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CompareAttendance not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAuditLogs not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListSubsidyRules(context.Context, *ListSubsidyRulesRequest) (*ListSubsidyRulesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSubsidyRules not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListSubsidyOverrides(context.Context, *ListSubsidyOverridesRequest) (*ListSubsidyOverridesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSubsidyOverrides not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAdditions not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -2154,6 +2224,78 @@ func _PayrollService_CompareAttendance_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAuditLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAuditLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAuditLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAuditLogs(ctx, req.(*ListAuditLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListSubsidyRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSubsidyRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListSubsidyRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListSubsidyRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListSubsidyRules(ctx, req.(*ListSubsidyRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListSubsidyOverrides_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSubsidyOverridesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListSubsidyOverrides(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListSubsidyOverrides_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListSubsidyOverrides(ctx, req.(*ListSubsidyOverridesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAdditions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAdditionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAdditions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAdditions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAdditions(ctx, req.(*ListAdditionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2396,6 +2538,22 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CompareAttendance",
 			Handler:    _PayrollService_CompareAttendance_Handler,
+		},
+		{
+			MethodName: "ListAuditLogs",
+			Handler:    _PayrollService_ListAuditLogs_Handler,
+		},
+		{
+			MethodName: "ListSubsidyRules",
+			Handler:    _PayrollService_ListSubsidyRules_Handler,
+		},
+		{
+			MethodName: "ListSubsidyOverrides",
+			Handler:    _PayrollService_ListSubsidyOverrides_Handler,
+		},
+		{
+			MethodName: "ListAdditions",
+			Handler:    _PayrollService_ListAdditions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

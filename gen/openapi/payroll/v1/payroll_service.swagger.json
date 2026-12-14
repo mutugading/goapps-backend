@@ -16,6 +16,90 @@
     "application/json"
   ],
   "paths": {
+    "/api/v1/payroll/additions": {
+      "get": {
+        "operationId": "PayrollService_ListAdditions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAdditionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "componentId",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/attendance/compare": {
       "get": {
         "summary": "CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.",
@@ -185,6 +269,96 @@
           },
           {
             "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/audit-logs": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nAudit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListAuditLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAuditLogsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "entityKey",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "description": "RFC 3339, inclusive. Empty from = 7 days back from `to`; empty to = now.\nA range over 93 days or reversed is VALIDATION (handler).",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
             "in": "query",
             "required": false,
             "type": "string"
@@ -2509,6 +2683,122 @@
           "PayrollService"
         ]
       }
+    },
+    "/api/v1/payroll/subsidy-overrides": {
+      "get": {
+        "operationId": "PayrollService_ListSubsidyOverrides",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSubsidyOverridesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "description": "Empty = every division in scope.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/subsidy-rules": {
+      "get": {
+        "operationId": "PayrollService_ListSubsidyRules",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSubsidyRulesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "appliesTo",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter; otherwise only rules valid in this period.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
     }
   },
   "definitions": {
@@ -2767,6 +3057,82 @@
         }
       }
     },
+    "v1Addition": {
+      "type": "object",
+      "properties": {
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "division": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "\"T\" (tunjangan) or \"P\" (potongan)."
+        },
+        "componentId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "componentName": {
+          "type": "string",
+          "description": "pa_compnt_name."
+        },
+        "amount": {
+          "type": "string",
+          "description": "Nominal."
+        },
+        "remarks": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "MANUAL, UPLOAD, LOAN, MIGRASI."
+        },
+        "generated": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        }
+      },
+      "description": "Addition is one pyr_addition row."
+    },
+    "v1AdditionTotal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "componentId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "componentName": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total": {
+          "type": "string",
+          "description": "Nominal, decimal."
+        }
+      },
+      "description": "AdditionTotal is the sum of one component over the whole filtered result\n(not only the page)."
+    },
     "v1ApplyLevelChangeResponse": {
       "type": "object",
       "properties": {
@@ -2986,6 +3352,50 @@
         }
       },
       "description": "AuditInfo contains audit trail information."
+    },
+    "v1AuditLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "at": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "actor": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "entityKey": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "beforeJson": {
+          "type": "string",
+          "description": "JSON as stored, empty = null."
+        },
+        "afterJson": {
+          "type": "string",
+          "description": "JSON as stored, empty = null."
+        },
+        "ip": {
+          "type": "string",
+          "description": "Empty = unknown."
+        }
+      },
+      "description": "AuditLog is one pyr_audit_log row."
     },
     "v1BaseResponse": {
       "type": "object",
@@ -4522,6 +4932,34 @@
         }
       }
     },
+    "v1ListAdditionsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Addition"
+          },
+          "description": "Ascending NIK, type, component id."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        },
+        "totals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AdditionTotal"
+          },
+          "description": "Per component, whole result."
+        }
+      }
+    },
     "v1ListAttSnapshotRowsResponse": {
       "type": "object",
       "properties": {
@@ -4553,6 +4991,26 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/v1AttSnapshot"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListAuditLogsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AuditLog"
           },
           "description": "Newest id first."
         },
@@ -4839,6 +5297,42 @@
             "type": "object",
             "$ref": "#/definitions/v1Run"
           }
+        }
+      }
+    },
+    "v1ListSubsidyOverridesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SubsidyOverride"
+          },
+          "description": "Ascending division, NIK."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListSubsidyRulesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SubsidyRule"
+          },
+          "description": "Ascending priority, then valid_from."
         }
       }
     },
@@ -5626,6 +6120,176 @@
       ],
       "default": "RUN_MODE_UNSPECIFIED",
       "description": "RunMode selects dry-run (nothing persisted as ACTIVE) or commit."
+    },
+    "v1SubsidyOverride": {
+      "type": "object",
+      "properties": {
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "ruleName": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "action": {
+          "type": "string",
+          "description": "INCLUDE, EXCLUDE, AMOUNT."
+        },
+        "amount": {
+          "type": "string",
+          "description": "Nominal; empty when action is not AMOUNT."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        }
+      },
+      "description": "SubsidyOverride is one pyr_subsidy_override row."
+    },
+    "v1SubsidyRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM, 0 = open ended."
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Lower matches first."
+        },
+        "divisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Empty = all."
+        },
+        "depts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "employmentStatus": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conditionExpr": {
+          "type": "string",
+          "description": "Text, empty = none."
+        },
+        "basisKind": {
+          "type": "string",
+          "description": "COMPONENTS_PERIOD, COMPONENTS_CURRENT, GROSS_TAX."
+        },
+        "basisPeriodYymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "0 = none."
+        },
+        "basisFallback": {
+          "type": "string",
+          "description": "CURRENT, NONE, LATEST_BEFORE."
+        },
+        "basisTag": {
+          "type": "string"
+        },
+        "limitAmount": {
+          "type": "string",
+          "description": "Nominal."
+        },
+        "subsidyKind": {
+          "type": "string",
+          "description": "FULL_PPH, PERCENT_PPH, FIXED, CAP, EXPR."
+        },
+        "subsidyValue": {
+          "type": "string",
+          "description": "Nominal (decimal as stored)."
+        },
+        "subsidyExpr": {
+          "type": "string",
+          "description": "Text, empty = none."
+        },
+        "targetComponentSysid": {
+          "type": "string",
+          "format": "int64"
+        },
+        "targetComponentName": {
+          "type": "string",
+          "description": "From pyr_component, empty = not found."
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, PENDING_APPROVAL, ACTIVE, RETIRED."
+        },
+        "changeReason": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not approved."
+        },
+        "appliesTo": {
+          "type": "string",
+          "description": "SALARY, THR, BONUS."
+        }
+      },
+      "description": "SubsidyRule is one pyr_subsidy_rule row."
     },
     "v1TemplateItem": {
       "type": "object",
