@@ -329,7 +329,8 @@ hanya di `/out` Job lalu serahkan ke HR dan hapus. **Jangan** dikomit atau ditem
 
 **Jadwal:** setiap bulan **sebelum hitung run** (sebelum `att`/`snapshot` periode itu), sesudah HR menutup mutasi karyawan
 bulan berjalan di HRIS. Karyawan baru menjadi draft `pe_sts_payroll`=1 (D-109 (6)); HR melengkapi level/status pajak dan
-mengaktifkan lewat UI sebelum run dihitung.
+mengaktifkan lewat UI sebelum run dihitung. KTP/NPWP draft yang di HRIS terenkripsi (`ENCRYPTED_HRIS` dengan `emp_id` 0)
+tetap kosong: HR mengisinya lewat UI sebelum aktivasi.
 
 **Urutan:**
 1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
@@ -339,7 +340,9 @@ mengaktifkan lewat UI sebelum run dihitung.
    stdout hanya hitungan per kategori; simpan log.
 2. Tinjau laporan bersama HR (kategori di `empsync/plan.go`): `STATUS_DIFF` (HRIS ≠ payroll, tidak diubah sync; HR yang memutuskan
    lewat UI), `NO_HRIS_PAIR`, `NIK_DUP_HRIS`/`SYSID_DUP_HRIS` (perbaiki di HRIS), `VALUE_DIFF` (NPWP/KTP/rekening beda, tidak
-   ditimpa), `INVALID_HRIS`, `RESIGN_CLEARED`, `DEPT_CHANGED`/`SECTION_CHANGED` (hanya informasi, D-109 (7)), dan
+   ditimpa; nama bank dibandingkan lewat kode `HM_BANK.HMB_SYS_ID` dengan alias "BANK <nama>", D-111), `INVALID_HRIS`,
+   `ENCRYPTED_HRIS` (KTP/NPWP HRIS terenkripsi: tidak diisi dan tidak dibandingkan, hanya dihitung, D-111; KTP/NPWP payroll
+   tetap salinan legacy D-109 (3)), `RESIGN_CLEARED`, dan
    **`NIK_CHANGE_HELD`**: perubahan NIK HRIS **tidak** diterapkan (D-110 PROPOSED, NIK masih bagian kunci `pyr_employee`
    dan komponen); kolom lain karyawan itu tetap disinkron. Tangani manual sesuai keputusan D-110 sampai T185 selesai.
 3. `-apply` hanya sesudah tinjauan disetujui, per divisi, dengan argumen yang sama + `"-apply"`. `-max-update` (default 50)
@@ -348,5 +351,9 @@ mengaktifkan lewat UI sebelum run dihitung.
 4. Ulangi dry-run: kategori perubahan harus 0 (kecuali yang memang hanya dilaporkan). Audit `ETL_HRIS_EMP_UPDATE|CREATE`
    di `pyr_audit_log`.
 
-**Belum boleh `-apply` di production sampai T186 selesai** (D-111): KTP/NPWP HRIS sebagian besar tersimpan terenkripsi
-(base64), sehingga pembersihan digit bisa salah membaca nilainya.
+Dept/section **tidak** dibandingkan: kode HRIS (`HMDEP`/`HMSEC`) dan kode GL payroll beda sistem dan belum ada peta kodenya
+(D-111), jadi dept/section tidak disinkron.
+
+Acuan dry-run T186 (prod vs DB dev, company 3): `ENCRYPTED_HRIS` ±2.900 (KTP+NPWP), `VALUE_DIFF` hanya rekening/nama rekening
+(satuan), `INVALID_HRIS` hanya baris HRIS tanpa SYS_ID/NIK, tidak ada `DEPT_CHANGED`/`SECTION_CHANGED`. Angka jauh berbeda
+(mis. `VALUE_DIFF` bank ratusan, atau KTP/NPWP muncul di `INVALID_HRIS` ratusan) → berhenti, cek format HRIS sebelum `-apply`.

@@ -12,8 +12,8 @@ type HRISEmpRow struct {
 	Name         string // HMEMD_NAME
 	CompanyID    string // HMEMD_HMCOMP_COMP_ID (HRIS company code, e.g. "MGT")
 	Division     string // HM_DIVISION.HMDIV_DIV_NAME (SOLO / JAKARTA); "" = no division row
-	DeptID       string // HMEMD_HMDEP_DEPT_ID (report only, D-109 (7))
-	SectionID    string // HMEMD_HMSEC_SECT_ID (report only, D-109 (7))
+	DeptID       string // HMEMD_HMDEP_DEPT_ID (not used until a code map exists, D-111)
+	SectionID    string // HMEMD_HMSEC_SECT_ID (not used until a code map exists, D-111)
 	BirthDate    *time.Time
 	JoinDate     *time.Time
 	ResignDate   *time.Time
