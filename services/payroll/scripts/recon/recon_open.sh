@@ -28,7 +28,8 @@ steps=(
   "inputs|$SYNC inputs -dir $dump -dsn \$PAYROLL_ETL_DSN -company $company"
   "att-legacy|$SYNC att-legacy -dir $dump -dsn \$PAYROLL_ETL_DSN -company $company"
   "salary-legacy|$SYNC salary-legacy -dir $dump -dsn \$PAYROLL_ETL_DSN -company $company"
-  "att-legacy-fail|$SYNC att-legacy-fail -dir $dump -dsn \$PAYROLL_ETL_DSN -open-periods $yymm"
+  # [T026c] -company ikut diteruskan: tanpa itu default 1, premi_fail/beras_fail tidak tertulis ke snapshot company lain.
+  "att-legacy-fail|$SYNC att-legacy-fail -dir $dump -dsn \$PAYROLL_ETL_DSN -company $company -open-periods $yymm"
   "thr-legacy|$SYNC thr-legacy -dir $dump -dsn \$PAYROLL_ETL_DSN -company $company"
 )
 for d in SOLO JAKARTA; do
