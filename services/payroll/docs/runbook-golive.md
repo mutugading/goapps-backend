@@ -310,3 +310,43 @@ Langkah (staging, namespace `<NS>` staging, `APP_ENV` bukan production):
    dibiarkan APPROVED/tidak dipakai bayar (reopen untuk run ulang bila perlu, D-68 tidak mengubah ini); hasil recon salinan menjadi bahan task selisih.
    Catat keputusan + tanggal di ACCEPTANCE L.4 (agregat, tanpa NIK), buat task selisih `T028jN`, go-live geser ke 202702
    (ulangi bagian 5 dengan `yymm` 202702).
+
+## 6. Sync master karyawan bulanan (`sync hris-emp`, D-109, sesudah go-live)
+
+Sumber identitas karyawan = `MGTHRIS.HM_EMP_DATA` (D-109). Kolom payroll (level, status pajak, sub-akun Orion, komponen,
+dept/section, `pe_sts_payroll`) tidak diubah sync. Default CLI dry-run; laporan JSON berisi NIK (PII di-mask), jadi simpan
+hanya di `/out` Job lalu serahkan ke HR dan hapus. **Jangan** dikomit atau ditempel ke tiket.
+
+**Prasyarat (sekali per instance Oracle):**
+- Delta grant `scripts/oracle/11_sysdba_grant_sync_delta.sql` sudah dijalankan SYSDBA di instance **production**
+  `mgtoradb-scan.mutugading.com:1521/althara` (S5: `HM_EMP_DATA`, `HM_DIVISION`, `HM_BANK`). Cek sebagai `PAYROLL_SYNC_RO`:
+  `SELECT COUNT(*) FROM mgthris.hm_bank;` harus jalan (bukan ORA-00942).
+- **`PAYROLL_SYNC_ORACLE_HOST` harus menunjuk host production** (`mgtoradb-scan.mutugading.com`, sama dengan instance tempat
+  delta 11 dijalankan). Temuan T184: `.env` dev menunjuk `192.168.0.7` (instance ALTHARA di server `mgtracdb`), yang tidak punya
+  grant `HM_BANK`; gejalanya ORA-00942 pada `HM_BANK` padahal `HM_EMP_DATA` terbaca. Cek isi `payroll-oracle-sync-secret`
+  (`HOST`/`SERVICE`) sebelum Job jalan.
+- Kunci PII Job = kunci production (`payroll-pii-secret`). Kunci salah → `sqlstate 39000` saat membaca `pyr_employee`.
+
+**Jadwal:** setiap bulan **sebelum hitung run** (sebelum `att`/`snapshot` periode itu), sesudah HR menutup mutasi karyawan
+bulan berjalan di HRIS. Karyawan baru menjadi draft `pe_sts_payroll`=1 (D-109 (6)); HR melengkapi level/status pajak dan
+mengaktifkan lewat UI sebelum run dihitung.
+
+**Urutan:**
+1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
+   ```sh
+   ["hris-emp","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-division","SOLO","-out","/out/hris_emp_<YYMM>_SOLO.json"]
+   ```
+   stdout hanya hitungan per kategori; simpan log.
+2. Tinjau laporan bersama HR (kategori di `empsync/plan.go`): `STATUS_DIFF` (HRIS ≠ payroll, tidak diubah sync; HR yang memutuskan
+   lewat UI), `NO_HRIS_PAIR`, `NIK_DUP_HRIS`/`SYSID_DUP_HRIS` (perbaiki di HRIS), `VALUE_DIFF` (NPWP/KTP/rekening beda, tidak
+   ditimpa), `INVALID_HRIS`, `RESIGN_CLEARED`, `DEPT_CHANGED`/`SECTION_CHANGED` (hanya informasi, D-109 (7)), dan
+   **`NIK_CHANGE_HELD`**: perubahan NIK HRIS **tidak** diterapkan (D-110 PROPOSED, NIK masih bagian kunci `pyr_employee`
+   dan komponen); kolom lain karyawan itu tetap disinkron. Tangani manual sesuai keputusan D-110 sampai T185 selesai.
+3. `-apply` hanya sesudah tinjauan disetujui, per divisi, dengan argumen yang sama + `"-apply"`. `-max-update` (default 50)
+   membatasi karyawan diubah+dibuat; lebih → gagal + rollback. Sync **pertama** mengisi `pe_hris_sys_id` semua karyawan
+   (dry-run T184: ±2.900 update), jadi naikkan `-max-update` sesuai hitungan dry-run langkah 1, hanya untuk run pertama.
+4. Ulangi dry-run: kategori perubahan harus 0 (kecuali yang memang hanya dilaporkan). Audit `ETL_HRIS_EMP_UPDATE|CREATE`
+   di `pyr_audit_log`.
+
+**Belum boleh `-apply` di production sampai T186 selesai** (D-111): KTP/NPWP HRIS sebagian besar tersimpan terenkripsi
+(base64), sehingga pembersihan digit bisa salah membaca nilainya.
