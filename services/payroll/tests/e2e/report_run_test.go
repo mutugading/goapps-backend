@@ -18,8 +18,31 @@ import (
 // T028b: cmd/report data path against PG18 as payroll_app: synthetic ENGINE run, OPEN refused, scope, audit row.
 const reportYYMM = 203601
 
+// dropPeriodData removes everything a test seeded for a company-1 yymm (all divisions). A leaked APPROVED/CLOSED period makes the
+// level-change tests (which refuse an effective date before a non-OPEN period) fail depending on file order (T176).
+func dropPeriodData(t *testing.T, yymm int) {
+	t.Helper()
+	y := itoa(yymm)
+	for _, q := range []string{
+		// A period the test closed is frozen by fn_guard_closed (rows of a CLOSED period cannot be deleted): reopen it first.
+		`UPDATE payroll.pyr_period SET pp_status='OPEN' WHERE pp_company_id=1 AND pp_yymm=` + y + ` AND pp_status='CLOSED'`,
+		`DELETE FROM payroll.pyr_gl_export WHERE pge_run_id IN (SELECT pr_id FROM payroll.pyr_run WHERE pr_company_id=1 AND pr_yymm=` + y + `)`,
+		`DELETE FROM payroll.pyr_salary_detail WHERE psd_run_id IN (SELECT pr_id FROM payroll.pyr_run WHERE pr_company_id=1 AND pr_yymm=` + y + `)`,
+		`DELETE FROM payroll.pyr_salary_head WHERE psh_company_id=1 AND psh_yymm=` + y,
+		`DELETE FROM payroll.pyr_run WHERE pr_company_id=1 AND pr_yymm=` + y,
+		`DELETE FROM payroll.pyr_att_snapshot WHERE pas_company_id=1 AND pas_yymm=` + y,
+		`DELETE FROM payroll.pyr_period WHERE pp_company_id=1 AND pp_yymm=` + y,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Errorf("cleanup period %s: %v\n%s", y, err, q)
+			return
+		}
+	}
+}
+
 func seedReportRun(t *testing.T, yymm int, status string) {
 	t.Helper()
+	t.Cleanup(func() { dropPeriodData(t, yymm) })
 	for _, q := range []string{
 		`INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to, pp_status)
 		 VALUES (1,` + itoa(yymm) + `,'SOLO','2035-12-26','2036-01-25','APPROVED')`,

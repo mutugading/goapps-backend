@@ -18,6 +18,11 @@ func seedPeriod(t *testing.T, yymm int, division, status string) {
 		yymm, division, status); err != nil {
 		t.Fatalf("seed period: %v", err)
 	}
+	t.Cleanup(func() { // a leaked non-OPEN period makes later level-change tests refuse their effective date (T176)
+		if _, err := ownDB.ExecContext(context.Background(), `DELETE FROM payroll.pyr_period WHERE pp_company_id=1 AND pp_yymm=$1 AND pp_division=$2`, yymm, division); err != nil {
+			t.Errorf("cleanup period %d %s: %v", yymm, division, err)
+		}
+	})
 }
 
 func seedRule(t *testing.T, level, grp string, rate string, sts int, tunj int) {
@@ -273,6 +278,8 @@ func TestLevelChange_InvalidEffectiveYymmRefused(t *testing.T) {
 // while effective 203112 is blocked. A non-OPEN period of another division never blocks (JKT vs SOLO).
 func TestApplyLevelChange_DecemberJanuaryAndOtherDivision(t *testing.T) {
 	ctx := ctxFor(t, userRW, permsRW...)
+	// The STAFF rule's components must exist in company 1 (D-21 strict mode); do not rely on other tests creating them.
+	mustComponentOnce(t, "T035", "Tunj shift staff")
 	seedRule(t, "LV-GD", "STAFF", "0", 1, 1000)
 	seedRule(t, "LV-GE", "STAFF", "0", 1, 2000)
 	emp := createAt(t, "GD009", "LV-GD", "2026-05-10")
