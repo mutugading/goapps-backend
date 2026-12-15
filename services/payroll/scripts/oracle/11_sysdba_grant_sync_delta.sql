@@ -4,6 +4,7 @@
 -- Hak target = objek yang dibaca kode sync (internal/infrastructure/oracle/att_source.go):
 --   S1  MGTHRIS.VIEW_ATT_REKAP_HM
 --   S2  MGTHRIS.HM_ATT_ACTUAL, HM_EMP_DATA, HM_DIVISION, HM_SCHEDULE   (HM_SCHEDULE sejak T021e, 05§5)
+--   S5  MGTHRIS.HM_EMP_DATA, HM_DIVISION, HM_BANK   (sync master karyawan, emp_source.go, D-109/T181; HM_BANK baru)
 --   S3  MGTDAT.MGT_PAYROLL_ATT_REKAP_ADD
 --   S4  MGTDAT.MGT_PAYROLL_SCH_REKAP
 -- Grant diberikan ke role PAYROLL_SYNC_ROLE bila role itu ada dan sudah dimiliki user; selain itu langsung ke user.
@@ -30,7 +31,7 @@ SELECT grantee, owner, table_name, privilege FROM dba_tab_privs
 
 DECLARE
   TYPE t_obj IS TABLE OF VARCHAR2(80);
-  objs    t_obj := t_obj('MGTHRIS.HM_ATT_ACTUAL', 'MGTHRIS.HM_EMP_DATA', 'MGTHRIS.HM_DIVISION', 'MGTHRIS.HM_SCHEDULE',
+  objs    t_obj := t_obj('MGTHRIS.HM_ATT_ACTUAL', 'MGTHRIS.HM_EMP_DATA', 'MGTHRIS.HM_DIVISION', 'MGTHRIS.HM_SCHEDULE', 'MGTHRIS.HM_BANK',
                          'MGTDAT.MGT_PAYROLL_ATT_REKAP_ADD', 'MGTDAT.MGT_PAYROLL_SCH_REKAP',
                          'MGTHRIS.VIEW_ATT_REKAP_HM');
   n       NUMBER;
