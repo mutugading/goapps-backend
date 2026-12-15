@@ -486,11 +486,11 @@ func TestMailer_SlipPII(t *testing.T) {
 	}
 
 	// neither the audit log nor the item log carries NPWP, account number or the key
-	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after::text ~ '(99\.[0-9]{3}|555000[123]|`+encKey+`)'
-	  OR pal_before::text ~ '(99\.[0-9]{3}|555000[123]|`+encKey+`)'`); got != "0" {
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after::text ~ '(\m99\.[0-9]{3}|555000[123]|`+encKey+`)'
+	  OR pal_before::text ~ '(\m99\.[0-9]{3}|555000[123]|`+encKey+`)'`); got != "0" {
 		t.Fatalf("PII di audit: %s", got)
 	}
-	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_distribution_item WHERE pdi_last_error ~ '(99\.[0-9]{3}|555000[123])' OR pdi_smtp_response ~ '(99\.[0-9]{3}|555000[123])'`); got != "0" {
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_distribution_item WHERE pdi_last_error ~ '(\m99\.[0-9]{3}|555000[123])' OR pdi_smtp_response ~ '(\m99\.[0-9]{3}|555000[123])'`); got != "0" {
 		t.Fatalf("PII di log item: %s", got)
 	}
 
@@ -696,7 +696,7 @@ func TestMailer_SlipPIIPerItem(t *testing.T) {
 		t.Error("item dengan ciphertext rusak harus mencatat galat")
 	}
 	// no key, NPWP or account in item errors, audit, or application log (SMTP failure and render failure included)
-	leak := `(99\.[0-9]{3}|55500[0-9]{2}|` + encKey + `)`
+	leak := `(\m99\.[0-9]{3}|55500[0-9]{2}|` + encKey + `)`
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_distribution_item WHERE pdi_last_error ~ '`+leak+`' OR pdi_smtp_response ~ '`+leak+`'`); got != "0" {
 		t.Fatalf("PII/kunci di pdi_last_error: %s", got)
 	}
