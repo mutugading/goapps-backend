@@ -182,7 +182,23 @@ func TestSyncHRISEmp(t *testing.T) {
 		t.Fatalf("audit run kedua: %s", got)
 	}
 
-	// HRIS NPWP filled and different → reported, not overwritten; NIK change held (D-110).
+	// HRIS NPWP filled and different → reported, not overwritten; NIK change held (D-110 ACCEPTED): pe_nik
+	// (hrisSnap) and the employee's component rows stay on the old NIK.
+	// Each package run uses a fresh testcontainer DB; the DELETE keeps the check exact if the test is re-run on it.
+	for _, q := range []string{
+		fmt.Sprintf(`DELETE FROM payroll.pyr_employee_component WHERE pec_company_id=%d`, co),
+		fmt.Sprintf(`INSERT INTO payroll.pyr_component (pc_company_id, pc_code, pc_type, pc_name, pc_status, pc_valid_from)
+			VALUES (%d,'T001','Tunjangan','Gaji Pokok','ACTIVE',202001) ON CONFLICT (pc_company_id, pc_code) DO NOTHING`, co),
+		fmt.Sprintf(`INSERT INTO payroll.pyr_employee_component (pec_company_id, pec_nik, pec_division, pec_component_sysid, pec_sts, pec_tax, pec_amount, pec_frz_flag)
+			SELECT %d, 'E1', 'SOLO', pc_sysid, 'F', 2, 3000000, 2 FROM payroll.pyr_component WHERE pc_company_id=%d AND pc_code='T001'`, co, co),
+	} {
+		if _, err = ownDB.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e1Keys := fmt.Sprintf(`SELECT e.pe_orion_sub_acnt||'|'||(SELECT count(*) FROM payroll.pyr_employee_nik_hist h WHERE h.penh_employee_id=e.pe_id)
+		FROM payroll.pyr_employee e WHERE e.pe_company_id=%d AND e.pe_nik='E1'`, co)
+	keysBefore := scalar(t, e1Keys)
 	src.rows[0].NPWP = "01.234.567.8-901.009"
 	src.rows[0].NIK = "E1NEW"
 	res, err = empsyncdb.SyncHRISEmp(ctx, etlDB, src, o)
@@ -191,5 +207,12 @@ func TestSyncHRISEmp(t *testing.T) {
 	}
 	if res.Counts[empsync.CatValueDiff] != 1 || res.Counts[empsync.CatNIKHeld] != 1 || len(res.Plan.Updates) != 0 || hrisSnap(t, co) != after {
 		t.Fatalf("npwp/nik: %+v", res)
+	}
+	if got := scalar(t, fmt.Sprintf(`SELECT string_agg(pec_nik||'/'||pec_amount::bigint, ',') FROM payroll.pyr_employee_component
+		WHERE pec_company_id=%d`, co)); got != "E1/3000000" {
+		t.Fatalf("komponen setelah NIK_CHANGE_HELD: %q", got)
+	}
+	if got := scalar(t, e1Keys); got != keysBefore || !strings.HasPrefix(got, "E1|") {
+		t.Fatalf("orion_sub_acnt|nik_hist E1 setelah NIK_CHANGE_HELD: %q, sebelum %q", got, keysBefore)
 	}
 }

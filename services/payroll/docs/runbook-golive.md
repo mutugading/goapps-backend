@@ -343,8 +343,9 @@ tetap kosong: HR mengisinya lewat UI sebelum aktivasi.
    ditimpa; nama bank dibandingkan lewat kode `HM_BANK.HMB_SYS_ID` dengan alias "BANK <nama>", D-111), `INVALID_HRIS`,
    `ENCRYPTED_HRIS` (KTP/NPWP HRIS terenkripsi: tidak diisi dan tidak dibandingkan, hanya dihitung, D-111; KTP/NPWP payroll
    tetap salinan legacy D-109 (3)), `RESIGN_CLEARED`, dan
-   **`NIK_CHANGE_HELD`**: perubahan NIK HRIS **tidak** diterapkan (D-110 PROPOSED, NIK masih bagian kunci `pyr_employee`
-   dan komponen); kolom lain karyawan itu tetap disinkron. Tangani manual sesuai keputusan D-110 sampai T185 selesai.
+   **`NIK_CHANGE_HELD`**: perubahan NIK HRIS **tidak** diterapkan (D-110 ACCEPTED: `sync hris-emp` tidak mengubah `pe_nik`, NIK masih bagian kunci `pyr_employee`
+   dan komponen); kolom lain karyawan itu tetap disinkron. Perubahan NIK ditangani saat cutover NIK HRIS fase 3 (D-110).
+   Operator: catat NIK lama → NIK baru dari laporan; tidak ada tindakan di payroll sampai cutover (D-110).
 3. `-apply` hanya sesudah tinjauan disetujui, per divisi, dengan argumen yang sama + `"-apply"`. `-max-update` (default 50)
    membatasi karyawan diubah+dibuat; lebih → gagal + rollback. Sync **pertama** mengisi `pe_hris_sys_id` semua karyawan
    (dry-run T184: ±2.900 update), jadi naikkan `-max-update` sesuai hitungan dry-run langkah 1, hanya untuk run pertama.

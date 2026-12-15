@@ -31,7 +31,7 @@ func tooLong(field, v string) string {
 
 // Prepare makes a plan safe to apply: changes and drafts that do not fit the pyr_employee columns (pe_nama
 // NOT NULL, pe_nik varchar(15), pe_bank* varchar(50), pe_hris_sys_id varchar(30)) are dropped and reported
-// (TOO_LONG / INVALID_HRIS), and NIK changes are held and reported (NIK_CHANGE_HELD, D-110 PROPOSED). The
+// (TOO_LONG / INVALID_HRIS), and NIK changes are held and reported (NIK_CHANGE_HELD, D-110 ACCEPTED). The
 // input plan is not modified.
 func Prepare(p Plan) Plan {
 	out := Plan{Matched: p.Matched, Report: append([]Item(nil), p.Report...)}
