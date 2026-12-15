@@ -1,4 +1,4 @@
-// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group.
+// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, hris-emp, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group.
 package main
 
 import (
@@ -35,6 +35,7 @@ var commands = map[string]func([]string) error{
 	"gl-setup":        glSetup,
 	"fx-rate":         fxRate,
 	"cost-group":      costGroup,
+	"hris-emp":        hrisEmp,
 	"dummy-period":    dummyPeriod,
 	"dummy-janbase":   dummyJanBase,
 }
@@ -55,6 +56,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       sync dummy-janbase -dsn <payroll_etl dsn> -yymm 202701 [-company 1]  (T901 = Σ TETAP bulan sebelumnya, valid yymm saja; D-64 (4); wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
 		fmt.Fprintln(os.Stderr, "       sync inputs -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-addition 28464 -expect-abnormal 28550]")
 		fmt.Fprintln(os.Stderr, "       sync salary-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 91916 -expect-detail 2274418] [-allow-exceptions]")
+		fmt.Fprintln(os.Stderr, hrisEmpUsage)
 		fmt.Fprintln(os.Stderr, "       sync prune-excluded -owner-dsn <payroll_owner/migrator dsn> [-company 1] [-apply]  (hapus run LEGACY di luar cakupan D-35.1; default dry-run)")
 		os.Exit(2)
 	}

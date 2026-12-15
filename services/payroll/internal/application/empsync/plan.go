@@ -63,7 +63,10 @@ const (
 	FieldStsBonus     = "sts_bonus"
 )
 
-var piiFields = map[string]bool{FieldKTP: true, FieldNPWP: true, FieldBankAcnt: true, FieldBankAcntName: true}
+// piiFields are masked in JSON (reports, audit). Email and birth date are personal data too (audit deniedKeys, D-17).
+var piiFields = map[string]bool{
+	FieldKTP: true, FieldNPWP: true, FieldBankAcnt: true, FieldBankAcntName: true, FieldEmail: true, FieldBirthDate: true,
+}
 
 // Change is one column update. Old/New hold raw values for T183 (encryption, hash); JSON masks PII (D-17).
 type Change struct {
@@ -110,8 +113,8 @@ type Create struct {
 	NIK          string `json:"nik"`
 	Division     string `json:"division"`
 	Name         string `json:"nama"`
-	Email        string `json:"email,omitempty"`
-	BirthDate    string `json:"birth_date,omitempty"`
+	Email        string `json:"-"` // personal data, not in reports
+	BirthDate    string `json:"-"`
 	JoinDate     string `json:"date_join,omitempty"`
 	ResignDate   string `json:"resign_date,omitempty"`
 	KTP          string `json:"-"`
@@ -345,6 +348,7 @@ func (p *planner) diffPersonal(c *CurrentEmp, h *etl.HRISEmpRow, at reportFn) []
 	ch = appendText(ch, FieldName, c.Name, h.Name, false)
 	ch = appendText(ch, FieldEmail, c.Email, h.Email, true)
 	ch = appendDate(ch, FieldBirthDate, c.BirthDate, h.BirthDate)
+	ch = markPII(ch)
 	ch = appendDate(ch, FieldJoinDate, c.JoinDate, h.JoinDate)
 	ch = appendDate(ch, FieldResignDate, c.ResignDate, h.ResignDate)
 	if c.ResignDate != "" && h.ResignDate == nil {
@@ -409,6 +413,14 @@ func appendText(ch []Change, field, old, hv string, fold bool) []Change {
 		return ch
 	}
 	return append(ch, Change{Field: field, Old: old, New: hv, PII: piiFields[field]})
+}
+
+// markPII sets PII on the changes of personal-data fields (appendDate does not know the field kind).
+func markPII(ch []Change) []Change {
+	for i := range ch {
+		ch[i].PII = piiFields[ch[i].Field]
+	}
+	return ch
 }
 
 // appendDate overwrites when HRIS has a date that differs (date part only). NULL never overwrites.
