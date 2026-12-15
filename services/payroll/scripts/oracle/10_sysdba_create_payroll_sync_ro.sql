@@ -3,6 +3,7 @@
 -- Hak = persis objek yang dibaca kode sekarang (internal/infrastructure/oracle/att_source.go):
 --   S1  MGTHRIS.VIEW_ATT_REKAP_HM
 --   S2  MGTHRIS.HM_ATT_ACTUAL + HM_EMP_DATA + HM_DIVISION + HM_SCHEDULE   (HM_SCHEDULE sejak T021e, 05§5)
+--   S5  MGTHRIS.HM_EMP_DATA + HM_DIVISION + HM_BANK (sync master karyawan, emp_source.go, D-109/T181)
 --   S3  MGTDAT.MGT_PAYROLL_ATT_REKAP_ADD
 --   S4  MGTDAT.MGT_PAYROLL_SCH_REKAP
 -- Tidak ada hak tulis, tidak ada quota, tidak ada hak sistem selain CREATE SESSION.
@@ -78,6 +79,7 @@ GRANT SELECT ON MGTHRIS.HM_ATT_ACTUAL             TO PAYROLL_SYNC_ROLE;  -- S2
 GRANT SELECT ON MGTHRIS.HM_EMP_DATA               TO PAYROLL_SYNC_ROLE;  -- S2
 GRANT SELECT ON MGTHRIS.HM_DIVISION               TO PAYROLL_SYNC_ROLE;  -- S2
 GRANT SELECT ON MGTHRIS.HM_SCHEDULE               TO PAYROLL_SYNC_ROLE;  -- S2 sch_type/ot_inwork (05§5)
+GRANT SELECT ON MGTHRIS.HM_BANK                   TO PAYROLL_SYNC_ROLE;  -- S5 nama bank karyawan (D-109/T181)
 GRANT SELECT ON MGTDAT.MGT_PAYROLL_ATT_REKAP_ADD  TO PAYROLL_SYNC_ROLE;  -- S3
 GRANT SELECT ON MGTDAT.MGT_PAYROLL_SCH_REKAP      TO PAYROLL_SYNC_ROLE;  -- S4
 
