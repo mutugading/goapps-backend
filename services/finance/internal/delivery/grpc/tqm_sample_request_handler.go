@@ -59,7 +59,7 @@ func tqmActor(ctx context.Context) tqm.Actor {
 // ShipmentExists 409 (AlreadyExists), plus lab and shipment NotFound.
 func tqmReqErrToBase(err error) *commonv1.BaseResponse {
 	switch {
-	case errors.Is(err, tqm.ErrNotFound), errors.Is(err, tqm.ErrLabNotFound), errors.Is(err, tqm.ErrShipmentNotFound):
+	case errors.Is(err, tqm.ErrNotFound), errors.Is(err, tqm.ErrLabNotFound), errors.Is(err, tqm.ErrShipmentNotFound), errors.Is(err, tqm.ErrAttachmentNotFound):
 		return NotFoundResponse(err.Error())
 	case errors.Is(err, tqm.ErrShipmentExists):
 		return ConflictResponse(err.Error())
