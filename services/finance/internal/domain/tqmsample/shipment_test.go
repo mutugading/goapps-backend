@@ -65,6 +65,27 @@ func TestShipment_DespatchOK(t *testing.T) {
 	}
 }
 
+func TestShipment_DespatchShipAddress(t *testing.T) {
+	blank := func() *Shipment { return &Shipment{Status: ShipmentReady, Items: []ShipmentItem{{VariantID: 1}}} }
+	for name, addr := range map[string]string{"empty": "", "spaces": "  \t"} {
+		s := blank()
+		in := goodDespatch()
+		in.ShipAddress = addr
+		if err := s.Despatch(in, officer, shipNow); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("%s: err=%v, want ErrInvalidInput", name, err)
+		}
+		if s.Status != ShipmentReady || s.Courier != "" {
+			t.Errorf("%s: a rejected despatch must not change the shipment: %+v", name, s)
+		}
+	}
+	s := blank()
+	in := goodDespatch()
+	in.ShipAddress = " Jl. Color 1 "
+	if err := s.Despatch(in, officer, shipNow); err != nil || s.ShipAddress != "Jl. Color 1" {
+		t.Errorf("address given: err=%v addr=%q", err, s.ShipAddress)
+	}
+}
+
 func TestShipment_DespatchedIsReadOnly(t *testing.T) {
 	s := readyShipment()
 	if err := s.Despatch(goodDespatch(), officer, shipNow); err != nil {

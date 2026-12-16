@@ -179,8 +179,14 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 
 	// Despatch by the despatch role; the requester is notified.
 	assert.Equal(t, "403", code(f.despatchRPC(t, goodDespatchReq(sh.GetShipmentId()), actorA).GetBase()))
-	d := f.despatchRPC(t, goodDespatchReq(sh.GetShipmentId()), actorDespatch)
+	blank := f.despatchRPC(t, goodDespatchReq(sh.GetShipmentId()), actorDespatch)
+	assert.Equal(t, "400", code(blank.GetBase()), "COLOR has no advice address: a blank address is refused")
+	assert.Equal(t, tqm.StatusReadyToSend, f.status(t, id))
+	withAddr := goodDespatchReq(sh.GetShipmentId())
+	withAddr.ShipAddress = "Jl. Color 1"
+	d := f.despatchRPC(t, withAddr, actorDespatch)
 	require.Equal(t, "200", code(d.GetBase()), d.GetBase().GetMessage())
+	assert.Equal(t, "Jl. Color 1", d.GetData().GetShipAddress())
 	assert.Equal(t, financev1.TqmSampleShipmentStatus_TQM_SAMPLE_SHIPMENT_STATUS_DESPATCHED, d.GetData().GetStatus())
 	assert.Equal(t, "12.5", d.GetData().GetGrossWeightKg())
 	assert.Equal(t, "100.25", d.GetData().GetRatePerKg())

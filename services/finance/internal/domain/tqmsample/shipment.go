@@ -129,9 +129,14 @@ func (s *Shipment) Despatch(in DespatchInput, actor Actor, now time.Time) error 
 	if _, err := time.Parse(dateLayout, in.DespatchDate); err != nil {
 		return fmt.Errorf("%w: despatch_date %q is not a calendar date (YYYY-MM-DD)", ErrInvalidInput, in.DespatchDate)
 	}
-	if addr := strings.TrimSpace(in.ShipAddress); addr != "" {
-		s.ShipAddress = addr
+	addr := strings.TrimSpace(in.ShipAddress)
+	if addr == "" {
+		addr = strings.TrimSpace(s.ShipAddress)
 	}
+	if addr == "" {
+		return fmt.Errorf("%w: ship address is required", ErrInvalidInput)
+	}
+	s.ShipAddress = addr
 	s.Courier, s.PackageCount, s.Dimensions = in.Courier, in.PackageCount, strings.TrimSpace(in.Dimensions)
 	s.GrossWeightKg, s.RatePerKg = decimal.NewNullDecimal(in.GrossWeightKg), decimal.NewNullDecimal(in.RatePerKg)
 	s.CurrencyCode, s.DespatchDate, s.DespatchedBy = in.CurrencyCode, in.DespatchDate, actor.UserID
