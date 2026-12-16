@@ -1201,6 +1201,113 @@
         ]
       }
     },
+    "/api/v1/payroll/employee-sync-runs": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nEmployee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListEmployeeSyncRuns",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListEmployeeSyncRunsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/employee-sync-runs/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetEmployeeSyncRun",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetEmployeeSyncRunResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "category",
+            "description": "Empty = all categories.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/employees": {
       "get": {
         "operationId": "PayrollService_ListEmployees",
@@ -4450,6 +4557,94 @@
       },
       "description": "EmployeeInput carries the writable fields shared by create and update."
     },
+    "v1EmployeeSyncItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "category": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "EmployeeSyncItem is one pyr_emp_sync_item row (already masked)."
+    },
+    "v1EmployeeSyncRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions of the company."
+        },
+        "hrisCompany": {
+          "type": "string"
+        },
+        "runAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "apply": {
+          "type": "boolean",
+          "description": "-apply requested."
+        },
+        "applied": {
+          "type": "boolean",
+          "description": "Changes were really written."
+        },
+        "hrisRows": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "payrollRows": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "overLimit": {
+          "type": "boolean",
+          "description": "Over the change limit: nothing applied."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Per category (UPDATE, CREATE, report categories)."
+        },
+        "actor": {
+          "type": "string"
+        }
+      },
+      "description": "EmployeeSyncRun is one pyr_emp_sync_run row."
+    },
     "v1EmployeeTaxHistory": {
       "type": "object",
       "properties": {
@@ -4880,6 +5075,29 @@
         }
       }
     },
+    "v1GetEmployeeSyncRunResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "run": {
+          "$ref": "#/definitions/v1EmployeeSyncRun"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1EmployeeSyncItem"
+          },
+          "description": "Oldest item id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
     "v1GetRuleSetResponse": {
       "type": "object",
       "properties": {
@@ -5121,6 +5339,26 @@
             "type": "object",
             "$ref": "#/definitions/v1Division"
           }
+        }
+      }
+    },
+    "v1ListEmployeeSyncRunsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1EmployeeSyncRun"
+          },
+          "description": "Newest first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
         }
       }
     },

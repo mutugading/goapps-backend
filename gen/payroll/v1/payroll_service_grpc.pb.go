@@ -82,6 +82,8 @@ const (
 	PayrollService_ListSubsidyRules_FullMethodName         = "/payroll.v1.PayrollService/ListSubsidyRules"
 	PayrollService_ListSubsidyOverrides_FullMethodName     = "/payroll.v1.PayrollService/ListSubsidyOverrides"
 	PayrollService_ListAdditions_FullMethodName            = "/payroll.v1.PayrollService/ListAdditions"
+	PayrollService_ListEmployeeSyncRuns_FullMethodName     = "/payroll.v1.PayrollService/ListEmployeeSyncRuns"
+	PayrollService_GetEmployeeSyncRun_FullMethodName       = "/payroll.v1.PayrollService/GetEmployeeSyncRun"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -193,6 +195,11 @@ type PayrollServiceClient interface {
 	ListSubsidyRules(ctx context.Context, in *ListSubsidyRulesRequest, opts ...grpc.CallOption) (*ListSubsidyRulesResponse, error)
 	ListSubsidyOverrides(ctx context.Context, in *ListSubsidyOverridesRequest, opts ...grpc.CallOption) (*ListSubsidyOverridesResponse, error)
 	ListAdditions(ctx context.Context, in *ListAdditionsRequest, opts ...grpc.CallOption) (*ListAdditionsResponse, error)
+	// ---------------------------------------------------------------------------
+	// Employee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view
+	// ---------------------------------------------------------------------------
+	ListEmployeeSyncRuns(ctx context.Context, in *ListEmployeeSyncRunsRequest, opts ...grpc.CallOption) (*ListEmployeeSyncRunsResponse, error)
+	GetEmployeeSyncRun(ctx context.Context, in *GetEmployeeSyncRunRequest, opts ...grpc.CallOption) (*GetEmployeeSyncRunResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -833,6 +840,26 @@ func (c *payrollServiceClient) ListAdditions(ctx context.Context, in *ListAdditi
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListEmployeeSyncRuns(ctx context.Context, in *ListEmployeeSyncRunsRequest, opts ...grpc.CallOption) (*ListEmployeeSyncRunsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListEmployeeSyncRunsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListEmployeeSyncRuns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetEmployeeSyncRun(ctx context.Context, in *GetEmployeeSyncRunRequest, opts ...grpc.CallOption) (*GetEmployeeSyncRunResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEmployeeSyncRunResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetEmployeeSyncRun_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -942,6 +969,11 @@ type PayrollServiceServer interface {
 	ListSubsidyRules(context.Context, *ListSubsidyRulesRequest) (*ListSubsidyRulesResponse, error)
 	ListSubsidyOverrides(context.Context, *ListSubsidyOverridesRequest) (*ListSubsidyOverridesResponse, error)
 	ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error)
+	// ---------------------------------------------------------------------------
+	// Employee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view
+	// ---------------------------------------------------------------------------
+	ListEmployeeSyncRuns(context.Context, *ListEmployeeSyncRunsRequest) (*ListEmployeeSyncRunsResponse, error)
+	GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -1140,6 +1172,12 @@ func (UnimplementedPayrollServiceServer) ListSubsidyOverrides(context.Context, *
 }
 func (UnimplementedPayrollServiceServer) ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAdditions not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListEmployeeSyncRuns(context.Context, *ListEmployeeSyncRunsRequest) (*ListEmployeeSyncRunsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListEmployeeSyncRuns not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmployeeSyncRun not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -2296,6 +2334,42 @@ func _PayrollService_ListAdditions_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListEmployeeSyncRuns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEmployeeSyncRunsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListEmployeeSyncRuns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListEmployeeSyncRuns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListEmployeeSyncRuns(ctx, req.(*ListEmployeeSyncRunsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetEmployeeSyncRun_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmployeeSyncRunRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetEmployeeSyncRun(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetEmployeeSyncRun_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetEmployeeSyncRun(ctx, req.(*GetEmployeeSyncRunRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2554,6 +2628,14 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListAdditions",
 			Handler:    _PayrollService_ListAdditions_Handler,
+		},
+		{
+			MethodName: "ListEmployeeSyncRuns",
+			Handler:    _PayrollService_ListEmployeeSyncRuns_Handler,
+		},
+		{
+			MethodName: "GetEmployeeSyncRun",
+			Handler:    _PayrollService_GetEmployeeSyncRun_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

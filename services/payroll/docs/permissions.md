@@ -41,6 +41,7 @@ O=Officer, S=Supervisor, F=Finance, A=Admin.
 | `report.read` | `payroll.report.data.view` | O S F |
 | `salary.view` | `payroll.salary.amount.view` | O S F (admin TIDAK) |
 | `audit.read` | `payroll.audit.log.view` | S A |
+| `employee.sync.view` | `payroll.employee.sync.view` | S A (baca riwayat sync HRIS, T188; seed 000106 memberi ke SUPER_ADMIN saja, role lain diberi eksplisit; NIK/nama tidak di-mask) |
 | `formula.write` / `.approve` | `payroll.formula.rule.update` / `.approve` | A / S |
 | `subsidy.write` / `.approve` | `payroll.subsidy.rule.update` / `.approve` | S F / F S |
 | `fx.write` | `payroll.fx.rate.update` | F |
