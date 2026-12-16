@@ -52,17 +52,17 @@ func tqmActor(ctx context.Context) tqm.Actor {
 	return tqm.Actor{UserID: id, Name: getUserFromContext(ctx), Roles: GetRolesFromCtx(ctx)}
 }
 
-// tqmReqErrToBase maps request errors: NotFound 404, InvalidInput 400,
-// Forbidden 403 (PermissionDenied), InvalidTransition 412 (FailedPrecondition).
+// tqmReqErrToBase maps request and lab errors: NotFound 404, InvalidInput 400,
+// Forbidden 403 (PermissionDenied), InvalidTransition / LabIncomplete 412 (FailedPrecondition).
 func tqmReqErrToBase(err error) *commonv1.BaseResponse {
 	switch {
-	case errors.Is(err, tqm.ErrNotFound):
+	case errors.Is(err, tqm.ErrNotFound), errors.Is(err, tqm.ErrLabNotFound):
 		return NotFoundResponse(err.Error())
 	case errors.Is(err, tqm.ErrInvalidInput), errors.Is(err, tqm.ErrReasonRequired):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, tqm.ErrForbidden):
 		return ErrorResponse("403", err.Error())
-	case errors.Is(err, tqm.ErrInvalidTransition):
+	case errors.Is(err, tqm.ErrInvalidTransition), errors.Is(err, tqm.ErrLabIncomplete):
 		return ErrorResponse("412", err.Error())
 	default:
 		log.Error().Err(err).Msg("tqm sample request: internal error")

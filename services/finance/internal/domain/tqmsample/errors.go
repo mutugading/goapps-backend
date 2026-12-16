@@ -9,4 +9,6 @@ var (
 	ErrForbidden         = errors.New("not allowed to perform this action on this request")
 	ErrInvalidInput      = errors.New("invalid tqm sample request")
 	ErrReasonRequired    = errors.New("a reason is required")
+	ErrLabNotFound       = errors.New("lab trial or variant not found")
+	ErrLabIncomplete     = errors.New("lab trial needs at least one variant and a result on every variant")
 )

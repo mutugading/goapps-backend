@@ -44,6 +44,11 @@ func (f *fakeTqmRepo) AddHistory(_ context.Context, h tqm.HistoryEntry) error {
 	f.history = append(f.history, h)
 	return nil
 }
+func (f *fakeTqmRepo) GetTrialForUpdate(context.Context, int64) (*tqm.LabTrial, error) {
+	return nil, tqm.ErrLabNotFound
+}
+func (f *fakeTqmRepo) OpenTrial(context.Context, int64) (*tqm.LabTrial, error) { return nil, nil }
+func (f *fakeTqmRepo) SaveTrial(context.Context, *tqm.LabTrial) error          { return nil }
 
 type fakeTqmAudit struct{ got []costauditlog.NewInput }
 

@@ -1017,6 +1017,13 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	if err != nil {
 		return fmt.Errorf("new tqm sample request handler: %w", err)
 	}
+	// TQM sample lab trials (Q020). Complete notifies the requester (Decision 9).
+	tqmLab := apptqmreq.NewLabHandler(tqmReqRepo, postgres.NewTqmSampleSupplierRepository(db), tqmAudit)
+	tqmLab.Notifier = tqmTransition.Notifier
+	tqmLabHandler, err := grpcdelivery.NewTqmSampleLabHandler(tqmLab)
+	if err != nil {
+		return fmt.Errorf("new tqm sample lab handler: %w", err)
+	}
 
 	biMVRefresher := &biMVRefresherAdapter{db: db}
 	biJobTriggerHandler := jobapp.NewTriggerHandler(biJobRepo, biMVRefresher, biETLRunner, biChartCache)
@@ -1064,7 +1071,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbCrossSectionHandler, mbCrossSectionFactorHandler, mbDozingHandler,
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
-		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler,
+		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler, tqmLabHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1206,6 +1213,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	customerHandler *grpcdelivery.CustomerHandler,
 	tqmMasterHandler *grpcdelivery.TqmSampleMasterHandler,
 	tqmRequestHandler *grpcdelivery.TqmSampleRequestHandler,
+	tqmLabHandler *grpcdelivery.TqmSampleLabHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1277,8 +1285,8 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterCustomerServiceServer(grpcServer.GRPCServer(), customerHandler)
 	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), tqmMasterHandler)
 	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), tqmRequestHandler)
-	// TQM sample phase 2 (Q026): stubs return Unimplemented until Q020/Q022/Q027 wire the use cases.
-	financev1.RegisterTqmSampleLabServiceServer(grpcServer.GRPCServer(), &grpcdelivery.TqmSampleLabHandler{})
+	financev1.RegisterTqmSampleLabServiceServer(grpcServer.GRPCServer(), tqmLabHandler)
+	// TQM sample phase 2 (Q026): stubs return Unimplemented until Q022/Q027 wire the use cases.
 	financev1.RegisterTqmSampleShipmentServiceServer(grpcServer.GRPCServer(), &grpcdelivery.TqmSampleShipmentHandler{})
 	financev1.RegisterTqmSampleAttachmentServiceServer(grpcServer.GRPCServer(), &grpcdelivery.TqmSampleAttachmentHandler{})
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
