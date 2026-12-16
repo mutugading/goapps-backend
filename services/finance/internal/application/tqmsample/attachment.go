@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"mime"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -59,6 +60,9 @@ func (h *AttachmentHandler) Upload(ctx context.Context, cmd UploadAttachmentComm
 		return nil, err
 	}
 	if err := h.checkOwner(ctx, cmd.RequestID, cmd.VariantID); err != nil {
+		return nil, err
+	}
+	if err := h.checkVariantScope(ctx, cmd.RequestID, cmd.VariantID, cmd.Actor); err != nil {
 		return nil, err
 	}
 	key := fmt.Sprintf("tqm-sample/%d/%s-%s", cmd.RequestID, uuid.NewString(), costattachment.SanitizeFilename(cmd.Filename))
@@ -116,20 +120,70 @@ func allowedMime(m string) bool {
 }
 
 // List returns the request's attachments, oldest first. The request must exist.
-func (h *AttachmentHandler) List(ctx context.Context, requestID int64) ([]*tqm.Attachment, error) {
+// A LAB-only actor does not get files tied to variants of external-supplier trials
+// (Decision 1), the same scoping as LabHandler.ByRequest.
+func (h *AttachmentHandler) List(ctx context.Context, requestID int64, actor tqm.Actor) ([]*tqm.Attachment, error) {
 	if _, err := h.requests.GetByID(ctx, requestID); err != nil {
 		return nil, err
 	}
-	return h.repo.ListAttachments(ctx, requestID)
+	rows, err := h.repo.ListAttachments(ctx, requestID)
+	if err != nil {
+		return nil, err
+	}
+	hidden, err := h.externalVariants(ctx, requestID, actor)
+	if err != nil || len(hidden) == 0 {
+		return rows, err
+	}
+	return slices.DeleteFunc(rows, func(a *tqm.Attachment) bool { return hidden[a.VariantID] }), nil
+}
+
+// externalVariants returns the variant ids of external-supplier trials of the
+// request that actor may not touch; empty for an actor who sees every trial.
+func (h *AttachmentHandler) externalVariants(ctx context.Context, requestID int64, actor tqm.Actor) (map[int64]bool, error) {
+	if !labOnly(actor) {
+		return map[int64]bool{}, nil
+	}
+	trials, err := h.requests.TrialsByRequest(ctx, requestID)
+	if err != nil {
+		return nil, err
+	}
+	out := map[int64]bool{}
+	for _, t := range trials {
+		if t.SupplierInternal {
+			continue
+		}
+		for _, v := range t.Variants {
+			out[v.ID] = true
+		}
+	}
+	return out, nil
+}
+
+// checkVariantScope is ErrForbidden when actor may not touch a variant-tied file.
+func (h *AttachmentHandler) checkVariantScope(ctx context.Context, requestID, variantID int64, actor tqm.Actor) error {
+	if variantID == 0 {
+		return nil
+	}
+	hidden, err := h.externalVariants(ctx, requestID, actor)
+	if err != nil {
+		return err
+	}
+	if hidden[variantID] {
+		return fmt.Errorf("%w: variant %d belongs to an external-supplier trial", tqm.ErrForbidden, variantID)
+	}
+	return nil
 }
 
 // DownloadURL returns a 5-minute presigned URL and its validity in seconds.
-func (h *AttachmentHandler) DownloadURL(ctx context.Context, id int64) (string, int32, error) {
+func (h *AttachmentHandler) DownloadURL(ctx context.Context, id int64, actor tqm.Actor) (string, int32, error) {
 	if h.store == nil {
 		return "", 0, ErrStorageRequired
 	}
 	a, err := h.repo.GetAttachment(ctx, id)
 	if err != nil {
+		return "", 0, err
+	}
+	if err := h.checkVariantScope(ctx, a.RequestID, a.VariantID, actor); err != nil {
 		return "", 0, err
 	}
 	// Uploads are image/* or PDF only, so inline preview is always safe.

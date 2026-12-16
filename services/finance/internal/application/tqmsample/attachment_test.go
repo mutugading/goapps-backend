@@ -91,8 +91,25 @@ func (f *attFake) GetAttachment(_ context.Context, id int64) (*tqmsample.Attachm
 	return nil, tqmsample.ErrAttachmentNotFound
 }
 
-func (f *attFake) ListAttachments(context.Context, int64) ([]*tqmsample.Attachment, error) {
-	return nil, nil
+func (f *attFake) ListAttachments(_ context.Context, requestID int64) ([]*tqmsample.Attachment, error) {
+	var out []*tqmsample.Attachment
+	for id := int64(1); id <= f.next; id++ {
+		if a, ok := f.rows[id]; ok && a.RequestID == requestID {
+			out = append(out, a)
+		}
+	}
+	return out, nil
+}
+
+// TrialsByRequest: request 1 has an internal trial (variant 10) and an external one (variant 11).
+func (f *attFake) TrialsByRequest(_ context.Context, requestID int64) ([]*tqmsample.LabTrial, error) {
+	if requestID != 1 {
+		return nil, nil
+	}
+	return []*tqmsample.LabTrial{
+		{ID: 1, SupplierInternal: true, Variants: []tqmsample.LabVariant{{ID: 10}}},
+		{ID: 2, SupplierInternal: false, Variants: []tqmsample.LabVariant{{ID: 11}}},
+	}, nil
 }
 
 func (f *attFake) DeleteAttachment(_ context.Context, id int64) error {
@@ -101,7 +118,7 @@ func (f *attFake) DeleteAttachment(_ context.Context, id int64) error {
 }
 
 func newAttHandler() (*AttachmentHandler, *attFake, *fakeStore) {
-	f := &attFake{rows: map[int64]*tqmsample.Attachment{}, variantOf: map[int64]int64{10: 1, 20: 2}}
+	f := &attFake{rows: map[int64]*tqmsample.Attachment{}, variantOf: map[int64]int64{10: 1, 11: 1, 20: 2}}
 	st := newFakeStore()
 	return NewAttachmentHandler(f, f, st), f, st
 }
@@ -195,10 +212,50 @@ func TestTqmSampleAttachment_DownloadURL(t *testing.T) {
 	h, _, _ := newAttHandler()
 	a, err := upload(h, "image/png", pngHead, 0)
 	require.NoError(t, err)
-	url, secs, err := h.DownloadURL(context.Background(), a.ID)
+	lab := tqmsample.Actor{UserID: "u-lab", Roles: []string{tqmsample.RoleLab}}
+	url, secs, err := h.DownloadURL(context.Background(), a.ID, lab)
 	require.NoError(t, err)
 	assert.Contains(t, url, "inline")
 	assert.Equal(t, int32(300), secs)
-	_, _, err = h.DownloadURL(context.Background(), 99)
+	_, _, err = h.DownloadURL(context.Background(), 99, lab)
 	assert.ErrorIs(t, err, tqmsample.ErrAttachmentNotFound)
+}
+
+// LAB-only users are scoped to internal-supplier trials (Decision 1 / K4); an
+// officer sees both; request-level files stay visible to everyone.
+func TestTqmSampleAttachment_LabScoping(t *testing.T) {
+	h, _, _ := newAttHandler()
+	ctx := context.Background()
+	lab := tqmsample.Actor{UserID: "u-lab", Roles: []string{tqmsample.RoleLab}}
+	officer := tqmsample.Actor{UserID: "u-off", Roles: []string{tqmsample.RoleOfficer}}
+	up := func(variant int64, actor tqmsample.Actor) (*tqmsample.Attachment, error) {
+		return h.Upload(ctx, UploadAttachmentCommand{RequestID: 1, VariantID: variant, Filename: "a.png",
+			MimeType: "image/png", Content: []byte(pngHead), Actor: actor})
+	}
+
+	_, err := up(11, lab)
+	assert.ErrorIs(t, err, tqmsample.ErrForbidden, "LAB cannot upload to an external-supplier variant")
+	internal, err := up(10, lab)
+	require.NoError(t, err, "LAB may upload to an internal-supplier variant")
+	external, err := up(11, officer)
+	require.NoError(t, err, "officer may upload to either")
+	reqLevel, err := up(0, lab)
+	require.NoError(t, err)
+
+	rows, err := h.List(ctx, 1, lab)
+	require.NoError(t, err)
+	require.Len(t, rows, 2)
+	assert.Equal(t, []int64{internal.ID, reqLevel.ID}, []int64{rows[0].ID, rows[1].ID}, "external variant file hidden from LAB")
+	rows, err = h.List(ctx, 1, officer)
+	require.NoError(t, err)
+	assert.Len(t, rows, 3)
+
+	_, _, err = h.DownloadURL(ctx, external.ID, lab)
+	assert.ErrorIs(t, err, tqmsample.ErrForbidden)
+	_, _, err = h.DownloadURL(ctx, external.ID, officer)
+	assert.NoError(t, err)
+	_, _, err = h.DownloadURL(ctx, internal.ID, lab)
+	assert.NoError(t, err)
+	_, _, err = h.DownloadURL(ctx, reqLevel.ID, lab)
+	assert.NoError(t, err)
 }

@@ -53,7 +53,7 @@ func (h *TqmSampleAttachmentHandler) ListTqmSampleAttachments(ctx context.Contex
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.ListTqmSampleAttachmentsResponse{Base: b}, nil
 	}
-	rows, err := h.att.List(ctx, req.GetRequestId())
+	rows, err := h.att.List(ctx, req.GetRequestId(), tqmActor(ctx))
 	if err != nil {
 		return &financev1.ListTqmSampleAttachmentsResponse{Base: tqmAttErrToBase(err)}, nil
 	}
@@ -69,7 +69,7 @@ func (h *TqmSampleAttachmentHandler) GetTqmSampleAttachmentDownloadURL(ctx conte
 	if b := h.validate.ValidateRequest(req); b != nil {
 		return &financev1.GetTqmSampleAttachmentDownloadURLResponse{Base: b}, nil
 	}
-	url, secs, err := h.att.DownloadURL(ctx, req.GetAttachmentId())
+	url, secs, err := h.att.DownloadURL(ctx, req.GetAttachmentId(), tqmActor(ctx))
 	if err != nil {
 		return &financev1.GetTqmSampleAttachmentDownloadURLResponse{Base: tqmAttErrToBase(err)}, nil
 	}
