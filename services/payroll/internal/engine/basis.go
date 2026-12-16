@@ -46,17 +46,18 @@ type Basis struct {
 	HoursMonth decimal.Decimal  // HM
 	rateJam    *decimal.Decimal // header rate_perjam; nil = legacy NULL (06§7)
 	hasRekap   bool             // a legacy recap row exists: recap present and T1 present
-	hasGapok   bool             // T1 exists (legacy C_GAPOK SUM is NULL otherwise)
-	hasTetap   bool             // legacy SUM over no rows is NULL
+	hasGapok   bool             // T1 has a non-NULL amount (legacy C_GAPOK SUM is NULL otherwise)
+	hasTetap   bool             // legacy SUM over no rows, or over NULL amounts only, is NULL (D-107 (b))
 	hasJanBase bool
 	hasRateOT  bool // the rate cursor of RateOT has rows (legacy SUM is NULL otherwise)
 	hasOTOpr   bool
 }
 
-// anyOf reports whether any of the T components with the given ids exists.
-func anyOf(comps map[CompKey]EmpComponent, ids ...int) bool {
+// anyAmount reports whether legacy SUM(MPCE_AMOUNT) over the T components with the given ids is
+// non-NULL: at least one row exists and its amount is not NULL (D-107 (b)).
+func anyAmount(comps map[CompKey]EmpComponent, ids ...int) bool {
 	for _, id := range ids {
-		if _, ok := comps[CompKey{CompT, id}]; ok {
+		if c, ok := comps[CompKey{CompT, id}]; ok && !c.AmountNull {
 			return true
 		}
 	}
@@ -160,13 +161,13 @@ func computeBasis(in Input) (Basis, error) {
 	if hasT1 {
 		b.GapokSts = gapok.Sts
 	}
-	b.hasGapok = hasT1
-	// Legacy C_ATT_REKAP joins COMPNT_EMP T1: without T1 every MPAR_* value is NULL.
+	b.hasGapok = hasT1 && !gapok.AmountNull
+	// Legacy C_ATT_REKAP joins COMPNT_EMP T1 by row (not amount): without T1 every MPAR_* value is NULL.
 	b.hasRekap = in.HasRekap() && hasT1
 	b.Tetap = amountOf(comps, tetapIDs()...)
 	b.JanBase = amountOf(comps, idJanBase)
-	b.hasTetap = anyOf(comps, tetapIDs()...)
-	b.hasJanBase = anyOf(comps, idJanBase)
+	b.hasTetap = anyAmount(comps, tetapIDs()...)
+	b.hasJanBase = anyAmount(comps, idJanBase)
 	b.DaysPeriod = daysBetween(in.Period.Start, in.Period.End)
 
 	// TETAP_D / JAN_BASE_D (D-25): always computed; used by components whose own STS is 'D'.
@@ -186,9 +187,9 @@ func computeBasis(in Input) (Basis, error) {
 		otIDs = otExecutiveIDs()
 	}
 	otNum := amountOf(comps, otIDs...)
-	b.hasRateOT = anyOf(comps, otIDs...)
+	b.hasRateOT = anyAmount(comps, otIDs...)
 	b.OTOpr = amountOf(comps, otDefaultIDs()...)
-	b.hasOTOpr = anyOf(comps, otDefaultIDs()...)
+	b.hasOTOpr = anyAmount(comps, otDefaultIDs()...)
 	if b.RateOT, err = money.Div(otNum, hm); err != nil {
 		return Basis{}, err
 	}
@@ -209,7 +210,7 @@ func headerRatePerJam(in Input, comps map[CompKey]EmpComponent, hm decimal.Decim
 	if isExecutive(in.Emp.Level) {
 		ids = otExecutiveIDs()
 	}
-	if !anyOf(comps, ids...) {
+	if !anyAmount(comps, ids...) {
 		return nil
 	}
 	r := money.MustDiv(amountOf(comps, ids...), hm)
