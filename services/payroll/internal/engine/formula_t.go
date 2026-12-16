@@ -195,8 +195,7 @@ func (premiHadir) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal
 	}
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
 		dayWork, ok := ctx.rekap(colDayWork)
 		if !ok {
@@ -220,8 +219,7 @@ func (beras) Code() string { return FormulaBeras }
 func (beras) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, string, error) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
 		bd, err := constant(ctx.In.Rules, ConstBerasDays)
 		if err != nil {
@@ -251,6 +249,9 @@ func (f daysPct) Eval(ctx *EvalCtx, c EmpComponent, p Params) (*decimal.Decimal,
 	}
 	switch c.Sts {
 	case stsFull:
+		if c.AmountNull { // NULL × pct
+			return nil, "", nil
+		}
 		a := money.Mul(c.Amount, pct)
 		return &a, fmt.Sprintf("%s × %s", c.Amount, pct), nil
 	case stsProrate:
@@ -280,6 +281,9 @@ func (notWorking) Eval(ctx *EvalCtx, c EmpComponent, p Params) (*decimal.Decimal
 	}
 	switch c.Sts {
 	case stsFull:
+		if c.AmountNull { // NULL / 2
+			return nil, "", nil
+		}
 		return &half, fmt.Sprintf("%s / 2", c.Amount), nil
 	case stsProrate:
 		sch, ok := ctx.In.Sch[p[paramSchedule]]

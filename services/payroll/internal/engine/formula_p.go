@@ -54,8 +54,7 @@ func (absen) Code() string { return FormulaAbsen }
 func (absen) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, string, error) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
 	default:
 		return nil, "", nil

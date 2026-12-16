@@ -93,13 +93,12 @@ func otRate(ctx *EvalCtx, excBranch bool) (decimal.Decimal, bool) {
 	return b.RateOT, b.hasRateOT
 }
 
-// stsFullOrNull handles the STS branches shared by the OT/shift formulas: F gives A,
-// any STS other than F/D gives NULL; done is false only for STS D.
+// stsFullOrNull handles the STS branches shared by the OT/shift formulas: F gives A (NULL when
+// pec_amount IS NULL), any STS other than F/D gives NULL; done is false only for STS D.
 func stsFullOrNull(c EmpComponent) (*decimal.Decimal, bool) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, true
+		return fullAmount(c), true
 	case stsProrate:
 		return nil, false
 	}
