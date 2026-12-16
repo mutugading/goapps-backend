@@ -85,6 +85,9 @@ func TestLabList_InternalOnlyForLabOnlyUsers(t *testing.T) {
 		"lab + officer": {[]string{tqm.RoleLab, tqm.RoleOfficer}, false},
 		"requester":     {[]string{tqm.RoleRequester}, false},
 		"super admin":   {[]string{tqm.RoleSuperAdmin}, false},
+		"approver":      {[]string{tqm.RoleApprover}, false},
+		"despatch only": {[]string{tqm.RoleDespatch}, true},
+		"no tqm role":   {nil, true},
 	}
 	for name, c := range cases {
 		repo := &labRepo{}

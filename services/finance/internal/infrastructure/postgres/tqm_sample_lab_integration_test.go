@@ -225,6 +225,8 @@ func TestTqmSampleLab_InternalScope(t *testing.T) {
 	assert.Equal(t, int64(1), labList.GetPagination().GetTotalItems())
 	assert.Len(t, listAs(actorOfficer).GetData(), 2)
 	assert.Len(t, listAs(actorA).GetData(), 2, "a requester sees every trial")
+	assert.Len(t, listAs(tqm.Actor{UserID: "u-desp", Roles: []string{tqm.RoleDespatch}}).GetData(), 1, "DESPATCH-only fails closed")
+	assert.Len(t, listAs(tqm.Actor{UserID: "u-none"}).GetData(), 1, "no TQM role fails closed")
 
 	byReq, err := f.lh.ListTqmSampleLabTrialsByRequest(asUser(actorLab), &financev1.ListTqmSampleLabTrialsByRequestRequest{RequestId: extReq})
 	require.NoError(t, err)

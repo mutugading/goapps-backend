@@ -169,7 +169,11 @@ func (r *TqmSampleRequestRepository) saveVariants(ctx context.Context, trialID i
 			if err != nil {
 				return fmt.Errorf("update lab variant %d: %w", v.ID, err)
 			}
-			if k, err := res.RowsAffected(); err != nil || k != 1 {
+			k, err := res.RowsAffected()
+			if err != nil {
+				return fmt.Errorf("update lab variant %d result: %w", v.ID, err)
+			}
+			if k != 1 {
 				return fmt.Errorf("%w: variant %d does not belong to trial %d", tqm.ErrInvalidInput, v.ID, trialID)
 			}
 			continue

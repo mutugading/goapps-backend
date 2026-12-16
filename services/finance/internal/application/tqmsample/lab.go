@@ -162,9 +162,11 @@ func (h *LabHandler) ByRequest(ctx context.Context, requestID int64, actor tqm.A
 	return slices.DeleteFunc(ts, func(t *tqm.LabTrial) bool { return !t.SupplierInternal }), nil
 }
 
-// labOnly reports a user who sees trials only through the LAB role (Decision 1).
+// labOnly reports a user limited to internal-supplier trials (Decision 1). It
+// is an allow-list: only OFFICER, REQUESTER or APPROVER (super admin via Has)
+// see every trial; everyone else, LAB included, sees internal trials only.
 func labOnly(a tqm.Actor) bool {
-	return a.Has(tqm.RoleLab) && !a.Has(tqm.RoleOfficer) && !a.Has(tqm.RoleRequester) && !a.Has(tqm.RoleApprover)
+	return !a.Has(tqm.RoleOfficer) && !a.Has(tqm.RoleRequester) && !a.Has(tqm.RoleApprover)
 }
 
 // onTrial runs fn in one tx on the locked request and trial (request row first,
