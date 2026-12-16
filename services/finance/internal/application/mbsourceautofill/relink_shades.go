@@ -22,8 +22,12 @@ const relinkBatchSize = 500
 // ShadeRelinkStore is the persistence port of the shade-wide re-link (MBSourceAutoFillStore).
 type ShadeRelinkStore interface {
 	// ListTargetsByShades returns unlocked, non-MB products whose normalized shade is in
-	// shades (normalized), whether or not MB_SP_CODE holds a value (decision D1).
+	// shades (normalized) and whose MB_SP_CODE row has a spin pointer (D1, 2026-12-16
+	// revision), with the pointed spin's liveness.
 	ListTargetsByShades(ctx context.Context, shades []string) ([]Target, error)
+	// LockShades serializes relinks per shade across replicas: it takes a transaction-level
+	// advisory lock per shade (sorted, deadlock-free) and holds it until release is called.
+	LockShades(ctx context.Context, shades []string) (release func(), err error)
 	// HeadSpinShades returns the distinct normalized shades of the live spins of one head.
 	HeadSpinShades(ctx context.Context, headID uuid.UUID) ([]string, error)
 	// ApplyForceTagged is ApplyForce with an explicit cpp_filled_by; changed reports
@@ -42,6 +46,7 @@ type RelinkOutcome struct {
 	Relinked   int
 	Unchanged  int
 	None       int // no spin / Superba for the product: value kept as is
+	NotNeeded  int // current link already fine (D1 rule): untouched
 	Skipped    int // locked between listing and write
 	Failed     int
 }
@@ -52,9 +57,10 @@ func (l *LinkService) WithShadeRelink(store ShadeRelinkStore, sync SpinSyncTrigg
 	return l
 }
 
-// RelinkShades re-resolves (resolver chain: shade+FG spin, shade-only spin, Superba) every
-// unlocked, non-MB product of the given shades and force-writes its MB source group
-// (cpp_filled_by = mbsource.FilledByAutoRelink). NONE keeps the stored value. Per-product
+// RelinkShades re-resolves (resolver chain: shade+FG spin, shade-only spin, Superba) the
+// unlocked, non-MB products of the given shades that need it (needsRelink) and force-writes
+// their MB source group (cpp_filled_by = mbsource.FilledByAutoRelink). NONE keeps the
+// stored value; products whose link is fine are never touched. Per-product
 // failures are logged and counted, never returned. A lookup sync is queued afterwards for
 // each distinct spin a product was moved onto.
 func (l *LinkService) RelinkShades(ctx context.Context, shades []string, actor string) (RelinkOutcome, error) {
@@ -66,6 +72,11 @@ func (l *LinkService) RelinkShades(ctx context.Context, shades []string, actor s
 	if len(norm) == 0 {
 		return out, nil
 	}
+	release, err := l.shadeStore.LockShades(ctx, norm)
+	if err != nil {
+		return out, fmt.Errorf("lock relink shades: %w", err)
+	}
+	defer release()
 	targets, err := l.shadeStore.ListTargetsByShades(ctx, norm)
 	if err != nil {
 		return out, fmt.Errorf("list relink targets: %w", err)
@@ -104,6 +115,10 @@ func (l *LinkService) relinkBatch(ctx context.Context, ps ParamSet, batch []Targ
 			out.None++
 			continue
 		}
+		if !needsRelink(t, res) {
+			out.NotNeeded++
+			continue
+		}
 		changed, err := l.shadeStore.ApplyForceTagged(ctx, ps, Plan{ProductSysID: t.ProductSysID, Resolution: res},
 			mbsource.FilledByAutoRelink, actor)
 		switch {
@@ -122,6 +137,19 @@ func (l *LinkService) relinkBatch(ctx context.Context, ps ParamSet, batch []Targ
 		}
 	}
 	return nil
+}
+
+// needsRelink is decision D1 (2026-12-16 revision): relink only when the current pointer
+// spin is no longer live, or the resolution is a shade+FG match on another spin (a better,
+// FG-specific link now exists). Targets without a pointer are never relinked.
+func needsRelink(t Target, res mbsource.Resolution) bool {
+	if t.CurrentSpinID == nil {
+		return false
+	}
+	if !t.CurrentLive {
+		return true
+	}
+	return res.Source == mbsource.SourceMBSpinFg && res.SpinID != nil && *res.SpinID != *t.CurrentSpinID
 }
 
 func (l *LinkService) syncSpins(ctx context.Context, spins map[uuid.UUID]bool, actor string) {

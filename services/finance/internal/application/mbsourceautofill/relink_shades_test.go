@@ -27,6 +27,9 @@ func (f *fakeShadeStore) ListTargetsByShades(_ context.Context, shades []string)
 	f.gotShades = shades
 	return f.targets, nil
 }
+func (f *fakeShadeStore) LockShades(context.Context, []string) (func(), error) {
+	return func() {}, nil
+}
 func (f *fakeShadeStore) HeadSpinShades(context.Context, uuid.UUID) ([]string, error) {
 	return nil, nil
 }
@@ -48,8 +51,11 @@ func (s *spySync) TriggerSpinSync(_ context.Context, id uuid.UUID, _ string) err
 
 func TestRelinkShades_CountsAndSync(t *testing.T) {
 	spin := uuid.New()
-	ts := []mbsourceautofill.Target{{ProductSysID: 1, Shade: "a"}, {ProductSysID: 2, Shade: "a"},
-		{ProductSysID: 3, Shade: "a"}, {ProductSysID: 4, Shade: "a"}, {ProductSysID: 5, Shade: "a"}}
+	old := uuid.New()
+	dead := func(id int64) mbsourceautofill.Target {
+		return mbsourceautofill.Target{ProductSysID: id, Shade: "a", CurrentSpinID: &old} // not live
+	}
+	ts := []mbsourceautofill.Target{dead(1), dead(2), dead(3), dead(4), dead(5)}
 	res := mbsource.Resolution{SPCode: "X", Source: mbsource.SourceMBSpinFg, SpinID: &spin}
 	r := &targetResolver{byProduct: map[int64]mbsource.Resolution{1: res, 2: res, 3: res, 4: res}} // 5 = NONE
 	st := &fakeShadeStore{targets: ts, result: map[int64]error{
@@ -80,4 +86,42 @@ func TestRelinkShades_NotConfiguredAndEmpty(t *testing.T) {
 
 	var nilSvc *mbsourceautofill.LinkService
 	nilSvc.RelinkShadesAsync(context.Background(), []string{"A"}, "u") // nil-safe
+}
+
+// TestRelinkShades_Eligibility covers each D1 (2026-12-16 revision) case.
+func TestRelinkShades_Eligibility(t *testing.T) {
+	cur, other := uuid.New(), uuid.New()
+	fg := mbsource.Resolution{SPCode: "FG", Source: mbsource.SourceMBSpinFg, SpinID: &other}
+	fgSame := mbsource.Resolution{SPCode: "FG", Source: mbsource.SourceMBSpinFg, SpinID: &cur}
+	shade := mbsource.Resolution{SPCode: "SH", Source: mbsource.SourceMBSpin, SpinID: &other}
+	sup := mbsource.Resolution{SPCode: "SB", Source: mbsource.SourceSuperbaCostSP}
+	tg := func(id int64, p *uuid.UUID, live bool) mbsourceautofill.Target {
+		return mbsourceautofill.Target{ProductSysID: id, Shade: "a", CurrentSpinID: p, CurrentLive: live}
+	}
+	cases := []struct {
+		name   string
+		target mbsourceautofill.Target
+		res    map[int64]mbsource.Resolution
+		want   mbsourceautofill.RelinkOutcome
+	}{
+		{"dead pointer -> FG", tg(1, &cur, false), map[int64]mbsource.Resolution{1: fg}, mbsourceautofill.RelinkOutcome{Considered: 1, Relinked: 1}},
+		{"dead pointer -> shade-only", tg(1, &cur, false), map[int64]mbsource.Resolution{1: shade}, mbsourceautofill.RelinkOutcome{Considered: 1, Relinked: 1}},
+		{"dead pointer -> superba", tg(1, &cur, false), map[int64]mbsource.Resolution{1: sup}, mbsourceautofill.RelinkOutcome{Considered: 1, Relinked: 1}},
+		{"dead pointer, NONE -> kept", tg(1, &cur, false), nil, mbsourceautofill.RelinkOutcome{Considered: 1, None: 1}},
+		{"live shade-only, FG now exists", tg(1, &cur, true), map[int64]mbsource.Resolution{1: fg}, mbsourceautofill.RelinkOutcome{Considered: 1, Relinked: 1}},
+		{"live, resolution is same FG", tg(1, &cur, true), map[int64]mbsource.Resolution{1: fgSame}, mbsourceautofill.RelinkOutcome{Considered: 1, NotNeeded: 1}},
+		{"live manual pick, shade-only resolution", tg(1, &cur, true), map[int64]mbsource.Resolution{1: shade}, mbsourceautofill.RelinkOutcome{Considered: 1, NotNeeded: 1}},
+		{"live, superba resolution", tg(1, &cur, true), map[int64]mbsource.Resolution{1: sup}, mbsourceautofill.RelinkOutcome{Considered: 1, NotNeeded: 1}},
+		{"no pointer", tg(1, nil, false), map[int64]mbsource.Resolution{1: fg}, mbsourceautofill.RelinkOutcome{Considered: 1, NotNeeded: 1}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			st := &fakeShadeStore{targets: []mbsourceautofill.Target{c.target}, result: map[int64]error{}}
+			ls := mbsourceautofill.NewLinkService(nil, &targetResolver{byProduct: c.res}, nil, nil, mbsourceautofill.New(&fakeStore{}, fakeResolver{}, okParams{})).
+				WithShadeRelink(st, nil)
+			out, err := ls.RelinkShades(context.Background(), []string{"A"}, "u")
+			require.NoError(t, err)
+			assert.Equal(t, c.want, out)
+		})
+	}
 }

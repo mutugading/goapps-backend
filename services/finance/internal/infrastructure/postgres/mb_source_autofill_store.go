@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sort"
 
 	"github.com/google/uuid"
 	"github.com/lib/pq"
@@ -25,24 +26,72 @@ var (
 )
 
 // ListTargetsByShades returns unlocked, non-MB products whose UPPER(TRIM(shade)) is in
-// shades (already normalized), with or without an MB_SP_CODE value (auto-relink, D1).
+// shades (already normalized) and whose MB_SP_CODE row has a spin pointer, with the pointed
+// spin's liveness (deleted_at NULL, active, not superseded; a missing spin = not live).
 func (s *MBSourceAutoFillStore) ListTargetsByShades(ctx context.Context, shades []string) ([]mbsourceautofill.Target, error) {
 	if len(shades) == 0 {
 		return nil, nil
 	}
 	const q = `
-SELECT m.cpm_product_sys_id, m.cpm_shade_code
+SELECT m.cpm_product_sys_id, m.cpm_shade_code, c.cpp_value_mb_spin_id,
+       (sp.mbs_id IS NOT NULL AND sp.deleted_at IS NULL AND sp.mbs_is_active
+        AND sp.mbs_superseded_by_spin_id IS NULL)
 FROM cost_product_master m
 JOIN cost_product_type t ON t.cpt_type_id = m.cpm_product_type_id
+JOIN cost_product_parameter c ON c.cpp_product_sys_id = m.cpm_product_sys_id
+JOIN mst_parameter p ON p.id = c.cpp_param_id AND p.param_code = $2 AND p.deleted_at IS NULL
+LEFT JOIN mst_mb_spin sp ON sp.mbs_id = c.cpp_value_mb_spin_id
 WHERE UPPER(TRIM(m.cpm_shade_code)) = ANY($1)
   AND NOT m.cpm_is_locked
   AND t.cpt_type_code <> 'MB'
+  AND c.cpp_value_mb_spin_id IS NOT NULL
 ORDER BY m.cpm_product_sys_id`
-	rows, err := s.db.QueryContext(ctx, q, pq.Array(shades))
+	rows, err := s.db.QueryContext(ctx, q, pq.Array(shades), mbsource.ParamSPCode)
 	if err != nil {
 		return nil, fmt.Errorf("list relink targets by shade: %w", err)
 	}
-	return scanTargets(rows)
+	defer closeRows(rows)
+	var out []mbsourceautofill.Target
+	for rows.Next() {
+		var (
+			t    mbsourceautofill.Target
+			spin uuid.UUID
+		)
+		if err := rows.Scan(&t.ProductSysID, &t.Shade, &spin, &t.CurrentLive); err != nil {
+			return nil, fmt.Errorf("scan relink target: %w", err)
+		}
+		t.CurrentSpinID = &spin
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
+// LockShades takes pg_advisory_xact_lock per shade (sorted) in one transaction that stays
+// open until release. Production runs >=2 replicas, so the lock must be DB-level; a
+// transaction-level lock is PgBouncer-transaction-pooling safe (session locks are not).
+// ponytail: holds one pooled connection for the whole run (<=5 min timeout); if that hurts,
+// lock per shade batch instead.
+func (s *MBSourceAutoFillStore) LockShades(ctx context.Context, shades []string) (func(), error) {
+	keys := append([]string(nil), shades...)
+	sort.Strings(keys)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("begin lock tx: %w", err)
+	}
+	for _, k := range keys {
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, "mb_relink:"+k); err != nil {
+			rollbackQuiet(tx)
+			return nil, fmt.Errorf("advisory lock %q: %w", k, err)
+		}
+	}
+	return func() { rollbackQuiet(tx) }, nil
+}
+
+// rollbackQuiet rolls back a read-only lock tx; nothing to lose on failure.
+func rollbackQuiet(tx *sql.Tx) {
+	if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+		_ = err
+	}
 }
 
 // HeadSpinShades returns the distinct normalized shades of the live (not deleted) spins of
