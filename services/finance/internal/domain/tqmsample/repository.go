@@ -85,3 +85,43 @@ type TxRepository interface {
 	// its variants: id > 0 is kept, id 0 is added, the rest is deleted.
 	SaveTrial(ctx context.Context, t *LabTrial) error
 }
+
+// ShipmentFilter is the shipment list input. Zero values mean "no filter".
+type ShipmentFilter struct {
+	Page     int
+	PageSize int
+	Status   ShipmentStatus
+	Search   string
+}
+
+// Normalize clamps page to >= 1 and page size to 1..100 (default 20).
+func (f *ShipmentFilter) Normalize() { normalizePage(&f.Page, &f.PageSize) }
+
+// ShipmentRepository persists shipments. It is a separate port so the request
+// repository fakes stay small; the postgres repository implements both.
+type ShipmentRepository interface {
+	// InShipmentTx is InTx with the shipment methods bound to the same tx.
+	InShipmentTx(ctx context.Context, fn func(tx ShipmentTx) error) error
+	// ShipmentByRequest returns the request's shipment with its items, or ErrShipmentNotFound.
+	ShipmentByRequest(ctx context.Context, requestID int64) (*Shipment, error)
+	// ListShipments returns a page of shipments (items not loaded) and the total, newest first.
+	// Shipments of cancelled requests are left out of the queue.
+	ListShipments(ctx context.Context, f ShipmentFilter) ([]*Shipment, int64, error)
+}
+
+// ShipmentTx is a TxRepository with the shipment methods.
+type ShipmentTx interface {
+	TxRepository
+	// TrialsByRequest returns every trial of a request with its variants, oldest first.
+	TrialsByRequest(ctx context.Context, requestID int64) ([]*LabTrial, error)
+	// ShipmentByRequest returns the request's shipment, or ErrShipmentNotFound.
+	ShipmentByRequest(ctx context.Context, requestID int64) (*Shipment, error)
+	// GetShipmentForUpdate locks the owning request row, then the shipment row
+	// (the order every writer uses), or returns ErrShipmentNotFound.
+	GetShipmentForUpdate(ctx context.Context, shipmentID int64) (*Shipment, error)
+	// SaveShipment inserts (ID == 0, ID is set; a second shipment for the request
+	// is ErrShipmentExists) or updates the shipment, and syncs its items: a shipped
+	// ref keeps its item id, new refs are added, the rest is deleted. Items are
+	// reloaded afterwards (ids, descriptions).
+	SaveShipment(ctx context.Context, s *Shipment) error
+}

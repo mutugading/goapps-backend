@@ -41,6 +41,17 @@ func TestTqmSampleNotifier_RejectAndIgnored(t *testing.T) {
 	assert.Equal(t, "TQM_SAMPLE_REJECTED:3:0", c.got[0].IdempotencyKey)
 }
 
+func TestTqmSampleNotifier_Despatch(t *testing.T) {
+	c := &captureClient{}
+	n := iamnotifier.NewTqmSampleNotifier(c)
+	n.Notify(context.Background(), &tqm.Request{ID: 9, Revision: 1, RequestNo: "SMA-001/2026", RequesterUserID: "u1"}, tqm.ActionDespatch, tqm.Actor{})
+	n.Notify(context.Background(), &tqm.Request{ID: 9}, tqm.ActionShip, tqm.Actor{}) // not notified
+	require.Len(t, c.got, 1)
+	assert.Equal(t, "TQM_SAMPLE_DESPATCHED", c.got[0].EventType)
+	assert.Equal(t, "TQM_SAMPLE_DESPATCHED:9:1", c.got[0].IdempotencyKey)
+	assert.Equal(t, "u1", c.got[0].Rules[0].Value)
+}
+
 // Each completed trial (a retry has the same revision) is its own notification.
 func TestTqmSampleNotifier_CompleteLab(t *testing.T) {
 	c := &captureClient{}

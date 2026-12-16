@@ -64,6 +64,10 @@ func want(a Action, s Subject, actor Actor) outcome {
 		return gate(actor.Has(RoleOfficer), StatusLabTrial)
 	case a == ActionCompleteLab && color && from == StatusLabTrial:
 		return gate(labWorker, StatusResult)
+	case a == ActionShip && ((color && from == StatusResult) || (!color && from == StatusApproved)):
+		return gate(actor.Has(RoleOfficer), StatusReadyToSend)
+	case a == ActionDespatch && from == StatusReadyToSend:
+		return gate(actor.Has(RoleOfficer) || actor.Has(RoleDespatch), StatusDespatched)
 	}
 	return outcome{err: ErrInvalidTransition}
 }
@@ -155,6 +159,16 @@ func TestTransition_SpotChecks(t *testing.T) {
 		{"cancel during lab trial", ActionCancel, StatusLabTrial, ownerRequester, nil, StatusCancelled},
 		{"no cancel after despatch", ActionCancel, StatusDespatched, officer, ErrInvalidTransition, ""},
 		{"no revise in lab trial", ActionRevise, StatusLabTrial, officer, ErrInvalidTransition, ""},
+		{"COLOR ships from result", ActionShip, StatusResult, officer, nil, StatusReadyToSend},
+		{"COLOR cannot skip the lab", ActionShip, StatusApproved, officer, ErrInvalidTransition, ""},
+		{"requester cannot ship", ActionShip, StatusResult, ownerRequester, ErrForbidden, ""},
+		{"despatch role despatches", ActionDespatch, StatusReadyToSend, despatch, nil, StatusDespatched},
+		{"officer despatches", ActionDespatch, StatusReadyToSend, officer, nil, StatusDespatched},
+		{"despatch role cannot ship", ActionShip, StatusResult, despatch, ErrForbidden, ""},
+		{"requester cannot despatch", ActionDespatch, StatusReadyToSend, ownerRequester, ErrForbidden, ""},
+		{"no despatch before ship", ActionDespatch, StatusResult, officer, ErrInvalidTransition, ""},
+		{"cancel when ready to send", ActionCancel, StatusReadyToSend, officer, nil, StatusCancelled},
+		{"nothing leaves despatched", ActionDespatch, StatusDespatched, superAdmin, ErrInvalidTransition, ""},
 	}
 	for _, c := range cases {
 		got, err := Transition(c.a, subj(c.from), c.actor)
@@ -190,5 +204,12 @@ func TestTransition_LabScopeAndType(t *testing.T) {
 	sample := Subject{Type: TypeSample, Status: StatusApproved, OwnerUserID: ownerID}
 	if _, err := Transition(ActionSendToLab, sample, officer); !errors.Is(err, ErrInvalidTransition) {
 		t.Errorf("SAMPLE to lab: err=%v, want ErrInvalidTransition", err)
+	}
+	if got, err := Transition(ActionShip, sample, officer); err != nil || got != StatusReadyToSend {
+		t.Errorf("SAMPLE ships from APPROVED: (%s, %v)", got, err)
+	}
+	sample.Status = StatusResult
+	if _, err := Transition(ActionShip, sample, officer); !errors.Is(err, ErrInvalidTransition) {
+		t.Errorf("SAMPLE never has a RESULT: err=%v", err)
 	}
 }

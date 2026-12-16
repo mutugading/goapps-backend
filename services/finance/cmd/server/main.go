@@ -1026,6 +1026,14 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		return fmt.Errorf("new tqm sample lab handler: %w", err)
 	}
 
+	// TQM sample shipment and despatch (Q022). Despatch notifies the requester (Decision 9).
+	tqmShipment := apptqmreq.NewShipmentHandler(tqmReqRepo, tqmLookupRepo, tqmAudit)
+	tqmShipment.Notifier = tqmTransition.Notifier
+	tqmShipmentHandler, err := grpcdelivery.NewTqmSampleShipmentHandler(tqmShipment)
+	if err != nil {
+		return fmt.Errorf("new tqm sample shipment handler: %w", err)
+	}
+
 	biMVRefresher := &biMVRefresherAdapter{db: db}
 	biJobTriggerHandler := jobapp.NewTriggerHandler(biJobRepo, biMVRefresher, biETLRunner, biChartCache)
 	biJobHandler, err := grpcdelivery.NewBIJobHandler(
@@ -1072,7 +1080,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbCrossSectionHandler, mbCrossSectionFactorHandler, mbDozingHandler,
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
-		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler, tqmLabHandler,
+		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler, tqmLabHandler, tqmShipmentHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1215,6 +1223,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	tqmMasterHandler *grpcdelivery.TqmSampleMasterHandler,
 	tqmRequestHandler *grpcdelivery.TqmSampleRequestHandler,
 	tqmLabHandler *grpcdelivery.TqmSampleLabHandler,
+	tqmShipmentHandler *grpcdelivery.TqmSampleShipmentHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1287,8 +1296,8 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), tqmMasterHandler)
 	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), tqmRequestHandler)
 	financev1.RegisterTqmSampleLabServiceServer(grpcServer.GRPCServer(), tqmLabHandler)
-	// TQM sample phase 2 (Q026): stubs return Unimplemented until Q022/Q027 wire the use cases.
-	financev1.RegisterTqmSampleShipmentServiceServer(grpcServer.GRPCServer(), &grpcdelivery.TqmSampleShipmentHandler{})
+	financev1.RegisterTqmSampleShipmentServiceServer(grpcServer.GRPCServer(), tqmShipmentHandler)
+	// TQM sample phase 2 (Q026): the attachment stub returns Unimplemented until Q027 wires its use cases.
 	financev1.RegisterTqmSampleAttachmentServiceServer(grpcServer.GRPCServer(), &grpcdelivery.TqmSampleAttachmentHandler{})
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
 	financev1.RegisterOracleSyncServiceServer(grpcServer.GRPCServer(), oracleSyncHandler)

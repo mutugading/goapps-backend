@@ -17,6 +17,8 @@ const (
 	EventTqmSampleRejected = "TQM_SAMPLE_REJECTED"
 	// EventTqmSampleLabResult: a lab trial completed (Decision 9).
 	EventTqmSampleLabResult = "TQM_SAMPLE_LAB_RESULT"
+	// EventTqmSampleDespatched: the shipment was despatched (Decision 9).
+	EventTqmSampleDespatched = "TQM_SAMPLE_DESPATCHED"
 )
 
 // TqmSampleNotifier implements tqmsample.Notifier: it tells the requester about
@@ -62,6 +64,10 @@ func buildTqmSampleParams(r *tqm.Request, a tqm.Action) (iamclient.RequestNotifi
 	case tqm.ActionCompleteLab:
 		p.EventType, p.Severity = EventTqmSampleLabResult, iamv1.NotificationSeverity_NOTIFICATION_SEVERITY_INFO
 		p.Title, p.Body = "Lab result ready", fmt.Sprintf("The lab trial of sample request %s is complete.", r.RequestNo)
+		p.Type = iamv1.NotificationType_NOTIFICATION_TYPE_SYSTEM
+	case tqm.ActionDespatch:
+		p.EventType, p.Severity = EventTqmSampleDespatched, iamv1.NotificationSeverity_NOTIFICATION_SEVERITY_INFO
+		p.Title, p.Body = "Sample despatched", fmt.Sprintf("Sample request %s has been despatched.", r.RequestNo)
 		p.Type = iamv1.NotificationType_NOTIFICATION_TYPE_SYSTEM
 	default:
 		return p, false

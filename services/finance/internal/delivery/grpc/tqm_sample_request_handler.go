@@ -55,11 +55,14 @@ func tqmActor(ctx context.Context) tqm.Actor {
 }
 
 // tqmReqErrToBase maps request and lab errors: NotFound 404, InvalidInput 400,
-// Forbidden 403 (PermissionDenied), InvalidTransition / LabIncomplete 412 (FailedPrecondition).
+// Forbidden 403 (PermissionDenied), InvalidTransition / LabIncomplete 412 (FailedPrecondition),
+// ShipmentExists 409 (AlreadyExists), plus lab and shipment NotFound.
 func tqmReqErrToBase(err error) *commonv1.BaseResponse {
 	switch {
-	case errors.Is(err, tqm.ErrNotFound), errors.Is(err, tqm.ErrLabNotFound):
+	case errors.Is(err, tqm.ErrNotFound), errors.Is(err, tqm.ErrLabNotFound), errors.Is(err, tqm.ErrShipmentNotFound):
 		return NotFoundResponse(err.Error())
+	case errors.Is(err, tqm.ErrShipmentExists):
+		return ConflictResponse(err.Error())
 	case errors.Is(err, tqm.ErrInvalidInput), errors.Is(err, tqm.ErrReasonRequired):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, tqm.ErrForbidden):

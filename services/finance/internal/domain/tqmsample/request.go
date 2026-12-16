@@ -52,7 +52,7 @@ func (r *Request) Apply(a Action, to Status, actor Actor, now time.Time) {
 		r.Revision++
 		r.ApproverUserID, r.ApproverName, r.DecidedAt, r.SubmittedAt = "", "", nil, nil
 	case ActionCancel, ActionUpdate, ActionCreate, ActionDuplicate, ActionSendToLab, ActionCompleteLab,
-		ActionAcceptLab, ActionSaveResults:
+		ActionAcceptLab, ActionSaveResults, ActionShip, ActionDespatch, ActionUpdateShipment:
 	}
 }
 

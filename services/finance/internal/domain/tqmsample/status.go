@@ -49,6 +49,10 @@ const (
 	ActionSendToLab Action = "SEND_TO_LAB"
 	// ActionCompleteLab closes the open trial (LAB_TRIAL -> RESULT).
 	ActionCompleteLab Action = "COMPLETE_LAB"
+	// ActionShip prepares the shipment (COLOR RESULT / SAMPLE APPROVED -> READY_TO_SEND).
+	ActionShip Action = "SHIP"
+	// ActionDespatch despatches it (READY_TO_SEND -> DESPATCHED).
+	ActionDespatch Action = "DESPATCH"
 )
 
 // History-only actions (not transitions; the trial ones keep the request status).
@@ -57,11 +61,13 @@ const (
 	ActionDuplicate   Action = "DUPLICATE"
 	ActionAcceptLab   Action = "ACCEPT_LAB"
 	ActionSaveResults Action = "SAVE_RESULTS"
+	// ActionUpdateShipment edits a READY shipment; the request status stays READY_TO_SEND.
+	ActionUpdateShipment Action = "UPDATE_SHIPMENT"
 )
 
 // AllActions lists every transition action.
 var AllActions = []Action{ActionSubmit, ActionApprove, ActionReject, ActionRevise, ActionCancel, ActionUpdate,
-	ActionSendToLab, ActionCompleteLab}
+	ActionSendToLab, ActionCompleteLab, ActionShip, ActionDespatch}
 
 // IAM role codes (IAM migration 000102).
 const (
