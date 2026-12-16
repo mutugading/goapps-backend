@@ -19,7 +19,65 @@ type MBSourceAutoFillStore struct{ db *DB }
 // NewMBSourceAutoFillStore creates the store.
 func NewMBSourceAutoFillStore(db *DB) *MBSourceAutoFillStore { return &MBSourceAutoFillStore{db: db} }
 
-var _ mbsourceautofill.Store = (*MBSourceAutoFillStore)(nil)
+var (
+	_ mbsourceautofill.Store            = (*MBSourceAutoFillStore)(nil)
+	_ mbsourceautofill.ShadeRelinkStore = (*MBSourceAutoFillStore)(nil)
+)
+
+// ListTargetsByShades returns unlocked, non-MB products whose UPPER(TRIM(shade)) is in
+// shades (already normalized), with or without an MB_SP_CODE value (auto-relink, D1).
+func (s *MBSourceAutoFillStore) ListTargetsByShades(ctx context.Context, shades []string) ([]mbsourceautofill.Target, error) {
+	if len(shades) == 0 {
+		return nil, nil
+	}
+	const q = `
+SELECT m.cpm_product_sys_id, m.cpm_shade_code
+FROM cost_product_master m
+JOIN cost_product_type t ON t.cpt_type_id = m.cpm_product_type_id
+WHERE UPPER(TRIM(m.cpm_shade_code)) = ANY($1)
+  AND NOT m.cpm_is_locked
+  AND t.cpt_type_code <> 'MB'
+ORDER BY m.cpm_product_sys_id`
+	rows, err := s.db.QueryContext(ctx, q, pq.Array(shades))
+	if err != nil {
+		return nil, fmt.Errorf("list relink targets by shade: %w", err)
+	}
+	return scanTargets(rows)
+}
+
+// HeadSpinShades returns the distinct normalized shades of the live (not deleted) spins of
+// one MB head, active or not: a deactivation must re-link products away from them.
+func (s *MBSourceAutoFillStore) HeadSpinShades(ctx context.Context, headID uuid.UUID) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT DISTINCT UPPER(TRIM(mbs_shade_code)) FROM mst_mb_spin
+		WHERE mbs_mbh_id = $1 AND deleted_at IS NULL AND COALESCE(TRIM(mbs_shade_code), '') <> ''`, headID)
+	if err != nil {
+		return nil, fmt.Errorf("list head spin shades: %w", err)
+	}
+	defer closeRows(rows)
+	var out []string
+	for rows.Next() {
+		var sh string
+		if err := rows.Scan(&sh); err != nil {
+			return nil, fmt.Errorf("scan head spin shade: %w", err)
+		}
+		out = append(out, sh)
+	}
+	return out, rows.Err()
+}
+
+func scanTargets(rows *sql.Rows) ([]mbsourceautofill.Target, error) {
+	defer closeRows(rows)
+	var out []mbsourceautofill.Target
+	for rows.Next() {
+		var t mbsourceautofill.Target
+		if err := rows.Scan(&t.ProductSysID, &t.Shade); err != nil {
+			return nil, fmt.Errorf("scan mb source target: %w", err)
+		}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
 
 // ListTargets returns unlocked, non-MB products with a shade whose MB_SP_CODE has no value.
 func (s *MBSourceAutoFillStore) ListTargets(ctx context.Context, ids []int64) ([]mbsourceautofill.Target, error) {
@@ -43,16 +101,7 @@ WHERE m.cpm_product_sys_id = ANY($1)
 	if err != nil {
 		return nil, fmt.Errorf("list mb source targets: %w", err)
 	}
-	defer closeRows(rows)
-	var out []mbsourceautofill.Target
-	for rows.Next() {
-		var t mbsourceautofill.Target
-		if err := rows.Scan(&t.ProductSysID, &t.Shade); err != nil {
-			return nil, fmt.Errorf("scan mb source target: %w", err)
-		}
-		out = append(out, t)
-	}
-	return out, rows.Err()
+	return scanTargets(rows)
 }
 
 // Apply attaches the MB_SP_CODE group to the product and writes the empty values, in one tx.
