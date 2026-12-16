@@ -163,6 +163,9 @@ func (fixedOrProrate) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Dec
 	case stsFull:
 		return fullAmount(c), "", nil
 	case stsProrate:
+		if c.AmountNull { // NULL / DM × pay_tot
+			return nil, "", nil
+		}
 		return prorate(ctx, c.Amount)
 	}
 	return nil, "", nil
