@@ -132,6 +132,9 @@ func (h *ShipmentHandler) Update(ctx context.Context, cmd UpdateShipmentCommand)
 		if req, err = tx.GetForUpdate(ctx, sh.RequestID); err != nil {
 			return err
 		}
+		if req.Status != tqm.StatusReadyToSend {
+			return fmt.Errorf("%w: request is %s", tqm.ErrInvalidTransition, req.Status)
+		}
 		if err := sh.CheckEditable(cmd.Actor); err != nil {
 			return err
 		}

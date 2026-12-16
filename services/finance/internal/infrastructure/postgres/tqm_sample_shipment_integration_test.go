@@ -332,6 +332,11 @@ func TestTqmSampleShipment_CancelAndQueue(t *testing.T) {
 	assert.Len(t, list(0), 1, "a cancelled request leaves the despatch queue")
 	d := f.despatchRPC(t, goodDespatchReq(sh.GetShipmentId()), actorOfficer)
 	assert.Equal(t, "412", code(d.GetBase()), "cannot despatch a cancelled request")
+	upd, err := f.sh.UpdateTqmSampleShipment(asUser(actorOfficer), &financev1.UpdateTqmSampleShipmentRequest{ShipmentId: sh.GetShipmentId(),
+		Notes: "late", AdviceItemIds: items[:1]})
+	require.NoError(t, err)
+	assert.Equal(t, "412", code(upd.GetBase()), "cannot edit the shipment of a cancelled request")
+	assert.Equal(t, 0, f.scalar(t, `SELECT count(*) FROM tqm_sample_request_history WHERE request_id=$1 AND action='UPDATE_SHIPMENT'`, id))
 	assert.Len(t, list(financev1.TqmSampleShipmentStatus_TQM_SAMPLE_SHIPMENT_STATUS_DESPATCHED), 0)
 }
 
