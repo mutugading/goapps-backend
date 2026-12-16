@@ -50,7 +50,7 @@ func TestETL_GlSetup(t *testing.T) {
 		glRow("Operator", "1", "Tunjangan", "XX", "1-2", "", "", "D", "Dept aneh", "GAJI", "SOLO"),             // dept tak dikenal
 		glRow("Operator", "1", "Tunjangan", "MGT", "1-2", "", "", "D", "Tipe aneh", "XYZ", "SOLO"),             // MPS_TYPE salah
 	)
-	o := etl.GlSetupOptions{CompanyID: 1, ExpectRows: 16}
+	o := etl.GlSetupOptions{CompanyID: 1, ExpectRows: 16, AcceptExceptions: acceptAll} // fixture memuat 7 exception sengaja
 	state := func() string {
 		return scalar(t, `SELECT md5(string_agg(x, ',' ORDER BY x)) FROM (
 		  SELECT 's'||pgs_division||pgs_journal_type||pgs_gl_group||coalesce(pgs_cost_group,'-')||coalesce(pgs_component_sysid::text,'-')||

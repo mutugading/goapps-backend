@@ -183,7 +183,30 @@ kubectl delete job -n <NS> payroll-sync              # emptyDir (berisi dump gaj
 ```
 Limit memori 4Gi khusus initial load: `salary-legacy` memuat seluruh MAIN/DETAIL (±2,4 jt baris) dan kena OOMKilled pada limit template 1Gi (gladi T028i2a).
 `DONE.LST` (ditulis spool paling akhir) harus tersalin **terakhir**: kalau ragu, salin dulu tanpa DONE.LST lalu `kubectl exec ... touch /out/dump/DONE.LST`.
-Kalau ada `EXCEPTION`: jangan pakai `-allow-exceptions` tanpa keputusan user; catat jumlah per tabel dan berhenti.
+Kalau ada `EXCEPTION`: catat jumlah per tabel dan berhenti. Satu-satunya pengecualian yang diputuskan adalah `gl-setup` (paragraf
+D-114 di bawah). `-allow-exceptions` pada `thr-legacy`/`cost-group`/`salary-legacy`/`fx-rate` belum punya keputusan, jadi jangan dipakai.
+
+**`gl-setup` dan 4 baris Potongan 74 JAKARTA (D-114 (3)).** Guard ada di kode: tanpa flag, exception apa pun membuat seluruh
+`gl-setup` di-rollback dan exit non-nol. `-allow-exceptions` saja ditolak. Flag itu hanya diterima bersama
+`-expect-exceptions N`, `-allow-exception-match '<teks>'` (teks persis sesudah `baris N: `), dan `-expect-rows`. Kalau jumlah
+atau satu pesan saja berbeda, tetap rollback + exit non-nol. Pilih cabang sesuai isi Oracle saat dump:
+- **(a) 4 baris P74 masih ada di Oracle.** Langkah verifikasi:
+  1. Jalankan `gl-setup` **tanpa** flag (skrip di atas apa adanya). Hasil yang diharapkan: exit non-nol, `exc=4` (rollback).
+  2. Periksa log: tepat 4 baris `EXCEPTION`, semuanya `MGT_PAYROLL_SETUP baris <n>: komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map`
+     (Staff HO, Driver HO, Solo Asmen, Staff Bandung). Exception lain, misalnya `akun tidak terurai` (3 baris D-114 (1) belum diisi Finance) = **berhenti**.
+  3. `-expect-rows` = jumlah baris dump, termasuk 4 baris P74 (1338 pada dump 2026-11-17).
+  4. Ganti baris `gl-setup` di skrip dengan:
+     ```sh
+     $S gl-setup        -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-rows <N_SETUP> -allow-exceptions -expect-exceptions 4 \
+                        -allow-exception-match 'komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map'
+     ```
+     Keluaran yang benar: `exc=4`, baris `DIIZINKAN 4 exception sesuai D-114 (3a)`, exit 0.
+  Syarat D-114 (2), `salary-legacy` `exc=0` (bukti P74 tanpa transaksi), sudah dijaga: `salary-legacy` jalan lebih dulu dan
+  exception-nya menghentikan skrip (`set -eu`). Cek di log bahwa barisnya memang `exc=0`.
+  Flag cabang (a) pada dump tanpa P74 (cabang b) ikut ditolak (0 ≠ 4): hapus flag-nya.
+- **(b) 4 baris P74 sudah dihapus di Oracle.** Skrip apa adanya, tanpa flag. Hasil: `exc=0`, `-expect-rows` = jumlah dump (1334 pada dump 2026-11-17).
+
+Simpan log `gl-setup` (baris EXCEPTION + DIIZINKAN) sebagai bukti cabang yang dipakai.
 Perilaku ETL yang perlu diketahui operator (T033h4):
 - `inputs`: rule subsidi ETL yang tak lagi diturunkan dari MPSP (YN jadi N, baris hilang, spool terpotong) **membuat load gagal + rollback**; kosong total juga gagal. Pakai `-allow-retire` hanya setelah memastikan perubahannya memang di sumber.
 - `cost-group`: dept yang hilang total dari `FM_DEPARTMENT` hanya warning, `pe_cost_group` lama dibiarkan (hanya dept ber-group kosong/tak valid/konflik yang di-NULL-kan). Ada exception → rollback kecuali `-allow-exceptions`.

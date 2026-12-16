@@ -115,7 +115,7 @@ func TestETL_GlSetupSkipsAppOwnedRow(t *testing.T) {
 		glRow("Operator", "", "Salary Payables", "", "205012", "205012", "", "C", "Salary Payables", "GAJI", "SOLO"),
 		glRow("Driver Contract", "", "Salary Payables", "", "205000", "205000", "", "C", "Salary Payables", "GAJI", "SOLO"),
 	)
-	o := etl.GlSetupOptions{CompanyID: 1}
+	o := etl.GlSetupOptions{CompanyID: 1, AcceptExceptions: acceptAll}
 	if _, err := etl.RunGlSetup(ctx, etlDB, dir, o); err != nil {
 		t.Fatal(err)
 	}

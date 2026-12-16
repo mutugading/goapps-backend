@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"flag"
 	"fmt"
 	"math"
@@ -49,7 +50,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       sync att-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rekap 68925 -expect-add 870 -expect-sch 3996]")
 		fmt.Fprintln(os.Stderr, "       sync thr-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 14918 -expect-detail 62246] [-allow-exceptions]  (setelah employees; D-56)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy-fail -dir <psv dir> -dsn <payroll_etl dsn>  (setelah salary-legacy; isi premi_fail/beras_fail dari DETAIL T40/T74, D-33)")
-		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions]  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
+		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions -expect-exceptions 4 -allow-exception-match '<teks>']  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
 		fmt.Fprintln(os.Stderr, "       sync cost-group -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 41] [-allow-exceptions]  (FM_DEPARTMENT.DEPT_FIELD_01 → pyr_employee.pe_cost_group per dept; sesudah employees, D-63/T028q)")
 		fmt.Fprintln(os.Stderr, "       sync fx-rate -dir <psv dir> -dsn <payroll_etl dsn> [-expect-rows 297] [-allow-exceptions]  (FM_EXCHANGE_RATE IDR→USD BOOK → pyr_fx_rate; spool dengan SET NUMWIDTH 40, D-63)")
 		fmt.Fprintln(os.Stderr, "       sync dummy-period -dsn <payroll_etl dsn> -from 202610 -to 202611 -division SOLO|JAKARTA [-company 1] [-workdays-delta N] [-purge [-apply] -owner-dsn <payroll_owner/migrator dsn>]  (klon snapshot+attd_days+addition tanpa THR sebagai data uji D-64; purge default dry-run, hapus hanya dengan -apply; wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
@@ -306,12 +307,18 @@ func glSetup(args []string) error {
 	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")
 	company := fs.Int("company", 1, "pyr_company.pco_company_id")
 	expRows := fs.Int("expect-rows", 0, "jumlah baris MGT_PAYROLL_SETUP yang diharapkan (1338)")
-	allowExc := fs.Bool("allow-exceptions", false, "exit 0 walau ada exception (default: exit non-nol bila ada exception)")
+	allowExc := fs.Bool("allow-exceptions", false, "commit walau ada exception, HANYA bila cocok -expect-exceptions + -allow-exception-match (D-114 (3))")
+	expExc := fs.Int("expect-exceptions", 0, "jumlah exception yang disetujui (wajib dengan -allow-exceptions; D-114 (3a): 4)")
+	excMatch := fs.String("allow-exception-match", "", "teks exception yang disetujui, persis (wajib dengan -allow-exceptions)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *dir == "" || *dsn == "" {
 		return fmt.Errorf("-dir dan -dsn (atau PAYROLL_ETL_DSN) wajib")
+	}
+	accept, err := glSetupGuard(*allowExc, *expExc, *excMatch, *expRows)
+	if err != nil {
+		return err
 	}
 	db, err := sql.Open("pgx", *dsn)
 	if err != nil {
@@ -323,11 +330,22 @@ func glSetup(args []string) error {
 		}
 	}()
 	r, err := etl.RunGlSetup(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.GlSetupOptions{
-		CompanyID: int16(*company), ExpectRows: *expRows, //nolint:gosec // flag range checked by FK
+		CompanyID: int16(*company), ExpectRows: *expRows, AcceptExceptions: accept, //nolint:gosec // flag range checked by FK
 	})
-	if err != nil {
-		return err
+	if err != nil && !errors.Is(err, etl.ErrGlSetupExceptions) {
+		return err // load stopped before the report was complete (expect-rows, columns, DB)
 	}
+	printGlSetupReport(r)
+	if err != nil {
+		return fmt.Errorf("%w (rollback; laporkan ke Finance, D-114)", err)
+	}
+	if len(r.Exceptions) > 0 {
+		fmt.Printf("  DIIZINKAN %d exception sesuai D-114 (3a)\n", len(r.Exceptions))
+	}
+	return nil
+}
+
+func printGlSetupReport(r etl.TableReport) {
 	fmt.Printf("%-20s src=%-8d dst=%-8d exc=%-4d sha256=%s\n", r.Table, r.SrcRows, r.DstRows, len(r.Exceptions), r.Checksum)
 	for _, w := range r.Warnings {
 		fmt.Println("  WARNING", w)
@@ -335,10 +353,25 @@ func glSetup(args []string) error {
 	for _, e := range r.Exceptions {
 		fmt.Println("  EXCEPTION", e)
 	}
-	if len(r.Exceptions) > 0 && !*allowExc {
-		return fmt.Errorf("%d exception (baris ditahan; laporkan ke Finance lalu jalankan ulang, atau -allow-exceptions)", len(r.Exceptions))
+}
+
+// glSetupGuard turns the gl-setup flags into the exception check (D-114 (3), T028i2c). -allow-exceptions alone is
+// refused: it needs the exact count, the exact message and -expect-rows. The guard flags without -allow-exceptions are
+// refused too, so a forgotten flag never looks like an approval.
+func glSetupGuard(allow bool, count int, match string, expRows int) (func([]string) error, error) {
+	if !allow {
+		if count != 0 || match != "" {
+			return nil, errors.New("-expect-exceptions/-allow-exception-match hanya berlaku dengan -allow-exceptions")
+		}
+		return nil, nil //nolint:nilnil // nil guard = no exception accepted (RunGlSetup rolls back)
 	}
-	return nil
+	if count <= 0 || strings.TrimSpace(match) == "" {
+		return nil, errors.New("-allow-exceptions wajib dengan -expect-exceptions N (>0) dan -allow-exception-match '<teks exception>' (D-114 (3))")
+	}
+	if expRows <= 0 {
+		return nil, errors.New("-allow-exceptions wajib dengan -expect-rows (jumlah baris dump, D-114 (3))")
+	}
+	return etl.ExceptionGuard{Count: count, Message: match}.Check, nil
 }
 
 func fxRate(args []string) error {
