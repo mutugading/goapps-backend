@@ -84,9 +84,10 @@ func hrisSource() *fakeHRIS {
 	e2.StsBonus = "2"
 	n1 := hrisEmpRow("HRSSLO9", "N1", etl.DivSolo) // active, no pair → draft
 	n1.NPWP = "01.234.567.8-901.001"
-	other := hrisEmpRow("XXX1", "Z1", etl.DivSolo) // other HRIS company: ignored
+	long := hrisEmpRow("HRSLONG", "NIK-HRIS-LEBIH-DARI-LIMA-BELAS-KARAKTER", etl.DivSolo) // reported (TOO_LONG), not written; history must hold it
+	other := hrisEmpRow("XXX1", "Z1", etl.DivSolo)                                        // other HRIS company: ignored
 	other.CompanyID = "XXX"
-	return &fakeHRIS{rows: []etl.HRISEmpRow{e1, e2, n1, other}}
+	return &fakeHRIS{rows: []etl.HRISEmpRow{e1, e2, n1, long, other}}
 }
 
 func hrisOpts(co int16) empsyncdb.SyncHRISEmpOptions {
@@ -110,7 +111,7 @@ func TestSyncHRISEmp(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if src.gotComp != "HRS" || res.HRISRows != 3 || res.PayrollRows != 3 || res.Applied {
+	if src.gotComp != "HRS" || res.HRISRows != 4 || res.PayrollRows != 3 || res.Applied {
 		t.Fatalf("dry-run: comp %q res %+v", src.gotComp, res)
 	}
 	if len(res.Plan.Updates) != 2 || len(res.Plan.Creates) != 1 || res.Counts[empsync.CatNoHRISPair] != 1 {
@@ -129,6 +130,28 @@ func TestSyncHRISEmp(t *testing.T) {
 		}
 	}
 
+	// T187 (D-112 (1)): the dry-run left one run row + items, with PII masked.
+	runQ := fmt.Sprintf(`FROM payroll.pyr_emp_sync_run WHERE pesr_company_id=%d`, co)
+	if got := scalar(t, `SELECT count(*)::text `+runQ+` AND NOT pesr_apply AND NOT pesr_applied AND pesr_hris_company='HRS'
+		AND pesr_hris_rows=4 AND pesr_payroll_rows=3 AND pesr_division IS NULL AND pesr_actor='SYNC_HRIS' AND pesr_counts->>'NO_HRIS_PAIR'='1'`); got != "1" {
+		t.Fatalf("riwayat dry-run: %s run", got)
+	}
+	itemQ := fmt.Sprintf(`FROM payroll.pyr_emp_sync_item WHERE pesi_company_id=%d`, co)
+	if got := scalar(t, `SELECT count(*)::text `+itemQ+` AND pesi_category='UPDATE' AND pesi_nik='E1' AND pesi_field='ktp' AND pesi_old='' AND pesi_new='***'`); got != "1" {
+		t.Fatalf("item UPDATE ktp ter-mask: %s", got)
+	}
+	if got := scalar(t, `SELECT (count(*) FILTER (WHERE pesi_category='CREATE' AND pesi_nik='N1'))||'|'||(count(*) FILTER (WHERE pesi_category='NO_HRIS_PAIR' AND pesi_nik='E3'))
+		`+itemQ); got != "1|1" {
+		t.Fatalf("item CREATE|NO_HRIS_PAIR: %s", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text `+itemQ+` AND pesi_category='TOO_LONG' AND length(pesi_nik) > 15`); got != "1" {
+		t.Fatalf("item TOO_LONG dengan NIK mentah panjang: %s", got)
+	}
+	if got := scalar(t, fmt.Sprintf(`SELECT count(*)::text FROM payroll.pyr_emp_sync_item i JOIN payroll.pyr_emp_sync_run r ON r.pesr_id=i.pesi_run_id
+		WHERE r.pesr_company_id=%d AND (i.pesi_old||i.pesi_new||i.pesi_note||i.pesi_field||r.pesr_counts::text) ~ '(%s|7654321|Nama Rek|012345678901)'`, co, hrisKTP)); got != "0" {
+		t.Fatalf("riwayat membocorkan PII: %s baris", got)
+	}
+
 	// -max-update rejects and rolls back.
 	o := hrisOpts(co)
 	o.Apply, o.MaxUpdate = true, 2
@@ -139,11 +162,18 @@ func TestSyncHRISEmp(t *testing.T) {
 		t.Fatal("max-update: DB berubah")
 	}
 
+	if got := scalar(t, `SELECT count(*)::text `+runQ+` AND pesr_apply AND NOT pesr_applied AND pesr_over_limit`); got != "1" {
+		t.Fatalf("riwayat over-limit: %s", got)
+	}
+
 	// Apply.
 	o.MaxUpdate = 0
 	res, err = empsyncdb.SyncHRISEmp(ctx, etlDB, src, o)
 	if err != nil || !res.Applied {
 		t.Fatalf("apply: %v %+v", err, res)
+	}
+	if got := scalar(t, `SELECT count(*)::text `+runQ+` AND pesr_apply AND pesr_applied AND NOT pesr_over_limit`); got != "1" {
+		t.Fatalf("riwayat apply: %s", got)
 	}
 	checks := map[string]string{
 		// E1: name from HRIS, NPWP kept (HRIS empty), KTP/rek filled encrypted, version+1, SYNC_HRIS, level untouched.

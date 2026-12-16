@@ -48,7 +48,7 @@ privs(code, name) AS (VALUES ('S','SELECT'), ('I','INSERT'), ('U','UPDATE'), ('D
 app_deny(rel, privs) AS (VALUES
   ('pyr_audit_log', 'UD'),
   ('pyr_rule_set', 'IUD'), ('pyr_rule_constant', 'IUD'), ('pyr_rule_component', 'IUD'),
-  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'),
+  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'), ('pyr_emp_sync_run', 'IUD'), ('pyr_emp_sync_item', 'IUD'),
   ('pyr_doc_template', 'IUD'), ('pyr_slip_password_policy', 'IUD'), ('pyr_mail_account', 'IUD'), ('pyr_mail_template', 'IUD'),
   ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'),
   ('pyr_formula_version', 'IUD'), ('pyr_formula_dependency', 'IUD'), ('pyr_formula_test_case', 'IUD'), ('pyr_subsidy_rule', 'IUD'), ('pyr_subsidy_override', 'IUD'),
@@ -59,7 +59,7 @@ app_deny(rel, privs) AS (VALUES
 etl_allow(rel, privs) AS (VALUES
   ('pyr_company', 'S'), ('pyr_division_ref', 'S'), ('pyr_currency', 'S'),
   ('pyr_component', 'SIU'), ('pyr_component_legacy_map', 'SIU'), ('pyr_component_template', 'SIU'), ('pyr_component_template_owner', 'S'), ('pyr_level_rule', 'SIU'),
-  ('pyr_migration_log', 'SI'),
+  ('pyr_migration_log', 'SI'), ('pyr_emp_sync_run', 'SI'), ('pyr_emp_sync_item', 'SI'),
   ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIU'),
   ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SIU'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
   ('pyr_subsidi_pph', 'SIU'), ('pyr_tax_adj', 'SIU'), ('pyr_holiday', 'SIU'), ('pyr_addition', 'SIU'),

@@ -56,6 +56,8 @@ REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_formula_version, payroll.pyr_formul
 -- riwayat status pajak hanya ditulis trigger SECURITY DEFINER di pyr_employee (000053, T033n) dan
 -- fn_correct_employee_tax (koreksi mundur, 000054, T033n2)
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
+-- riwayat run sync hris-emp: ditulis ETL (000063, T187), app hanya membaca
+REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item FROM payroll_app;
 -- layout kolom ekspor GL: app hanya membaca; edit oleh DBA lewat SQL (000062, D-98 (6))
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_export_layout FROM payroll_app;
 -- view THR hanya baca (000039)
@@ -85,6 +87,8 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_component, payroll.pyr_component_leg
 -- level template yang dikelola aplikasi: ETL hanya membaca, lalu melewati level itu (000050, T033h2)
 GRANT SELECT ON payroll.pyr_component_template_owner TO payroll_etl;
 GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
+-- riwayat run sync hris-emp, append-only (000063, T187)
+GRANT SELECT, INSERT ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
   payroll.pyr_employee_component TO payroll_etl;

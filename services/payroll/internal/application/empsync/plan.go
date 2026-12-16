@@ -77,12 +77,17 @@ type Change struct {
 	PII   bool
 }
 
+// Masked returns Old/New as they may be stored or reported: PII values become "***" (or "" when empty, D-17).
+func (c Change) Masked() (oldVal, newVal string) {
+	if c.PII {
+		return mask(c.Old), mask(c.New)
+	}
+	return c.Old, c.New
+}
+
 // MarshalJSON never writes PII values: they become "***" (or "" when empty).
 func (c Change) MarshalJSON() ([]byte, error) {
-	o, n := c.Old, c.New
-	if c.PII {
-		o, n = mask(o), mask(n)
-	}
+	o, n := c.Masked()
 	return json.Marshal(struct {
 		Field string `json:"field"`
 		Old   string `json:"old"`

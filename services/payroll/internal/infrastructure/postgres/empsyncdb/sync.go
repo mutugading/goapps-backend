@@ -64,7 +64,9 @@ type SyncHRISEmpResult struct {
 func (r SyncHRISEmpResult) Writes() int { return len(r.Plan.Updates) + len(r.Plan.Creates) }
 
 // SyncHRISEmp reads HRIS and pyr_employee of one company, plans the sync (empsync.BuildPlan → Prepare → division filter) and,
-// with Apply, writes it in one transaction: UPDATE changed columns (PII re-encrypted, pe_npwp_hash,
+// with Apply, writes it in one transaction (afterwards, dry-run or not, the run + report items go to pyr_emp_sync_run/
+// _item in a separate transaction, T187; a failure there is an error and Applied stays true when the apply committed.
+// Runs that fail earlier (Oracle/DB read error, apply rollback) leave no history row: it records finished plans only): UPDATE changed columns (PII re-encrypted, pe_npwp_hash,
 // pe_version+1, updated_by SYNC_HRIS), INSERT drafts (+ pyr_employee_nik_hist source HRIS) and one
 // pyr_audit_log row per employee. Without Apply nothing is written. A plan over MaxUpdate is rejected with
 // ErrSyncMaxUpdate (the Result is still returned for the report).
@@ -102,10 +104,10 @@ func SyncHRISEmp(ctx context.Context, db *sql.DB, src HRISEmpSource, o SyncHRISE
 	res.Counts = res.Plan.Counts()
 	res.OverLimit = res.Writes() > o.MaxUpdate
 	if !o.Apply {
-		return res, nil
+		return res, finishWithoutWrite(ctx, db, tx, res, nil) // D-112 (1): dry-run is recorded too
 	}
 	if res.OverLimit {
-		return res, fmt.Errorf("%w: %d > %d", ErrSyncMaxUpdate, res.Writes(), o.MaxUpdate)
+		return res, finishWithoutWrite(ctx, db, tx, res, fmt.Errorf("%w: %d > %d", ErrSyncMaxUpdate, res.Writes(), o.MaxUpdate))
 	}
 	if err = applyEmpSync(ctx, tx, o, res.Plan, versions); err != nil {
 		return res, err
@@ -114,7 +116,16 @@ func SyncHRISEmp(ctx context.Context, db *sql.DB, src HRISEmpSource, o SyncHRISE
 		return res, err
 	}
 	res.Applied = true
-	return res, nil
+	return res, recordEmpSyncRun(ctx, db, res)
+}
+
+// finishWithoutWrite ends a run that writes nothing (dry-run, over limit): the read tx is closed first because the
+// history needs its own connection (a pool of 1 would deadlock), then the run is recorded. cause is joined to any error.
+func finishWithoutWrite(ctx context.Context, db *sql.DB, tx *sql.Tx, res SyncHRISEmpResult, cause error) error {
+	if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+		return errors.Join(cause, err)
+	}
+	return errors.Join(cause, recordEmpSyncRun(ctx, db, res))
 }
 
 // syncHRISCompany maps the payroll company to the HRIS company code (text, e.g. "MGT"): the explicit option, else
