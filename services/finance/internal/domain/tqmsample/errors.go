@@ -11,6 +11,7 @@ var (
 	ErrReasonRequired    = errors.New("a reason is required")
 	ErrLabNotFound       = errors.New("lab trial or variant not found")
 	ErrShipmentNotFound  = errors.New("tqm sample shipment not found")
+	ErrUserNotFound      = errors.New("user not found")
 	ErrShipmentExists    = errors.New("the request already has a shipment")
 	ErrLabIncomplete     = errors.New("lab trial needs at least one variant and a result on every variant")
 )

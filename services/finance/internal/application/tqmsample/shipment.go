@@ -49,7 +49,31 @@ type ShipmentHandler struct {
 	lookups  LookupReader
 	audit    AuditEmitter
 	Notifier Notifier
-	Clock    func() time.Time
+	// Users resolves the recipient name snapshot (nil = names stay empty).
+	Users UserNameResolver
+	Clock func() time.Time
+}
+
+// UserNameResolver resolves a user id to a display name; an unknown user is tqm.ErrUserNotFound.
+type UserNameResolver interface {
+	UserName(ctx context.Context, userID string) (string, error)
+}
+
+// resolveRecipient returns the name snapshot of recipient id: "" for an empty id
+// or no resolver, ErrInvalidInput for an unknown user, a wrapped error otherwise.
+// It runs before the tx opens so the request row lock is not held over a network call.
+func (h *ShipmentHandler) resolveRecipient(ctx context.Context, id string) (string, error) {
+	if id == "" || h.Users == nil {
+		return "", nil
+	}
+	name, err := h.Users.UserName(ctx, id)
+	if errors.Is(err, tqm.ErrUserNotFound) {
+		return "", invalid("recipient_user_id: user %q not found", id)
+	}
+	if err != nil {
+		return "", fmt.Errorf("resolve recipient name: %w", err)
+	}
+	return name, nil
 }
 
 // NewShipmentHandler creates a ShipmentHandler; audit may be nil.
@@ -60,8 +84,9 @@ func NewShipmentHandler(repo tqm.ShipmentRepository, lookups LookupReader, audit
 // Create makes the READY shipment, issues the TQM_MKT number for COLOR and
 // moves the request to READY_TO_SEND. A second shipment is ErrShipmentExists.
 func (h *ShipmentHandler) Create(ctx context.Context, cmd CreateShipmentCommand) (*tqm.Shipment, error) {
-	subj := strings.TrimSpace(cmd.Subject)
-	if _, err := activeLookup(ctx, h.lookups, "subject", master.CategorySendSubject, subj); err != nil {
+	// Outside the tx: lookups and the IAM call must not run under the request row lock.
+	subj, recipient, recipientName, err := h.prepareCreate(ctx, cmd)
+	if err != nil {
 		return nil, err
 	}
 	var (
@@ -69,16 +94,13 @@ func (h *ShipmentHandler) Create(ctx context.Context, cmd CreateShipmentCommand)
 		sh   *tqm.Shipment
 		from tqm.Status
 	)
-	err := h.repo.InShipmentTx(ctx, func(tx tqm.ShipmentTx) error {
+	err = h.repo.InShipmentTx(ctx, func(tx tqm.ShipmentTx) error {
 		var err error
 		if req, err = tx.GetForUpdate(ctx, cmd.RequestID); err != nil {
 			return err
 		}
 		from = req.Status
-		switch _, err := tx.ShipmentByRequest(ctx, req.ID); {
-		case err == nil:
-			return tqm.ErrShipmentExists
-		case !errors.Is(err, tqm.ErrShipmentNotFound):
+		if err := requireNoShipment(ctx, tx, req.ID); err != nil {
 			return err
 		}
 		if cmd.ExpectedStatus != "" && from != cmd.ExpectedStatus {
@@ -94,7 +116,7 @@ func (h *ShipmentHandler) Create(ctx context.Context, cmd CreateShipmentCommand)
 		}
 		now := h.Clock()
 		sh = &tqm.Shipment{RequestID: req.ID, Status: tqm.ShipmentReady, Subject: subj,
-			RecipientUserID: strings.TrimSpace(cmd.RecipientUserID), Notes: strings.TrimSpace(cmd.Notes),
+			RecipientUserID: recipient, RecipientName: recipientName, Notes: strings.TrimSpace(cmd.Notes),
 			CurrencyCode: tqm.DefaultShipmentCurrency, CreatedAt: now, CreatedBy: cmd.Actor.Name, Items: items}
 		if req.Type == tqm.TypeColor {
 			if sh.ShipmentNo, err = nextTqmNo(ctx, tx, tqm.DocKindMkt, now); err != nil {
@@ -111,6 +133,31 @@ func (h *ShipmentHandler) Create(ctx context.Context, cmd CreateShipmentCommand)
 	}
 	h.statusAudit(ctx, req, from, tqm.ActionShip, cmd.Actor, sh)
 	return h.withRequest(ctx, sh)
+}
+
+// prepareCreate checks the subject and resolves the recipient name snapshot.
+func (h *ShipmentHandler) prepareCreate(ctx context.Context, cmd CreateShipmentCommand) (subj, recipient, name string, err error) {
+	subj = strings.TrimSpace(cmd.Subject)
+	if _, err = activeLookup(ctx, h.lookups, "subject", master.CategorySendSubject, subj); err != nil {
+		return "", "", "", err
+	}
+	recipient = strings.TrimSpace(cmd.RecipientUserID)
+	if name, err = h.resolveRecipient(ctx, recipient); err != nil {
+		return "", "", "", err
+	}
+	return subj, recipient, name, nil
+}
+
+// requireNoShipment gives ErrShipmentExists when the request already has a shipment.
+func requireNoShipment(ctx context.Context, tx tqm.ShipmentTx, requestID int64) error {
+	_, err := tx.ShipmentByRequest(ctx, requestID)
+	switch {
+	case err == nil:
+		return tqm.ErrShipmentExists
+	case errors.Is(err, tqm.ErrShipmentNotFound):
+		return nil
+	}
+	return err
 }
 
 // Update replaces subject, notes and items of a READY shipment. The request

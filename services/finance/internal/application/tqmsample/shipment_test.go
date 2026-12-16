@@ -47,6 +47,50 @@ func TestShipmentItems_Color(t *testing.T) {
 	assert.ErrorIs(t, err, tqm.ErrInvalidInput, "no DONE trial yet")
 }
 
+type fakeNames struct {
+	names map[string]string
+	err   error
+	calls int
+}
+
+func (f *fakeNames) UserName(_ context.Context, id string) (string, error) {
+	f.calls++
+	if f.err != nil {
+		return "", f.err
+	}
+	if n, ok := f.names[id]; ok {
+		return n, nil
+	}
+	return "", tqm.ErrUserNotFound
+}
+
+func TestResolveRecipient(t *testing.T) {
+	ctx := context.Background()
+	names := &fakeNames{names: map[string]string{"u1": "Alice Marketing"}}
+	h := &ShipmentHandler{Users: names}
+
+	got, err := h.resolveRecipient(ctx, "u1")
+	require.NoError(t, err)
+	assert.Equal(t, "Alice Marketing", got)
+
+	got, err = h.resolveRecipient(ctx, "")
+	require.NoError(t, err)
+	assert.Empty(t, got)
+	assert.Equal(t, 1, names.calls, "an empty id asks IAM nothing")
+
+	_, err = h.resolveRecipient(ctx, "ghost")
+	assert.ErrorIs(t, err, tqm.ErrInvalidInput, "unknown user is a 400")
+
+	boom := errors.New("iam down")
+	_, err = (&ShipmentHandler{Users: &fakeNames{err: boom}}).resolveRecipient(ctx, "u1")
+	assert.ErrorIs(t, err, boom)
+	assert.NotErrorIs(t, err, tqm.ErrInvalidInput, "an IAM failure is a 500, not a 400")
+
+	got, err = (&ShipmentHandler{}).resolveRecipient(ctx, "u1")
+	require.NoError(t, err)
+	assert.Empty(t, got, "no resolver: the name stays empty")
+}
+
 func TestShipmentItems_Sample(t *testing.T) {
 	req := &tqm.Request{ID: 8, Type: tqm.TypeSample, Advice: &tqm.AdviceDetail{Items: []tqm.AdviceItem{{ID: 10}, {ID: 11}}}}
 	items, err := shipmentItems(context.Background(), trialsTx{}, req, nil, []int64{11, 10})

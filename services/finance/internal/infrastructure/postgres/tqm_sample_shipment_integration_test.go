@@ -4,6 +4,7 @@ package postgres_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -20,6 +21,19 @@ import (
 )
 
 var actorDespatch = tqm.Actor{UserID: "u-desp", Name: "Despatch", Roles: []string{tqm.RoleDespatch}}
+
+// fakeUserNames stands in for IAM: known ids resolve, "iam-down" fails, the rest are unknown.
+type fakeUserNames map[string]string
+
+func (f fakeUserNames) UserName(_ context.Context, id string) (string, error) {
+	if id == "iam-down" {
+		return "", errors.New("iam unavailable")
+	}
+	if n, ok := f[id]; ok {
+		return n, nil
+	}
+	return "", tqm.ErrUserNotFound
+}
 
 type tqmShipFixture struct {
 	*tqmLabFixture
@@ -46,6 +60,7 @@ func newTqmShipFixture(t *testing.T, name string) *tqmShipFixture {
 	f.ship = app.NewShipmentHandler(f.repo, postgres.NewTqmSampleLookupRepository(f.db),
 		auditapp.NewEmitter(postgres.NewCostAuditLogRepository(f.db)))
 	f.ship.Notifier = f.notes
+	f.ship.Users = fakeUserNames{"u-mkt": "Marketing Mia"}
 	f.ship.Clock = func() time.Time { return time.Date(2026, 6, 15, 3, 0, 0, 0, time.UTC) }
 	var err error
 	f.sh, err = grpcdelivery.NewTqmSampleShipmentHandler(f.ship)
@@ -129,6 +144,8 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 		"stale expected status":     {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, VariantIds: []int64{ok1}, ExpectedStatus: financev1.TqmSampleRequestStatus_TQM_SAMPLE_REQUEST_STATUS_APPROVED}, actorOfficer, "412"},
 		"unknown request":           {&financev1.CreateTqmSampleShipmentRequest{RequestId: 999999, VariantIds: []int64{ok1}}, actorOfficer, "404"},
 		"despatch role cannot ship": {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, VariantIds: []int64{ok1}}, actorDespatch, "403"},
+		"unknown recipient":         {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, RecipientUserId: "ghost", VariantIds: []int64{ok1}}, actorOfficer, "400"},
+		"IAM down":                  {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, RecipientUserId: "iam-down", VariantIds: []int64{ok1}}, actorOfficer, "500"},
 	} {
 		resp := f.createRPC(t, c.in, c.who)
 		assert.Equal(t, c.want, code(resp.GetBase()), "%s: %s", name, resp.GetBase().GetMessage())
@@ -144,6 +161,8 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 	assert.Equal(t, ok1, sh.GetItems()[0].GetVariantId())
 	assert.Equal(t, "D1 S1", sh.GetItems()[0].GetDescription())
 	assert.NotEmpty(t, sh.GetRequestNo())
+	assert.Equal(t, "u-mkt", sh.GetRecipientUserId())
+	assert.Equal(t, "Marketing Mia", sh.GetRecipientName(), "name snapshot resolved from IAM on create")
 	assert.Equal(t, tqm.StatusReadyToSend, f.status(t, id))
 
 	// Edit while READY keeps the item id of a variant that stays.
@@ -153,6 +172,7 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 	require.Equal(t, "200", code(upd.GetBase()), upd.GetBase().GetMessage())
 	assert.Equal(t, sh.GetItems()[0].GetItemId(), upd.GetData().GetItems()[0].GetItemId(), "item id stays stable")
 	assert.Equal(t, "changed", upd.GetData().GetNotes())
+	assert.Equal(t, "Marketing Mia", upd.GetData().GetRecipientName(), "update keeps the recipient snapshot")
 	upd, err = f.sh.UpdateTqmSampleShipment(asUser(actorOfficer), &financev1.UpdateTqmSampleShipmentRequest{ShipmentId: sh.GetShipmentId(), VariantIds: []int64{bad}})
 	require.NoError(t, err)
 	assert.Equal(t, "400", code(upd.GetBase()), "edit cannot add a NOT_OK variant")
@@ -173,6 +193,7 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 	byReq, err := f.sh.GetTqmSampleShipmentByRequest(asUser(actorA), &financev1.GetTqmSampleShipmentByRequestRequest{RequestId: id})
 	require.NoError(t, err)
 	assert.Equal(t, sh.GetShipmentId(), byReq.GetData().GetShipmentId())
+	assert.Equal(t, "Marketing Mia", byReq.GetData().GetRecipientName(), "Get returns the stored name")
 
 	hist, err := f.repo.ListHistory(ctx, id)
 	require.NoError(t, err)
@@ -318,7 +339,7 @@ func TestTqmSampleShipment_CancelAndQueue(t *testing.T) {
 	id, items := f.sampleApproved(t)
 	sh := f.createOK(t, &financev1.CreateTqmSampleShipmentRequest{RequestId: id, AdviceItemIds: items})
 	other, otherItems := f.sampleApproved(t)
-	f.createOK(t, &financev1.CreateTqmSampleShipmentRequest{RequestId: other, AdviceItemIds: otherItems})
+	f.createOK(t, &financev1.CreateTqmSampleShipmentRequest{RequestId: other, AdviceItemIds: otherItems, RecipientUserId: "u-mkt"})
 
 	list := func(st financev1.TqmSampleShipmentStatus) []*financev1.TqmSampleShipment {
 		resp, err := f.sh.ListTqmSampleShipments(asUser(actorDespatch), &financev1.ListTqmSampleShipmentsRequest{Page: 1, PageSize: 20, Status: st})
@@ -329,7 +350,9 @@ func TestTqmSampleShipment_CancelAndQueue(t *testing.T) {
 	assert.Len(t, list(0), 2)
 
 	f.do(t, id, tqm.ActionCancel, actorOfficer, "customer withdrew")
-	assert.Len(t, list(0), 1, "a cancelled request leaves the despatch queue")
+	queue := list(0)
+	require.Len(t, queue, 1, "a cancelled request leaves the despatch queue")
+	assert.Equal(t, "Marketing Mia", queue[0].GetRecipientName(), "the list returns the stored name snapshot")
 	d := f.despatchRPC(t, goodDespatchReq(sh.GetShipmentId()), actorOfficer)
 	assert.Equal(t, "412", code(d.GetBase()), "cannot despatch a cancelled request")
 	upd, err := f.sh.UpdateTqmSampleShipment(asUser(actorOfficer), &financev1.UpdateTqmSampleShipmentRequest{ShipmentId: sh.GetShipmentId(),
