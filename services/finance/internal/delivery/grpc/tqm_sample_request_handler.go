@@ -24,6 +24,7 @@ type TqmSampleRequestHandler struct {
 	query      *apptqm.QueryHandler
 	transition *apptqm.TransitionHandler
 	duplicate  *apptqm.DuplicateHandler
+	fromColor  *apptqm.CreateFromColorHandler
 	validate   *ValidationHelper
 }
 
@@ -34,6 +35,7 @@ type TqmSampleRequestDeps struct {
 	Query      *apptqm.QueryHandler
 	Transition *apptqm.TransitionHandler
 	Duplicate  *apptqm.DuplicateHandler
+	FromColor  *apptqm.CreateFromColorHandler
 }
 
 // NewTqmSampleRequestHandler constructs a TqmSampleRequestHandler.
@@ -43,7 +45,7 @@ func NewTqmSampleRequestHandler(d TqmSampleRequestDeps) (*TqmSampleRequestHandle
 		return nil, err
 	}
 	return &TqmSampleRequestHandler{create: d.Create, update: d.Update, query: d.Query, transition: d.Transition,
-		duplicate: d.Duplicate, validate: v}, nil
+		duplicate: d.Duplicate, fromColor: d.FromColor, validate: v}, nil
 }
 
 // tqmActor builds the domain actor from the auth context.
@@ -222,6 +224,18 @@ func (h *TqmSampleRequestHandler) DuplicateTqmSampleRequest(ctx context.Context,
 		return &financev1.DuplicateTqmSampleRequestResponse{Base: tqmReqErrToBase(err)}, nil
 	}
 	return &financev1.DuplicateTqmSampleRequestResponse{Base: successResponse("Request duplicated successfully"), Data: tqmRequestProto(r)}, nil
+}
+
+// CreateTqmSampleFromColor creates a SAMPLE DRAFT from an OK lab variant of a COLOR request.
+func (h *TqmSampleRequestHandler) CreateTqmSampleFromColor(ctx context.Context, req *financev1.CreateTqmSampleFromColorRequest) (*financev1.CreateTqmSampleFromColorResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.CreateTqmSampleFromColorResponse{Base: b}, nil
+	}
+	r, err := h.fromColor.Handle(ctx, req.GetColorRequestId(), req.GetVariantId(), tqmActor(ctx))
+	if err != nil {
+		return &financev1.CreateTqmSampleFromColorResponse{Base: tqmReqErrToBase(err)}, nil
+	}
+	return &financev1.CreateTqmSampleFromColorResponse{Base: successResponse("Sample request created successfully"), Data: tqmRequestProto(r)}, nil
 }
 
 // ListTqmSampleRequestHistory lists the status history, oldest first.

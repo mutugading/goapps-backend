@@ -3,6 +3,7 @@ package tqmsample
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"time"
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/costauditlog"
@@ -53,6 +54,85 @@ func (h *CreateHandler) Handle(ctx context.Context, cmd CreateCommand) (*tqm.Req
 	}
 	emitAudit(ctx, h.audit, r.ID, costauditlog.OpInsert, cmd.Actor, nil, r)
 	return r, nil
+}
+
+// CreateFromColorHandler creates a SAMPLE DRAFT from an OK lab variant of a COLOR request (K1, F2.6).
+// It is the only writer of source_variant_id; the normal create/update path rejects it.
+type CreateFromColorHandler struct {
+	repo  tqm.Repository
+	v     *Validator
+	audit AuditEmitter
+}
+
+// NewCreateFromColorHandler creates a CreateFromColorHandler; audit may be nil.
+func NewCreateFromColorHandler(repo tqm.Repository, v *Validator, audit AuditEmitter) *CreateFromColorHandler {
+	return &CreateFromColorHandler{repo: repo, v: v, audit: audit}
+}
+
+// Handle copies customer and product/shade into a new SAMPLE DRAFT. Two calls make two drafts.
+// A missing variant is ErrLabNotFound; every other reject is ErrInvalidInput.
+func (h *CreateFromColorHandler) Handle(ctx context.Context, colorRequestID, variantID int64, actor tqm.Actor) (*tqm.Request, error) {
+	if !tqm.CanDuplicate(actor) {
+		return nil, tqm.ErrForbidden
+	}
+	variant, ownerID, err := h.repo.VariantByID(ctx, variantID)
+	if err != nil {
+		return nil, err
+	}
+	if ownerID != colorRequestID {
+		return nil, invalid("variant %d belongs to request %d, not %d", variantID, ownerID, colorRequestID)
+	}
+	if variant.Result != tqm.ResultOK {
+		return nil, invalid("variant %d result is %q, must be OK", variantID, variant.Result)
+	}
+	src, err := h.source(ctx, colorRequestID, variantID)
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	r := &tqm.Request{Type: tqm.TypeSample, Status: tqm.StatusDraft, CustomerCode: src.CustomerCode, CustomerName: src.CustomerName,
+		SourceRequestID: colorRequestID, SourceVariantID: variantID, RequesterUserID: actor.UserID, RequesterName: actor.Name,
+		CreatedAt: now, CreatedBy: actor.Name,
+		Advice: &tqm.AdviceDetail{Items: []tqm.AdviceItem{{ProductName: src.Color.Product,
+			ShadeCode: variant.ShadeCode, ShadeName: variant.ShadeName}}}}
+	// Links is skipped on purpose: it rejects source_variant_id, and the source was checked above.
+	if err := h.v.Customer(ctx, r); err != nil {
+		return nil, err
+	}
+	if err := h.v.Detail(ctx, r); err != nil {
+		return nil, err
+	}
+	if err := insertWithHistory(ctx, h.repo, r, tqm.ActionCreate, actor, "from color request "+strconv.FormatInt(colorRequestID, 10)); err != nil {
+		return nil, err
+	}
+	emitAudit(ctx, h.audit, r.ID, costauditlog.OpInsert, actor, nil, r)
+	return r, nil
+}
+
+// source loads the COLOR request and rejects a non-COLOR, cancelled request or a cancelled trial of the variant.
+func (h *CreateFromColorHandler) source(ctx context.Context, colorRequestID, variantID int64) (*tqm.Request, error) {
+	src, err := h.repo.GetByID(ctx, colorRequestID)
+	if err != nil {
+		return nil, err
+	}
+	if src.Type != tqm.TypeColor || src.Color == nil {
+		return nil, invalid("request %d is %s, must be COLOR", src.ID, src.Type)
+	}
+	if src.Status == tqm.StatusCancelled {
+		return nil, invalid("request %d is CANCELLED", src.ID)
+	}
+	trials, err := h.repo.TrialsByRequest(ctx, colorRequestID)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range trials {
+		for i := range t.Variants {
+			if t.Variants[i].ID == variantID && t.Status == tqm.TrialCancelled {
+				return nil, invalid("variant %d is from a cancelled trial", variantID)
+			}
+		}
+	}
+	return src, nil
 }
 
 func (h *CreateHandler) validate(ctx context.Context, r *tqm.Request) error {
