@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rs/zerolog/log"
+
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/costauditlog"
 	tqm "github.com/mutugading/goapps-backend/services/finance/internal/domain/tqmsample"
 	master "github.com/mutugading/goapps-backend/services/finance/internal/domain/tqmsamplemaster"
@@ -59,19 +61,28 @@ type UserNameResolver interface {
 	UserName(ctx context.Context, userID string) (string, error)
 }
 
+// recipientLookupTimeout bounds the IAM call that resolves the recipient name.
+const recipientLookupTimeout = 3 * time.Second
+
 // resolveRecipient returns the name snapshot of recipient id: "" for an empty id
-// or no resolver, ErrInvalidInput for an unknown user, a wrapped error otherwise.
+// or no resolver, ErrInvalidInput for an unknown user. Any other IAM failure
+// (outage, timeout) degrades: it is logged and the name stays empty, so the
+// shipment is still created (the name is a display snapshot only).
 // It runs before the tx opens so the request row lock is not held over a network call.
 func (h *ShipmentHandler) resolveRecipient(ctx context.Context, id string) (string, error) {
 	if id == "" || h.Users == nil {
 		return "", nil
 	}
-	name, err := h.Users.UserName(ctx, id)
+	lookupCtx, cancel := context.WithTimeout(ctx, recipientLookupTimeout)
+	defer cancel()
+	name, err := h.Users.UserName(lookupCtx, id)
 	if errors.Is(err, tqm.ErrUserNotFound) {
 		return "", invalid("recipient_user_id: user %q not found", id)
 	}
 	if err != nil {
-		return "", fmt.Errorf("resolve recipient name: %w", err)
+		log.Warn().Err(err).Str("recipient_user_id", id).
+			Msg("tqm sample shipment: IAM recipient lookup failed; recipient name left empty")
+		return "", nil
 	}
 	return name, nil
 }

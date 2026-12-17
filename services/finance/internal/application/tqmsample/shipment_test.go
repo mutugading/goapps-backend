@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -48,13 +49,17 @@ func TestShipmentItems_Color(t *testing.T) {
 }
 
 type fakeNames struct {
-	names map[string]string
-	err   error
-	calls int
+	names    map[string]string
+	err      error
+	calls    int
+	deadline time.Duration // time left on the ctx of the last call (0 = no deadline)
 }
 
-func (f *fakeNames) UserName(_ context.Context, id string) (string, error) {
+func (f *fakeNames) UserName(ctx context.Context, id string) (string, error) {
 	f.calls++
+	if d, ok := ctx.Deadline(); ok {
+		f.deadline = time.Until(d)
+	}
 	if f.err != nil {
 		return "", f.err
 	}
@@ -81,10 +86,12 @@ func TestResolveRecipient(t *testing.T) {
 	_, err = h.resolveRecipient(ctx, "ghost")
 	assert.ErrorIs(t, err, tqm.ErrInvalidInput, "unknown user is a 400")
 
-	boom := errors.New("iam down")
-	_, err = (&ShipmentHandler{Users: &fakeNames{err: boom}}).resolveRecipient(ctx, "u1")
-	assert.ErrorIs(t, err, boom)
-	assert.NotErrorIs(t, err, tqm.ErrInvalidInput, "an IAM failure is a 500, not a 400")
+	assert.Positive(t, names.deadline, "the IAM lookup runs under its own timeout")
+	assert.LessOrEqual(t, names.deadline, recipientLookupTimeout)
+
+	got, err = (&ShipmentHandler{Users: &fakeNames{err: errors.New("iam down")}}).resolveRecipient(ctx, "u1")
+	require.NoError(t, err, "an IAM outage degrades: the shipment is still created")
+	assert.Empty(t, got, "an IAM outage leaves the name empty")
 
 	got, err = (&ShipmentHandler{}).resolveRecipient(ctx, "u1")
 	require.NoError(t, err)

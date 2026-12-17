@@ -1029,10 +1029,13 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// TQM sample shipment and despatch (Q022). Despatch notifies the requester (Decision 9).
 	tqmShipment := apptqmreq.NewShipmentHandler(tqmReqRepo, tqmLookupRepo, tqmAudit)
 	tqmShipment.Notifier = tqmTransition.Notifier
-	// The recipient name snapshot comes from IAM; a dial failure leaves names empty (like notifications).
+	// The recipient name snapshot comes from IAM. grpc.NewClient dials lazily, so the nop
+	// fallback below only covers a bad address; a runtime IAM outage or timeout is handled
+	// per call in ShipmentHandler.resolveRecipient (logged, name left empty, shipment still
+	// created; an unknown user is still rejected).
 	iamUserClient, iamUserErr := iamclient.NewUserClient(cfg.IAMClient.Host, cfg.IAMClient.Port, cfg.IAMClient.InternalServiceToken)
 	if iamUserErr != nil {
-		log.Warn().Err(iamUserErr).Msg("IAM user client dial failed; TQM shipment recipient names stay empty")
+		log.Warn().Err(iamUserErr).Msg("IAM user client init failed; TQM shipment recipient names stay empty")
 		iamUserClient = iamclient.NewNopUserClient()
 	} else {
 		defer func() {
