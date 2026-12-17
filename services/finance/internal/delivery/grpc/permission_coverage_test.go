@@ -110,8 +110,17 @@ func registeredServiceDescs() []grpc.ServiceDesc {
 		// as reachable nor were flagged as unmapped/fail-open. Added when the
 		// Shade permission mapping was wired into getRequiredPermission.
 		financev1.ShadeService_ServiceDesc,
+		// CustomerService (Q004): 6 RPCs, all mapped to finance.master.customer.*.
+		financev1.CustomerService_ServiceDesc,
 		// SuperbaCostSpService (topic superba-mb-cost-sp): 6 RPCs, all mapped.
 		financev1.SuperbaCostSpService_ServiceDesc,
+		// TqmSample master + request services (Q001, Q021): 44 RPCs (32 master + 12 request, incl. CreateTqmSampleFromColor), all mapped.
+		financev1.TqmSampleMasterService_ServiceDesc,
+		financev1.TqmSampleRequestService_ServiceDesc,
+		// TqmSample phase 2 (Q026): lab 6 + shipment 5 + attachment 4 RPCs, all mapped.
+		financev1.TqmSampleLabService_ServiceDesc,
+		financev1.TqmSampleShipmentService_ServiceDesc,
+		financev1.TqmSampleAttachmentService_ServiceDesc,
 	}
 }
 
@@ -704,7 +713,10 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// from birth (knownFailOpen unchanged).
 	// 56 -> 57: SuperbaCostSpService (superba-mb-cost-sp P2), 6 RPCs guarded from birth.
 	// 57 -> 58: CostProductLookupSyncService (master-lookup-sync P5), 5 RPCs guarded from birth.
-	assert.Len(t, registeredServiceDescs(), 58,
+	// 58 -> 60: TqmSampleMasterService + TqmSampleRequestService (Q001), guarded from birth.
+	// 60 -> 61: CustomerService (Q004), guarded from birth.
+	// 61 -> 64: TqmSampleLab/Shipment/AttachmentService (Q026), guarded from birth.
+	assert.Len(t, registeredServiceDescs(), 64,
 		"service count changed — reconcile registeredServiceDescs() with cmd/server/main.go")
 	// 374 -> 375: RPC BARU DuplicateMBSpin (P8, gerbang G16 opsi (a)), 392 in gen - 17
 	// 375 -> 378: TIGA RPC BARU unlock MBHeadService (P10-b): RequestUnlockMBHead,
@@ -747,7 +759,11 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 477 -> 478: CostProductMasterService.ListCostProductRmUsages (product-rm-usage).
 	// 478 -> 480: ErpIntegrationService List/ExportErpAdjControlReport (erp-push-oracle T3).
 	// 480 -> 482: MBSpinService Preview/ReplaceMBSpin (mb-spin-replace).
-	assert.Len(t, reachable, 482,
+	// 482 -> 525: 43 new TqmSample RPCs (32 master + 11 request), Q001.
+	// 525 -> 531: 6 CustomerService RPCs (Q004).
+	// 531 -> 547: 16 TqmSample phase 2 RPCs (6 lab + 5 shipment + 4 attachment +
+	// CreateTqmSampleFromColor), Q026.
+	assert.Len(t, reachable, 547,
 		"reachable RPC count changed (398 in gen − 17 on the 3 unregistered services + 6 for the "+
 			"previously-omitted-from-this-list ShadeService + 5 new Bulk MB Head Regenerate RPCs + 1 new "+
 			"DuplicateProduct RPC + 3 new CostProductParamBulkService RPCs, product-route-fork-attach-bulk "+
@@ -815,7 +831,11 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 251 -> 252: ListCostProductRmUsages guarded FROM BIRTH by finance.product.route.view.
 	// 252 -> 254: ListErpAdjControlReport (view) + ExportErpAdjControlReport (export) guarded from birth.
 	// 254 -> 256: Preview/ReplaceMBSpin guarded FROM BIRTH by finance.yarnmaster.mbspin.update.
-	assert.Equal(t, 256, guarded, "number of properly guarded RPCs changed")
+	// 256 -> 299: 43 TqmSample RPCs guarded FROM BIRTH by finance.tqmsample.*. knownFailOpen does NOT grow.
+	// 299 -> 305: 6 CustomerService RPCs guarded FROM BIRTH by finance.master.customer.*.
+	// 305 -> 321: 16 TqmSample phase 2 RPCs guarded FROM BIRTH by finance.tqmsample.*
+	// (iam seed_tqm_sample_phase2_permissions). knownFailOpen does NOT grow.
+	assert.Equal(t, 321, guarded, "number of properly guarded RPCs changed")
 	assert.Len(t, intentionallyAuthenticatedOnly, 7, "the deliberate authenticated-only set changed")
 	// 237 -> 235: dua kunci basi UOM diperbaiki sehingga ImportUOMs/ExportUOMs keluar dari baseline, K-36
 	// 235 -> 232: tiga bulk RPC CostProductMasterService keluar dari baseline karena kini terjaga, K-43

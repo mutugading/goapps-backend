@@ -130,8 +130,8 @@ type CostCalcDetailRow struct {
 	// RM line block, one element of the cpc_rm_cost_detail JSONB array.
 	RMType string
 	RMRef  string
-	// RMGroupName resolves RMRef against cst_rm_group_head.group_name. nil when the ref
-	// cannot be resolved — PRODUCT-type refs never resolve, they are nested MBs.
+	// RMGroupName resolves RMRef against cst_rm_group_head.group_name; for a nested-MB
+	// (PRODUCT) ref it is the referenced MB's mb_costing. nil when neither resolves.
 	RMGroupName *string
 	Komposisi   *float64
 	// RMRateActual is cpc_rm_cost_detail[].unit_cost — the IMMUTABLE rate recorded at
@@ -175,6 +175,8 @@ type CostCalcDetailRow struct {
 	// CMBCode / VSNumber: appended last columns; empty string when unknown (never "0").
 	CMBCode  string
 	VSNumber string
+	// IsActive is the MB head's mbh_is_active; inactive heads are never re-costed by batch.
+	IsActive bool
 }
 
 // IsSnapshotStale is true when the cost snapshot was calculated BEFORE the head's current

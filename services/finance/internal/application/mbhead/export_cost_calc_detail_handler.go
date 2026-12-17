@@ -49,7 +49,7 @@ func NewExportCostCalcDetailHandler(reader CostCalcDetailReader) *ExportCostCalc
 	return &ExportCostCalcDetailHandler{reader: reader}
 }
 
-// costCalcDetailHeaders lists the 36 calc-dump column headers (29 original + 5 staleness + cmb_code, vs_number) in column order.
+// costCalcDetailHeaders lists the 37 calc-dump column headers (29 original + 5 staleness + cmb_code, vs_number + is_active) in column order.
 //
 // ⚠ These are snake_case ON PURPOSE — this workbook is a machine-readable calc dump
 // consumed by downstream tooling that keys on these exact names, not a human-facing
@@ -73,6 +73,8 @@ var costCalcDetailHeaders = []string{
 	"composition_validated_at", "snapshot_stale",
 	// CMB/VS block, appended last (downstream keys on names).
 	"cmb_code", "vs_number",
+	// MB head active flag, appended last.
+	"is_active",
 }
 
 // Handle executes the calc-detail dump and returns the workbook bytes and file name.
@@ -244,6 +246,7 @@ var costCalcDetailColumnWidths = []struct {
 	{"AD", "AH", 24}, // staleness block
 	{"AI", "AI", 20}, // cmb_code
 	{"AJ", "AJ", 18}, // vs_number
+	{"AK", "AK", 10}, // is_active
 }
 
 // setCostCalcDetailColumnWidths widens the calc-dump columns so the sheet is readable.
@@ -324,6 +327,7 @@ func writeCostCalcDetailRow(w *excelWriter, row int, r *CostCalcDetailRow) {
 		yesNo(r.SnapshotStale),
 		r.CMBCode,
 		r.VSNumber,
+		yesNo(r.IsActive),
 	}
 	for col, v := range values {
 		cell, err := excelize.CoordinatesToCellName(col+1, row)

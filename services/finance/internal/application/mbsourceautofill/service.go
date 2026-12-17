@@ -26,6 +26,10 @@ import (
 type Target struct {
 	ProductSysID int64
 	Shade        string
+	// CurrentSpinID / CurrentLive describe the MB_SP_CODE spin pointer (relink only; nil =
+	// no pointer). Live = not deleted, active, not superseded.
+	CurrentSpinID *uuid.UUID
+	CurrentLive   bool
 }
 
 // ParamSet carries the parameter ids needed to write the MB source group.
@@ -185,6 +189,9 @@ func (s *Service) BestEffort(ctx context.Context, productSysIDs []int64, actor s
 			Interface("by_source", stats.BySource).Msg("mb source auto-fill")
 	}
 }
+
+// LoadParamSet loads the MB_SP_CODE parameter group ids (used by the relink CLI).
+func (s *Service) LoadParamSet(ctx context.Context) (ParamSet, error) { return s.paramSet(ctx) }
 
 func (s *Service) paramSet(ctx context.Context) (ParamSet, error) {
 	code, err := parameter.NewCode(mbsource.ParamSPCode)

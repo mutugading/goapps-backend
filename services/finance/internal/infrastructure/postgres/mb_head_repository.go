@@ -226,7 +226,7 @@ func (r *MBHeadRepository) Update(ctx context.Context, entity *mbhead.Entity) er
 //     fields (mbCascadeSpinQuery). Shade code/name/cross-section follow the old
 //     syncRootSpinShadeFromHead rule: written together, or not at all when all are empty.
 //  3. The root spin's LDR via the existing guarded sync (mbs_ldr_is_actual = FALSE), then
-//     the root spin's FG link (syncRootSpinFgTx, design §2.2).
+//     (FG untouched: the recipe never drives spin FG).
 //  4. The linked cost product's name and shade — only while cpm_source = MB_RECIPE.
 //  5. When params is non-nil: the frozen mbh_param_* columns and the CPP freeze
 //     (mbFreezeCostParams), the same writes RefreezeCostParams performs.
@@ -275,9 +275,6 @@ func (r *MBHeadRepository) UpdateWithCascade(ctx context.Context, entity *mbhead
 // cascadeRootAndProductTx runs the root-spin / cost-product steps (3-5 of UpdateWithCascade).
 func cascadeRootAndProductTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, productID int64, params *mbhead.ParamSnapshot, actor string) error {
 	if err := syncRootSpinLDRFromHead(ctx, tx, entity.ID(), entity, actor); err != nil {
-		return err
-	}
-	if err := syncRootSpinFgTx(ctx, tx, entity, actor); err != nil {
 		return err
 	}
 	if err := cascadeHeadToCostProductTx(ctx, tx, entity, productID, actor); err != nil {
@@ -982,34 +979,4 @@ func (r *MBHeadRepository) scanRow(rows *sql.Rows) (*mbhead.Entity, error) {
 
 func isMBHeadUniqueViolation(err error) bool {
 	return isPGUniqueViolation(err)
-}
-
-// mbSyncRootSpinFgQuery points the head's root spin(s) at the head's FG (design §2.2).
-// Only rows whose FG really differs are written. When the head has NO FG ($1 NULL) only a
-// link this flow created (link_source RECIPE) is cleared; a MANUAL/DUPLICATE/BACKFILL link
-// is never wiped by a recipe edit.
-const mbSyncRootSpinFgQuery = `
-		UPDATE mst_mb_spin SET
-			mbs_fg_product_id = CAST($1 AS BIGINT),
-			mbs_fg_item_code  = CAST($2 AS VARCHAR),
-			mbs_fg_link_source = CASE WHEN CAST($1 AS BIGINT) IS NULL THEN NULL ELSE 'RECIPE' END,
-			updated_at = NOW(), updated_by = $4
-		WHERE mbs_mbh_id = $3 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL
-		  AND (mbs_fg_product_id IS DISTINCT FROM CAST($1 AS BIGINT)
-		       OR mbs_fg_item_code IS DISTINCT FROM CAST($2 AS VARCHAR))
-		  AND (CAST($1 AS BIGINT) IS NOT NULL OR mbs_fg_link_source = 'RECIPE')`
-
-// syncRootSpinFgTx runs mbSyncRootSpinFgQuery inside the cascade transaction. A violation
-// of uix_mbs_shade_fg_live (same shade + FG already live on another spin) maps to
-// mbspin.ErrSpinShadeFgExists and rolls the whole update back.
-func syncRootSpinFgTx(ctx context.Context, tx *sql.Tx, entity *mbhead.Entity, actor string) error {
-	if _, err := tx.ExecContext(ctx, mbSyncRootSpinFgQuery,
-		entity.FgProductID(), entity.FgItemCode(), entity.ID(), actor,
-	); err != nil {
-		if isSpinShadeFgViolation(err) {
-			return mbspin.ErrSpinShadeFgExists
-		}
-		return fmt.Errorf("cascade mb head fg to root spin: %w", err)
-	}
-	return nil
 }

@@ -105,6 +105,24 @@ func (h *MBSpinHandler) WithCrossSections(cs appmbspin.CrossSectionLookup) *MBSp
 	return h
 }
 
+// WithAutoRelink re-links (after commit, best-effort) the products of a spin's shade after
+// DuplicateMBSpin and after an UpdateMBSpin that changes is_active or the FG link.
+func (h *MBSpinHandler) WithAutoRelink(r appmbspin.ShadeRelinker) *MBSpinHandler {
+	h.updateHandler = h.updateHandler.WithAutoRelink(r)
+	if h.duplicateHandler != nil {
+		h.duplicateHandler = h.duplicateHandler.WithAutoRelink(r)
+	}
+	return h
+}
+
+// WithLookupSyncTrigger queues, after an UpdateMBSpin that changed a fill-source value of
+// the spin (run LDR, adjustment, cc, rate, ...) or recalculated its children, a lookup sync
+// so the product copies follow. nil disables it.
+func (h *MBSpinHandler) WithLookupSyncTrigger(t appmbspin.LookupSyncTrigger) *MBSpinHandler {
+	h.updateHandler = h.updateHandler.WithLookupSyncTrigger(t)
+	return h
+}
+
 // CreateMBSpin creates a new MB spin record.
 func (h *MBSpinHandler) CreateMBSpin(ctx context.Context, req *financev1.CreateMBSpinRequest) (*financev1.CreateMBSpinResponse, error) {
 	if baseResp := h.validation.ValidateRequest(req); baseResp != nil {
@@ -290,6 +308,7 @@ func (h *MBSpinHandler) ListMBSpins(ctx context.Context, req *financev1.ListMBSp
 		FgProductID:       req.GetFgProductId(),
 		FgSearch:          req.GetFgSearch(),
 		IncludeSuperseded: req.GetIncludeSuperseded(),
+		ShadeCode:         req.GetShadeCode(),
 	}
 
 	switch req.ActiveFilter {
@@ -422,7 +441,6 @@ func mbSpinFgToProto(p *financev1.MBSpin, e *mbspin.Entity) {
 	if v := e.FgLinkSource(); v != nil {
 		p.FgLinkSource = *v
 	}
-	p.FgFollowsRecipe = e.FgFollowsRecipe()
 	if v := e.SupersededBySpinID(); v != nil {
 		p.SupersededBySpinId = v.String()
 	}
@@ -592,7 +610,8 @@ func applyRecalcToUpdateResponse(resp *financev1.UpdateMBSpinResponse, recalc *a
 // not server faults.
 func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 	switch {
-	case errors.Is(err, mbspin.ErrDuplicateOrionItemCode):
+	case errors.Is(err, mbspin.ErrDuplicateOrionItemCode),
+		errors.Is(err, mbspin.ErrReplaceConflict): // before the ErrReplaceOldNotLive 400 case
 		return ConflictResponse(err.Error())
 	case errors.Is(err, mbspin.ErrAlreadyDuplicated),
 		errors.Is(err, mbspin.ErrSpinShadeFgExists),
@@ -603,7 +622,6 @@ func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 		return NotFoundResponse(err.Error())
 	case errors.Is(err, mbspin.ErrNotSuperseded),
 		errors.Is(err, mbspin.ErrSpinSuperseded),
-		errors.Is(err, mbspin.ErrFgFollowsRecipe),
 		errors.Is(err, mbspin.ErrFgSpinNotLive),
 		errors.Is(err, mbspin.ErrFgNotPoy),
 		errors.Is(err, mbspin.ErrFgShadeMismatch),

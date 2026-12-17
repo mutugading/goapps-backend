@@ -80,11 +80,23 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
     -o /bin/mb-comparison-fill \
     ./cmd/mb-comparison-fill
 
+# Build mb-relink-shades binary (one-shot: bulk relink MB_SP_CODE spin pointers, run via kubectl exec)
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    -ldflags="-s -w" \
+    -o /bin/mb-relink-shades \
+    ./cmd/mb-relink-shades
+
 # Build pp-facts-rebuild binary (one-shot: re-aggregates PP_PACK_* facts from staging, P007)
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
     -ldflags="-s -w" \
     -o /bin/pp-facts-rebuild \
     ./cmd/pp-facts-rebuild/main.go
+
+# Build import-tqm-sample-master binary (one-shot: Oracle -> tqm_sample_*, run via kubectl exec, Q011)
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    -ldflags="-s -w" \
+    -o /bin/import-tqm-sample-master \
+    ./cmd/import-tqm-sample-master
 
 # Install golang-migrate (for running migrations via K8s Job)
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.1 \
@@ -111,7 +123,9 @@ COPY --from=builder /bin/backfill-mb-spin-fg /app/backfill-mb-spin-fg
 COPY --from=builder /bin/sync-mb-active /app/sync-mb-active
 COPY --from=builder /bin/legacy-fill-mb /app/legacy-fill-mb
 COPY --from=builder /bin/mb-comparison-fill /app/mb-comparison-fill
+COPY --from=builder /bin/mb-relink-shades /app/mb-relink-shades
 COPY --from=builder /bin/pp-facts-rebuild /app/pp-facts-rebuild
+COPY --from=builder /bin/import-tqm-sample-master /app/import-tqm-sample-master
 COPY --from=builder /bin/migrate /app/migrate
 
 # Copy config (can be overridden by ConfigMap in Kubernetes)
