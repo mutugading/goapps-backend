@@ -1,4 +1,4 @@
-// Migration round-trip test for 20261216071601 (TQM sample attachment). Local PostgreSQL
+// Migration round-trip test for 20261217031345 (TQM sample attachment). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -13,7 +13,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/testutil/pgcontainer"
 )
 
-const tqmSampleAttachmentVer uint64 = 20261216071601
+const tqmSampleAttachmentVer uint64 = 20261217031345
 
 func TestTqmSampleAttachmentMigration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
@@ -66,7 +66,7 @@ func TestTqmSampleAttachmentMigration(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 0, count(ctx, t, db, `SELECT count(*) FROM tqm_sample_attachment`), "attachments cascade with the request")
 
-	up, err := os.ReadFile("20261216071601_create_tqm_sample_attachment.up.sql")
+	up, err := os.ReadFile("20261217031345_create_tqm_sample_attachment.up.sql")
 	require.NoError(t, err)
 	_, err = db.ExecContext(ctx, string(up))
 	require.NoError(t, err, "up is idempotent")

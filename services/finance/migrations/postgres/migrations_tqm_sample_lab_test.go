@@ -1,4 +1,4 @@
-// Migration round-trip test for 20261216071559 (TQM sample lab trial). Local PostgreSQL
+// Migration round-trip test for 20261217031343 (TQM sample lab trial). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -13,7 +13,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/testutil/pgcontainer"
 )
 
-const tqmSampleLabVer uint64 = 20261216071559
+const tqmSampleLabVer uint64 = 20261217031343
 
 func TestTqmSampleLabMigration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
@@ -60,7 +60,7 @@ func TestTqmSampleLabMigration(t *testing.T) {
 	_, err = db.ExecContext(ctx, `UPDATE tqm_sample_request SET source_variant_id = 999999 WHERE request_id = $1`, reqID)
 	assert.Error(t, err, "source_variant_id must FK-resolve")
 
-	up, err := os.ReadFile("20261216071559_create_tqm_sample_lab.up.sql")
+	up, err := os.ReadFile("20261217031343_create_tqm_sample_lab.up.sql")
 	require.NoError(t, err)
 	_, err = db.ExecContext(ctx, string(up))
 	require.NoError(t, err, "up is idempotent")
