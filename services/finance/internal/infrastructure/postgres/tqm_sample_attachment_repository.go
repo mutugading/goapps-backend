@@ -91,7 +91,11 @@ func (r *TqmSampleAttachmentRepository) DeleteAttachment(ctx context.Context, id
 	if err != nil {
 		return fmt.Errorf("delete tqm sample attachment: %w", err)
 	}
-	if n, err := res.RowsAffected(); err == nil && n == 0 {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("delete tqm sample attachment rows affected: %w", err)
+	}
+	if n == 0 {
 		return tqm.ErrAttachmentNotFound
 	}
 	return nil
