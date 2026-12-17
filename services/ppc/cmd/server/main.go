@@ -128,7 +128,9 @@ func run() error {
 	)
 
 	// Layer-3 WO service (shared by the gRPC handler + auto-approve worker).
-	// Notifier + snapshot builder are nil in Phase-1 (wired later).
+	// Notifier is nil in Phase-1 (wired later). The snapshot builder freezes the
+	// product spec + packing at PM approval (PRD 05).
+	lotSpecSource := financeclient.NewLotSpecSource(lookupClient)
 	woService := workorderapp.NewService(woRepo, workorderapp.Deps{
 		Machines:     postgres.NewMachineAreaLookup(machineRepo),
 		MachineNames: postgres.NewMachineNoLookup(machineRepo),
@@ -137,9 +139,10 @@ func run() error {
 		Resolver:     resolver,
 		RouteRms:     financeclient.NewRouteRmSource(lookupClient),
 		Merge:        postgres.NewMergeCandidateLookup(db),
-		LotSpecs:     financeclient.NewLotSpecSource(lookupClient),
+		LotSpecs:     lotSpecSource,
 		LotProv:      postgres.NewLotProvisioner(db),
 		WOCarryRepo:  postgres.NewWOCarryRepository(db),
+		Snapshots:    workorderapp.NewParamSnapshotBuilder(resolver, lotSpecSource),
 	})
 
 	// Dual-approval auto-approve worker (1-min ticker, AUTO_APPROVE_HOURS window).
