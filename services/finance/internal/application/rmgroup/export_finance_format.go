@@ -224,13 +224,16 @@ func financeItemCells(x ExportRow, itemNo int, st mktStage) map[int]any {
 		p := *x.DutyPct * 100
 		pct = &p
 	}
-	return map[int]any{
+	cells := map[int]any{
 		18: itemNo, 19: x.ItemCode, 20: x.ItemName, 21: x.GradeCode, 22: x.GradeName, 23: x.UOM,
 		24: x.ConsVal, 25: x.ConsQty, 26: x.ItemConsRate, 27: pct, 28: x.FreightRate,
 		30: x.StockRate, 31: x.StockQty, 32: x.PORate, 33: x.POQty, 34: x.LastPODate1,
 		35: duty, 36: x.FixFreightRate, 37: itemLanded(x),
-		38: m.Rate, 39: m.Value, 40: m.Duty, 41: m.Fix, 42: m.Landed,
 	}
+	if duty != nil { // no period snapshot -> marketing cells blank, not 0
+		cells[38], cells[39], cells[40], cells[41], cells[42] = m.Rate, m.Value, m.Duty, m.Fix, m.Landed
+	}
+	return cells
 }
 
 func writeFinanceHeader(f *excelize.File) error {

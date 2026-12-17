@@ -21,7 +21,8 @@ import (
 
 // ExportQuery selects which groups to export. All filters are optional;
 // when GroupHeadIDs is non-empty it overrides IsActive/Search. Period is
-// YYYYMM; empty = latest calculated period.
+// YYYYMM; empty = latest calculated period. With no calculated period (or
+// none for the requested one) groups and items are still exported, value cells blank.
 type ExportQuery struct {
 	IsActive     *bool
 	Search       string
@@ -75,9 +76,6 @@ func (h *ExportHandler) Handle(ctx context.Context, q ExportQuery) (result *Expo
 		if period, err = h.reader.LatestExportPeriod(ctx); err != nil {
 			return nil, err
 		}
-		if period == "" {
-			return nil, fmt.Errorf("no calculated period available for export")
-		}
 	}
 	rows, err := h.reader.ListExportRows(ctx, ExportFilter{
 		Period: period, IsActive: q.IsActive, Search: q.Search, GroupHeadIDs: q.GroupHeadIDs,
@@ -102,7 +100,11 @@ func (h *ExportHandler) Handle(ctx context.Context, q ExportQuery) (result *Expo
 	if err != nil {
 		return nil, fmt.Errorf("write buffer: %w", err)
 	}
-	return &ExportResult{FileContent: buf.Bytes(), FileName: "rm_groups_" + period + ".xlsx"}, nil
+	name := "rm_groups.xlsx"
+	if period != "" {
+		name = "rm_groups_" + period + ".xlsx"
+	}
+	return &ExportResult{FileContent: buf.Bytes(), FileName: name}, nil
 }
 
 // buildNotesSheet emits a small reference page documenting the conventions

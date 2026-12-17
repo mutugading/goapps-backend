@@ -89,3 +89,24 @@ func TestLegacyIdentity(t *testing.T) {
 		t.Fatal("fallback")
 	}
 }
+
+type emptyReader struct{ fakeReader }
+
+func (emptyReader) LatestExportPeriod(context.Context) (string, error) { return "", nil }
+
+// No calculated period: export still succeeds with identity/item cells and blank values.
+func TestExportHandlerNoPeriodDegrades(t *testing.T) {
+	g := uuid.New()
+	rows := []ExportRow{{GroupHeadID: g, GroupCode: "G1", GroupName: "One", ItemCode: "I1"}}
+	res, err := NewExportHandler(emptyReader{fakeReader{rows}}).Handle(context.Background(), ExportQuery{})
+	require.NoError(t, err)
+	assert.Equal(t, "rm_groups.xlsx", res.FileName)
+	f, err := excelize.OpenReader(bytes.NewReader(res.FileContent))
+	require.NoError(t, err)
+	defer func() { _ = f.Close() }()
+	all, err := f.GetRows("Sheet1")
+	require.NoError(t, err)
+	require.Len(t, all, 2)
+	assert.Equal(t, "I1", all[1][18])
+	assert.Len(t, all[1], 19) // nothing written past item code (no zero-filled values)
+}

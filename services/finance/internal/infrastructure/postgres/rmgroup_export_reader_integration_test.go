@@ -64,4 +64,12 @@ func TestRMGroupExportReader(t *testing.T) {
 	rows, err = repo.ListExportRows(ctx, appgroup.ExportFilter{Period: "202612", GroupHeadIDs: []uuid.UUID{hB}})
 	require.NoError(t, err)
 	require.Len(t, rows, 1)
+
+	// Period without cost rows (or none calculated): rows still returned, values nil.
+	rows, err = repo.ListExportRows(ctx, appgroup.ExportFilter{Period: "209901", Search: "itg-"})
+	require.NoError(t, err)
+	require.Len(t, rows, 2)
+	require.Equal(t, "ITEM1", rows[0].ItemCode)
+	require.Nil(t, rows[0].CostVal)
+	require.Nil(t, rows[0].ItemConsRate)
 }
