@@ -24,8 +24,8 @@ import (
 //	Bruto bulan = Σ tax=2 tax_paid_company≠Y id≠75 − Σ P4, P8 · PPh = P1 · P5 = P5
 //	THR/Bonus   = Σ Tunjangan ≠ 0 (bruto) · PPh = Potongan no 1 (THR), no 1, 3 (Bonus)
 //
-// A NIK with another placement (pe_prev_employee_id chain or shared pe_npwp_hash, in scope) is NOT merged: it gets a
-// note only (D-92 (6a)).
+// A NIK with another placement (pe_prev_employee_id chain or shared effective key NPWP→KTP, in scope) is NOT merged: it
+// gets a note only (D-92 (6a), D-108 (2)(b)).
 
 // pphMonths is the number of month columns.
 const pphMonths = 12
@@ -502,7 +502,8 @@ WHERE pta_company_id = $1 AND pta_division = $2 AND pta_yymm BETWEEN $3 AND $4`,
 }
 
 // loadPPHIdent reads the name of every NIK of the year and whether it has another placement visible in scope (the
-// pe_prev_employee_id chain one step either way, or the same pe_npwp_hash), which ytdSQL would merge (D-92 (6a)).
+// pe_prev_employee_id chain one step either way, or the same effective key COALESCE(pe_npwp_hash, pe_ktp_hash), the key
+// of the YTD loader: run.TaxKeyE, D-108 (2)(b)), which ytdSQL would merge (D-92 (6a)). The report row stays per NIK.
 func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error {
 	seen := map[string]struct{}{}
 	var niks []string
@@ -524,10 +525,11 @@ func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error 
 	if len(niks) == 0 {
 		return nil
 	}
+	//nolint:gosec // G202: only the constant column expressions run.TaxKeyE/O are concatenated
 	rows, err := tx.QueryContext(ctx, `SELECT e.pe_nik, e.pe_nama, EXISTS (SELECT 1 FROM payroll.pyr_employee o
   WHERE o.pe_company_id = e.pe_company_id AND o.pe_id <> e.pe_id
     AND (o.pe_id = e.pe_prev_employee_id OR o.pe_prev_employee_id = e.pe_id
-      OR (e.pe_npwp_hash IS NOT NULL AND o.pe_npwp_hash = e.pe_npwp_hash)))
+      OR (`+run.TaxKeyE+` IS NOT NULL AND `+run.TaxKeyO+` = `+run.TaxKeyE+`)))
 FROM payroll.pyr_employee e
 WHERE e.pe_company_id = $1 AND e.pe_division = $2 AND e.pe_nik = ANY($3::text[])`, q.CompanyID, q.Division, textArray(niks))
 	if err != nil {

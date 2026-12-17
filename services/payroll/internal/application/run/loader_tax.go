@@ -143,6 +143,14 @@ func (t *taxInput) apply(in *engine.Input) {
 	in.Subsidy.Locked, in.Subsidy.LockedYYMM = t.locked, t.lockedYYMM
 }
 
+// Effective tax-subject key of a pyr_employee row (D-108 (2)(b)): the NPWP hash, else the KTP hash (NULL when neither is
+// known). Constants (not a function) so the SQL built from them stays a compile-time string. The YTD loader (ytdSQL,
+// alias e) and the PPHSLIP01 other-placement note (report, aliases e and o) share them.
+const (
+	TaxKeyE = "COALESCE(e.pe_npwp_hash, e.pe_ktp_hash)" //nolint:gosec // column names, not a credential
+	TaxKeyO = "COALESCE(o.pe_npwp_hash, o.pe_ktp_hash)" //nolint:gosec // column names, not a credential
+)
+
 // ytdSQL aggregates January up to the previous period per target NIK over every placement of the
 // same tax subject in the company (13§3.3, D-N4): the pe_prev_employee_id chain plus every placement
 // sharing an effective key of that chain. The effective key is COALESCE(pe_npwp_hash, pe_ktp_hash) (D-108 (2)(b)):
@@ -176,8 +184,8 @@ const ytdSQL = `WITH RECURSIVE tgt AS (
    AND payroll.fn_in_scope(e.pe_company_id, e.pe_division)
   WHERE c.depth < $6
 ), hashes AS (
-  SELECT DISTINCT c.nik, COALESCE(e.pe_npwp_hash, e.pe_ktp_hash) h FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
-  WHERE COALESCE(e.pe_npwp_hash, e.pe_ktp_hash) IS NOT NULL
+  SELECT DISTINCT c.nik, ` + TaxKeyE + ` h FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
+  WHERE ` + TaxKeyE + ` IS NOT NULL
 ), mem AS (
   SELECT c.nik, e.pe_id m_id, e.pe_nik m_nik, e.pe_division m_div FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
   UNION

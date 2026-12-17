@@ -32,6 +32,11 @@ func TestReport_PPHAnnual(t *testing.T) {
 		// a later placement of ZREP0001 in scope (pe_prev_employee_id): a note only, nothing merged (D-92 (6a))
 		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_level, pe_prev_employee_id)
 		 SELECT 1,'ZPPHOLD','SOLO','Rep Lama','ZPPHOLD','Staff',pe_id FROM payroll.pyr_employee WHERE pe_company_id=1 AND pe_division='SOLO' AND pe_nik='ZREP0001'`,
+		// D-108 (2)(b), T196: ZREP0002 has no NPWP and no chain; another SOLO placement shares its KTP hash (synthetic bytes):
+		// the effective key COALESCE(npwp, ktp) matches, so only the note changes (the row stays per NIK).
+		`UPDATE payroll.pyr_employee SET pe_ktp_hash = decode(repeat('ab', 32), 'hex') WHERE pe_company_id=1 AND pe_division='SOLO' AND pe_nik='ZREP0002'`,
+		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_level, pe_ktp_hash)
+		 VALUES (1,'ZPPHKTP','SOLO','Rep KTP','ZPPHKTP','Staff',decode(repeat('ab', 32), 'hex'))`,
 		`UPDATE payroll.pyr_salary_detail SET psd_tax = 2 WHERE psd_id = 901 AND psd_run_id IN (SELECT pr_id FROM payroll.pyr_run WHERE pr_company_id=1 AND pr_division='SOLO' AND pr_yymm IN ` + months + `)`,
 		`UPDATE payroll.pyr_salary_detail SET psd_amount = 1000.50 WHERE psd_id = 901 AND psd_nik = 'ZREP0001' AND psd_run_id = ` + run(jan),
 		`INSERT INTO payroll.pyr_salary_detail (psd_run_id, psd_nik, psd_type, psd_id, psd_amount, psd_tax, psd_tax_paid_company, psd_description) VALUES
@@ -90,7 +95,7 @@ func TestReport_PPHAnnual(t *testing.T) {
 		"O6": "30", "P6": "30", "Q6": "31", "R6": "", "AC6": "12",
 		"AM6": "2001", "AN6": "100", "AO6": "0", "AQ6": "51", "AR6": "20",
 		"AS6": "5033", "AT6": "191", "AU6": "12", "AV6": "ada penempatan lain (tidak digabung, D-92 (6a))",
-		"A7": "ZREP0002", "C7": "500", "E7": "500", "AS7": "1500", "AT7": "0", "AV7": "",
+		"A7": "ZREP0002", "C7": "500", "E7": "500", "AS7": "1500", "AT7": "0", "AV7": "ada penempatan lain (tidak digabung, D-92 (6a))",
 		"C9": "LEGACY", "D9": "ENGINE", "E9": "ENGINE", "F9": "belum CLOSED (APPROVED)", "G9": "belum ada periode",
 	}
 	for c, w := range want {
@@ -125,6 +130,22 @@ func TestReport_PPHAnnual(t *testing.T) {
 		t.Fatal("audit holds NIK, name, or amount")
 	}
 
+	// KTP is only a join key, never a different one: when the other placement carries its own NPWP hash its effective key
+	// differs from the KTP-only key of ZREP0002, so no note. A failing build rolls back, nothing is audited.
+	if _, err = ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_npwp_hash = decode(repeat('cd', 32), 'hex') WHERE pe_company_id=1 AND pe_nik='ZPPHKTP'`); err != nil {
+		t.Fatal(err)
+	}
+	errStop := errors.New("stop before audit")
+	var other = map[string]bool{}
+	if err = svc.ExportPPHAnnual(ctx, q, func(d report.PPHAnnualData) (int, error) {
+		for _, e := range d.Emps {
+			other[e.NIK] = e.OtherPlacement
+		}
+		return 0, errStop
+	}); !errors.Is(err, errStop) || !other["ZREP0001"] || other["ZREP0002"] {
+		t.Fatalf("effective key (NPWP else KTP): err=%v other=%v", err, other)
+	}
+
 	// a year without a CLOSED month, and a caller without SOLO in scope, find nothing (and audit nothing)
 	if _, err = svc.PPHAnnualFile(ctx, report.Query{CompanyID: 1, YYMM: 204201, Division: "SOLO"}); !errors.Is(err, report.ErrNoRun) {
 		t.Fatalf("year without CLOSED month: err=%v", err)
@@ -157,7 +178,8 @@ func dropPPHAnnualSeed(t *testing.T) {
 		`ALTER TABLE payroll.pyr_thr_event ENABLE TRIGGER trg_guard_thr_event`,
 		`ALTER TABLE payroll.pyr_thr_run ENABLE TRIGGER trg_guard_thr_run`,
 		`ALTER TABLE payroll.pyr_thr_detail ENABLE TRIGGER trg_guard_thr_detail`,
-		`DELETE FROM payroll.pyr_employee WHERE pe_company_id = 1 AND (pe_nik = 'ZPPHOLD' OR (pe_nik = 'ZREP0001' AND pe_division = 'JAKARTA'))`,
+		`UPDATE payroll.pyr_employee SET pe_ktp_hash = NULL WHERE pe_company_id = 1 AND pe_nik = 'ZREP0002'`,
+		`DELETE FROM payroll.pyr_employee WHERE pe_company_id = 1 AND (pe_nik IN ('ZPPHOLD', 'ZPPHKTP') OR (pe_nik = 'ZREP0001' AND pe_division = 'JAKARTA'))`,
 	} {
 		if _, err := tx.Exec(q); err != nil {
 			t.Fatalf("%v\n%s", err, q)
