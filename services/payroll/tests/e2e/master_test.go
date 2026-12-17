@@ -4,6 +4,7 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"fmt"
@@ -218,6 +219,36 @@ func TestEmployeeCreateGetListUpdate(t *testing.T) {
 	if upd.GetData().GetNpwp() != rawNPWP || upd.GetData().GetKtp() != rawKTP {
 		t.Fatal("empty PII on update must keep the stored value")
 	}
+	// D-108 (2)(a): update tanpa KTP = hash lama tetap; KTP baru valid = hash baru; KTP tidak valid = NULL.
+	if !bytes.Equal(ktpHashOf(t, e.GetId()), postgres.KTPHash([]byte(hmacKey), rawKTP)) {
+		t.Fatal("update tanpa KTP harus mempertahankan pe_ktp_hash")
+	}
+	const newKTP = "3372010101010002"
+	in = input("Budi S. Updated")
+	in.Npwp, in.Ktp, in.BankAcnt = "", newKTP, ""
+	upd, err = handler.UpdateEmployee(ctxFor(t, userRW, permsRW...), &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: upd.GetData().GetEtag()})
+	if err != nil {
+		t.Fatalf("update ktp: %v", err)
+	}
+	if !bytes.Equal(ktpHashOf(t, e.GetId()), postgres.KTPHash([]byte(hmacKey), newKTP)) {
+		t.Fatal("KTP baru harus mengganti pe_ktp_hash")
+	}
+	in.Ktp = "12345"
+	if _, err = handler.UpdateEmployee(ctxFor(t, userRW, permsRW...), &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: upd.GetData().GetEtag()}); err != nil {
+		t.Fatalf("update ktp tidak valid: %v", err)
+	}
+	if ktpHashOf(t, e.GetId()) != nil {
+		t.Fatal("KTP tidak valid harus menghasilkan pe_ktp_hash NULL")
+	}
+}
+
+func ktpHashOf(t *testing.T, id int64) []byte {
+	t.Helper()
+	var h []byte
+	if err := ownDB.QueryRow(`SELECT pe_ktp_hash FROM payroll.pyr_employee WHERE pe_id=$1`, id).Scan(&h); err != nil {
+		t.Fatal(err)
+	}
+	return h
 }
 
 // T033i: tax_id harus kode EMPTAX rule set ACTIVE; kosong diizinkan (belum diketahui), typo/RETIRED ditolak.
@@ -289,6 +320,10 @@ func TestPIIEncryptedAtRestAndMaskedWithoutPermission(t *testing.T) {
 	}
 	if len(hash) != 32 {
 		t.Fatalf("npwp hash length %d", len(hash))
+	}
+	// D-108 (2)(a): KTP 16 digit valid -> pe_ktp_hash = HMAC (kunci sama); bukan nilai polos.
+	if got := ktpHashOf(t, e.GetId()); !bytes.Equal(got, postgres.KTPHash([]byte(hmacKey), rawKTP)) || len(got) != 32 {
+		t.Fatal("pe_ktp_hash Create tidak sama dengan HMAC KTP")
 	}
 
 	got, err := handler.GetEmployee(ctxFor(t, userRO, permsRO...), &payrollv1.GetEmployeeRequest{Nik: "E300"})

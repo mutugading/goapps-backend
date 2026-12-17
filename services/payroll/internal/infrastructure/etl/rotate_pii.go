@@ -67,6 +67,7 @@ type RotatePIIReport struct {
 	OldKeyReadable     int             // rows that the OLD key can still read after the update (must be 0)
 	HMACRotated        bool
 	HashRows           int // employees whose pe_npwp_hash was recomputed
+	KTPHashRows        int // employees whose pe_ktp_hash was recomputed (D-108 (2)(a)); a not-yet-backfilled hash is filled too
 	IdempotencyDeleted int
 }
 
@@ -77,6 +78,9 @@ type VerifyPIIReport struct {
 	Columns      []PIIColumnStat
 	HashChecked  bool
 	HashMismatch int
+	// KTPHashMismatch counts employees whose stored pe_ktp_hash differs from HMAC(KTP). A NULL hash on a valid KTP (not
+	// backfilled yet, T193) is not a mismatch here: it is no corruption.
+	KTPHashMismatch int
 }
 
 // OK is true when the whole table was visible (owner connection), every non-NULL ciphertext is readable and (if checked)
@@ -90,7 +94,7 @@ func (r VerifyPIIReport) OK() bool {
 			return false
 		}
 	}
-	return r.HashMismatch == 0
+	return r.HashMismatch == 0 && r.KTPHashMismatch == 0
 }
 
 // piiQuerier is the part of *sql.Tx used by the helpers.
@@ -200,9 +204,9 @@ func rotatePIITx(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, rep *Rotat
 	}
 	// (2) old hash must equal HMAC(old, plaintext); new hashes are computed now, written after the re-encryption.
 	rotateHMAC := o.OldHMAC != ""
-	var newHashes []employeeHash
+	var newHashes, newKTPHashes []employeeHash
 	if rotateHMAC {
-		if newHashes, err = prepareNPWPHashes(ctx, tx, o); err != nil {
+		if newHashes, newKTPHashes, err = prepareHashes(ctx, tx, o); err != nil {
 			return err
 		}
 	}
@@ -215,10 +219,10 @@ func rotatePIITx(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, rep *Rotat
 		}
 	}
 	if rotateHMAC {
-		if err = writeNPWPHashes(ctx, tx, newHashes); err != nil {
+		if err = writeHashes(ctx, tx, newHashes, newKTPHashes); err != nil {
 			return err
 		}
-		rep.HMACRotated, rep.HashRows = true, len(newHashes)
+		rep.HMACRotated, rep.HashRows, rep.KTPHashRows = true, len(newHashes), len(newKTPHashes)
 	}
 	// (4) the 24h idempotency responses are encrypted with the old key.
 	res, err := tx.ExecContext(ctx, `DELETE FROM payroll.pyr_idempotency_key`)
@@ -261,16 +265,49 @@ func verifyRotated(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, before [
 		return fmt.Errorf("rotate-pii: verifikasi gagal, %d baris masih terbaca dengan kunci lama", rep.OldKeyReadable)
 	}
 	if rep.HMACRotated {
-		bad, herr := npwpHashMismatches(ctx, tx, o.NewKey, o.NewHMAC)
-		if herr != nil {
-			return herr
-		}
-		if bad != 0 {
-			return fmt.Errorf("rotate-pii: verifikasi gagal, %d pe_npwp_hash tidak cocok dengan HMAC baru", bad)
+		if err = verifyNewHashes(ctx, tx, o); err != nil {
+			return err
 		}
 	}
 	rep.Columns = after
 	return nil
+}
+
+// verifyNewHashes checks pe_npwp_hash and pe_ktp_hash against the new HMAC (strict: a NULL KTP hash on a valid KTP is a failure).
+func verifyNewHashes(ctx context.Context, tx *sql.Tx, o RotatePIIOptions) error {
+	bad, err := npwpHashMismatches(ctx, tx, o.NewKey, o.NewHMAC)
+	if err != nil {
+		return err
+	}
+	if bad != 0 {
+		return fmt.Errorf("rotate-pii: verifikasi gagal, %d pe_npwp_hash tidak cocok dengan HMAC baru", bad)
+	}
+	badKTP, err := ktpHashMismatches(ctx, tx, o.NewKey, o.NewHMAC, true)
+	if err != nil {
+		return err
+	}
+	if badKTP != 0 {
+		return fmt.Errorf("rotate-pii: verifikasi gagal, %d pe_ktp_hash tidak cocok dengan HMAC baru", badKTP)
+	}
+	return nil
+}
+
+// prepareHashes returns the new NPWP and KTP hashes (old hashes are checked first).
+func prepareHashes(ctx context.Context, tx *sql.Tx, o RotatePIIOptions) (npwp, ktp []employeeHash, err error) {
+	if npwp, err = prepareNPWPHashes(ctx, tx, o); err != nil {
+		return nil, nil, err
+	}
+	if ktp, err = prepareKTPHashes(ctx, tx, o); err != nil {
+		return nil, nil, err
+	}
+	return npwp, ktp, nil
+}
+
+func writeHashes(ctx context.Context, tx *sql.Tx, npwp, ktp []employeeHash) error {
+	if err := writeNPWPHashes(ctx, tx, npwp); err != nil {
+		return err
+	}
+	return writeKTPHashes(ctx, tx, ktp)
 }
 
 // failedStatsError returns an error naming the columns (and counts) that have unreadable rows; nil when none.
@@ -370,6 +407,83 @@ func prepareNPWPHashes(ctx context.Context, tx *sql.Tx, o RotatePIIOptions) ([]e
 		return nil, fmt.Errorf("rotate-pii: %d baris pe_npwp_hash tidak cocok dengan HMAC lama (pe_id %s); rotasi dibatalkan", len(bad), idList(bad))
 	}
 	return out, nil
+}
+
+const ktpRowsSQL = `SELECT pe_id,
+  CASE WHEN pe_ktp_enc IS NOT NULL AND pg_temp.pii_ok(pe_ktp_enc, $1::text) THEN payroll.pgp_sym_decrypt(pe_ktp_enc, $1::text) END,
+  pe_ktp_enc IS NOT NULL, pe_ktp_hash
+FROM payroll.pyr_employee WHERE pe_ktp_enc IS NOT NULL OR pe_ktp_hash IS NOT NULL ORDER BY pe_id`
+
+// scanKTPRows streams the employees with a KTP ciphertext or hash: fn gets (id, plaintext or "", plaintext known, stored hash).
+func scanKTPRows(ctx context.Context, q piiQuerier, key string, fn func(id int64, ktp string, readable bool, hash []byte)) error {
+	rows, err := q.QueryContext(ctx, ktpRowsSQL, key)
+	if err != nil {
+		return sanitizeDBError("rotate-pii baca KTP", err)
+	}
+	defer closeQuiet(rows)
+	for rows.Next() {
+		var (
+			id     int64
+			ktp    sql.NullString
+			hasEnc bool
+			hash   []byte
+		)
+		if err = rows.Scan(&id, &ktp, &hasEnc, &hash); err != nil {
+			return sanitizeDBError("rotate-pii baca KTP", err)
+		}
+		fn(id, ktp.String, !hasEnc || ktp.Valid, hash)
+	}
+	return rows.Err()
+}
+
+// ktpHashMismatches counts employees whose stored pe_ktp_hash differs from HMAC(hmacKey, KTP decrypted with encKey).
+// strict=false tolerates a NULL hash on a valid KTP (not backfilled yet). Unreadable ciphertext is not counted here.
+func ktpHashMismatches(ctx context.Context, q piiQuerier, encKey, hmacKey string, strict bool) (int, error) {
+	bad := 0
+	err := scanKTPRows(ctx, q, encKey, func(_ int64, ktp string, readable bool, hash []byte) {
+		if !readable || (!strict && hash == nil) {
+			return
+		}
+		if !bytes.Equal(postgres.KTPHash([]byte(hmacKey), ktp), hash) {
+			bad++
+		}
+	})
+	return bad, err
+}
+
+// prepareKTPHashes checks the old KTP hashes and returns the new hash per employee. A NULL stored hash is accepted (not
+// backfilled yet) and gets filled with the new HMAC; a stored hash that is not HMAC(old, KTP) aborts the rotation.
+func prepareKTPHashes(ctx context.Context, tx *sql.Tx, o RotatePIIOptions) ([]employeeHash, error) {
+	var out []employeeHash
+	var bad []int64
+	err := scanKTPRows(ctx, tx, o.OldKey, func(id int64, ktp string, readable bool, hash []byte) {
+		if !readable || (hash != nil && !bytes.Equal(postgres.KTPHash([]byte(o.OldHMAC), ktp), hash)) {
+			bad = append(bad, id)
+			return
+		}
+		out = append(out, employeeHash{id: id, newHash: postgres.KTPHash([]byte(o.NewHMAC), ktp)})
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(bad) > 0 {
+		return nil, fmt.Errorf("rotate-pii: %d baris pe_ktp_hash tidak cocok dengan HMAC lama (pe_id %s); rotasi dibatalkan", len(bad), idList(bad))
+	}
+	return out, nil
+}
+
+func writeKTPHashes(ctx context.Context, tx *sql.Tx, hashes []employeeHash) error {
+	st, err := tx.PrepareContext(ctx, `UPDATE payroll.pyr_employee SET pe_ktp_hash = $1 WHERE pe_id = $2`)
+	if err != nil {
+		return sanitizeDBError("rotate-pii ktp hash", err)
+	}
+	defer closeQuiet(st)
+	for _, h := range hashes {
+		if _, err = st.ExecContext(ctx, h.newHash, h.id); err != nil {
+			return sanitizeDBError("rotate-pii ktp hash", err)
+		}
+	}
+	return nil
 }
 
 // idList renders up to 20 pe_id values (ids only: never a NIK, NPWP or key) for an error message.
@@ -496,6 +610,9 @@ FROM pg_class c WHERE c.oid = 'payroll.pyr_employee'::regclass`).Scan(&rep.Parti
 	if hmacKey != "" {
 		rep.HashChecked = true
 		if rep.HashMismatch, err = npwpHashMismatches(ctx, tx, key, hmacKey); err != nil {
+			return VerifyPIIReport{}, err
+		}
+		if rep.KTPHashMismatch, err = ktpHashMismatches(ctx, tx, key, hmacKey, false); err != nil {
 			return VerifyPIIReport{}, err
 		}
 	}

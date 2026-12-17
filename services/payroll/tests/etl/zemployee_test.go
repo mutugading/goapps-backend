@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/etl"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/postgres"
 )
 
 // Runs after the component tests (file order) and loads master/template itself (idempotent).
@@ -55,6 +56,13 @@ func TestETL_Employees(t *testing.T) {
 	}
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='1001' AND pe_npwp_hash IS NOT NULL`); n != "1" {
 		t.Errorf("npwp_hash 1001 kosong")
+	}
+	// D-108 (2)(a): pe_ktp_hash = HMAC(KTP valid), sama kunci dengan NPWPHash; NPWP tidak ikut diisi dari KTP.
+	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='1001' AND pe_ktp_hash = '\x`+hexOf(postgres.KTPHash([]byte(o.HMACKey), "3372010101900001"))+`'::bytea`); n != "1" {
+		t.Errorf("ktp_hash 1001 tidak sesuai: %s", n)
+	}
+	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik IN ('1002','2001') AND pe_ktp_hash IS NULL`); n != "2" {
+		t.Errorf("KTP kosong harus tanpa ktp_hash: %s", n)
 	}
 	if v := scalar(t, `SELECT pe_orion_sub_acnt FROM payroll.pyr_employee WHERE pe_nik='1001'`); v != "OLD1001" {
 		t.Errorf("orion_sub_acnt = %s", v)

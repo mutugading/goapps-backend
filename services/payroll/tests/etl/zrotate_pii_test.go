@@ -49,28 +49,33 @@ func seedRotate(t *testing.T) {
 	dropRotate(t)
 	t.Cleanup(func() { dropRotate(t) })
 	h := func(npwp string) []byte { return postgres.NPWPHash([]byte(rotOldHMAC), npwp) }
+	kh := func(ktp string) []byte { return postgres.KTPHash([]byte(rotOldHMAC), ktp) }
 	execAll(t,
 		`INSERT INTO payroll.pyr_company (pco_code, pco_name) VALUES ('ROT','Rot Co')`,
 		`INSERT INTO payroll.pyr_division_ref SELECT pco_company_id,'SOLO','Solo' FROM payroll.pyr_company WHERE pco_code='ROT'`,
 		`INSERT INTO payroll.pyr_division_ref SELECT pco_company_id,'JAKARTA','Jakarta' FROM payroll.pyr_company WHERE pco_code='ROT'`,
 	)
 	co2 := scalar(t, `SELECT pco_company_id::text FROM payroll.pyr_company WHERE pco_code='ROT'`)
-	ins := `INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_npwp_enc, pe_ktp_enc, pe_bank_acnt_enc, pe_npwp_hash)
+	ins := `INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_npwp_enc, pe_ktp_enc, pe_bank_acnt_enc, pe_npwp_hash, pe_ktp_hash)
 VALUES ($1::smallint,$2,$3,$4,$2, CASE WHEN $5::text='' THEN NULL ELSE payroll.pgp_sym_encrypt($5::text,$8::text) END,
  CASE WHEN $6::text='' THEN NULL ELSE payroll.pgp_sym_encrypt($6::text,$8::text) END,
- CASE WHEN $7::text='' THEN NULL ELSE payroll.pgp_sym_encrypt($7::text,$8::text) END, $9)`
+ CASE WHEN $7::text='' THEN NULL ELSE payroll.pgp_sym_encrypt($7::text,$8::text) END, $9, $10)`
 	for _, e := range []struct {
 		co              string
 		nik, div, name  string
 		npwp, ktp, bank string
-		hash            []byte
+		hash, ktpHash   []byte
 	}{
-		{"1", "ROT-1", "SOLO", "Rot Satu", rotNPWP1, "3372010101900001", "111222333", h(rotNPWP1)},
-		{"1", "ROT-2", "JAKARTA", "Rot Dua", rotNPWP2, "", "", h(rotNPWP2)},
-		{co2, "ROT-3", "SOLO", "Rot Tiga", rotNPWP3, "3372010101900003", "444555666", h(rotNPWP3)},
-		{co2, "ROT-4", "JAKARTA", "Rot Empat", "", "", "", nil},
+		{"1", "ROT-1", "SOLO", "Rot Satu", rotNPWP1, "3372010101900001", "111222333", h(rotNPWP1), kh("3372010101900001")},
+		{"1", "ROT-2", "JAKARTA", "Rot Dua", rotNPWP2, "", "", h(rotNPWP2), nil},
+		{co2, "ROT-3", "SOLO", "Rot Tiga", rotNPWP3, "3372010101900003", "444555666", h(rotNPWP3), kh("3372010101900003")},
+		{co2, "ROT-4", "JAKARTA", "Rot Empat", "", "", "", nil, nil},
+		// KTP valid tetapi pe_ktp_hash belum diisi (belum di-backfill, T193): rotasi harus mengisinya.
+		{co2, "ROT-5", "SOLO", "Rot Lima", "", "3372010101900005", "", nil, nil},
+		// KTP tidak valid (15 digit): tidak pernah punya hash.
+		{co2, "ROT-6", "SOLO", "Rot Enam", "", "337201010190006", "", nil, nil},
 	} {
-		if _, err := ownDB.Exec(ins, e.co, e.nik, e.div, e.name, e.npwp, e.ktp, e.bank, etagEncKey, e.hash); err != nil {
+		if _, err := ownDB.Exec(ins, e.co, e.nik, e.div, e.name, e.npwp, e.ktp, e.bank, etagEncKey, e.hash, e.ktpHash); err != nil {
 			t.Fatalf("seed %s: %v", e.nik, err)
 		}
 	}
@@ -102,7 +107,7 @@ func rotSnap(t *testing.T) string {
 	t.Helper()
 	return scalar(t, `SELECT md5(
  coalesce((SELECT string_agg(pe_id::text||coalesce(encode(pe_npwp_enc,'hex'),'-')||coalesce(encode(pe_ktp_enc,'hex'),'-')||coalesce(encode(pe_bank_acnt_enc,'hex'),'-')||
-   coalesce(encode(pe_npwp_hash,'hex'),'-')||pe_version::text, ',' ORDER BY pe_id) FROM payroll.pyr_employee),'') ||
+   coalesce(encode(pe_npwp_hash,'hex'),'-')||coalesce(encode(pe_ktp_hash,'hex'),'-')||pe_version::text, ',' ORDER BY pe_id) FROM payroll.pyr_employee),'') ||
  coalesce((SELECT string_agg(pco_company_id::text||coalesce(encode(pco_npwp_enc,'hex'),'-'), ',' ORDER BY pco_company_id) FROM payroll.pyr_company),'') ||
  (SELECT count(*) FROM payroll.pyr_idempotency_key)::text || (SELECT count(*) FROM payroll.pyr_audit_log)::text)`)
 }
@@ -235,6 +240,23 @@ func TestRotatePII_HMAC(t *testing.T) {
 	}
 	if got := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='ROT-4' AND pe_npwp_hash IS NULL`); got != "1" {
 		t.Error("karyawan tanpa NPWP harus tetap tanpa hash")
+	}
+	// D-108 (2)(a): pe_ktp_hash ikut dihitung ulang (termasuk yang belum terisi); KTP tidak valid/kosong tetap NULL.
+	for nik, ktp := range map[string]string{"ROT-1": "3372010101900001", "ROT-3": "3372010101900003", "ROT-5": "3372010101900005"} {
+		var got []byte
+		if err := ownDB.QueryRow(`SELECT pe_ktp_hash FROM payroll.pyr_employee WHERE pe_nik=$1`, nik).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, postgres.KTPHash([]byte(rotNewHMAC), ktp)) {
+			t.Errorf("%s: pe_ktp_hash bukan HMAC kunci baru", nik)
+		}
+	}
+	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik IN ('ROT-2','ROT-4','ROT-6') AND pe_ktp_hash IS NULL`); n != "3" {
+		t.Errorf("KTP kosong/tidak valid harus tetap tanpa hash: %s", n)
+	}
+	vr, err := etl.VerifyPII(context.Background(), ownDB, rotNewEnc, rotNewHMAC)
+	if err != nil || !vr.OK() || vr.KTPHashMismatch != 0 {
+		t.Errorf("VerifyPII hash KTP: %+v err=%v", vr, err)
 	}
 	// perbandingan seperti fn_ytd_out_of_scope (000035): NPWP sama (beda format) lintas NIK dalam satu company tetap cocok.
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee a JOIN payroll.pyr_employee b

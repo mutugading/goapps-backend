@@ -67,6 +67,38 @@ func NPWPHash(key []byte, npwp string) []byte {
 	return m.Sum(nil)
 }
 
+// KTPDigits normalizes a KTP the way empsync.CleanKTP does: digits only, exactly 16, not one repeated digit.
+// ok=false for anything else (including empty): such a KTP has no hash (D-108 (2)(a)). A value with letters or
+// + / = (a base64 ciphertext, D-111) is refused outright: its digits would invent a number.
+func KTPDigits(ktp string) (string, bool) {
+	var digits strings.Builder
+	for _, r := range ktp {
+		switch {
+		case r >= '0' && r <= '9':
+			digits.WriteRune(r)
+		case r >= 'A' && r <= 'Z', r >= 'a' && r <= 'z', r == '+', r == '/', r == '=':
+			return "", false
+		}
+	}
+	d := digits.String()
+	if len(d) != 16 || strings.Count(d, d[:1]) == len(d) {
+		return "", false
+	}
+	return d, true
+}
+
+// KTPHash returns HMAC-SHA256 (same key as NPWPHash) over the 16 digits of a valid KTP; nil when the KTP is empty or
+// invalid (D-108 (2)(a)). A 16-digit NPWP equal to the KTP therefore hashes identically to NPWPHash.
+func KTPHash(key []byte, ktp string) []byte {
+	d, ok := KTPDigits(ktp)
+	if !ok {
+		return nil
+	}
+	m := hmac.New(sha256.New, key)
+	m.Write([]byte(d))
+	return m.Sum(nil)
+}
+
 // CreateEmployee inserts an employee and its current-NIK history row.
 func (r MasterRepository) CreateEmployee(ctx context.Context, tx *sql.Tx, e domain.Employee, npwp, ktp, bankAcnt, actor string, p domain.PII) (domain.Employee, error) {
 	const q = `INSERT INTO payroll.pyr_employee (
@@ -75,7 +107,7 @@ func (r MasterRepository) CreateEmployee(ctx context.Context, tx *sql.Tx, e doma
 	  pe_date_join, pe_resign_date, pe_birth_date, pe_birth_place, pe_sex, pe_married_sts, pe_religion,
 	  pe_npwp_enc, pe_ktp_enc, pe_bank_acnt_enc, pe_npwp_hash, pe_bank, pe_bank_branch, pe_bank_acnt_name,
 	  pe_orion_sub_acnt, pe_id_mesin, pe_cuti_tahunan, pe_pay_currency, pe_employment_status, pe_cost_group,
-	  pe_hris_sys_id, created_by)
+	  pe_hris_sys_id, created_by, pe_ktp_hash)
 	VALUES ($2,$3,$4,$5,NULLIF($6,''),NULLIF($7,''),NULLIF($8,''),NULLIF($9,''),NULLIF($10,''),
 	  NULLIF($11,''),NULLIF($12,''),NULLIF($13,''),NULLIF($14,''),NULLIF($15,''),NULLIF($16,0),$17,NULLIF($18,0),
 	  NULLIF($19,'')::date,NULLIF($20,'')::date,NULLIF($21,'')::date,NULLIF($22,''),NULLIF($23,''),NULLIF($24,''),NULLIF($25,''),
@@ -84,7 +116,7 @@ func (r MasterRepository) CreateEmployee(ctx context.Context, tx *sql.Tx, e doma
 	  CASE WHEN $28::text='' THEN NULL ELSE payroll.pgp_sym_encrypt($28::text,$1::text) END,
 	  $29, NULLIF($30,''),NULLIF($31,''),NULLIF($32,''),
 	  $33, NULLIF($34,''), NULLIF($35,'')::numeric, $36, NULLIF($37,''), NULLIF($38,''),
-	  NULLIF($39::text,''), $40)
+	  NULLIF($39::text,''), $40, $41)
 	RETURNING pe_id`
 	var id int64
 	err := tx.QueryRowContext(ctx, q, p.EncKey,
@@ -93,7 +125,7 @@ func (r MasterRepository) CreateEmployee(ctx context.Context, tx *sql.Tx, e doma
 		e.DateJoin, e.ResignDate, e.BirthDate, e.BirthPlace, e.Sex, e.MarriedSts, e.Religion,
 		npwp, ktp, bankAcnt, NPWPHash(p.HMACKey, npwp), e.Bank, e.BankBranch, e.BankAcntName,
 		e.OrionSubAcnt, e.IDMesin, e.CutiTahunan, e.PayCurrency, e.EmploymentStatus, e.CostGroup,
-		e.HrisSysID, actor).Scan(&id)
+		e.HrisSysID, actor, KTPHash(p.HMACKey, ktp)).Scan(&id)
 	if err != nil {
 		return domain.Employee{}, mapErr(err)
 	}
@@ -259,6 +291,7 @@ func (r MasterRepository) UpdateEmployee(ctx context.Context, tx *sql.Tx, id int
 	  pe_npwp_enc = CASE WHEN $23::text='' THEN pe_npwp_enc ELSE payroll.pgp_sym_encrypt($23::text,$1::text) END,
 	  pe_npwp_hash = CASE WHEN $23::text='' THEN pe_npwp_hash ELSE $26 END,
 	  pe_ktp_enc = CASE WHEN $24::text='' THEN pe_ktp_enc ELSE payroll.pgp_sym_encrypt($24::text,$1::text) END,
+	  pe_ktp_hash = CASE WHEN $24::text='' THEN pe_ktp_hash ELSE $40 END,
 	  pe_bank_acnt_enc = CASE WHEN $25::text='' THEN pe_bank_acnt_enc ELSE payroll.pgp_sym_encrypt($25::text,$1::text) END,
 	  pe_bank=NULLIF($27,''), pe_bank_branch=NULLIF($28,''), pe_bank_acnt_name=NULLIF($29,''),
 	  pe_orion_sub_acnt=$30, pe_id_mesin=NULLIF($31,''), pe_cuti_tahunan=NULLIF($32,'')::numeric,
@@ -276,7 +309,7 @@ func (r MasterRepository) UpdateEmployee(ctx context.Context, tx *sql.Tx, id int
 		e.Bank, e.BankBranch, e.BankAcntName,
 		e.OrionSubAcnt, e.IDMesin, e.CutiTahunan,
 		e.PayCurrency, e.EmploymentStatus, e.CostGroup,
-		e.HrisSysID, actor, id, ifMatch).Scan(&got)
+		e.HrisSysID, actor, id, ifMatch, KTPHash(p.HMACKey, ktp)).Scan(&got)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Employee{}, r.versionOrNotFound(ctx, tx, `SELECT 1 FROM payroll.pyr_employee WHERE pe_id=$1`, id)
 	}

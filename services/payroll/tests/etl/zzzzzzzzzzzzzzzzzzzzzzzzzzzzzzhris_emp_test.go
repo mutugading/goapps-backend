@@ -2,6 +2,7 @@ package etl
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/empsync"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/etl"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/postgres"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/postgres/empsyncdb"
 )
 
@@ -180,6 +182,10 @@ func TestSyncHRISEmp(t *testing.T) {
 		fmt.Sprintf(`SELECT pe_nama||'|'||payroll.pgp_sym_decrypt(pe_npwp_enc,'%s')||'|'||encode(pe_npwp_hash,'hex')||'|'||payroll.pgp_sym_decrypt(pe_ktp_enc,'%s')
 			||'|'||payroll.pgp_sym_decrypt(pe_bank_acnt_enc,'%s')||'|'||pe_bank||'|'||pe_bank_acnt_name||'|'||pe_version||'|'||updated_by||'|'||pe_level
 			FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='E1'`, hrisEncKey, hrisEncKey, hrisEncKey, co): "Nama Baru|" + hrisNPWP + "|01|" + hrisKTP + "|7654321|BANK UJI|Nama Rek|2|SYNC_HRIS|L1",
+		// D-108 (2)(a): ktp_hash terisi dari KTP HRIS (E1, update) dan dari draft (N1: tanpa KTP = NULL); bukan dari NPWP.
+		fmt.Sprintf(`SELECT (pe_ktp_hash = '\x%s'::bytea)::text FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='E1'`,
+			hex.EncodeToString(postgres.KTPHash([]byte(hrisHMACKey), hrisKTP)), co): "true",
+		fmt.Sprintf(`SELECT (pe_ktp_hash IS NULL)::text FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='N1'`, co): "true",
 		// E2: linked via fallback, sts_bonus 1:1, sts_payroll untouched.
 		fmt.Sprintf(`SELECT pe_hris_sys_id||'|'||pe_sts_bonus||'|'||pe_sts_payroll FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='E2'`, co): "HRSSLO2|2|2",
 		// N1: draft sts_payroll=1, orion_sub_acnt=NIK, level/tax NULL, NPWP digits + hash, nik_hist HRIS.

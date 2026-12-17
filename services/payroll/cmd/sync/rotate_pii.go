@@ -79,8 +79,8 @@ func rotatePII(args []string) error {
 	for _, c := range rep.Columns {
 		fmt.Printf("  %-18s dienkripsi ulang=%-6d terbaca kunci baru=%-6d gagal=%d\n", c.Column, c.Total, c.Readable, c.Failed)
 	}
-	fmt.Printf("  kunci lama masih terbaca=%d (harus 0) | hash NPWP dihitung ulang=%d (HMAC dirotasi=%t) | idempotency dihapus (global)=%d\n",
-		rep.OldKeyReadable, rep.HashRows, rep.HMACRotated, rep.IdempotencyDeleted)
+	fmt.Printf("  kunci lama masih terbaca=%d (harus 0) | hash NPWP dihitung ulang=%d | hash KTP dihitung ulang=%d (HMAC dirotasi=%t) | idempotency dihapus (global)=%d\n",
+		rep.OldKeyReadable, rep.HashRows, rep.KTPHashRows, rep.HMACRotated, rep.IdempotencyDeleted)
 	if rep.Applied {
 		fmt.Println("rotate-pii: DITERAPKAN. Jalankan verify-pii dengan kunci baru sebelum mengganti secret dan menyalakan service.")
 	} else {
@@ -148,6 +148,7 @@ func verifyPII(args []string) error {
 	}
 	if rep.HashChecked {
 		fmt.Printf("  pe_npwp_hash       tidak cocok=%d\n", rep.HashMismatch)
+		fmt.Printf("  pe_ktp_hash        tidak cocok=%d\n", rep.KTPHashMismatch)
 	}
 	if rep.Partial {
 		return errors.New("koneksi bukan pemilik tabel: RLS menyembunyikan baris, hasil tidak membuktikan apa pun (pakai -owner-dsn)")
