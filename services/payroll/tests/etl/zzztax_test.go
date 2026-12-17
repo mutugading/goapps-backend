@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/shopspring/decimal"
@@ -238,7 +239,7 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 		eq(t, "YTD.TaxPaid", a.YTD.TaxPaid, "225000")
 		eq(t, "YTDCompany.Gross", a.YTDCompany.Gross, "5400000")
 		eq(t, "YTDCompany.CompanyPaid", a.YTDCompany.CompanyPaid, "100000")
-		eq(t, "YTDCompany.Deduct", a.YTDCompany.Deduct, "110000") // P4 + P14 + P18
+		eq(t, "YTDCompany.Deduct", a.YTDCompany.Deduct, "110000")      // P4 + P14 + P18
 		eq(t, "YTDCompany.ThrBonus", a.YTDCompany.ThrBonus, "3550000") // 1.050.000 + 2.000.000 + THR Dec 500.000
 		eq(t, "YTDCompany.P5Paid", a.YTDCompany.P5Paid, "7000")
 		eq(t, "TaxAdj.Earn", a.TaxAdj.Earn, "500000")
@@ -246,7 +247,7 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 		if !a.Thr.Gross.IsZero() || !a.Thr.PPhPaid.IsZero() {
 			t.Errorf("Thr must stay empty until B-THR: %+v", a.Thr)
 		}
-		b := ins["Y-B"] // no NPWP: chain to Y-B-OLD + warning; tax adj of November is not December's
+		b := ins["Y-B"]                               // no NPWP: chain to Y-B-OLD + warning; tax adj of November is not December's
 		eq(t, "Y-B YTD.Gross", b.YTD.Gross, "800000") // no THR/Bonus
 		eq(t, "Y-B ThrBonus", b.YTDCompany.ThrBonus, "0")
 		eq(t, "Y-B TaxAdj.Earn", b.TaxAdj.Earn, "0")
@@ -338,4 +339,146 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 			t.Fatalf("got %v", err)
 		}
 	})
+}
+
+// seedTaxKTP builds tax year 2036 (T194, D-108 (2)(b)): effective YTD key COALESCE(pe_npwp_hash, pe_ktp_hash), no chain.
+// K-1 + K-1-OLD: no NPWP, same KTP (merged). K-2: old 15-digit NPWP, K-2-OLD: no NPWP, same KTP (split, warning).
+// K-3: 16-digit NPWP = KTP of K-3-OLD without NPWP (merged). K-4: no NPWP, nobody shares its KTP. K-5: no NPWP, the same
+// KTP placed in JAKARTA (fn_ytd_out_of_scope must see it through the KTP). K-6 (no NPWP) chains to K-6-OLD (15-digit NPWP,
+// same KTP): two effective keys in one chain merge, no YTD_NPWP_CONFLICT (only real NPWPs conflict, D-108 (2)(b)). K-7-OLD
+// shares K-7's KTP without NPWP and has no YTD: no YTD_KTP_SPLIT. Company KTP has another K-4 with the same KTP: not merged.
+func seedTaxKTP(t *testing.T) {
+	t.Helper()
+	for _, q := range []string{
+		`INSERT INTO payroll.pyr_component (pc_company_id, pc_code, pc_type, pc_name, pc_status, pc_valid_from)
+		 VALUES (1,'T001','Tunjangan','Gaji Pokok','ACTIVE',202001) ON CONFLICT (pc_company_id, pc_code) DO NOTHING`,
+		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_level, pe_tax_id, pe_sts_payroll, pe_orion_sub_acnt, pe_npwp_hash, pe_ktp_hash) VALUES
+		  (1,'K-1','SOLO','K1','Staff','TK',2,'K-1',NULL,'\x3601'), (1,'K-1-OLD','SOLO','K1 lama','Staff','TK',1,'K-1-OLD',NULL,'\x3601'),
+		  (1,'K-2','SOLO','K2','Staff','TK',2,'K-2','\x36f2','\x3602'), (1,'K-2-OLD','SOLO','K2 lama','Staff','TK',1,'K-2-OLD',NULL,'\x3602'),
+		  (1,'K-3','SOLO','K3','Staff','TK',2,'K-3','\x3603','\x3603'), (1,'K-3-OLD','SOLO','K3 lama','Staff','TK',1,'K-3-OLD',NULL,'\x3603'),
+		  (1,'K-4','SOLO','K4','Staff','TK',2,'K-4',NULL,'\x3604'),
+		  (1,'K-5','SOLO','K5','Staff','TK',2,'K-5',NULL,'\x3605'), (1,'K-5-J','JAKARTA','K5 lama','Staff','TK',1,'K-5-J',NULL,'\x3605'),
+		  (1,'K-6','SOLO','K6','Staff','TK',2,'K-6',NULL,'\x3606'), (1,'K-6-OLD','SOLO','K6 lama','Staff','TK',1,'K-6-OLD','\x36f6','\x3606'),
+		  (1,'K-7','SOLO','K7','Staff','TK',2,'K-7','\x36f7','\x3607'), (1,'K-7-OLD','SOLO','K7 lama','Staff','TK',1,'K-7-OLD',NULL,'\x3607')`,
+		`UPDATE payroll.pyr_employee e SET pe_prev_employee_id = o.pe_id FROM payroll.pyr_employee o
+		 WHERE e.pe_company_id = 1 AND o.pe_company_id = 1 AND e.pe_nik = 'K-6' AND o.pe_nik = 'K-6-OLD'`,
+		// another company: the same KTP of K-4 with YTD there is another withholder (13§3.3), never merged.
+		`INSERT INTO payroll.pyr_company (pco_code, pco_name) VALUES ('KTP','KTP other') ON CONFLICT (pco_code) DO NOTHING`,
+		`INSERT INTO payroll.pyr_division_ref SELECT pco_company_id, 'SOLO', 'Solo' FROM payroll.pyr_company WHERE pco_code = 'KTP' ON CONFLICT DO NOTHING`,
+		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_level, pe_tax_id, pe_sts_payroll, pe_orion_sub_acnt, pe_npwp_hash, pe_ktp_hash)
+		 SELECT pco_company_id, 'K-4', 'SOLO', 'K4 lain', 'Staff', 'TK', 2, 'K-4', NULL, '\x3604' FROM payroll.pyr_company WHERE pco_code = 'KTP'`,
+		`INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to)
+		 SELECT pco_company_id, 203601, 'SOLO', '2035-12-26', '2036-01-25' FROM payroll.pyr_company WHERE pco_code = 'KTP'`,
+		`INSERT INTO payroll.pyr_run (pr_company_id, pr_yymm, pr_division, pr_pay_date, pr_rule_set_id, pr_snapshot_id, pr_status, pr_kind)
+		 SELECT pco_company_id, 203601, 'SOLO', '2036-01-25', 0, NULL, 'ACTIVE', 'LEGACY' FROM payroll.pyr_company WHERE pco_code = 'KTP'`,
+		`INSERT INTO payroll.pyr_salary_detail (psd_run_id, psd_nik, psd_type, psd_id, psd_amount, psd_tax, psd_tax_paid_company)
+		 SELECT r.pr_id, 'K-4', 'Tunjangan', 1, 800000, 2, 'N' FROM payroll.pyr_run r JOIN payroll.pyr_company c ON c.pco_company_id = r.pr_company_id
+		 WHERE c.pco_code = 'KTP' AND r.pr_yymm = 203601`,
+		`INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to)
+		 VALUES (1,203612,'SOLO','2036-11-26','2036-12-25'), (1,203601,'SOLO','2035-12-26','2036-01-25'),
+		        (1,203601,'JAKARTA','2035-12-26','2036-01-25')`,
+		`INSERT INTO payroll.pyr_attd_days (pad_company_id, pad_yymm, pad_division, pad_days) VALUES (1,203612,'SOLO',26)`,
+		`INSERT INTO payroll.pyr_att_snapshot (pas_company_id, pas_yymm, pas_division, pas_source_batch_ids, pas_checksum, pas_locked)
+		 VALUES (1,203612,'SOLO','{1}','taxktp',true)`,
+		`INSERT INTO payroll.pyr_att_snapshot_row (pasr_snapshot_id, pasr_kind, pasr_nik, pasr_data)
+		 SELECT s.pas_snapshot_id, 'REKAP', n, '{"MPAR_DAY_WORK":26,"MPAR_PAY_TOT":26}'::jsonb
+		 FROM payroll.pyr_att_snapshot s, unnest(ARRAY['K-1','K-2','K-3','K-4','K-5','K-6','K-7']) n
+		 WHERE s.pas_company_id = 1 AND s.pas_division = 'SOLO' AND s.pas_yymm = 203612`,
+		`INSERT INTO payroll.pyr_run (pr_company_id, pr_yymm, pr_division, pr_pay_date, pr_rule_set_id, pr_snapshot_id, pr_status, pr_kind)
+		 VALUES (1,203601,'SOLO','2036-01-25',0,NULL,'ACTIVE','LEGACY'), (1,203601,'JAKARTA','2036-01-25',0,NULL,'ACTIVE','LEGACY')`,
+		`INSERT INTO payroll.pyr_salary_detail (psd_run_id, psd_nik, psd_type, psd_id, psd_amount, psd_tax, psd_tax_paid_company, psd_component_sysid)
+		 SELECT r.pr_id, v.nik, 'Tunjangan', 1, v.amt, 2, 'N', c.pc_sysid
+		 FROM (VALUES ('SOLO','K-1',2000000), ('SOLO','K-1-OLD',1000000), ('SOLO','K-2',3000000), ('SOLO','K-2-OLD',500000),
+		              ('SOLO','K-3',4000000), ('SOLO','K-3-OLD',700000), ('SOLO','K-5',100000), ('JAKARTA','K-5-J',900000),
+		              ('SOLO','K-6',600000), ('SOLO','K-6-OLD',1500000), ('SOLO','K-7',250000)) v(div,nik,amt)
+		 JOIN payroll.pyr_run r ON r.pr_company_id = 1 AND r.pr_yymm = 203601 AND r.pr_division = v.div
+		 JOIN payroll.pyr_component c ON c.pc_company_id = 1 AND c.pc_code = 'T001'`,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("%v\n%s", err, q)
+		}
+	}
+}
+
+func TestRunLoader_TaxKTPKey(t *testing.T) {
+	ctx := context.Background()
+	seedTaxKTP(t)
+	raw, err := sql.Open("pgx", appDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = raw.Close() }()
+	app := postgres.NewDBFromSQL(raw)
+	load := func(legacy bool, divs ...string) (map[string]engine.Input, map[string]run.Issue, error) {
+		var res run.Result
+		err := app.ScopedTx(asScopes(t, divs...), func(tx *sql.Tx) error {
+			var lerr error
+			res, lerr = run.NewLoader().Load(ctx, tx, run.Query{CompanyID: 1, Division: "SOLO", YYMM: 203612,
+				NIKs: []string{"K-1", "K-2", "K-3", "K-4", "K-5", "K-6", "K-7"}},
+				run.Rules{Set: stubRules{legacy}, Subsidy: func(string) engine.Subsidy { return engine.Subsidy{} }})
+			return lerr
+		})
+		ins, warns := map[string]engine.Input{}, map[string]run.Issue{}
+		for _, in := range res.Inputs {
+			ins[in.Emp.NIK] = in
+		}
+		for _, w := range res.Warnings {
+			warns[w.NIK+"/"+w.Code] = w
+		}
+		return ins, warns, err
+	}
+
+	ins, warns, err := load(true, "SOLO", "JAKARTA")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for nik, want := range map[string]string{
+		"K-1": "3000000", // (1) no NPWP, same KTP: merged with K-1-OLD
+		"K-2": "3000000", // (2) 15-digit NPWP vs KTP: not merged
+		"K-3": "4700000", // (3) 16-digit NPWP = KTP of K-3-OLD: merged
+		"K-4": "0",       // same KTP in another company: not merged
+		"K-5": "1000000", // JAKARTA placement in scope: summed through the KTP
+		"K-6": "2100000", // chain to K-6-OLD (15-digit NPWP + same KTP): merged, no conflict
+		"K-7": "250000",
+	} {
+		if g := ins[nik].YTD.Gross; !g.Equal(dec(want)) {
+			t.Errorf("%s YTD.Gross = %s, want %s", nik, g, want)
+		}
+	}
+	if w, ok := warns["K-2/"+run.CodeYTDKTPSplit]; !ok || !strings.Contains(w.Message, "K-2-OLD") {
+		t.Errorf("K-2 split warning: %+v (all %+v)", w, warns)
+	}
+	for _, k := range []string{"K-1", "K-3", "K-4", "K-5", "K-6", "K-7"} { // K-7: the KTP twin has no YTD
+		if _, ok := warns[k+"/"+run.CodeYTDKTPSplit]; ok {
+			t.Errorf("%s: unexpected %s", k, run.CodeYTDKTPSplit)
+		}
+	}
+	if _, ok := warns["K-3/"+run.CodeYTDNoNPWP]; ok {
+		t.Errorf("K-3 has NPWP: unexpected %s", run.CodeYTDNoNPWP)
+	}
+	for nik, part := range map[string]string{"K-1": "lewat KTP", "K-4": "tidak tergabung", "K-5": "lewat KTP", "K-6": "rantai"} {
+		if w, ok := warns[nik+"/"+run.CodeYTDNoNPWP]; !ok || !strings.Contains(w.Message, part) {
+			t.Errorf("%s %s: %+v, want message with %q", nik, run.CodeYTDNoNPWP, w, part)
+		}
+	}
+
+	// scope SOLO only: fn_ytd_out_of_scope (000068) finds K-5-J through the KTP; v1 warns, v2 fails.
+	ins, warns, err = load(true, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := warns["K-5/"+run.CodeYTDOutOfScope]; !ok || len(warns) == 0 {
+		t.Errorf("K-5 out-of-scope warning missing: %+v", warns)
+	}
+	for k := range warns {
+		if strings.HasSuffix(k, run.CodeYTDOutOfScope) && k != "K-5/"+run.CodeYTDOutOfScope {
+			t.Errorf("unexpected %s", k)
+		}
+	}
+	if g := ins["K-5"].YTD.Gross; !g.Equal(dec("100000")) {
+		t.Errorf("K-5 YTD.Gross scope SOLO = %s, want 100000", g)
+	}
+	if _, _, err := load(false, "SOLO"); !errors.Is(err, run.ErrYTDOutOfScope) {
+		t.Errorf("v2 scope SOLO: %v", err)
+	}
 }
