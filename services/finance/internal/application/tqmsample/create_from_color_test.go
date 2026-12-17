@@ -33,6 +33,30 @@ func (f *colorRepo) VariantByID(_ context.Context, id int64) (*tqm.LabVariant, i
 func (f *colorRepo) TrialsByRequest(_ context.Context, id int64) ([]*tqm.LabTrial, error) {
 	return f.trials[id], nil
 }
+func (f *colorRepo) GetForUpdate(ctx context.Context, id int64) (*tqm.Request, error) {
+	return f.GetByID(ctx, id)
+}
+
+// colorTx is the ShipmentTx the handler gets; only the methods it uses are served.
+type colorTx struct {
+	tqm.ShipmentTx
+	r *colorRepo
+}
+
+func (t colorTx) GetForUpdate(ctx context.Context, id int64) (*tqm.Request, error) {
+	return t.r.GetForUpdate(ctx, id)
+}
+func (t colorTx) TrialsByRequest(ctx context.Context, id int64) ([]*tqm.LabTrial, error) {
+	return t.r.TrialsByRequest(ctx, id)
+}
+func (t colorTx) Save(ctx context.Context, r *tqm.Request) error { return t.r.Save(ctx, r) }
+func (t colorTx) AddHistory(ctx context.Context, h tqm.HistoryEntry) error {
+	return t.r.AddHistory(ctx, h)
+}
+
+func (f *colorRepo) InShipmentTx(_ context.Context, fn func(tqm.ShipmentTx) error) error {
+	return fn(colorTx{r: f})
+}
 
 func TestTqmSampleCreateFromColor(t *testing.T) {
 	base := newTestValidator()
@@ -51,11 +75,16 @@ func TestTqmSampleCreateFromColor(t *testing.T) {
 				4: {ID: 4, Result: tqm.ResultOK},
 				5: {ID: 5, Result: tqm.ResultOK},
 				6: {ID: 6, Result: tqm.ResultOK},
+				7: {ID: 7, Result: tqm.ResultOK},
+				8: {ID: 8, Result: tqm.ResultOK},
 			},
-			owner: map[int64]int64{1: 10, 2: 10, 3: 10, 4: 3, 5: 11, 6: 10},
+			owner: map[int64]int64{1: 10, 2: 10, 3: 10, 4: 3, 5: 11, 6: 10, 7: 10, 8: 12},
 			trials: map[int64][]*tqm.LabTrial{
-				10: {{Status: tqm.TrialDone, Variants: []tqm.LabVariant{{ID: 1}, {ID: 2}, {ID: 3}}},
-					{Status: tqm.TrialCancelled, Variants: []tqm.LabVariant{{ID: 6}}}},
+				10: {{Status: tqm.TrialDone, Variants: []tqm.LabVariant{
+					{ID: 1, ShadeCode: "S-1", ShadeName: "Red", Result: tqm.ResultOK},
+					{ID: 2, Result: tqm.ResultNotOK}, {ID: 3}}},
+					{Status: tqm.TrialCancelled, Variants: []tqm.LabVariant{{ID: 6, Result: tqm.ResultOK}}},
+					{TrialNo: "TQ-SUPP-1", Status: tqm.TrialAccepted, Variants: []tqm.LabVariant{{ID: 7, Result: tqm.ResultOK}}}},
 			},
 		}
 	}
@@ -88,19 +117,25 @@ func TestTqmSampleCreateFromColor(t *testing.T) {
 	}
 
 	invalidCases := map[string][2]int64{
-		"variant NOT_OK":        {10, 2},
-		"result unset":          {10, 3},
-		"variant of another":    {10, 4},
-		"COLOR cancelled":       {11, 5},
-		"trial cancelled":       {10, 6},
-		"request is SAMPLE":     {3, 4},
-		"color request missing": {999, 1},
+		"variant NOT_OK":       {10, 2},
+		"result unset":         {10, 3},
+		"variant of another":   {10, 4},
+		"COLOR cancelled":      {11, 5},
+		"trial cancelled":      {10, 6},
+		"request is SAMPLE":    {3, 4},
+		"trial ACCEPTED":       {10, 7},
+		"variant of other req": {999, 1}, // owner is 10, so the owner check rejects it
 	}
 	for name, c := range invalidCases {
 		repo = newRepo()
 		if _, err := run(repo, c[0], c[1], officer); !errors.Is(err, tqm.ErrInvalidInput) || repo.saved != nil {
 			t.Errorf("%s: err=%v saved=%v, want ErrInvalidInput and nothing saved", name, err, repo.saved)
 		}
+	}
+	// Variant 8 belongs to request 12, which does not exist: the locked read reports ErrNotFound.
+	repo = newRepo()
+	if _, err := run(repo, 12, 8, officer); !errors.Is(err, tqm.ErrNotFound) || repo.saved != nil {
+		t.Errorf("color request missing: err=%v saved=%v, want ErrNotFound and nothing saved", err, repo.saved)
 	}
 	if _, err := run(newRepo(), 10, 404, officer); !errors.Is(err, tqm.ErrLabNotFound) {
 		t.Errorf("missing variant: err=%v, want ErrLabNotFound", err)

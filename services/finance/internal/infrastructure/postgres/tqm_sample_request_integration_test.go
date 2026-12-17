@@ -449,12 +449,19 @@ func TestTqmSampleCreateFromColor_Integration(t *testing.T) {
 	f.do(t, c, tqm.ActionCancel, actorA, "withdrawn")
 	require.Equal(t, tqm.StatusCancelled, f.status(t, c))
 
+	// request D: OK result stored as a draft on a trial that is still ACCEPTED (not DONE).
+	dReq := f.approved(t)
+	trD := f.send(t, dReq, f.internal)
+	require.Equal(t, "200", f.accept(t, trD.GetTrialId(), actorLab))
+	vD := variants(f.save(t, trD.GetTrialId(), &financev1.TqmSampleLabVariant{DevNo: "D1", Result: okResult}))
+
 	cases := []struct {
 		name         string
 		req, variant int64
 		want         string
 	}{
 		{"variant NOT_OK", a, vA[1], "400"},
+		{"OK variant of an ACCEPTED trial", dReq, vD[0], "400"},
 		{"result unset", b, vB[0], "400"},
 		{"variant of another request", b, vA[0], "400"},
 		{"COLOR cancelled", c, vC[0], "400"},

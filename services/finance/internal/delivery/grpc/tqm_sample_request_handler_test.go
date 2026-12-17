@@ -199,7 +199,31 @@ func (f *fromColorRepo) VariantByID(_ context.Context, id int64) (*tqm.LabVarian
 	return &tqm.LabVariant{ID: 5, ShadeCode: "S1", Result: tqm.ResultOK}, 1, nil
 }
 func (f *fromColorRepo) TrialsByRequest(context.Context, int64) ([]*tqm.LabTrial, error) {
-	return nil, nil
+	return []*tqm.LabTrial{{Status: tqm.TrialDone, Variants: []tqm.LabVariant{{ID: 5, ShadeCode: "S1", Result: tqm.ResultOK}}}}, nil
+}
+func (f *fromColorRepo) GetForUpdate(ctx context.Context, id int64) (*tqm.Request, error) {
+	return f.GetByID(ctx, id)
+}
+
+// fromColorTx is the ShipmentTx of fromColorRepo; only the methods the handler uses are served.
+type fromColorTx struct {
+	tqm.ShipmentTx
+	r *fromColorRepo
+}
+
+func (t fromColorTx) GetForUpdate(ctx context.Context, id int64) (*tqm.Request, error) {
+	return t.r.GetForUpdate(ctx, id)
+}
+func (t fromColorTx) TrialsByRequest(ctx context.Context, id int64) ([]*tqm.LabTrial, error) {
+	return t.r.TrialsByRequest(ctx, id)
+}
+func (t fromColorTx) Save(ctx context.Context, r *tqm.Request) error { return t.r.Save(ctx, r) }
+func (t fromColorTx) AddHistory(ctx context.Context, h tqm.HistoryEntry) error {
+	return t.r.AddHistory(ctx, h)
+}
+
+func (f *fromColorRepo) InShipmentTx(_ context.Context, fn func(tqm.ShipmentTx) error) error {
+	return fn(fromColorTx{r: f})
 }
 
 type usdLookups struct{}
