@@ -344,6 +344,11 @@ hilang bersama pod; **hasil dibaca di layar laporan sync (T189, izin `payroll.em
 `pyr_emp_sync_run`/`pyr_emp_sync_item` (T187)**, bukan dari pod. Run gagal: `kubectl -n <ns> logs job/<nama>`; stdout hanya hitungan.
 Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan baris run terbaru di layar.
 
+**Retensi riwayat (T191):** `pyr_emp_sync_run`/`_item` append-only dan CronJob menimbunnya tiap bulan. Hapus yang lebih tua dari 24 bulan
+(item ikut lewat cascade) dengan `sync prune-emp-sync -dsn <payroll_etl dsn> [-keep-months 24]` (default dry-run: hanya menghitung;
+tambah `-apply` untuk menghapus). Delete lewat fungsi `fn_purge_emp_sync_run` (SECURITY DEFINER, minimal 30 hari); role ETL/app tetap tanpa DELETE.
+Jalankan manual sesekali (mis. tiap kuartal); tidak perlu CronJob.
+
 **Urutan:**
 1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
    ```sh
