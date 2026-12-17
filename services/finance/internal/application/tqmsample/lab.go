@@ -76,7 +76,7 @@ func (h *LabHandler) Send(ctx context.Context, cmd SendToLabCommand) (*tqm.LabTr
 		}
 		now := h.Clock()
 		t = &tqm.LabTrial{RequestID: req.ID, RequestNo: req.RequestNo, Status: tqm.TrialSent, SupplierID: sup.ID,
-			SupplierCode: sup.Code, SupplierName: sup.Name, SupplierInternal: sup.IsInternal, RefName: cmd.RefName,
+			SupplierCode: sup.Code, SupplierName: sup.Name, SupplierInternal: sup.IsInternal, SupplierActive: sup.IsActive, RefName: cmd.RefName,
 			RefCode: cmd.RefCode, MatchingProduct: cmd.MatchingProduct, PoyKg: cmd.PoyKg, QtyBobbin: cmd.QtyBobbin,
 			SentAt: now, SentBy: cmd.Actor.UserID, Variants: []tqm.LabVariant{}}
 		if t.TrialNo, err = nextTqmNo(ctx, tx, tqm.DocKindSupp, now); err != nil {

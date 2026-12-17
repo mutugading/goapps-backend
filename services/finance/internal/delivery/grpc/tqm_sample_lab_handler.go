@@ -148,8 +148,7 @@ func tqmTimeOut(t *time.Time) string {
 	return t.Format(time.RFC3339)
 }
 
-// tqmTrialProto maps a trial. The supplier carries id, code, name and
-// is_internal only; is_active is not loaded for trials.
+// tqmTrialProto maps a trial. The supplier carries id, code, name, is_internal and is_active.
 func tqmTrialProto(t *tqm.LabTrial) *financev1.TqmSampleLabTrial {
 	vs := make([]*financev1.TqmSampleLabVariant, len(t.Variants))
 	for i, v := range t.Variants {
@@ -161,7 +160,7 @@ func tqmTrialProto(t *tqm.LabTrial) *financev1.TqmSampleLabTrial {
 		ReceiptNo: t.ReceiptNo,
 		Status:    financev1.TqmSampleLabTrialStatus(financev1.TqmSampleLabTrialStatus_value[tqmTrialStatusPrefix+string(t.Status)]),
 		Supplier: &financev1.TqmSampleSupplier{SupplierId: t.SupplierID, Code: t.SupplierCode, Name: t.SupplierName,
-			IsInternal: t.SupplierInternal},
+			IsInternal: t.SupplierInternal, IsActive: t.SupplierActive},
 		RefName: t.RefName, RefCode: t.RefCode, MatchingProduct: t.MatchingProduct, PoyKg: tqmDecOut(t.PoyKg),
 		QtyBobbin: t.QtyBobbin, SentAt: t.SentAt.Format(time.RFC3339), SentBy: t.SentBy, AcceptedAt: tqmTimeOut(t.AcceptedAt),
 		AcceptedBy: t.AcceptedBy, CompletedAt: tqmTimeOut(t.CompletedAt), CompletedBy: t.CompletedBy, Note: t.Note, Variants: vs}

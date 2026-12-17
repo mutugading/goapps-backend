@@ -14,7 +14,7 @@ import (
 
 const (
 	tqmTrialCols = `t.trial_id, t.request_id, COALESCE(r.request_no, ''), t.trial_no, COALESCE(t.receipt_no, ''), t.status,
-	t.supplier_id, s.code, s.name, s.is_internal, t.ref_name, t.ref_code, t.matching_product, t.poy_kg, t.qty_bobbin,
+	t.supplier_id, s.code, s.name, s.is_internal, s.is_active, t.ref_name, t.ref_code, t.matching_product, t.poy_kg, t.qty_bobbin,
 	t.sent_at, t.sent_by, t.accepted_at, COALESCE(t.accepted_by, ''), t.completed_at, COALESCE(t.completed_by, ''), t.note`
 	tqmTrialFrom = ` FROM tqm_sample_lab_trial t JOIN tqm_sample_request r ON r.request_id = t.request_id
 	JOIN tqm_sample_supplier s ON s.supplier_id = t.supplier_id`
@@ -30,7 +30,7 @@ func scanTqmTrial(s rowScanner) (*tqm.LabTrial, error) {
 		acc, comp sql.NullTime
 	)
 	if err := s.Scan(&t.ID, &t.RequestID, &t.RequestNo, &t.TrialNo, &t.ReceiptNo, &st, &t.SupplierID, &t.SupplierCode,
-		&t.SupplierName, &t.SupplierInternal, &t.RefName, &t.RefCode, &t.MatchingProduct, &t.PoyKg, &t.QtyBobbin,
+		&t.SupplierName, &t.SupplierInternal, &t.SupplierActive, &t.RefName, &t.RefCode, &t.MatchingProduct, &t.PoyKg, &t.QtyBobbin,
 		&t.SentAt, &t.SentBy, &acc, &t.AcceptedBy, &comp, &t.CompletedBy, &t.Note); err != nil {
 		return nil, err
 	}

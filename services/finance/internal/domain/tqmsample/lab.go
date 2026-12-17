@@ -55,6 +55,7 @@ type LabTrial struct {
 	SupplierCode     string // read-only, joined from the supplier master
 	SupplierName     string // read-only
 	SupplierInternal bool   // read-only; drives CanWorkTrial
+	SupplierActive   bool   // read-only; the supplier's is_active as of the read
 	RefName          string
 	RefCode          string
 	MatchingProduct  string

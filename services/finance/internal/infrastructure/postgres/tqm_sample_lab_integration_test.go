@@ -149,6 +149,7 @@ func TestTqmSampleLab_Flow(t *testing.T) {
 	assert.NotEmpty(t, tr.GetRequestNo())
 	assert.Equal(t, "1.5", tr.GetPoyKg())
 	assert.True(t, tr.GetSupplier().GetIsInternal())
+	assert.True(t, tr.GetSupplier().GetIsActive())
 	assert.Equal(t, tqm.StatusLabTrial, f.status(t, id))
 
 	require.Equal(t, "200", f.accept(t, tr.GetTrialId(), actorLab))
@@ -183,6 +184,7 @@ func TestTqmSampleLab_Flow(t *testing.T) {
 	list, err := f.lh.ListTqmSampleLabTrialsByRequest(asUser(actorA), &financev1.ListTqmSampleLabTrialsByRequestRequest{RequestId: id})
 	require.NoError(t, err)
 	require.Len(t, list.GetData(), 2)
+	assert.True(t, list.GetData()[0].GetSupplier().GetIsActive(), "supplier is_active comes from the read")
 	assert.Equal(t, trialDone, list.GetData()[0].GetStatus())
 	assert.Len(t, list.GetData()[0].GetVariants(), 2)
 	assert.Equal(t, trialSent, list.GetData()[1].GetStatus())
