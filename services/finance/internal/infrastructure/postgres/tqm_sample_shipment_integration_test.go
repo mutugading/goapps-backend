@@ -145,7 +145,6 @@ func TestTqmSampleShipment_ColorFlow(t *testing.T) {
 		"unknown request":           {&financev1.CreateTqmSampleShipmentRequest{RequestId: 999999, VariantIds: []int64{ok1}}, actorOfficer, "404"},
 		"despatch role cannot ship": {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, VariantIds: []int64{ok1}}, actorDespatch, "403"},
 		"unknown recipient":         {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, RecipientUserId: "ghost", VariantIds: []int64{ok1}}, actorOfficer, "400"},
-		"IAM down":                  {&financev1.CreateTqmSampleShipmentRequest{RequestId: id, RecipientUserId: "iam-down", VariantIds: []int64{ok1}}, actorOfficer, "500"},
 	} {
 		resp := f.createRPC(t, c.in, c.who)
 		assert.Equal(t, c.want, code(resp.GetBase()), "%s: %s", name, resp.GetBase().GetMessage())
@@ -230,6 +229,17 @@ func TestTqmSampleShipment_LatestTrialOnly(t *testing.T) {
 	assert.Equal(t, "400", code(resp.GetBase()), "a variant of an older trial is not shippable")
 	sh := f.createOK(t, &financev1.CreateTqmSampleShipmentRequest{RequestId: id, VariantIds: []int64{vs[0].GetVariantId()}})
 	assert.Equal(t, "R1", sh.GetItems()[0].GetDescription())
+}
+
+// An IAM outage on create degrades: the shipment is created with the recipient id and an empty name.
+func TestTqmSampleShipment_IAMDownDegrades(t *testing.T) {
+	f := newTqmShipFixture(t, "tqm_ship_iam_down")
+	id, ok1, _ := f.colorResult(t)
+
+	sh := f.createOK(t, &financev1.CreateTqmSampleShipmentRequest{RequestId: id, RecipientUserId: "iam-down", VariantIds: []int64{ok1}})
+	assert.Equal(t, "iam-down", sh.GetRecipientUserId())
+	assert.Empty(t, sh.GetRecipientName(), "IAM down: the name snapshot stays empty")
+	assert.Equal(t, tqm.StatusReadyToSend, f.status(t, id))
 }
 
 func TestTqmSampleShipment_SampleFlow(t *testing.T) {
