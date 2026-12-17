@@ -349,6 +349,24 @@ Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan b
 tambah `-apply` untuk menghapus). Delete lewat fungsi `fn_purge_emp_sync_run` (SECURITY DEFINER, minimal 30 hari); role ETL/app tetap tanpa DELETE.
 Jalankan manual sesekali (mis. tiap kuartal); tidak perlu CronJob.
 
+**Backfill `pe_ktp_hash` (T193, D-108 (2)(a); sekali, sesudah migrasi 000067 di production F2):** kolom `pe_ktp_hash` (kunci YTD cadangan)
+kosong untuk semua karyawan lama sampai diisi. Jalankan SEKALI, **sebelum ETL/`hris-emp` pertama dan sebelum `rotate-pii` pertama**
+sesudah migrasi, dengan kunci production (`PAYROLL_PII_KEY`, `PAYROLL_PII_HMAC_KEY`):
+```sh
+["backfill-ktp-hash","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>"]            # dry-run: hanya hitung
+["backfill-ktp-hash","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-apply"]    # tulis, per batch 500 baris
+```
+Keluaran hanya hitungan (karyawan ber-KTP, akan diisi, sudah terisi, KTP tidak valid, tidak terbaca, hash tidak cocok). Dekripsi lalu
+aturan `CleanKTP` (16 digit, bukan satu digit berulang) lalu HMAC; KTP tidak valid tetap NULL. Idempoten (run kedua mengisi 0) dan satu baris
+audit `ETL_BACKFILL_KTP_HASH` per run berisi jumlah saja. Backfill **tidak** menaikkan `pe_version` dan tidak mengubah `updated_by`.
+`-apply` ditolak sebelum menulis apa pun bila ada ciphertext tidak terbaca atau hash yang sudah ada tidak cocok (hampir pasti kunci salah);
+perbaiki kunci, jangan paksa. Periode CLOSED tidak terkait (yang berubah master karyawan, bukan run).
+- **ETag UI basi sekali:** ETL pertama sesudah migrasi 000067 mengisi `pe_ktp_hash` (dari NULL) dan menaikkan `pe_version` baris yang hash KTP-nya
+  berubah, sehingga ETag yang sedang dipegang UI basi sekali (412 pada simpan; muat ulang). Menjalankan backfill lebih dulu mencegahnya: ETL
+  lalu melihat hash sudah sama dan tidak menaikkan versi.
+- **`rotate-pii` abort** bila `pe_ktp_hash` terisi tetapi `pe_ktp_enc` NULL (hash tanpa KTP; tidak bisa diverifikasi). Backfill melaporkan
+  jumlahnya sebagai "hash tanpa KTP"; selesaikan (kosongkan hash atau isi KTP lewat UI) sebelum rotasi kunci. Karena itu backfill dijalankan sebelum rotasi.
+
 **Urutan:**
 1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
    ```sh
