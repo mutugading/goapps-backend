@@ -24,7 +24,6 @@ const (
 	COALESCE(s.despatched_by, ''), s.created_at, s.created_by, s.updated_at, s.updated_by`
 	tqmShipmentFrom = ` FROM tqm_sample_shipment s JOIN tqm_sample_request r ON r.request_id = s.request_id`
 	uqShipmentReq   = "uq_tqm_sample_shipment_request"
-	pgUniqueViol    = "23505"
 )
 
 func scanTqmShipment(s rowScanner) (*tqm.Shipment, error) {
@@ -136,7 +135,7 @@ func (r *TqmSampleRequestRepository) SaveShipment(ctx context.Context, s *tqm.Sh
 			s.CurrencyCode, s.DespatchDate, nullStr(s.DespatchedBy), s.UpdatedAt, s.UpdatedBy)
 	}
 	if err != nil {
-		if state, c, ok := pgErrorInfo(err); ok && state == pgUniqueViol && c == uqShipmentReq {
+		if state, c, ok := pgErrorInfo(err); ok && state == sqlStateUniqueViolation && c == uqShipmentReq {
 			return tqm.ErrShipmentExists
 		}
 		return fmt.Errorf("save tqm sample shipment: %w", err)
