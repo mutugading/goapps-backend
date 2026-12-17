@@ -332,6 +332,18 @@ bulan berjalan di HRIS. Karyawan baru menjadi draft `pe_sts_payroll`=1 (D-109 (6
 mengaktifkan lewat UI sebelum run dihitung. KTP/NPWP draft yang di HRIS terenkripsi (`ENCRYPTED_HRIS` dengan `emp_id` 0)
 tetap kosong: HR mengisinya lewat UI sebelum aktivasi.
 
+**CronJob dry-run otomatis (T190, D-112 (2)):** infra `services/payroll-service/overlays/<env>/jobs/cronjobs`
+(`payroll-hris-emp-dryrun`, repo infra `feat/payroll-deploy`). Jadwal: **tanggal 25 setiap bulan 06:00 Asia/Jakarta**
+(`concurrencyPolicy: Forbid`, `activeDeadlineSeconds` 30 menit); ubah `spec.schedule` di base kalau HR menutup mutasi pada tanggal lain.
+Isinya hanya `hris-emp -company 1` **tanpa `-apply`**; `-apply` tetap manual (langkah 3). Satu CronJob per company: salin
+manifest dan ubah nama + `-company` kalau company kedua go-live. Staging dibuat `suspend: true` sampai go-live
+(`kubectl -n goapps-staging patch cronjob payroll-hris-emp-dryrun -p '{"spec":{"suspend":false}}'`). Terapkan manual (tidak lewat ArgoCD):
+`kustomize build services/payroll-service/overlays/<env>/jobs/cronjobs | sed "s|IMAGE_TAG|<tag>|" | kubectl apply -f -`.
+Secret Oracle `payroll-oracle-sync-secret` harus menunjuk `mgtoradb-scan` (lihat prasyarat). Berkas `-out` hanya di emptyDir dan
+hilang bersama pod; **hasil dibaca di layar laporan sync (T189, izin `payroll.employee.sync.view`) atau tabel
+`pyr_emp_sync_run`/`pyr_emp_sync_item` (T187)**, bukan dari pod. Run gagal: `kubectl -n <ns> logs job/<nama>`; stdout hanya hitungan.
+Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan baris run terbaru di layar.
+
 **Urutan:**
 1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
    ```sh
