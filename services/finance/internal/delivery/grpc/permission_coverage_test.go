@@ -114,7 +114,7 @@ func registeredServiceDescs() []grpc.ServiceDesc {
 		financev1.CustomerService_ServiceDesc,
 		// SuperbaCostSpService (topic superba-mb-cost-sp): 6 RPCs, all mapped.
 		financev1.SuperbaCostSpService_ServiceDesc,
-		// TqmSample master + request services (Q001): 43 RPCs, all mapped.
+		// TqmSample master + request services (Q001, Q021): 44 RPCs (32 master + 12 request, incl. CreateTqmSampleFromColor), all mapped.
 		financev1.TqmSampleMasterService_ServiceDesc,
 		financev1.TqmSampleRequestService_ServiceDesc,
 		// TqmSample phase 2 (Q026): lab 6 + shipment 5 + attachment 4 RPCs, all mapped.
