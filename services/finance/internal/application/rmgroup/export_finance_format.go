@@ -3,6 +3,9 @@ package rmgroup
 import (
 	"fmt"
 	"math"
+	"regexp"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/xuri/excelize/v2"
@@ -156,7 +159,7 @@ func writeFinanceGroup(f *excelize.File, grp []ExportRow, groupNo, r int) (int, 
 	itemNo := 0
 	for k, x := range grp {
 		cells := map[int]any{
-			1: groupNo, 3: x.GroupCode, 4: x.GroupName,
+			1: groupNo, 2: sysID(x.GroupCode), 3: legacyCode(x), 4: legacyName(x),
 			5: x.ConsRate, 6: x.StoresRate, 7: x.PORate1,
 			11: x.CostVal, 12: marketingBase(x), 15: x.CostMark,
 			16: x.MktDefaultValue, 17: x.FPRate,
@@ -177,6 +180,37 @@ func writeFinanceGroup(f *excelize.File, grp []ExportRow, groupNo, r int) (int, 
 		}
 	}
 	return len(grp), nil
+}
+
+var legacyTag = regexp.MustCompile(`\s*\[legacy_code=([^\]]*)\].*$`)
+
+// sysID writes the Oracle group sys id (stored as group_code) as a number when it is one.
+func sysID(code string) any {
+	if n, err := strconv.ParseInt(code, 10, 64); err == nil {
+		return n
+	}
+	return code
+}
+
+// legacyCode is the Finance "Group Code": the legacy_code tag kept in the
+// description by the Oracle seed, else the group name; Oracle column is 30 chars.
+func legacyCode(x ExportRow) string {
+	c := x.GroupName
+	if m := legacyTag.FindStringSubmatch(x.GroupDesc); m != nil {
+		c = strings.TrimSpace(m[1])
+	}
+	if r := []rune(c); len(r) > 30 {
+		c = strings.TrimSpace(string(r[:30]))
+	}
+	return c
+}
+
+// legacyName is the Finance "Group Name": the description without the seed tag.
+func legacyName(x ExportRow) string {
+	if x.GroupDesc == "" {
+		return x.GroupName
+	}
+	return strings.TrimSpace(legacyTag.ReplaceAllString(x.GroupDesc, ""))
 }
 
 func financeItemCells(x ExportRow, itemNo int, st mktStage) map[int]any {

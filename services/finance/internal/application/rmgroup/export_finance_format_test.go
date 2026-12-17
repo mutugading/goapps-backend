@@ -78,3 +78,14 @@ func TestExportHandlerFinanceSheet(t *testing.T) {
 	assert.Equal(t, "2", all[2][17]) // second item no
 	assert.Equal(t, "2", all[3][0])  // group 2, no items
 }
+
+func TestLegacyIdentity(t *testing.T) {
+	x := ExportRow{GroupCode: "202209642", GroupName: "POY 160/36", GroupDesc: "POY 160/36 [legacy_code=160/36 SD] rmgd F2d 2026"}
+	if legacyCode(x) != "160/36 SD" || legacyName(x) != "POY 160/36" || sysID(x.GroupCode) != int64(202209642) {
+		t.Fatal(legacyCode(x), legacyName(x))
+	}
+	y := ExportRow{GroupName: "PIG1", GroupDesc: "RED K3911"}
+	if legacyCode(y) != "PIG1" || legacyName(y) != "RED K3911" {
+		t.Fatal("fallback")
+	}
+}

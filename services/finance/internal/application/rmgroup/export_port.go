@@ -23,6 +23,7 @@ type ExportRow struct {
 	GroupHeadID uuid.UUID
 	GroupCode   string
 	GroupName   string
+	GroupDesc   string // description; may carry a "[legacy_code=X]" tag from the Oracle seed
 
 	// cst_rm_cost (rm_type='GROUP') for the period; all nil when not calculated.
 	ConsRate, StoresRate, PORate1, CostVal, CostMark            *float64

@@ -48,8 +48,8 @@ func (r *RMGroupRepository) ListExportRows(ctx context.Context, f appgroup.Expor
 
 	q := `
 		SELECT
-		  h.group_head_id, h.group_code, h.group_name,
-		  c.cons_rate, c.stores_rate, c.po_rate_1, c.cost_val, c.cost_mark,
+		  h.group_head_id, h.group_code, h.group_name, COALESCE(h.description, ''),
+		  c.cr_rate, c.sr_rate, c.pr_rate, c.cost_val, c.cost_mark,
 		  c.marketing_freight_rate, c.marketing_duty_pct, c.marketing_default_value,
 		  c.sp_rate, c.fp_rate, c.pp_rate,
 		  COALESCE(d.item_code, ''), COALESCE(d.item_name, ''), COALESCE(d.grade_code, ''),
@@ -82,7 +82,7 @@ func (r *RMGroupRepository) ListExportRows(ctx context.Context, f appgroup.Expor
 	for rows.Next() {
 		var x appgroup.ExportRow
 		if err := rows.Scan(
-			&x.GroupHeadID, &x.GroupCode, &x.GroupName,
+			&x.GroupHeadID, &x.GroupCode, &x.GroupName, &x.GroupDesc,
 			&x.ConsRate, &x.StoresRate, &x.PORate1, &x.CostVal, &x.CostMark,
 			&x.MktFreightRate, &x.MktDutyPct, &x.MktDefaultValue,
 			&x.SPRate, &x.FPRate, &x.PPRate,
