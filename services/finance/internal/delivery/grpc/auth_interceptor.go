@@ -826,6 +826,24 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.TqmSampleAttachmentService/GetTqmSampleAttachmentDownloadURL": "finance.tqmsample.attachment.view",
 		"/finance.v1.TqmSampleAttachmentService/DeleteTqmSampleAttachment":         "finance.tqmsample.attachment.delete",
 
+		// KypMasterService (KYP module, K003, KD-09) — permissions seeded by iam migration
+		// 20261218015542. Delete is a soft delete and maps to .delete.
+		"/finance.v1.KypMasterService/CreateKypProcessType":    "finance.kyp.master.create",
+		"/finance.v1.KypMasterService/GetKypProcessType":       "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/ListKypProcessTypes":     "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/UpdateKypProcessType":    "finance.kyp.master.update",
+		"/finance.v1.KypMasterService/DeleteKypProcessType":    "finance.kyp.master.delete",
+		"/finance.v1.KypMasterService/CreateKypClassification": "finance.kyp.master.create",
+		"/finance.v1.KypMasterService/GetKypClassification":    "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/ListKypClassifications":  "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/UpdateKypClassification": "finance.kyp.master.update",
+		"/finance.v1.KypMasterService/DeleteKypClassification": "finance.kyp.master.delete",
+		"/finance.v1.KypMasterService/CreateKypMaterialType":   "finance.kyp.master.create",
+		"/finance.v1.KypMasterService/GetKypMaterialType":      "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/ListKypMaterialTypes":    "finance.kyp.master.view",
+		"/finance.v1.KypMasterService/UpdateKypMaterialType":   "finance.kyp.master.update",
+		"/finance.v1.KypMasterService/DeleteKypMaterialType":   "finance.kyp.master.delete",
+
 		// SuperbaCostSpService (topic superba-mb-cost-sp) — permissions seeded by
 		// iam migration 000095.
 		"/finance.v1.SuperbaCostSpService/CreateSuperbaCostSp": "finance.master.superbacostsp.create",
