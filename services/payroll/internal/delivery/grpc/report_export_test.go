@@ -99,7 +99,8 @@ func (f *fakeExporter) OvertimeFile(_ context.Context, q report.Query, dept stri
 func (f *fakeExporter) BankFile(_ context.Context, q report.Query, _, _ string, _ time.Time, _ report.TextLoader) (report.File, error) {
 	f.calls++
 	f.q = q
-	return report.File{Name: "bank.xlsx", Content: []byte("x"), Rows: 2, Skipped: 1, SkippedNoHead: 9}, f.err
+	return report.File{Name: "bank.xlsx", Content: []byte("x"), Rows: 2, Skipped: 1, SkippedNoHead: 9,
+		Rejected: []report.BankIssue{{NIK: "S0002", Nama: "Budi", Reason: "rekening kosong; bank bukan MANDIRI"}}}, f.err
 }
 
 func TestExportReport_RejectsBeforeBuilding(t *testing.T) {
@@ -220,6 +221,33 @@ func TestExportReport_SkippedNoHeadCount(t *testing.T) {
 		if resp.GetSkippedNoHeadCount() != 9 || resp.GetSkippedCount() != wantSkipped {
 			t.Errorf("kind %v: no_head=%d skipped=%d, want 9 and %d", kind, resp.GetSkippedNoHeadCount(), resp.GetSkippedCount(), wantSkipped)
 		}
+		if kind == payrollv1.ReportKind_REPORT_KIND_RECO && len(resp.GetBankRejected()) != 0 {
+			t.Errorf("reco: bank_rejected = %v, want empty", resp.GetBankRejected())
+		}
+	}
+}
+
+// BANK (D-117): the pre-check rejections reach the response as NIK, name and reason, matching skipped_count.
+func TestExportReport_BankRejected(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	ctx = context.WithValue(ctx, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	text := func(time.Time) (report.BankText, error) { return report.BankText{}, nil }
+	h := (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{}, "k", text)
+	resp, err := h.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 202701, Division: "SOLO",
+		Kind: payrollv1.ReportKind_REPORT_KIND_BANK, TransferDate: "2027-01-26"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := resp.GetBankRejected()
+	if len(got) != int(resp.GetSkippedCount()) || len(got) != 1 {
+		t.Fatalf("bank_rejected = %d rows, skipped_count = %d, want 1 and 1", len(got), resp.GetSkippedCount())
+	}
+	if got[0].GetNik() != "S0002" || got[0].GetName() != "Budi" || got[0].GetReason() != "rekening kosong; bank bukan MANDIRI" {
+		t.Errorf("bank_rejected[0] = %v", got[0])
 	}
 }
 

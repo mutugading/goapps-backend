@@ -468,7 +468,7 @@ type Period struct {
 	Division string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
 	DateFrom string                 `protobuf:"bytes,3,opt,name=date_from,json=dateFrom,proto3" json:"date_from,omitempty"` // YYYY-MM-DD
 	DateTo   string                 `protobuf:"bytes,4,opt,name=date_to,json=dateTo,proto3" json:"date_to,omitempty"`       // YYYY-MM-DD
-	// OPEN | APPROVED | CLOSED.
+	// OPEN | DRAFT | APPROVED | CLOSED.
 	Status        string `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
 	ActiveRunId   int64  `protobuf:"varint,6,opt,name=active_run_id,json=activeRunId,proto3" json:"active_run_id,omitempty"` // 0 = none.
 	ApprovedBy    string `protobuf:"bytes,7,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`

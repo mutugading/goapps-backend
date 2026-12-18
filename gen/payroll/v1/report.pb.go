@@ -242,8 +242,11 @@ type ExportReportResponse struct {
 	// Employees with detail lines but no head row (no attendance recap) left out of the file (D-70). A count only,
 	// kept apart from skipped_count, which means something else per kind.
 	SkippedNoHeadCount int32 `protobuf:"varint,6,opt,name=skipped_no_head_count,json=skippedNoHeadCount,proto3" json:"skipped_no_head_count,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// BANK only: the employees counted in skipped_count, ordered by NIK, with the pre-check reasons (D-117). Never
+	// carries an account number, account name, or amount. Empty for the other kinds.
+	BankRejected  []*BankRejectedEmployee `protobuf:"bytes,7,rep,name=bank_rejected,json=bankRejected,proto3" json:"bank_rejected,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ExportReportResponse) Reset() {
@@ -318,6 +321,75 @@ func (x *ExportReportResponse) GetSkippedNoHeadCount() int32 {
 	return 0
 }
 
+func (x *ExportReportResponse) GetBankRejected() []*BankRejectedEmployee {
+	if x != nil {
+		return x.BankRejected
+	}
+	return nil
+}
+
+// BankRejectedEmployee is one employee left out of the bank file by the pre-check (D-117).
+type BankRejectedEmployee struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Nik   string                 `protobuf:"bytes,1,opt,name=nik,proto3" json:"nik,omitempty"`
+	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// Reasons joined by "; ", e.g. "rekening kosong; bank bukan MANDIRI".
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BankRejectedEmployee) Reset() {
+	*x = BankRejectedEmployee{}
+	mi := &file_payroll_v1_report_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BankRejectedEmployee) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BankRejectedEmployee) ProtoMessage() {}
+
+func (x *BankRejectedEmployee) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_report_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BankRejectedEmployee.ProtoReflect.Descriptor instead.
+func (*BankRejectedEmployee) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_report_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *BankRejectedEmployee) GetNik() string {
+	if x != nil {
+		return x.Nik
+	}
+	return ""
+}
+
+func (x *BankRejectedEmployee) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BankRejectedEmployee) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_payroll_v1_report_proto protoreflect.FileDescriptor
 
 const file_payroll_v1_report_proto_rawDesc = "" +
@@ -334,14 +406,19 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\vyymm_before\x18\x05 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xe8\x83=(\x00R\n" +
 	"yymmBefore\x12\x1b\n" +
 	"\x04dept\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x18\x1eR\x04dept\x12,\n" +
-	"\x03nik\x18\a \x01(\tB\x1a\xbaH\x17r\x15\x18\x0f2\x11^(|[0-9A-Za-z]+)$R\x03nik\"\xf8\x01\n" +
+	"\x03nik\x18\a \x01(\tB\x1a\xbaH\x17r\x15\x18\x0f2\x11^(|[0-9A-Za-z]+)$R\x03nik\"\xbf\x02\n" +
 	"\x14ExportReportResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\trow_count\x18\x04 \x01(\x05R\browCount\x12#\n" +
 	"\rskipped_count\x18\x05 \x01(\x05R\fskippedCount\x121\n" +
-	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount*\xab\x02\n" +
+	"\x15skipped_no_head_count\x18\x06 \x01(\x05R\x12skippedNoHeadCount\x12E\n" +
+	"\rbank_rejected\x18\a \x03(\v2 .payroll.v1.BankRejectedEmployeeR\fbankRejected\"T\n" +
+	"\x14BankRejectedEmployee\x12\x10\n" +
+	"\x03nik\x18\x01 \x01(\tR\x03nik\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason*\xab\x02\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -373,21 +450,23 @@ func file_payroll_v1_report_proto_rawDescGZIP() []byte {
 }
 
 var file_payroll_v1_report_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_payroll_v1_report_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_payroll_v1_report_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_payroll_v1_report_proto_goTypes = []any{
 	(ReportKind)(0),              // 0: payroll.v1.ReportKind
 	(*ExportReportRequest)(nil),  // 1: payroll.v1.ExportReportRequest
 	(*ExportReportResponse)(nil), // 2: payroll.v1.ExportReportResponse
-	(*v1.BaseResponse)(nil),      // 3: common.v1.BaseResponse
+	(*BankRejectedEmployee)(nil), // 3: payroll.v1.BankRejectedEmployee
+	(*v1.BaseResponse)(nil),      // 4: common.v1.BaseResponse
 }
 var file_payroll_v1_report_proto_depIdxs = []int32{
 	0, // 0: payroll.v1.ExportReportRequest.kind:type_name -> payroll.v1.ReportKind
-	3, // 1: payroll.v1.ExportReportResponse.base:type_name -> common.v1.BaseResponse
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 1: payroll.v1.ExportReportResponse.base:type_name -> common.v1.BaseResponse
+	3, // 2: payroll.v1.ExportReportResponse.bank_rejected:type_name -> payroll.v1.BankRejectedEmployee
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_report_proto_init() }
@@ -401,7 +480,7 @@ func file_payroll_v1_report_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_report_proto_rawDesc), len(file_payroll_v1_report_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

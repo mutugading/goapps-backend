@@ -107,7 +107,20 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	}
 	return &payrollv1.ExportReportResponse{Base: ok("OK"), FileContent: f.Content, FileName: f.Name,
 		RowCount: int32(f.Rows), SkippedCount: int32(f.Skipped + f.Mismatch), //nolint:gosec // bounded by employees
-		SkippedNoHeadCount: int32(f.SkippedNoHead)}, nil //nolint:gosec // bounded by employees
+		SkippedNoHeadCount: int32(f.SkippedNoHead), //nolint:gosec // bounded by employees
+		BankRejected:       bankRejectedProto(f.Rejected)}, nil
+}
+
+// bankRejectedProto maps the BANK pre-check rejections (NIK order) to the response (D-117): NIK, name and reason only.
+func bankRejectedProto(issues []report.BankIssue) []*payrollv1.BankRejectedEmployee {
+	if len(issues) == 0 {
+		return nil
+	}
+	out := make([]*payrollv1.BankRejectedEmployee, 0, len(issues))
+	for _, i := range issues {
+		out = append(out, &payrollv1.BankRejectedEmployee{Nik: i.NIK, Name: i.Nama, Reason: i.Reason})
+	}
+	return out
 }
 
 // checkGLRequest applies the GL-only rules before any lookup or service call (D-95 (4)): payroll.gl.export.execute on top

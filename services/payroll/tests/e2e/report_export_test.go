@@ -5,7 +5,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -169,6 +171,13 @@ func TestExportReport(t *testing.T) {
 		t.Fatalf("bank resp: name %q rows %d skipped %d", bank.GetFileName(), bank.GetRowCount(), bank.GetSkippedCount())
 	}
 	sameWorkbook(t, "bank", bank.GetFileContent(), wantBank.Bytes())
+	// D-117: the rejected employee is listed with the pre-check reason, and the response carries no account number.
+	if rj := bank.GetBankRejected(); len(rj) != 1 || rj[0].GetNik() != "ZREP0002" || !strings.Contains(rj[0].GetReason(), "bank bukan MANDIRI") {
+		t.Fatalf("bank_rejected = %v, want ZREP0002 with reason 'bank bukan MANDIRI'", rj)
+	}
+	if strings.Contains(fmt.Sprint(bank.GetBankRejected()), "9876543210") {
+		t.Fatal("bank_rejected holds an account number")
+	}
 	if got := exportAudit(t, expYYMM, "bank"); got != "2" {
 		t.Fatalf("bank audit = %s, want 2 (1 direct + 1 RPC)", got)
 	}

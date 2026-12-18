@@ -29,6 +29,9 @@ type File struct {
 	// Mismatch is the number of NIKs of a PPh document download (PPH_MONTHLY, PPH_DEC_SETTLE) left out because the PPh
 	// remark could not be parsed or failed the cross check against P1 (D-93 (1)); the API adds it to the skipped count.
 	Mismatch int
+	// Rejected lists the BANK employees counted in Skipped, with the pre-check reasons (D-117): NIK, name, reason only,
+	// never an account number or amount. Nil for the other kinds.
+	Rejected []BankIssue
 }
 
 // NewBankText builds the cover/title text of the bank file from the report configuration and the transfer date; the
@@ -112,14 +115,14 @@ func (s *Service) PPHAnnualFile(ctx context.Context, q Query) (File, error) {
 type TextLoader func(transferDate time.Time) (BankText, error)
 
 // BankFile builds the F-1 Mandiri workbook in memory (same ExportBank + WriteBank as `cmd/report bank`). Employees
-// failing the pre-check are counted in Skipped, not written; a period without a single payable row is
-// ErrNoPayableRows and nothing is audited.
+// failing the pre-check are not written: they are counted in Skipped and listed in Rejected (NIK order, D-117). A
+// period without a single payable row is ErrNoPayableRows and nothing is audited.
 func (s *Service) BankFile(ctx context.Context, q Query, key, bank string, transferDate time.Time, load TextLoader) (File, error) {
 	var buf bytes.Buffer
 	f := File{Name: fileName("bank", q)}
 	q.Extra = map[string]any{"transfer_date": transferDate.Format("2006-01-02")}
 	err := s.ExportBank(ctx, q, key, bank, func(d BankData) (int, error) {
-		f.Skipped, f.SkippedNoHead = len(d.Issues), d.SkippedNoHead
+		f.Skipped, f.SkippedNoHead, f.Rejected = len(d.Issues), d.SkippedNoHead, d.Issues
 		text, err := load(transferDate)
 		if err != nil {
 			return 0, fmt.Errorf("%w: %w", ErrBankConfig, err)

@@ -3504,6 +3504,22 @@
       },
       "description": "AuditLog is one pyr_audit_log row."
     },
+    "v1BankRejectedEmployee": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reasons joined by \"; \", e.g. \"rekening kosong; bank bukan MANDIRI\"."
+        }
+      },
+      "description": "BankRejectedEmployee is one employee left out of the bank file by the pre-check (D-117)."
+    },
     "v1BaseResponse": {
       "type": "object",
       "properties": {
@@ -4725,6 +4741,14 @@
           "type": "integer",
           "format": "int32",
           "description": "Employees with detail lines but no head row (no attendance recap) left out of the file (D-70). A count only,\nkept apart from skipped_count, which means something else per kind."
+        },
+        "bankRejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1BankRejectedEmployee"
+          },
+          "description": "BANK only: the employees counted in skipped_count, ordered by NIK, with the pre-check reasons (D-117). Never\ncarries an account number, account name, or amount. Empty for the other kinds."
         }
       },
       "description": "ExportReportResponse contains the exported file (xlsx, pdf, or zip; see file_name)."
@@ -5620,7 +5644,7 @@
         },
         "status": {
           "type": "string",
-          "description": "OPEN | APPROVED | CLOSED."
+          "description": "OPEN | DRAFT | APPROVED | CLOSED."
         },
         "activeRunId": {
           "type": "string",
