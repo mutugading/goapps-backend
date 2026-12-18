@@ -56,3 +56,80 @@ func (r *ETLRepository) UpsertMlrProductionActual(ctx context.Context, in MlrPro
 	}
 	return nil
 }
+
+// MlrSpgActualUpsert is one (lot, parent line, MLR sub-line, doff date) SPG
+// aggregate of a lot without a PPC work order (PL010, PLD-05). MlrMachineNo is
+// empty when the doffing positions have no MLR sub-line (NO_POSITION_MAP). The kg
+// are nil when neither a measured weight nor the lot's standard weights are known.
+type MlrSpgActualUpsert struct {
+	LotNo            string
+	MachineLine      string
+	MlrMachineNo     string
+	Date             time.Time
+	GrossBobbins     int
+	TransferredBobs  int
+	CutBobbins       int
+	NotTransfer      int
+	NormalBobs       int
+	DowngradeBobs    int
+	NotCheckedBobs   int
+	QtyDoffedKg      *float64
+	QtyTransferredKg *float64
+}
+
+// UpsertMlrSpgActual records the SPG actual of a lot running through the legacy
+// MLR. As for TXT, the plan item is resolved at read time by v_mlr_actual_allocation.
+func (r *ETLRepository) UpsertMlrSpgActual(ctx context.Context, in MlrSpgActualUpsert) error {
+	const query = `
+		INSERT INTO mlr_spg_actual (
+			msa_lot_no, msa_machine_line, msa_mlr_machine_no, msa_date,
+			msa_gross_bobbins, msa_transferred_bobs, msa_cut_bobbins, msa_not_transfer,
+			msa_normal_bobs, msa_downgrade_bobs, msa_not_checked_bobs,
+			msa_qty_doffed_kg, msa_qty_transferred_kg, msa_synced_at)
+		VALUES ($1, $2, $3, $4::DATE, $5, $6, $7, $8, $9, $10, $11, $12::DECIMAL, $13::DECIMAL, NOW())
+		ON CONFLICT (msa_lot_no, msa_machine_line, msa_mlr_machine_no, msa_date) DO UPDATE SET
+			msa_gross_bobbins = EXCLUDED.msa_gross_bobbins,
+			msa_transferred_bobs = EXCLUDED.msa_transferred_bobs,
+			msa_cut_bobbins = EXCLUDED.msa_cut_bobbins,
+			msa_not_transfer = EXCLUDED.msa_not_transfer,
+			msa_normal_bobs = EXCLUDED.msa_normal_bobs,
+			msa_downgrade_bobs = EXCLUDED.msa_downgrade_bobs,
+			msa_not_checked_bobs = EXCLUDED.msa_not_checked_bobs,
+			msa_qty_doffed_kg = EXCLUDED.msa_qty_doffed_kg,
+			msa_qty_transferred_kg = EXCLUDED.msa_qty_transferred_kg,
+			msa_synced_at = NOW()`
+	_, err := r.db.ExecContext(ctx, query,
+		in.LotNo, in.MachineLine, in.MlrMachineNo, in.Date,
+		in.GrossBobbins, in.TransferredBobs, in.CutBobbins, in.NotTransfer,
+		in.NormalBobs, in.DowngradeBobs, in.NotCheckedBobs,
+		in.QtyDoffedKg, in.QtyTransferredKg,
+	)
+	if err != nil {
+		return fmt.Errorf("upsert mlr spg actual (lot=%s line=%s): %w", in.LotNo, in.MachineLine, err)
+	}
+	return nil
+}
+
+// SpgPositionMlrLines returns the SPG doffing position -> MLR sub-line map
+// (spg_position_mlr_line, PLD-05 item 3).
+func (r *ETLRepository) SpgPositionMlrLines(ctx context.Context) (map[int]string, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT spml_position_no, spml_mlr_machine_no FROM spg_position_mlr_line`)
+	if err != nil {
+		return nil, fmt.Errorf("list spg position mlr lines: %w", err)
+	}
+	defer closeRows(rows)
+
+	out := make(map[int]string)
+	for rows.Next() {
+		var pos int
+		var code string
+		if err := rows.Scan(&pos, &code); err != nil {
+			return nil, fmt.Errorf("scan spg position mlr line: %w", err)
+		}
+		out[pos] = code
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate spg position mlr lines: %w", err)
+	}
+	return out, nil
+}

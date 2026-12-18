@@ -31,9 +31,10 @@ type TxtProductionRepo interface {
 	UpsertMlrProductionActual(ctx context.Context, in postgres.MlrProductionActualUpsert) error
 }
 
-// Result summarizes a TXT ETL run. Unmatched counts aggregates without a PPC
-// work order; for TXT/TWT they are still recorded in mlr_production_actual
-// (MlrRecorded, PL006) and reach a plan item through the MLR match.
+// Result summarizes a TXT or SPG ETL run. Unmatched counts aggregates without a
+// PPC work order; they are still recorded for the MLR (MlrRecorded): TXT/TWT in
+// mlr_production_actual (PL006), SPG in mlr_spg_actual per MLR sub-line (PL010),
+// and reach a plan item through the MLR match.
 type Result struct {
 	Pulled      int
 	Upserted    int

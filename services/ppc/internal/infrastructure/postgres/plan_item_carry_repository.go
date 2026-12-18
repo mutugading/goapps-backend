@@ -52,7 +52,8 @@ func coverageSubquery(alias string, voidStart int) (covered, count string, args 
 }
 
 // mlrProducedSubquery sums the kg produced for the aliased plan item through the
-// legacy MLR (PL006, PLD-04). Lots without kg (unknown lot weights) count as 0.
+// legacy MLR (PL006, PLD-04): TXT/TWT bobbin kg plus SPG transferred kg (PL010,
+// PLD-05). Lots without kg (unknown lot weights) count as 0.
 func mlrProducedSubquery(alias string) string {
 	return `COALESCE((SELECT SUM(v.mpa_qty_bobbin) FROM v_mlr_actual_allocation v
 			WHERE v.plan_item_id = ` + alias + `), 0)`

@@ -10,8 +10,9 @@ import (
 )
 
 // PlanProgressRepository reads plan-item and demand progress from MLR actuals
-// (PL006, PLD-04). Everything is derived from v_mlr_actual_allocation at read
-// time, so a re-match or pin/unpin (PL005) is reflected immediately.
+// (PL006, PLD-04; SPG transferred kg since PL010, PLD-05). Everything is derived
+// from v_mlr_actual_allocation at read time, so a re-match or pin/unpin (PL005)
+// is reflected immediately.
 type PlanProgressRepository struct {
 	db *DB
 }
