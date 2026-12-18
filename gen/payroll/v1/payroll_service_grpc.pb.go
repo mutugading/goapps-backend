@@ -91,6 +91,8 @@ const (
 	PayrollService_UpdateHoliday_FullMethodName            = "/payroll.v1.PayrollService/UpdateHoliday"
 	PayrollService_DeleteHoliday_FullMethodName            = "/payroll.v1.PayrollService/DeleteHoliday"
 	PayrollService_GetWorkdays_FullMethodName              = "/payroll.v1.PayrollService/GetWorkdays"
+	PayrollService_ListReportDivisions_FullMethodName      = "/payroll.v1.PayrollService/ListReportDivisions"
+	PayrollService_UpsertReportDivision_FullMethodName     = "/payroll.v1.PayrollService/UpsertReportDivision"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -222,6 +224,12 @@ type PayrollServiceClient interface {
 	UpdateHoliday(ctx context.Context, in *UpdateHolidayRequest, opts ...grpc.CallOption) (*UpdateHolidayResponse, error)
 	DeleteHoliday(ctx context.Context, in *DeleteHolidayRequest, opts ...grpc.CallOption) (*DeleteHolidayResponse, error)
 	GetWorkdays(ctx context.Context, in *GetWorkdaysRequest, opts ...grpc.CallOption) (*GetWorkdaysResponse, error)
+	// ---------------------------------------------------------------------------
+	// Bank report text per division (D-121, T216): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListReportDivisions(ctx context.Context, in *ListReportDivisionsRequest, opts ...grpc.CallOption) (*ListReportDivisionsResponse, error)
+	UpsertReportDivision(ctx context.Context, in *UpsertReportDivisionRequest, opts ...grpc.CallOption) (*UpsertReportDivisionResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -952,6 +960,26 @@ func (c *payrollServiceClient) GetWorkdays(ctx context.Context, in *GetWorkdaysR
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListReportDivisions(ctx context.Context, in *ListReportDivisionsRequest, opts ...grpc.CallOption) (*ListReportDivisionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListReportDivisionsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListReportDivisions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpsertReportDivision(ctx context.Context, in *UpsertReportDivisionRequest, opts ...grpc.CallOption) (*UpsertReportDivisionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpsertReportDivisionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpsertReportDivision_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -1081,6 +1109,12 @@ type PayrollServiceServer interface {
 	UpdateHoliday(context.Context, *UpdateHolidayRequest) (*UpdateHolidayResponse, error)
 	DeleteHoliday(context.Context, *DeleteHolidayRequest) (*DeleteHolidayResponse, error)
 	GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error)
+	// ---------------------------------------------------------------------------
+	// Bank report text per division (D-121, T216): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListReportDivisions(context.Context, *ListReportDivisionsRequest) (*ListReportDivisionsResponse, error)
+	UpsertReportDivision(context.Context, *UpsertReportDivisionRequest) (*UpsertReportDivisionResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -1306,6 +1340,12 @@ func (UnimplementedPayrollServiceServer) DeleteHoliday(context.Context, *DeleteH
 }
 func (UnimplementedPayrollServiceServer) GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWorkdays not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListReportDivisions(context.Context, *ListReportDivisionsRequest) (*ListReportDivisionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListReportDivisions not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpsertReportDivision(context.Context, *UpsertReportDivisionRequest) (*UpsertReportDivisionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpsertReportDivision not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -2624,6 +2664,42 @@ func _PayrollService_GetWorkdays_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListReportDivisions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListReportDivisionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListReportDivisions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListReportDivisions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListReportDivisions(ctx, req.(*ListReportDivisionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpsertReportDivision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpsertReportDivisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpsertReportDivision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpsertReportDivision_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpsertReportDivision(ctx, req.(*UpsertReportDivisionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2918,6 +2994,14 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetWorkdays",
 			Handler:    _PayrollService_GetWorkdays_Handler,
+		},
+		{
+			MethodName: "ListReportDivisions",
+			Handler:    _PayrollService_ListReportDivisions_Handler,
+		},
+		{
+			MethodName: "UpsertReportDivision",
+			Handler:    _PayrollService_UpsertReportDivision_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

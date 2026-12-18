@@ -34,12 +34,12 @@ type File struct {
 	Rejected []BankIssue
 }
 
-// NewBankText builds the cover/title text of the bank file from the report configuration and the transfer date; the
-// CLI and the API share it so both produce the same workbook.
+// NewBankText builds the company part of the cover/title text of the bank file from the report configuration and the
+// transfer date; the division part (branch, escrow account, signers) is merged in by WithDivision from the
+// pyr_report_division row the export read (D-121 (2)). The CLI and the API share it so both produce the same workbook.
 func NewBankText(rc config.ReportConfig, transferDate time.Time) BankText {
-	return BankText{Letterhead: rc.Letterhead, CompanyName: rc.CompanyName, Branch: rc.BankBranch,
-		EscrowAccount: rc.EscrowAccount, Signer1: rc.Signer1, Title1: rc.Title1, Signer2: rc.Signer2, Title2: rc.Title2,
-		FeePerTransfer: rc.TransferFee, TransferDate: transferDate, PeriodDate: transferDate}
+	return BankText{Letterhead: rc.Letterhead, CompanyName: rc.CompanyName, FeePerTransfer: rc.TransferFee,
+		TransferDate: transferDate, PeriodDate: transferDate}
 }
 
 // RecoFile builds the F-2 reconciliation workbook in memory (same ExportReco + WriteReco as `cmd/report reco`).
@@ -110,8 +110,9 @@ func (s *Service) PPHAnnualFile(ctx context.Context, q Query) (File, error) {
 	return f, nil
 }
 
-// TextLoader returns the bank cover/title text for a transfer date. It runs only after the period check, so a missing
-// PAYROLL_REPORT_* setting never hides a period error (and nothing is audited when it fails).
+// TextLoader returns the company part of the bank cover/title text for a transfer date. It runs only after the period
+// check, so a missing PAYROLL_REPORT_* setting never hides a period error (and nothing is audited when it fails). The
+// division part comes from pyr_report_division (BankData.Division, D-121 (2)).
 type TextLoader func(transferDate time.Time) (BankText, error)
 
 // BankFile builds the F-1 Mandiri workbook in memory (same ExportBank + WriteBank as `cmd/report bank`). Employees
@@ -127,7 +128,7 @@ func (s *Service) BankFile(ctx context.Context, q Query, key, bank string, trans
 		if err != nil {
 			return 0, fmt.Errorf("%w: %w", ErrBankConfig, err)
 		}
-		n, err := WriteBank(d, text, &buf)
+		n, err := WriteBank(d, text.WithDivision(d.Division), &buf)
 		f.Rows = n
 		return n, err
 	})

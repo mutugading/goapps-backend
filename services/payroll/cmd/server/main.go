@@ -112,8 +112,9 @@ func rulesFunc(ctx context.Context, tx *sql.Tx, q runapp.Query, ruleSetID int) (
 	return runapp.Rules{Set: rr.Rules, Tax: rr.Tax, Subsidy: rr.Subsidy}, nil
 }
 
-// bankText loads the cover/title text of the bank file from PAYROLL_REPORT_* at request time (T030d), so a missing
-// setting fails the export with a clear message instead of keeping the server from starting.
+// bankText loads the company part of the bank file text from PAYROLL_REPORT_* at request time (T030d), so a missing
+// setting fails the export with a clear message instead of keeping the server from starting. The division part
+// (branch, escrow account, signers) is read from pyr_report_division by the export itself (D-121 (2)).
 func bankText(transferDate time.Time) (reportapp.BankText, error) {
 	rc, err := config.LoadReport()
 	if err != nil {
@@ -180,6 +181,7 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithGL(reportSvc).
 			WithGLWriter(reportSvc).
 			WithGLLayout(reportSvc).
+			WithReportDivisions(reportSvc).
 			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{})).
 			WithRuleSets(rulesetapp.NewService(db, auditWriter)).
 			WithAttendance(attendanceapp.NewService(db, auditWriter)).

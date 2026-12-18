@@ -42,26 +42,33 @@ func dropPeriodData(t *testing.T, yymm int) {
 
 func seedReportRun(t *testing.T, yymm int, status string) {
 	t.Helper()
+	seedReportRunDiv(t, yymm, status, "SOLO")
+}
+
+// seedReportRunDiv is seedReportRun for any division of company 1 (one division per yymm: the head/detail inserts select
+// the ENGINE run of the yymm).
+func seedReportRunDiv(t *testing.T, yymm int, status, div string) {
+	t.Helper()
 	t.Cleanup(func() { dropPeriodData(t, yymm) })
 	for _, q := range []string{
 		`INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to, pp_status)
-		 VALUES (1,` + itoa(yymm) + `,'SOLO','2035-12-26','2036-01-25','APPROVED')`,
+		 VALUES (1,` + itoa(yymm) + `,'` + div + `','2035-12-26','2036-01-25','APPROVED')`,
 		`INSERT INTO payroll.pyr_rule_set (prs_id, prs_name, prs_effective_from, prs_status) VALUES (1,'v1',200001,'ACTIVE') ON CONFLICT DO NOTHING`,
 		`INSERT INTO payroll.pyr_att_snapshot (pas_company_id, pas_yymm, pas_division, pas_source_batch_ids, pas_checksum, pas_locked)
-		 VALUES (1,` + itoa(yymm) + `,'SOLO','{1}','rep-` + itoa(yymm) + `',true)`,
+		 VALUES (1,` + itoa(yymm) + `,'` + div + `','{1}','rep-` + itoa(yymm) + `',true)`,
 		`INSERT INTO payroll.pyr_component_master (pcm_type, pcm_id, pcm_name, pcm_serial) VALUES ('Tunjangan',901,'Rep Gaji',2),('Potongan',902,'Rep BPJS',1)
 		 ON CONFLICT DO NOTHING`,
 		`INSERT INTO payroll.pyr_run (pr_company_id, pr_yymm, pr_division, pr_pay_date, pr_rule_set_id, pr_snapshot_id, pr_status, pr_kind)
-		 SELECT 1,` + itoa(yymm) + `,'SOLO','2036-01-26',1,pas_snapshot_id,'ACTIVE','ENGINE' FROM payroll.pyr_att_snapshot WHERE pas_checksum='rep-` + itoa(yymm) + `'`,
+		 SELECT 1,` + itoa(yymm) + `,'` + div + `','2036-01-26',1,pas_snapshot_id,'ACTIVE','ENGINE' FROM payroll.pyr_att_snapshot WHERE pas_checksum='rep-` + itoa(yymm) + `'`,
 		`INSERT INTO payroll.pyr_salary_head (psh_run_id, psh_company_id, psh_nik, psh_yymm, psh_division, psh_nama, psh_tot_tunjangan, psh_tot_potongan, psh_rounding)
-		 SELECT pr_id,1,'ZREP0001',` + itoa(yymm) + `,'SOLO','Rep Satu',1000,100,0 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'
-		 UNION ALL SELECT pr_id,1,'ZREP0002',` + itoa(yymm) + `,'SOLO','Rep Dua',500,0,0 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'`,
+		 SELECT pr_id,1,'ZREP0001',` + itoa(yymm) + `,'` + div + `','Rep Satu',1000,100,0 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'
+		 UNION ALL SELECT pr_id,1,'ZREP0002',` + itoa(yymm) + `,'` + div + `','Rep Dua',500,0,0 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'`,
 		`INSERT INTO payroll.pyr_salary_detail (psd_run_id, psd_nik, psd_type, psd_id, psd_amount)
 		 SELECT pr_id,'ZREP0001','Tunjangan'::payroll.comp_type,901,1000 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'
 		 UNION ALL SELECT pr_id,'ZREP0001','Potongan'::payroll.comp_type,902,100 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'
 		 UNION ALL SELECT pr_id,'ZREP0002','Tunjangan'::payroll.comp_type,901,500 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'
 		 UNION ALL SELECT pr_id,'ZREP0002','Potongan'::payroll.comp_type,902,0 FROM payroll.pyr_run WHERE pr_yymm=` + itoa(yymm) + ` AND pr_kind='ENGINE'`,
-		`UPDATE payroll.pyr_period SET pp_status = '` + status + `' WHERE pp_yymm = ` + itoa(yymm) + ` AND pp_division = 'SOLO'`,
+		`UPDATE payroll.pyr_period SET pp_status = '` + status + `' WHERE pp_yymm = ` + itoa(yymm) + ` AND pp_division = '` + div + `'`,
 	} {
 		if _, err := ownDB.Exec(q); err != nil {
 			t.Fatalf("seed: %v\n%s", err, q)

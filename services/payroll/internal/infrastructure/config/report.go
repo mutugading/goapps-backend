@@ -10,32 +10,21 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// ReportConfig is the fixed text of the bank file (F-1, D-62 (3)): company letterhead, branch, escrow account, signers.
-// It is read from PAYROLL_REPORT_* at runtime and never lives in the repository.
+// ReportConfig is the company part of the bank file text (F-1, D-62 (3), D-121 (3)): letterhead, company name and transfer
+// fee. It is read from PAYROLL_REPORT_* (Secret payroll-report-config) at runtime and never lives in the repository. The
+// branch, escrow account and signers differ per division and live in pyr_report_division (D-121 (1)), not here.
 type ReportConfig struct {
-	Letterhead      []string        // PAYROLL_REPORT_LETTERHEAD, lines separated by "|" (max 4 used)
-	CompanyName     string          // PAYROLL_REPORT_COMPANY_NAME
-	BankBranch      string          // PAYROLL_REPORT_BANK_BRANCH
-	EscrowAccount   string          // PAYROLL_REPORT_ESCROW_ACCOUNT
-	Signer1, Title1 string          // PAYROLL_REPORT_SIGNER1_NAME / _TITLE
-	Signer2, Title2 string          // PAYROLL_REPORT_SIGNER2_NAME / _TITLE
-	TransferFee     decimal.Decimal // PAYROLL_REPORT_TRANSFER_FEE, default 2200
+	Letterhead  []string        // PAYROLL_REPORT_LETTERHEAD, lines separated by "|" (max 4 used)
+	CompanyName string          // PAYROLL_REPORT_COMPANY_NAME
+	TransferFee decimal.Decimal // PAYROLL_REPORT_TRANSFER_FEE, default 2200
 }
 
 // DefaultTransferFee is the Mandiri fee per transfer in IDR (F-1).
 const DefaultTransferFee = "2200"
 
-// LoadReport reads and validates the report text from the environment.
+// LoadReport reads and validates the company part of the report text from the environment.
 func LoadReport() (ReportConfig, error) {
-	c := ReportConfig{
-		CompanyName:   os.Getenv("PAYROLL_REPORT_COMPANY_NAME"),
-		BankBranch:    os.Getenv("PAYROLL_REPORT_BANK_BRANCH"),
-		EscrowAccount: os.Getenv("PAYROLL_REPORT_ESCROW_ACCOUNT"),
-		Signer1:       os.Getenv("PAYROLL_REPORT_SIGNER1_NAME"),
-		Title1:        os.Getenv("PAYROLL_REPORT_SIGNER1_TITLE"),
-		Signer2:       os.Getenv("PAYROLL_REPORT_SIGNER2_NAME"),
-		Title2:        os.Getenv("PAYROLL_REPORT_SIGNER2_TITLE"),
-	}
+	c := ReportConfig{CompanyName: os.Getenv("PAYROLL_REPORT_COMPANY_NAME")}
 	if lh := os.Getenv("PAYROLL_REPORT_LETTERHEAD"); lh != "" {
 		c.Letterhead = strings.Split(lh, "|")
 	}
@@ -50,21 +39,11 @@ func LoadReport() (ReportConfig, error) {
 	return c, c.Validate()
 }
 
-// Validate requires the text without which the bank letter would be incomplete.
+// Validate requires the company text without which the bank letter would be incomplete. The per-division text is checked
+// when the export reads its pyr_report_division row (D-121 (2)).
 func (c ReportConfig) Validate() error {
-	var missing []string
-	for _, f := range []struct{ name, v string }{
-		{"PAYROLL_REPORT_COMPANY_NAME", c.CompanyName}, {"PAYROLL_REPORT_BANK_BRANCH", c.BankBranch},
-		{"PAYROLL_REPORT_ESCROW_ACCOUNT", c.EscrowAccount}, {"PAYROLL_REPORT_SIGNER1_NAME", c.Signer1},
-		{"PAYROLL_REPORT_SIGNER1_TITLE", c.Title1}, {"PAYROLL_REPORT_SIGNER2_NAME", c.Signer2},
-		{"PAYROLL_REPORT_SIGNER2_TITLE", c.Title2},
-	} {
-		if strings.TrimSpace(f.v) == "" {
-			missing = append(missing, f.name)
-		}
-	}
-	if len(missing) > 0 {
-		return errors.New("config: wajib diisi: " + strings.Join(missing, ", "))
+	if strings.TrimSpace(c.CompanyName) == "" {
+		return errors.New("config: wajib diisi: PAYROLL_REPORT_COMPANY_NAME")
 	}
 	return nil
 }

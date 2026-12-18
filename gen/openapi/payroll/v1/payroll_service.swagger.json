@@ -800,6 +800,83 @@
         ]
       }
     },
+    "/api/v1/payroll/companies/{companyId}/report-divisions": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nBank report text per division (D-121, T216): read payroll.master.company.view, write\npayroll.master.company.update\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListReportDivisions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListReportDivisionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/companies/{companyId}/report-divisions/{division}": {
+      "put": {
+        "operationId": "PayrollService_UpsertReportDivision",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertReportDivisionResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpsertReportDivisionBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/component-templates/{level}": {
       "get": {
         "operationId": "PayrollService_GetComponentTemplate",
@@ -3395,6 +3472,30 @@
       },
       "description": "UpdateHolidayRequest replaces date, descr and status of the holiday id. Any\nchange, including descr or status alone, is refused with PERIOD_CLOSED when\nthe old or the new date lies in a period of the company that is APPROVED or\nCLOSED. An identical request is a no-op."
     },
+    "PayrollServiceUpsertReportDivisionBody": {
+      "type": "object",
+      "properties": {
+        "bankBranch": {
+          "type": "string"
+        },
+        "escrowAccount": {
+          "type": "string"
+        },
+        "signer1Name": {
+          "type": "string"
+        },
+        "signer1Title": {
+          "type": "string"
+        },
+        "signer2Name": {
+          "type": "string"
+        },
+        "signer2Title": {
+          "type": "string"
+        }
+      },
+      "description": "UpsertReportDivisionRequest creates or replaces the row of (company_id,\ndivision). Every text is trimmed and required (1..100 characters, escrow\naccount 1..40); control characters are refused. The division must exist in\nthe company (pyr_division_ref) and be in the caller's scope."
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -5902,6 +6003,21 @@
         }
       }
     },
+    "v1ListReportDivisionsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ReportDivision"
+          }
+        }
+      }
+    },
     "v1ListRuleSetsResponse": {
       "type": "object",
       "properties": {
@@ -6294,6 +6410,46 @@
           "$ref": "#/definitions/v1Period"
         }
       }
+    },
+    "v1ReportDivision": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "bankBranch": {
+          "type": "string",
+          "description": "Bank Mandiri branch, e.g. \"SOLO\"."
+        },
+        "escrowAccount": {
+          "type": "string"
+        },
+        "signer1Name": {
+          "type": "string"
+        },
+        "signer1Title": {
+          "type": "string"
+        },
+        "signer2Name": {
+          "type": "string"
+        },
+        "signer2Title": {
+          "type": "string"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Last writer (created_by when never updated)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "RFC 3339, last write."
+        }
+      },
+      "description": "ReportDivision is one pyr_report_division row."
     },
     "v1ReportKind": {
       "type": "string",
@@ -7116,6 +7272,17 @@
         },
         "data": {
           "$ref": "#/definitions/v1FxRate"
+        }
+      }
+    },
+    "v1UpsertReportDivisionResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1ReportDivision"
         }
       }
     },

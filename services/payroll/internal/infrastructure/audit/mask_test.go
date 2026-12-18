@@ -145,3 +145,19 @@ func TestMaskJSON_GLExportLayout(t *testing.T) {
 		}
 	}
 }
+
+// T216 (D-121): the bank text per division is audited in clear under rd_* keys; generic names stay masked.
+func TestMaskJSON_ReportDivision(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"rd_bank_branch": "SOLO", "rd_escrow_account": "1360000000000", "rd_signer1_name": "A",
+		"rd_signer1_title": "Dir", "rd_signer2_name": "B", "rd_signer2_title": "Mgr", "escrow_account": "1", "signer": "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, want := range []string{`"rd_bank_branch":"SOLO"`, `"rd_escrow_account":"1360000000000"`, `"rd_signer2_title":"Mgr"`,
+		`"escrow_account":"***"`, `"signer":"***"`} {
+		if !strings.Contains(s, want) {
+			t.Fatalf("missing %s in %s", want, s)
+		}
+	}
+}

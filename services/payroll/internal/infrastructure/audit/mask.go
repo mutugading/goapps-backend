@@ -60,6 +60,9 @@ var allowedKeys = toSet(
 	"date", "descr", "year",
 	// GL export layout edit (T209, D-116 (5)): one entry per column, position/field key/header text (no personal data)
 	"layout_pos", "layout_key", "layout_header",
+	// bank report text per division (T216, D-121): branch, escrow account (company account, not employee PII) and the two
+	// signers of the BANK cover letter. Specific rd_* names so no other entity unmasks a field by accident.
+	"rd_bank_branch", "rd_escrow_account", "rd_signer1_name", "rd_signer1_title", "rd_signer2_name", "rd_signer2_title",
 	// PAYSLIP retain_pdf (T211, D-116 (6)): flag, number of PDFs served from the kept copy and number of copies stored (no personal data)
 	"retain_pdf", "salinan", "disimpan",
 	// distribution (tujuan is already MaskEmail'd by the caller)

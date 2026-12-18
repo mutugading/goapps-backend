@@ -37,6 +37,8 @@ var (
 	permsExportNoAmnt = []string{"payroll.report.data.view"}
 )
 
+// expText is the full pre-T216 bank text; the export overrides branch/escrow/signers with the pyr_report_division row
+// (D-121), which the tests seed with these same values.
 func expText(td time.Time) (report.BankText, error) {
 	return report.BankText{CompanyName: "PT. X", Branch: "SOLO", EscrowAccount: "9999", Signer1: "S1", Title1: "T1", Signer2: "S2",
 		Title2: "T2", FeePerTransfer: decimal.NewFromInt(2200), TransferDate: td, PeriodDate: td}, nil
@@ -114,6 +116,7 @@ func sameWorkbook(t *testing.T, name string, a, b []byte) {
 func TestExportReport(t *testing.T) {
 	seedReportRun(t, expYYMM, "APPROVED")
 	seedExportEmployees(t)
+	seedReportDivision(t, "SOLO", "SOLO", "9999") // T216 (D-121): same text as expText, so the workbooks stay equal
 	svc := report.NewService(appDB, auditinfra.NewWriter())
 	// Own handler (not runHandler): its once-only employee isolation must not run before the other report tests seed theirs.
 	h := grpcdelivery.NewRunHandler(nil, nil, postgres.NewRunQuery(appDB)).WithReports(svc, encKey, expText)

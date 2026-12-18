@@ -83,7 +83,8 @@ type RunHandler struct {
 
 	cal CalendarService // T207 (D-116)
 
-	glLayout GLLayoutService // T209 (D-116 (5))
+	glLayout  GLLayoutService       // T209 (D-116 (5))
+	reportDiv ReportDivisionService // T216 (D-121)
 }
 
 // NewRunHandler creates a RunHandler.

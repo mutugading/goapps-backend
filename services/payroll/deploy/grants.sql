@@ -63,6 +63,8 @@ REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_export_layout FROM payroll_app;
 -- salinan PDF slip (retain_pdf, 20261218075315, T211 D-116 (6)): app hanya SELECT/INSERT; purge kedaluwarsa lewat fungsi
 -- SECURITY DEFINER (T212), bukan UPDATE/DELETE langsung. payroll_etl tanpa hak.
 REVOKE UPDATE, DELETE ON payroll.pyr_slip_pdf FROM payroll_app;
+-- teks laporan BANK per divisi (20261218102041, T216 D-121): app upsert lewat RPC, tanpa DELETE (tidak ada RPC hapus)
+REVOKE DELETE ON payroll.pyr_report_division FROM payroll_app;
 -- view THR hanya baca (000039)
 REVOKE INSERT, UPDATE, DELETE ON payroll.v_pyr_thr_main, payroll.v_pyr_thr_detail FROM payroll_app;
 

@@ -52,7 +52,7 @@ app_deny(rel, privs) AS (VALUES
   ('pyr_doc_template', 'IUD'), ('pyr_slip_password_policy', 'IUD'), ('pyr_mail_account', 'IUD'), ('pyr_mail_template', 'IUD'),
   ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'),
   ('pyr_formula_version', 'IUD'), ('pyr_formula_dependency', 'IUD'), ('pyr_formula_test_case', 'IUD'), ('pyr_subsidy_rule', 'IUD'), ('pyr_subsidy_override', 'IUD'),
-  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'),
+  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'), ('pyr_report_division', 'D'),
   ('schema_migrations_payroll', 'IUD'), ('schema_migrations', 'IUD')
 ),
 -- payroll_etl di schema payroll: hanya daftar ini, hak tingkat tabel (grants.sql bagian 4); payroll_stg: DML penuh

@@ -214,7 +214,7 @@ func bank(ctx context.Context, args []string) error {
 	err = svc.ExportBank(ctx, report.Query{CompanyID: int16(*company), YYMM: *yymm, //nolint:gosec // as above
 		Division: *division, AllowOpen: *allowOpen}, *key, *bankName, func(d report.BankData) (int, error) {
 		issues = len(d.Issues)
-		return writeBankFiles(d, text, *out)
+		return writeBankFiles(d, text.WithDivision(d.Division), *out)
 	})
 	if err == nil {
 		err = commitBankFiles(*out, issues > 0)
@@ -243,7 +243,8 @@ func anyEmpty(vals ...string) bool {
 	return false
 }
 
-// bankText builds the cover/title text from PAYROLL_REPORT_* and the transfer date.
+// bankText builds the company part of the cover/title text from PAYROLL_REPORT_* and the transfer date; the branch,
+// escrow account and signers come from the pyr_report_division row of (company, division) (D-121 (2)).
 func bankText(tdate string) (report.BankText, error) {
 	td, err := time.Parse("2006-01-02", tdate)
 	if err != nil {
