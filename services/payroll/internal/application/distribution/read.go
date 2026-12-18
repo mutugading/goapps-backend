@@ -186,64 +186,85 @@ func scanBatch(r rowScanner) (Batch, error) {
 	return b, nil
 }
 
-// ListBatches lists the batches of a company in the caller's scope, newest first, with a keyset cursor. next is empty on
-// the last page.
-func (s *Service) ListBatches(ctx context.Context, f BatchFilter) (out []Batch, next string, err error) {
-	limit, err := readLimit(f.Limit)
+// validateBatchFilter validates a BatchFilter in the original order (limit, shape, cursor) and returns the page size and
+// the keyset cursor.
+func validateBatchFilter(f BatchFilter) (limit int, after int64, err error) {
+	limit, err = readLimit(f.Limit)
 	if err != nil {
-		return nil, "", err
+		return 0, 0, err
 	}
 	switch {
 	case f.CompanyID <= 0:
-		return nil, "", readValidation("company_id", "company_id wajib diisi")
+		return 0, 0, readValidation("company_id", "company_id wajib diisi")
 	case !inList(f.Status, batchStatuses):
-		return nil, "", readValidation("status", "status tidak valid")
+		return 0, 0, readValidation("status", "status tidak valid")
 	case f.YYMM < 0 || f.YYMM > 999912:
-		return nil, "", readValidation("yymm", "yymm tidak valid")
+		return 0, 0, readValidation("yymm", "yymm tidak valid")
 	case len(f.Division) > 30 || len(f.DocType) > 15:
-		return nil, "", readValidation("division", "division/doc_type terlalu panjang")
+		return 0, 0, readValidation("division", "division/doc_type terlalu panjang")
 	}
-	after, err := readCursor(f.Cursor)
+	after, err = readCursor(f.Cursor)
+	if err != nil {
+		return 0, 0, err
+	}
+	return limit, after, nil
+}
+
+// checkBatchScope requires the division scope when a division filter is given, else any scope in the company.
+func checkBatchScope(ctx context.Context, f BatchFilter) error {
+	if f.Division != "" {
+		return inDivision(ctx, f.CompanyID, f.Division)
+	}
+	return inCompany(ctx, f.CompanyID)
+}
+
+// scanBatches reads all rows of a batch query.
+func scanBatches(rows *sql.Rows) ([]Batch, error) {
+	var out []Batch
+	for rows.Next() {
+		b, err := scanBatch(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, b)
+	}
+	return out, rows.Err()
+}
+
+// pageNext trims the limit+1 probe row off a page and returns the cursor (last kept id) when more rows exist.
+func pageNext[T any](out []T, limit int, id func(T) int64) ([]T, string) {
+	if len(out) <= limit {
+		return out, ""
+	}
+	out = out[:limit]
+	return out, strconv.FormatInt(id(out[len(out)-1]), 10)
+}
+
+// ListBatches lists the batches of a company in the caller's scope, newest first, with a keyset cursor. next is empty on
+// the last page.
+func (s *Service) ListBatches(ctx context.Context, f BatchFilter) (out []Batch, next string, err error) {
+	limit, after, err := validateBatchFilter(f)
 	if err != nil {
 		return nil, "", err
 	}
-	if f.Division != "" {
-		if err = inDivision(ctx, f.CompanyID, f.Division); err != nil {
-			return nil, "", err
-		}
-	} else if err = inCompany(ctx, f.CompanyID); err != nil {
+	if err = checkBatchScope(ctx, f); err != nil {
 		return nil, "", err
 	}
 	err = s.DB.ScopedTxOpts(ctx, snapshot(), func(tx *sql.Tx) error {
-		out = nil
 		rows, e := tx.QueryContext(ctx, listBatchesSQL, f.CompanyID, after, f.Division, f.DocType, f.YYMM, f.Status, limit+1)
 		if e != nil {
 			return e
 		}
 		defer closeRows(rows)
-		for rows.Next() {
-			b, e := scanBatch(rows)
-			if e != nil {
-				return e
-			}
-			out = append(out, b)
-		}
-		if e = rows.Err(); e != nil {
+		if out, e = scanBatches(rows); e != nil {
 			return e
 		}
-		n := len(out)
-		if n > limit {
-			n = limit
-		}
-		return s.viewAudit(ctx, tx, f.CompanyID, f.Division, 0, "batches", n)
+		return s.viewAudit(ctx, tx, f.CompanyID, f.Division, 0, "batches", min(len(out), limit))
 	})
 	if err != nil {
 		return nil, "", err
 	}
-	if len(out) > limit {
-		out = out[:limit]
-		next = strconv.FormatInt(out[len(out)-1].ID, 10)
-	}
+	out, next = pageNext(out, limit, func(b Batch) int64 { return b.ID })
 	return out, next, nil
 }
 
@@ -312,24 +333,61 @@ FROM payroll.pyr_distribution_item i LEFT JOIN payroll.pyr_employee e ON e.pe_id
 WHERE i.pdi_batch_id = $1 AND i.pdi_id > $2 AND ($3 = '' OR i.pdi_status = $3)
 ORDER BY i.pdi_id LIMIT $4`
 
-// ListItems lists the items of one batch (ascending id, keyset cursor). next is empty on the last page.
-func (s *Service) ListItems(ctx context.Context, f ItemFilter) (out []Item, next string, err error) {
-	limit, err := readLimit(f.Limit)
+// validateItemFilter validates an ItemFilter in the original order (limit, shape, cursor).
+func validateItemFilter(f ItemFilter) (limit int, after int64, err error) {
+	limit, err = readLimit(f.Limit)
 	if err != nil {
-		return nil, "", err
+		return 0, 0, err
 	}
 	switch {
 	case f.BatchID <= 0:
-		return nil, "", readValidation("id", "id wajib diisi")
+		return 0, 0, readValidation("id", "id wajib diisi")
 	case !inList(f.Status, itemStatuses):
-		return nil, "", readValidation("status", "status tidak valid")
+		return 0, 0, readValidation("status", "status tidak valid")
 	}
-	after, err := readCursor(f.Cursor)
+	after, err = readCursor(f.Cursor)
+	if err != nil {
+		return 0, 0, err
+	}
+	return limit, after, nil
+}
+
+// scanItem reads one item row, masking the address and scrubbing last_error.
+func scanItem(rows *sql.Rows) (Item, error) {
+	var it Item
+	var email string
+	var sent sql.NullTime
+	if err := rows.Scan(&it.ID, &it.NIK, &it.Nama, &email, &it.Status, &it.Attempts, &sent, &it.LastError, &it.ResendReason); err != nil {
+		return Item{}, err
+	}
+	if email != "" {
+		it.EmailMasked = MaskEmail(email)
+	}
+	it.SentAt = rfc3339(sent)
+	it.LastError = scrub(it.LastError)
+	return it, nil
+}
+
+// scanItems reads all rows of an item query.
+func scanItems(rows *sql.Rows) ([]Item, error) {
+	var out []Item
+	for rows.Next() {
+		it, err := scanItem(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, it)
+	}
+	return out, rows.Err()
+}
+
+// ListItems lists the items of one batch (ascending id, keyset cursor). next is empty on the last page.
+func (s *Service) ListItems(ctx context.Context, f ItemFilter) (out []Item, next string, err error) {
+	limit, after, err := validateItemFilter(f)
 	if err != nil {
 		return nil, "", err
 	}
 	err = s.DB.ScopedTxOpts(ctx, snapshot(), func(tx *sql.Tx) error {
-		out = nil
 		b, e := loadBatch(ctx, tx, f.BatchID)
 		if e != nil {
 			return e
@@ -339,35 +397,14 @@ func (s *Service) ListItems(ctx context.Context, f ItemFilter) (out []Item, next
 			return e
 		}
 		defer closeRows(rows)
-		for rows.Next() {
-			var it Item
-			var email string
-			var sent sql.NullTime
-			if e = rows.Scan(&it.ID, &it.NIK, &it.Nama, &email, &it.Status, &it.Attempts, &sent, &it.LastError, &it.ResendReason); e != nil {
-				return e
-			}
-			if email != "" {
-				it.EmailMasked = MaskEmail(email)
-			}
-			it.SentAt = rfc3339(sent)
-			it.LastError = scrub(it.LastError)
-			out = append(out, it)
-		}
-		if e = rows.Err(); e != nil {
+		if out, e = scanItems(rows); e != nil {
 			return e
 		}
-		n := len(out)
-		if n > limit {
-			n = limit
-		}
-		return s.viewAudit(ctx, tx, b.CompanyID, b.Division, f.BatchID, "items", n)
+		return s.viewAudit(ctx, tx, b.CompanyID, b.Division, f.BatchID, "items", min(len(out), limit))
 	})
 	if err != nil {
 		return nil, "", err
 	}
-	if len(out) > limit {
-		out = out[:limit]
-		next = strconv.FormatInt(out[len(out)-1].ID, 10)
-	}
+	out, next = pageNext(out, limit, func(it Item) int64 { return it.ID })
 	return out, next, nil
 }
