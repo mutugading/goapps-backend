@@ -130,3 +130,18 @@ func TestMaskJSON_ReconCountKeys(t *testing.T) {
 		}
 	}
 }
+
+// T209 (D-116 (5)): the GL export layout audit keys are kept (field key and header text, no personal data); a generic
+// "header"/"position" would be masked because the allowlist is global.
+func TestMaskJSON_GLExportLayout(t *testing.T) {
+	got, err := MaskJSON([]map[string]any{{"layout_pos": 1, "layout_key": "no", "layout_header": "No."}, {"position": 2, "header": "x"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, want := range []string{`"layout_pos":1`, `"layout_key":"no"`, `"layout_header":"No."`, `"position":"***"`, `"header":"***"`} {
+		if !strings.Contains(s, want) {
+			t.Errorf("%s missing in %s", want, s)
+		}
+	}
+}

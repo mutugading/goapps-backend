@@ -2359,6 +2359,275 @@ func (x *UpsertFxRateResponse) GetData() *FxRate {
 	return nil
 }
 
+// GLExportLayoutColumn is one column of the layout. In requests the position is
+// the index in the list (position is ignored); in responses it is 1..13.
+type GLExportLayoutColumn struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Position      int32                  `protobuf:"varint,1,opt,name=position,proto3" json:"position,omitempty"` // 1..13; ignored in UpdateGLExportLayoutRequest.
+	FieldKey      string                 `protobuf:"bytes,2,opt,name=field_key,json=fieldKey,proto3" json:"field_key,omitempty"`
+	Header        string                 `protobuf:"bytes,3,opt,name=header,proto3" json:"header,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GLExportLayoutColumn) Reset() {
+	*x = GLExportLayoutColumn{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GLExportLayoutColumn) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GLExportLayoutColumn) ProtoMessage() {}
+
+func (x *GLExportLayoutColumn) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GLExportLayoutColumn.ProtoReflect.Descriptor instead.
+func (*GLExportLayoutColumn) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GLExportLayoutColumn) GetPosition() int32 {
+	if x != nil {
+		return x.Position
+	}
+	return 0
+}
+
+func (x *GLExportLayoutColumn) GetFieldKey() string {
+	if x != nil {
+		return x.FieldKey
+	}
+	return ""
+}
+
+func (x *GLExportLayoutColumn) GetHeader() string {
+	if x != nil {
+		return x.Header
+	}
+	return ""
+}
+
+// GetGLExportLayoutRequest reads the layout of a journal type (only GAJI is
+// used today).
+type GetGLExportLayoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JournalType   string                 `protobuf:"bytes,1,opt,name=journal_type,json=journalType,proto3" json:"journal_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGLExportLayoutRequest) Reset() {
+	*x = GetGLExportLayoutRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGLExportLayoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGLExportLayoutRequest) ProtoMessage() {}
+
+func (x *GetGLExportLayoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGLExportLayoutRequest.ProtoReflect.Descriptor instead.
+func (*GetGLExportLayoutRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GetGLExportLayoutRequest) GetJournalType() string {
+	if x != nil {
+		return x.JournalType
+	}
+	return ""
+}
+
+// GetGLExportLayoutResponse returns the 13 columns in position order.
+type GetGLExportLayoutResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Base          *v1.BaseResponse        `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          []*GLExportLayoutColumn `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGLExportLayoutResponse) Reset() {
+	*x = GetGLExportLayoutResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGLExportLayoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGLExportLayoutResponse) ProtoMessage() {}
+
+func (x *GetGLExportLayoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGLExportLayoutResponse.ProtoReflect.Descriptor instead.
+func (*GetGLExportLayoutResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *GetGLExportLayoutResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *GetGLExportLayoutResponse) GetData() []*GLExportLayoutColumn {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// UpdateGLExportLayoutRequest replaces the whole layout of a journal type in one
+// transaction. columns must hold exactly the 13 field keys, each once, in the
+// wanted order (violations are INVALID_ARGUMENT).
+type UpdateGLExportLayoutRequest struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	JournalType   string                  `protobuf:"bytes,1,opt,name=journal_type,json=journalType,proto3" json:"journal_type,omitempty"`
+	Columns       []*GLExportLayoutColumn `protobuf:"bytes,2,rep,name=columns,proto3" json:"columns,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGLExportLayoutRequest) Reset() {
+	*x = UpdateGLExportLayoutRequest{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGLExportLayoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGLExportLayoutRequest) ProtoMessage() {}
+
+func (x *UpdateGLExportLayoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGLExportLayoutRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGLExportLayoutRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *UpdateGLExportLayoutRequest) GetJournalType() string {
+	if x != nil {
+		return x.JournalType
+	}
+	return ""
+}
+
+func (x *UpdateGLExportLayoutRequest) GetColumns() []*GLExportLayoutColumn {
+	if x != nil {
+		return x.Columns
+	}
+	return nil
+}
+
+// UpdateGLExportLayoutResponse returns the layout after the change.
+type UpdateGLExportLayoutResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Base          *v1.BaseResponse        `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          []*GLExportLayoutColumn `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGLExportLayoutResponse) Reset() {
+	*x = UpdateGLExportLayoutResponse{}
+	mi := &file_payroll_v1_gl_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGLExportLayoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGLExportLayoutResponse) ProtoMessage() {}
+
+func (x *UpdateGLExportLayoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_gl_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGLExportLayoutResponse.ProtoReflect.Descriptor instead.
+func (*UpdateGLExportLayoutResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_gl_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *UpdateGLExportLayoutResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *UpdateGLExportLayoutResponse) GetData() []*GLExportLayoutColumn {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 var File_payroll_v1_gl_proto protoreflect.FileDescriptor
 
 const file_payroll_v1_gl_proto_rawDesc = "" +
@@ -2591,7 +2860,23 @@ const file_payroll_v1_gl_proto_rawDesc = "" +
 	"\x06source\x18\x06 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\x06source\"k\n" +
 	"\x14UpsertFxRateResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12&\n" +
-	"\x04data\x18\x02 \x01(\v2\x12.payroll.v1.FxRateR\x04dataB\xa1\x01\n" +
+	"\x04data\x18\x02 \x01(\v2\x12.payroll.v1.FxRateR\x04data\"\xc3\x01\n" +
+	"\x14GLExportLayoutColumn\x12\x1a\n" +
+	"\bposition\x18\x01 \x01(\x05R\bposition\x12l\n" +
+	"\tfield_key\x18\x02 \x01(\tBO\xbaHLrJR\x02noR\x04yymmR\x04deptR\x06statusR\x05levelR\x04costR\x04mainR\x03subR\x04drcrR\x04descR\x02fcR\x04rateR\x02lcR\bfieldKey\x12!\n" +
+	"\x06header\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18<R\x06header\"J\n" +
+	"\x18GetGLExportLayoutRequest\x12.\n" +
+	"\fjournal_type\x18\x01 \x01(\tB\v\xbaH\br\x06R\x04GAJIR\vjournalType\"~\n" +
+	"\x19GetGLExportLayoutResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x124\n" +
+	"\x04data\x18\x02 \x03(\v2 .payroll.v1.GLExportLayoutColumnR\x04data\"\x95\x01\n" +
+	"\x1bUpdateGLExportLayoutRequest\x12.\n" +
+	"\fjournal_type\x18\x01 \x01(\tB\v\xbaH\br\x06R\x04GAJIR\vjournalType\x12F\n" +
+	"\acolumns\x18\x02 \x03(\v2 .payroll.v1.GLExportLayoutColumnB\n" +
+	"\xbaH\a\x92\x01\x04\b\r\x10\rR\acolumns\"\x81\x01\n" +
+	"\x1cUpdateGLExportLayoutResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x124\n" +
+	"\x04data\x18\x02 \x03(\v2 .payroll.v1.GLExportLayoutColumnR\x04dataB\xa1\x01\n" +
 	"\x0ecom.payroll.v1B\aGlProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
@@ -2608,69 +2893,79 @@ func file_payroll_v1_gl_proto_rawDescGZIP() []byte {
 	return file_payroll_v1_gl_proto_rawDescData
 }
 
-var file_payroll_v1_gl_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_payroll_v1_gl_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_payroll_v1_gl_proto_goTypes = []any{
-	(*GLJournalRow)(nil),             // 0: payroll.v1.GLJournalRow
-	(*GLAccountTotal)(nil),           // 1: payroll.v1.GLAccountTotal
-	(*GLProblem)(nil),                // 2: payroll.v1.GLProblem
-	(*PreviewGLJournalRequest)(nil),  // 3: payroll.v1.PreviewGLJournalRequest
-	(*PreviewGLJournalResponse)(nil), // 4: payroll.v1.PreviewGLJournalResponse
-	(*GLSetup)(nil),                  // 5: payroll.v1.GLSetup
-	(*ListGLSetupsRequest)(nil),      // 6: payroll.v1.ListGLSetupsRequest
-	(*ListGLSetupsResponse)(nil),     // 7: payroll.v1.ListGLSetupsResponse
-	(*GLGroupMap)(nil),               // 8: payroll.v1.GLGroupMap
-	(*ListGLGroupMapsRequest)(nil),   // 9: payroll.v1.ListGLGroupMapsRequest
-	(*ListGLGroupMapsResponse)(nil),  // 10: payroll.v1.ListGLGroupMapsResponse
-	(*FxRate)(nil),                   // 11: payroll.v1.FxRate
-	(*ListFxRatesRequest)(nil),       // 12: payroll.v1.ListFxRatesRequest
-	(*ListFxRatesResponse)(nil),      // 13: payroll.v1.ListFxRatesResponse
-	(*GLExport)(nil),                 // 14: payroll.v1.GLExport
-	(*ListGLExportsRequest)(nil),     // 15: payroll.v1.ListGLExportsRequest
-	(*ListGLExportsResponse)(nil),    // 16: payroll.v1.ListGLExportsResponse
-	(*CreateGLSetupRequest)(nil),     // 17: payroll.v1.CreateGLSetupRequest
-	(*CreateGLSetupResponse)(nil),    // 18: payroll.v1.CreateGLSetupResponse
-	(*UpdateGLSetupRequest)(nil),     // 19: payroll.v1.UpdateGLSetupRequest
-	(*UpdateGLSetupResponse)(nil),    // 20: payroll.v1.UpdateGLSetupResponse
-	(*CloseGLSetupRequest)(nil),      // 21: payroll.v1.CloseGLSetupRequest
-	(*CloseGLSetupResponse)(nil),     // 22: payroll.v1.CloseGLSetupResponse
-	(*PutGLGroupMapRequest)(nil),     // 23: payroll.v1.PutGLGroupMapRequest
-	(*PutGLGroupMapResponse)(nil),    // 24: payroll.v1.PutGLGroupMapResponse
-	(*DeleteGLGroupMapRequest)(nil),  // 25: payroll.v1.DeleteGLGroupMapRequest
-	(*DeleteGLGroupMapResponse)(nil), // 26: payroll.v1.DeleteGLGroupMapResponse
-	(*UpsertFxRateRequest)(nil),      // 27: payroll.v1.UpsertFxRateRequest
-	(*UpsertFxRateResponse)(nil),     // 28: payroll.v1.UpsertFxRateResponse
-	(*v1.BaseResponse)(nil),          // 29: common.v1.BaseResponse
+	(*GLJournalRow)(nil),                 // 0: payroll.v1.GLJournalRow
+	(*GLAccountTotal)(nil),               // 1: payroll.v1.GLAccountTotal
+	(*GLProblem)(nil),                    // 2: payroll.v1.GLProblem
+	(*PreviewGLJournalRequest)(nil),      // 3: payroll.v1.PreviewGLJournalRequest
+	(*PreviewGLJournalResponse)(nil),     // 4: payroll.v1.PreviewGLJournalResponse
+	(*GLSetup)(nil),                      // 5: payroll.v1.GLSetup
+	(*ListGLSetupsRequest)(nil),          // 6: payroll.v1.ListGLSetupsRequest
+	(*ListGLSetupsResponse)(nil),         // 7: payroll.v1.ListGLSetupsResponse
+	(*GLGroupMap)(nil),                   // 8: payroll.v1.GLGroupMap
+	(*ListGLGroupMapsRequest)(nil),       // 9: payroll.v1.ListGLGroupMapsRequest
+	(*ListGLGroupMapsResponse)(nil),      // 10: payroll.v1.ListGLGroupMapsResponse
+	(*FxRate)(nil),                       // 11: payroll.v1.FxRate
+	(*ListFxRatesRequest)(nil),           // 12: payroll.v1.ListFxRatesRequest
+	(*ListFxRatesResponse)(nil),          // 13: payroll.v1.ListFxRatesResponse
+	(*GLExport)(nil),                     // 14: payroll.v1.GLExport
+	(*ListGLExportsRequest)(nil),         // 15: payroll.v1.ListGLExportsRequest
+	(*ListGLExportsResponse)(nil),        // 16: payroll.v1.ListGLExportsResponse
+	(*CreateGLSetupRequest)(nil),         // 17: payroll.v1.CreateGLSetupRequest
+	(*CreateGLSetupResponse)(nil),        // 18: payroll.v1.CreateGLSetupResponse
+	(*UpdateGLSetupRequest)(nil),         // 19: payroll.v1.UpdateGLSetupRequest
+	(*UpdateGLSetupResponse)(nil),        // 20: payroll.v1.UpdateGLSetupResponse
+	(*CloseGLSetupRequest)(nil),          // 21: payroll.v1.CloseGLSetupRequest
+	(*CloseGLSetupResponse)(nil),         // 22: payroll.v1.CloseGLSetupResponse
+	(*PutGLGroupMapRequest)(nil),         // 23: payroll.v1.PutGLGroupMapRequest
+	(*PutGLGroupMapResponse)(nil),        // 24: payroll.v1.PutGLGroupMapResponse
+	(*DeleteGLGroupMapRequest)(nil),      // 25: payroll.v1.DeleteGLGroupMapRequest
+	(*DeleteGLGroupMapResponse)(nil),     // 26: payroll.v1.DeleteGLGroupMapResponse
+	(*UpsertFxRateRequest)(nil),          // 27: payroll.v1.UpsertFxRateRequest
+	(*UpsertFxRateResponse)(nil),         // 28: payroll.v1.UpsertFxRateResponse
+	(*GLExportLayoutColumn)(nil),         // 29: payroll.v1.GLExportLayoutColumn
+	(*GetGLExportLayoutRequest)(nil),     // 30: payroll.v1.GetGLExportLayoutRequest
+	(*GetGLExportLayoutResponse)(nil),    // 31: payroll.v1.GetGLExportLayoutResponse
+	(*UpdateGLExportLayoutRequest)(nil),  // 32: payroll.v1.UpdateGLExportLayoutRequest
+	(*UpdateGLExportLayoutResponse)(nil), // 33: payroll.v1.UpdateGLExportLayoutResponse
+	(*v1.BaseResponse)(nil),              // 34: common.v1.BaseResponse
 }
 var file_payroll_v1_gl_proto_depIdxs = []int32{
-	29, // 0: payroll.v1.PreviewGLJournalResponse.base:type_name -> common.v1.BaseResponse
+	34, // 0: payroll.v1.PreviewGLJournalResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 1: payroll.v1.PreviewGLJournalResponse.rows:type_name -> payroll.v1.GLJournalRow
 	1,  // 2: payroll.v1.PreviewGLJournalResponse.account_totals:type_name -> payroll.v1.GLAccountTotal
 	2,  // 3: payroll.v1.PreviewGLJournalResponse.problems:type_name -> payroll.v1.GLProblem
-	29, // 4: payroll.v1.ListGLSetupsResponse.base:type_name -> common.v1.BaseResponse
+	34, // 4: payroll.v1.ListGLSetupsResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 5: payroll.v1.ListGLSetupsResponse.data:type_name -> payroll.v1.GLSetup
-	29, // 6: payroll.v1.ListGLGroupMapsResponse.base:type_name -> common.v1.BaseResponse
+	34, // 6: payroll.v1.ListGLGroupMapsResponse.base:type_name -> common.v1.BaseResponse
 	8,  // 7: payroll.v1.ListGLGroupMapsResponse.data:type_name -> payroll.v1.GLGroupMap
-	29, // 8: payroll.v1.ListFxRatesResponse.base:type_name -> common.v1.BaseResponse
+	34, // 8: payroll.v1.ListFxRatesResponse.base:type_name -> common.v1.BaseResponse
 	11, // 9: payroll.v1.ListFxRatesResponse.data:type_name -> payroll.v1.FxRate
-	29, // 10: payroll.v1.ListGLExportsResponse.base:type_name -> common.v1.BaseResponse
+	34, // 10: payroll.v1.ListGLExportsResponse.base:type_name -> common.v1.BaseResponse
 	14, // 11: payroll.v1.ListGLExportsResponse.data:type_name -> payroll.v1.GLExport
-	29, // 12: payroll.v1.CreateGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	34, // 12: payroll.v1.CreateGLSetupResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 13: payroll.v1.CreateGLSetupResponse.data:type_name -> payroll.v1.GLSetup
-	29, // 14: payroll.v1.UpdateGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	34, // 14: payroll.v1.UpdateGLSetupResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 15: payroll.v1.UpdateGLSetupResponse.data:type_name -> payroll.v1.GLSetup
-	29, // 16: payroll.v1.CloseGLSetupResponse.base:type_name -> common.v1.BaseResponse
+	34, // 16: payroll.v1.CloseGLSetupResponse.base:type_name -> common.v1.BaseResponse
 	5,  // 17: payroll.v1.CloseGLSetupResponse.data:type_name -> payroll.v1.GLSetup
-	29, // 18: payroll.v1.PutGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
+	34, // 18: payroll.v1.PutGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
 	8,  // 19: payroll.v1.PutGLGroupMapResponse.data:type_name -> payroll.v1.GLGroupMap
-	29, // 20: payroll.v1.DeleteGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
+	34, // 20: payroll.v1.DeleteGLGroupMapResponse.base:type_name -> common.v1.BaseResponse
 	8,  // 21: payroll.v1.DeleteGLGroupMapResponse.data:type_name -> payroll.v1.GLGroupMap
-	29, // 22: payroll.v1.UpsertFxRateResponse.base:type_name -> common.v1.BaseResponse
+	34, // 22: payroll.v1.UpsertFxRateResponse.base:type_name -> common.v1.BaseResponse
 	11, // 23: payroll.v1.UpsertFxRateResponse.data:type_name -> payroll.v1.FxRate
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	34, // 24: payroll.v1.GetGLExportLayoutResponse.base:type_name -> common.v1.BaseResponse
+	29, // 25: payroll.v1.GetGLExportLayoutResponse.data:type_name -> payroll.v1.GLExportLayoutColumn
+	29, // 26: payroll.v1.UpdateGLExportLayoutRequest.columns:type_name -> payroll.v1.GLExportLayoutColumn
+	34, // 27: payroll.v1.UpdateGLExportLayoutResponse.base:type_name -> common.v1.BaseResponse
+	29, // 28: payroll.v1.UpdateGLExportLayoutResponse.data:type_name -> payroll.v1.GLExportLayoutColumn
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_gl_proto_init() }
@@ -2684,7 +2979,7 @@ func file_payroll_v1_gl_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_gl_proto_rawDesc), len(file_payroll_v1_gl_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   29,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

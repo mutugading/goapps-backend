@@ -33,3 +33,4 @@ R2 services/payroll/migrations/postgres/000063_tax_correction_period_version.dow
 R2 services/payroll/migrations/postgres/20261218011154_emp_sync_run_purge.up.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); purge riwayat sync hris-emp T191 D-112
 R6 services/payroll/migrations/postgres/20261218011155_employee_ktp_hash.up.sql:7  # COMMENT ON COLUMN payroll.<t>.<c>: schema payroll, bukan lintas-database (positif palsu R6); pe_ktp_hash T192 D-108
 R2 services/payroll/migrations/postgres/20261218044949_holiday_company.up.sql:68  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); guard libur periode terkunci T205 D-116 (2)
+R2 services/payroll/migrations/postgres/20261218070138_gl_export_layout_update.up.sql:11  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); edit layout ekspor GL T209 D-116 (5)

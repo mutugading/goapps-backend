@@ -1901,6 +1901,68 @@
         ]
       }
     },
+    "/api/v1/payroll/gl/export-layout": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nGL export layout (D-116 (5), T209): read payroll.report.data.view, write\npayroll.gl.setup.update (SECURITY DEFINER function, one audit row)\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_GetGLExportLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetGLExportLayoutResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "journalType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpdateGLExportLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLExportLayoutResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "UpdateGLExportLayoutRequest replaces the whole layout of a journal type in one\ntransaction. columns must hold exactly the 13 field keys, each once, in the\nwanted order (violations are INVALID_ARGUMENT).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLExportLayoutRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/gl/exports": {
       "get": {
         "operationId": "PayrollService_ListGLExports",
@@ -5092,6 +5154,23 @@
       },
       "description": "GLExport is one pyr_gl_export row joined with its run and period."
     },
+    "v1GLExportLayoutColumn": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "format": "int32",
+          "description": "1..13; ignored in UpdateGLExportLayoutRequest."
+        },
+        "fieldKey": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        }
+      },
+      "description": "GLExportLayoutColumn is one column of the layout. In requests the position is\nthe index in the list (position is ignored); in responses it is 1..13."
+    },
     "v1GLGroupMap": {
       "type": "object",
       "properties": {
@@ -5359,6 +5438,22 @@
           "description": "Empty = last page."
         }
       }
+    },
+    "v1GetGLExportLayoutResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "GetGLExportLayoutResponse returns the 13 columns in position order."
     },
     "v1GetRuleSetResponse": {
       "type": "object",
@@ -6933,6 +7028,38 @@
           "$ref": "#/definitions/v1Employee"
         }
       }
+    },
+    "v1UpdateGLExportLayoutRequest": {
+      "type": "object",
+      "properties": {
+        "journalType": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "UpdateGLExportLayoutRequest replaces the whole layout of a journal type in one\ntransaction. columns must hold exactly the 13 field keys, each once, in the\nwanted order (violations are INVALID_ARGUMENT)."
+    },
+    "v1UpdateGLExportLayoutResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "UpdateGLExportLayoutResponse returns the layout after the change."
     },
     "v1UpdateGLSetupResponse": {
       "type": "object",

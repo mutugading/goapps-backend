@@ -167,11 +167,12 @@ func TestReport_GLAPI(t *testing.T) {
 	if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_gl_setup WHERE pgs_gl_group = 'ZGA Group' AND pgs_description = 'Hutang BPJS API'`); err != nil {
 		t.Fatal(err)
 	}
+	previewBeforeUnmapped := count("PREVIEW") // delta, not an absolute count: glLayoutE2E adds a variable number of exports
 	resp, err := h.ExportReport(withGL, req)
 	if code(err) != apperr.CodeBusinessRule || resp != nil || !strings.Contains(err.Error(), "GL_UNMAPPED=1") || strings.Contains(err.Error(), "ZREP") {
 		t.Fatalf("unmapped: resp=%v err=%v", resp, err)
 	}
-	if count("PREVIEW") != "8" { // 5 + the 3 successful exports of glLayoutE2E (T134)
+	if count("PREVIEW") != previewBeforeUnmapped {
 		t.Fatalf("a rejected journal was recorded: PREVIEW=%s", count("PREVIEW"))
 	}
 

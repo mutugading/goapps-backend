@@ -67,6 +67,8 @@ const (
 	PayrollService_PutGLGroupMap_FullMethodName            = "/payroll.v1.PayrollService/PutGLGroupMap"
 	PayrollService_DeleteGLGroupMap_FullMethodName         = "/payroll.v1.PayrollService/DeleteGLGroupMap"
 	PayrollService_UpsertFxRate_FullMethodName             = "/payroll.v1.PayrollService/UpsertFxRate"
+	PayrollService_GetGLExportLayout_FullMethodName        = "/payroll.v1.PayrollService/GetGLExportLayout"
+	PayrollService_UpdateGLExportLayout_FullMethodName     = "/payroll.v1.PayrollService/UpdateGLExportLayout"
 	PayrollService_ListDistributionBatches_FullMethodName  = "/payroll.v1.PayrollService/ListDistributionBatches"
 	PayrollService_GetDistributionBatch_FullMethodName     = "/payroll.v1.PayrollService/GetDistributionBatch"
 	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
@@ -173,6 +175,12 @@ type PayrollServiceClient interface {
 	PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error)
 	DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL export layout (D-116 (5), T209): read payroll.report.data.view, write
+	// payroll.gl.setup.update (SECURITY DEFINER function, one audit row)
+	// ---------------------------------------------------------------------------
+	GetGLExportLayout(ctx context.Context, in *GetGLExportLayoutRequest, opts ...grpc.CallOption) (*GetGLExportLayoutResponse, error)
+	UpdateGLExportLayout(ctx context.Context, in *UpdateGLExportLayoutRequest, opts ...grpc.CallOption) (*UpdateGLExportLayoutResponse, error)
 	// ---------------------------------------------------------------------------
 	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
 	// ---------------------------------------------------------------------------
@@ -704,6 +712,26 @@ func (c *payrollServiceClient) UpsertFxRate(ctx context.Context, in *UpsertFxRat
 	return out, nil
 }
 
+func (c *payrollServiceClient) GetGLExportLayout(ctx context.Context, in *GetGLExportLayoutRequest, opts ...grpc.CallOption) (*GetGLExportLayoutResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGLExportLayoutResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetGLExportLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateGLExportLayout(ctx context.Context, in *UpdateGLExportLayoutRequest, opts ...grpc.CallOption) (*UpdateGLExportLayoutResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGLExportLayoutResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateGLExportLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *payrollServiceClient) ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListDistributionBatchesResponse)
@@ -1007,6 +1035,12 @@ type PayrollServiceServer interface {
 	DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error)
 	// ---------------------------------------------------------------------------
+	// GL export layout (D-116 (5), T209): read payroll.report.data.view, write
+	// payroll.gl.setup.update (SECURITY DEFINER function, one audit row)
+	// ---------------------------------------------------------------------------
+	GetGLExportLayout(context.Context, *GetGLExportLayoutRequest) (*GetGLExportLayoutResponse, error)
+	UpdateGLExportLayout(context.Context, *UpdateGLExportLayoutRequest) (*UpdateGLExportLayoutResponse, error)
+	// ---------------------------------------------------------------------------
 	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
 	// ---------------------------------------------------------------------------
 	ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error)
@@ -1200,6 +1234,12 @@ func (UnimplementedPayrollServiceServer) DeleteGLGroupMap(context.Context, *Dele
 }
 func (UnimplementedPayrollServiceServer) UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpsertFxRate not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetGLExportLayout(context.Context, *GetGLExportLayoutRequest) (*GetGLExportLayoutResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGLExportLayout not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateGLExportLayout(context.Context, *UpdateGLExportLayoutRequest) (*UpdateGLExportLayoutResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGLExportLayout not implemented")
 }
 func (UnimplementedPayrollServiceServer) ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListDistributionBatches not implemented")
@@ -2152,6 +2192,42 @@ func _PayrollService_UpsertFxRate_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_GetGLExportLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGLExportLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetGLExportLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetGLExportLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetGLExportLayout(ctx, req.(*GetGLExportLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateGLExportLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGLExportLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateGLExportLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateGLExportLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateGLExportLayout(ctx, req.(*UpdateGLExportLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PayrollService_ListDistributionBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListDistributionBatchesRequest)
 	if err := dec(in); err != nil {
@@ -2746,6 +2822,14 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpsertFxRate",
 			Handler:    _PayrollService_UpsertFxRate_Handler,
+		},
+		{
+			MethodName: "GetGLExportLayout",
+			Handler:    _PayrollService_GetGLExportLayout_Handler,
+		},
+		{
+			MethodName: "UpdateGLExportLayout",
+			Handler:    _PayrollService_UpdateGLExportLayout_Handler,
 		},
 		{
 			MethodName: "ListDistributionBatches",

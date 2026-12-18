@@ -58,6 +58,8 @@ var allowedKeys = toSet(
 	// An audit struct that adds a personal field with one of these names (e.g. a birth date) must NOT reuse them: pick a
 	// name that is not allowlisted so it is masked/dropped. Keep scripts/fix/t033g2_audit_scrub.sql in sync.
 	"date", "descr", "year",
+	// GL export layout edit (T209, D-116 (5)): one entry per column, position/field key/header text (no personal data)
+	"layout_pos", "layout_key", "layout_header",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

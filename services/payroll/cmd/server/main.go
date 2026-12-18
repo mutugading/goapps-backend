@@ -179,6 +179,7 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithReports(reportSvc, cfg.PII.EncKey, bankText).
 			WithGL(reportSvc).
 			WithGLWriter(reportSvc).
+			WithGLLayout(reportSvc).
 			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{})).
 			WithRuleSets(rulesetapp.NewService(db, auditWriter)).
 			WithAttendance(attendanceapp.NewService(db, auditWriter)).

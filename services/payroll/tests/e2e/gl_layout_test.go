@@ -122,6 +122,39 @@ func glLayoutE2E(ctx context.Context, t *testing.T, h *grpcdelivery.RunHandler, 
 	if got := count("PREVIEW"); got != afterThree(t, startPreview, 3) {
 		t.Fatalf("PREVIEW after layout checks = %s, want %s", got, afterThree(t, startPreview, 3))
 	}
+
+	// T209 (D-116 (5)): a layout saved through UpdateGLExportLayout (SECURITY DEFINER function, no DBA SQL) reaches the
+	// xlsx and the CSV; the export is recorded as before (2 more PREVIEW rows).
+	h.WithGLLayout(svc)
+	order := []string{"lc", "rate", "fc", "desc", "drcr", "sub", "main", "cost", "level", "status", "dept", "yymm", "no"}
+	up := &payrollv1.UpdateGLExportLayoutRequest{JournalType: "GAJI"}
+	for _, k := range order {
+		up.Columns = append(up.Columns, &payrollv1.GLExportLayoutColumn{FieldKey: k, Header: "C-" + k})
+	}
+	if _, err := h.UpdateGLExportLayout(ctxFor(t, userRW, "payroll.gl.setup.update"), up); err != nil {
+		t.Fatalf("UpdateGLExportLayout: %v", err)
+	}
+	resp, err = h.ExportReport(ctx, req)
+	if err != nil {
+		t.Fatalf("xlsx with the RPC layout: %v", err)
+	}
+	if f, err = excelize.OpenReader(bytes.NewReader(resp.GetFileContent())); err != nil {
+		t.Fatal(err)
+	}
+	if rows, err = f.GetRows(report.SheetUpload); err != nil || len(rows) != 3+1+3 ||
+		strings.Join(rows[3], "|") != "C-lc|C-rate|C-fc|C-desc|C-drcr|C-sub|C-main|C-cost|C-level|C-status|C-dept|C-yymm|C-no" || rows[4][12] != "1" || rows[4][11] != "204501" {
+		t.Fatalf("xlsx with the RPC layout: %v %v", rows, err)
+	}
+	if cresp, err = h.ExportReport(ctx, csvReq); err != nil {
+		t.Fatalf("csv with the RPC layout: %v", err)
+	}
+	if body = string(cresp.GetFileContent()); !strings.HasPrefix(body, "C-lc,C-rate,C-fc,C-desc,C-drcr,C-sub,C-main,C-cost,C-level,C-status,C-dept,C-yymm,C-no\r\n") {
+		t.Fatalf("csv header with the RPC layout: %q", body)
+	}
+	if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_audit_log WHERE pal_entity = 'pyr_gl_export_layout'`); err != nil {
+		t.Fatal(err)
+	}
+	restore()
 }
 
 // afterThree is start + n as the string count() returns.

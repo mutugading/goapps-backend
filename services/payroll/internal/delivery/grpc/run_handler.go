@@ -82,6 +82,8 @@ type RunHandler struct {
 	addition AdditionReader // T157 (D-104)
 
 	cal CalendarService // T207 (D-116)
+
+	glLayout GLLayoutService // T209 (D-116 (5))
 }
 
 // NewRunHandler creates a RunHandler.
