@@ -25,7 +25,10 @@ SET TIMING ON
 
 -- -----------------------------------------------------------------------------
 -- Step 1 (recommended, run once by hand before enabling): time each procedure.
--- Run outside peak hours. TXT scans ASPTXT.TXTTRANSFER (~37.7M rows).
+-- Run outside peak hours. Measured on prod 2026-12-18 (SELECT part only): the TXT
+-- aggregate returned 4,706 rows in ~30 s; Oracle pushes the 7-day TRN_PRD_DT
+-- window into the TXTTRANSFER subquery, so it does not scan all ~37.7M rows.
+-- SPG and GRADE not timed yet.
 -- Uncomment to run.
 -- -----------------------------------------------------------------------------
 -- EXEC MGTDAT.PRC_PPC_SPG_PRODUCTION;

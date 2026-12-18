@@ -1,6 +1,6 @@
 -- PPC: enable the jobs created by ppc_scheduler_jobs.sql. Run as MGTDAT.
--- Enable SPG and GRADE first; enable TXT only after its manual run time is known
--- (it scans ASPTXT.TXTTRANSFER). Comment out a line to keep that job disabled.
+-- TXT's SELECT took ~30 s on prod (2026-12-18), well under the 15-min interval.
+-- Check the step-1 manual run times first. Comment out a line to keep that job disabled.
 
 SET SERVEROUTPUT ON
 
