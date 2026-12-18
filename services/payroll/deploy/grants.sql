@@ -130,13 +130,13 @@ GRANT SELECT (ptr_id, ptr_event_id, ptr_kind, ptr_scheme_id, ptr_rule_set_id, pt
 GRANT UPDATE (ptr_status, ptr_input_hash, ptr_emp_count, ptr_tot_tunjangan, ptr_tot_potongan, ptr_finished_at)
   ON payroll.pyr_thr_run TO payroll_etl;
 
--- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261218011151, 20261218011154, 20261218044949, 20261218070138).
+-- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261218011151, 20261218011154, 20261218044949, 20261218070138, 20261218084926).
 REVOKE ALL ON FUNCTION payroll.fn_guard_closed(), payroll.fn_guard_thr_closed(),
   payroll.fn_in_scope(smallint, varchar), payroll.fn_purge_idempotency(interval),
   payroll.fn_component_in_use(bigint), payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int),
   payroll.fn_employee_tax_hist(), payroll.fn_correct_employee_tax(bigint, varchar, date, varchar),
   payroll.fn_gl_final_exists(int), payroll.fn_purge_emp_sync_run(interval), payroll.fn_guard_holiday(),
-  payroll.fn_update_gl_export_layout(text, text[], text[])
+  payroll.fn_update_gl_export_layout(text, text[], text[]), payroll.fn_purge_slip_pdf(smallint, timestamptz, boolean)
   FROM PUBLIC, payroll_app, payroll_etl, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_in_scope(smallint, varchar) TO payroll_app, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int) TO payroll_app, payroll_ro;
@@ -148,5 +148,7 @@ GRANT EXECUTE ON FUNCTION payroll.fn_gl_final_exists(int) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_update_gl_export_layout(text, text[], text[]) TO payroll_app;
 -- retensi riwayat sync hris-emp: hanya job/CLI ETL (tanpa DELETE di tabelnya; 20261218011154, T191)
 GRANT EXECUTE ON FUNCTION payroll.fn_purge_emp_sync_run(interval) TO payroll_etl;
+-- purge salinan PDF slip kedaluwarsa: hanya job/CLI ETL (tanpa DELETE di tabelnya; 20261218084926, T212)
+GRANT EXECUTE ON FUNCTION payroll.fn_purge_slip_pdf(smallint, timestamptz, boolean) TO payroll_etl;
 
 COMMIT;

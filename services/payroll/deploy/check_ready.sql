@@ -128,7 +128,8 @@ fexp(fname, allowed) AS (VALUES
   ('fn_guard_closed', ''), ('fn_guard_thr_closed', ''), ('fn_employee_tax_hist', ''), ('fn_guard_holiday', ''),
   ('fn_in_scope', 'payroll_app,payroll_ro'), ('fn_ytd_out_of_scope', 'payroll_app,payroll_ro'),
   ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app'),
-  ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app')
+  ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app'),
+  ('fn_purge_slip_pdf', 'payroll_etl')
 ),
 fn AS (
   SELECT f.fname, r.role, p.oid AS poid,
@@ -168,7 +169,7 @@ secdef AS (
          (SELECT count(*) FROM unnest(ARRAY['fn_guard_closed', 'fn_guard_thr_closed', 'fn_ytd_out_of_scope',
                                            'fn_purge_idempotency', 'fn_component_in_use', 'fn_employee_tax_hist',
                                            'fn_correct_employee_tax', 'fn_gl_final_exists', 'fn_purge_emp_sync_run',
-                                           'fn_guard_holiday', 'fn_update_gl_export_layout']) w(name)
+                                           'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf']) w(name)
            WHERE NOT EXISTS (SELECT 1 FROM pg_proc q WHERE q.proname = w.name AND q.pronamespace = 'payroll'::regnamespace AND q.prosecdef)) AS missing
   FROM pg_proc p WHERE p.pronamespace IN ('payroll'::regnamespace, 'payroll_stg'::regnamespace) AND p.prosecdef
 ),

@@ -72,3 +72,34 @@ func TestT211_SlipPDFRLSAndGrants(t *testing.T) {
 		t.Fatalf("payroll_etl must not read pyr_slip_pdf: %v", err)
 	}
 }
+
+// T212 (D-116 (6)): purge of expired slip copies runs only through fn_purge_slip_pdf (SECURITY DEFINER). payroll_etl may
+// call it, payroll_app/ro/PUBLIC may not; the table itself stays without DELETE for them. Guards: unknown company and a
+// cut-off in the future are refused.
+func TestSlipPdfPurge_PrivilegesAndGuards(t *testing.T) {
+	ctx := context.Background()
+	var ok bool
+	if err := ownDB.QueryRowContext(ctx, `SELECT has_function_privilege('payroll_etl','payroll.fn_purge_slip_pdf(smallint,timestamptz,boolean)','EXECUTE')
+		AND NOT has_function_privilege('payroll_app','payroll.fn_purge_slip_pdf(smallint,timestamptz,boolean)','EXECUTE')
+		AND NOT has_function_privilege('payroll_ro','payroll.fn_purge_slip_pdf(smallint,timestamptz,boolean)','EXECUTE')
+		AND NOT has_function_privilege('public','payroll.fn_purge_slip_pdf(smallint,timestamptz,boolean)','EXECUTE')
+		AND (SELECT prosecdef AND proconfig @> ARRAY['search_path=payroll, pg_catalog'] FROM pg_proc WHERE proname = 'fn_purge_slip_pdf')`).Scan(&ok); err != nil || !ok {
+		t.Fatalf("hak EXECUTE / secdef fn_purge_slip_pdf salah (%v)", err)
+	}
+	if err := ownDB.QueryRowContext(ctx, `SELECT NOT (has_table_privilege('payroll_etl','payroll.pyr_slip_pdf','DELETE')
+		OR has_table_privilege('payroll_etl','payroll.pyr_slip_pdf','UPDATE') OR has_table_privilege('payroll_app','payroll.pyr_slip_pdf','DELETE'))`).Scan(&ok); err != nil || !ok {
+		t.Fatalf("role punya UPDATE/DELETE langsung di pyr_slip_pdf (%v)", err)
+	}
+	for name, q := range map[string]string{
+		"unknown company": `SELECT payroll.fn_purge_slip_pdf(999::smallint, now(), false)`,
+		"future cut-off":  `SELECT payroll.fn_purge_slip_pdf(1::smallint, now() + interval '1 day', true)`,
+		"null cut-off":    `SELECT payroll.fn_purge_slip_pdf(1::smallint, NULL, true)`,
+	} {
+		if _, err := etlDB.ExecContext(ctx, q); err == nil {
+			t.Errorf("%s: harus ditolak", name)
+		}
+	}
+	if _, err := etlDB.ExecContext(ctx, `DELETE FROM payroll.pyr_slip_pdf`); err == nil {
+		t.Error("payroll_etl boleh DELETE langsung")
+	}
+}

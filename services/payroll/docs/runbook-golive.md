@@ -390,6 +390,17 @@ Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan b
 tambah `-apply` untuk menghapus). Delete lewat fungsi `fn_purge_emp_sync_run` (SECURITY DEFINER, minimal 30 hari); role ETL/app tetap tanpa DELETE.
 Jalankan manual sesekali (mis. tiap kuartal); tidak perlu CronJob.
 
+**Purge salinan PDF slip (T212, D-116 (6), D-118):** hanya relevan bila `PAYROLL_SLIP_RETAIN_PDF` aktif; salinan di `pyr_slip_pdf`
+disimpan 90 hari (`psf_expires_at`) lalu tidak dipakai lagi, tetapi barisnya baru hilang lewat purge. Hapus yang kedaluwarsa dengan
+`sync prune-slip-pdf -dsn <payroll_etl dsn> -company <CID> [-apply]` (default dry-run: hanya menghitung; `-apply` menghapus dan menulis
+satu baris audit `ETL_PURGE_SLIP_PDF` berisi company, batas waktu, dan jumlah, tanpa NIK). Delete lewat `fn_purge_slip_pdf`
+(SECURITY DEFINER; EXECUTE hanya `payroll_etl`), role app/ETL tetap tanpa DELETE di tabelnya. Satu company per panggilan. Jadwal: manual
+sesudah tiap siklus slip (mis. bulanan, sebelum rotasi PII supaya ciphertext lama tidak ikut dirotasi); CronJob menyusul di infra, bukan
+bagian task ini. **Salinan basi karena fingerprint berbeda (D-118; mis. tanggal lahir/kebijakan password dikoreksi HR) tidak dihapus
+purge**: salinan itu tetap ada sampai `psf_expires_at`, dan selama itu slip NIK tersebut dirender ulang setiap kali diunduh atau dikirim ulang
+(salinan lama tidak dipakai, salinan baru tidak disimpan karena baris untuk (company, run, NIK) masih ada). Tidak ada tindakan yang
+diperlukan selain menunggu kedaluwarsa atau menjalankan purge sesudah itu.
+
 **Backfill `pe_ktp_hash` (T193, D-108 (2)(a); sekali, sesudah migrasi 20261218011155 di production F2):** kolom `pe_ktp_hash` (kunci YTD cadangan)
 kosong untuk semua karyawan lama sampai diisi. Jalankan SEKALI, **sebelum ETL/`hris-emp` pertama dan sebelum `rotate-pii` pertama**
 sesudah migrasi, dengan kunci production (`PAYROLL_PII_KEY`, `PAYROLL_PII_HMAC_KEY`):
