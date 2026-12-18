@@ -5,15 +5,28 @@ on:
     branches: [main, develop]
     paths:
       - 'services/finance/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/finance/**'
+      - 'gen/iam/**'
+      - 'pkg/costcalc/**'
+      - 'services/shared/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.github/workflows/finance-service.yml'
       - '.golangci.yml'
   pull_request:
     branches: [main, develop]
     paths:
       - 'services/finance/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/finance/**'
+      - 'gen/iam/**'
+      - 'pkg/costcalc/**'
+      - 'services/shared/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.golangci.yml'
+      - '.github/workflows/finance-service.yml'
   workflow_dispatch:
 
 permissions:

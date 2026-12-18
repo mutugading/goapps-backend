@@ -5,15 +5,22 @@ on:
     branches: [main, develop]
     paths:
       - 'services/payroll/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/payroll/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.github/workflows/payroll-service.yml'
       - '.golangci.yml'
   pull_request:
     branches: [main, develop]
     paths:
       - 'services/payroll/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/payroll/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.golangci.yml'
+      - '.github/workflows/payroll-service.yml'
   workflow_dispatch:
 
 permissions:

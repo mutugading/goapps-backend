@@ -6,7 +6,11 @@ on:
     paths:
       - 'services/ppc/**'
       - 'services/shared/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/finance/**'
+      - 'gen/ppc/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.github/workflows/ppc-service.yml'
       - '.golangci.yml'
   pull_request:
@@ -14,8 +18,13 @@ on:
     paths:
       - 'services/ppc/**'
       - 'services/shared/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/finance/**'
+      - 'gen/ppc/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.golangci.yml'
+      - '.github/workflows/ppc-service.yml'
   workflow_dispatch:
 
 permissions:

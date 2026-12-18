@@ -5,15 +5,24 @@ on:
     branches: [main, develop]
     paths:
       - 'services/iam/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/iam/**'
+      - 'services/shared/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.github/workflows/iam-service.yml'
       - '.golangci.yml'
   pull_request:
     branches: [main, develop]
     paths:
       - 'services/iam/**'
-      - 'gen/**'
+      - 'gen/common/**'
+      - 'gen/iam/**'
+      - 'services/shared/**'
+      - 'gen/go.mod'
+      - 'gen/go.sum'
       - '.golangci.yml'
+      - '.github/workflows/iam-service.yml'
   workflow_dispatch:
 
 permissions:
