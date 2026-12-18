@@ -2,8 +2,8 @@ package planitem
 
 // Production progress of plan items and demands while work orders still live in
 // the legacy MLR (PL006, PLD-04). Actual kg reaches a plan item through
-// mlr_production_actual (TXT/TWT) or mlr_spg_actual (SPG transferred kg, PL010,
-// PLD-05) -> last status-5 MLR on the same lot+machine -> the MLR's
+// mlr_production_actual (TXT/TWT) or mlr_spg_actual (SPG NORMAL-doff transferred kg, PL010/PL012,
+// PLD-05/06) -> last status-5 MLR on the same lot+machine -> the MLR's
 // matched/pinned plan item (v_mlr_actual_allocation).
 
 // Progress status values, derived at read time. They mirror the demand lifecycle

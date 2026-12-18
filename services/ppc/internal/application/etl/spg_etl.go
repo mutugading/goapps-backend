@@ -76,8 +76,12 @@ type spgAggValue struct {
 	notCheckedBobs   int
 	qtyDoffedKg      float64
 	qtyTransferredKg float64
-	weightBobs       int
-	weightSum        float64
+	// normalDoffBobs / qtyNormalKg: transferred bobbins and kg of DOFF_CATEGORY =
+	// NORMAL doffs only (PLD-06); the all-category totals above stay untouched.
+	normalDoffBobs int
+	qtyNormalKg    float64
+	weightBobs     int
+	weightSum      float64
 }
 
 // spgGroup is one WO-path aggregate (lot + parent line + date) together with its
@@ -87,6 +91,10 @@ type spgGroup struct {
 	total spgAggValue
 	byMlr map[string]*spgAggValue
 }
+
+// spgDoffCategoryNormal is the only DOFF_CATEGORY whose transferred kg moves plan
+// progress (PLD-06); WASTE_RM, STARTUP_BREAK and CHANGEOVER are kept for reporting.
+const spgDoffCategoryNormal = "NORMAL"
 
 // spgShiftDefault is the shift assigned to SPG rows; the SPG summary is per doff
 // per date, not per shift.
@@ -180,6 +188,10 @@ func accumulateSpgRow(val *spgAggValue, row oracle.SpgProductionRow) {
 	// persist time via measured DOFF_WT which the summary always carries).
 	val.qtyDoffedKg += shared.QtySPG(row.GrossBobbins, row.DoffOption, row.WeightPerBob, 0, 0)
 	val.qtyTransferredKg += shared.QtySPG(row.TransferredBob, row.DoffOption, row.WeightPerBob, 0, 0)
+	if row.DoffCategory == spgDoffCategoryNormal {
+		val.normalDoffBobs += row.TransferredBob
+		val.qtyNormalKg += shared.QtySPG(row.TransferredBob, row.DoffOption, row.WeightPerBob, 0, 0)
+	}
 	if row.WeightPerBob > 0 {
 		val.weightBobs += row.GrossBobbins
 		val.weightSum += row.WeightPerBob * float64(row.GrossBobbins)
@@ -259,8 +271,8 @@ func (e *SpgProductionETL) recordMlrSpgActuals(ctx context.Context, key spgAggKe
 			NotCheckedBobs:  val.notCheckedBobs,
 		}
 		if known {
-			doffed, transferred := val.qtyDoffedKg, val.qtyTransferredKg
-			in.QtyDoffedKg, in.QtyTransferredKg = &doffed, &transferred
+			doffed, transferred, normal := val.qtyDoffedKg, val.qtyTransferredKg, val.qtyNormalKg
+			in.QtyDoffedKg, in.QtyTransferredKg, in.QtyNormalKg = &doffed, &transferred, &normal
 		} else {
 			log.Warn().Str("lot_no", key.lotNo).Msg("spg production ETL: no measured weight and lot not in lot_master, MLR actual kept without kg")
 		}
@@ -292,6 +304,7 @@ func (e *SpgProductionETL) backfillWeights(ctx context.Context, lotNo string, va
 	// dominant case) for the standard-weight fallback.
 	val.qtyDoffedKg = shared.QtySPG(val.grossBobbins, shared.SpgDoffOptionFull, 0, stdFull, stdUnfull)
 	val.qtyTransferredKg = shared.QtySPG(val.transferredBobs, shared.SpgDoffOptionFull, 0, stdFull, stdUnfull)
+	val.qtyNormalKg = shared.QtySPG(val.normalDoffBobs, shared.SpgDoffOptionFull, 0, stdFull, stdUnfull)
 	return true
 }
 

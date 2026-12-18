@@ -61,6 +61,8 @@ func (r *ETLRepository) UpsertMlrProductionActual(ctx context.Context, in MlrPro
 // aggregate of a lot without a PPC work order (PL010, PLD-05). MlrMachineNo is
 // empty when the doffing positions have no MLR sub-line (NO_POSITION_MAP). The kg
 // are nil when neither a measured weight nor the lot's standard weights are known.
+// QtyNormalKg is the transferred kg of NORMAL doffs only (PL012, PLD-06): the progress
+// quantity, while QtyDoffedKg / QtyTransferredKg cover every doff category.
 type MlrSpgActualUpsert struct {
 	LotNo            string
 	MachineLine      string
@@ -75,6 +77,7 @@ type MlrSpgActualUpsert struct {
 	NotCheckedBobs   int
 	QtyDoffedKg      *float64
 	QtyTransferredKg *float64
+	QtyNormalKg      *float64
 }
 
 // UpsertMlrSpgActual records the SPG actual of a lot running through the legacy
@@ -85,8 +88,8 @@ func (r *ETLRepository) UpsertMlrSpgActual(ctx context.Context, in MlrSpgActualU
 			msa_lot_no, msa_machine_line, msa_mlr_machine_no, msa_date,
 			msa_gross_bobbins, msa_transferred_bobs, msa_cut_bobbins, msa_not_transfer,
 			msa_normal_bobs, msa_downgrade_bobs, msa_not_checked_bobs,
-			msa_qty_doffed_kg, msa_qty_transferred_kg, msa_synced_at)
-		VALUES ($1, $2, $3, $4::DATE, $5, $6, $7, $8, $9, $10, $11, $12::DECIMAL, $13::DECIMAL, NOW())
+			msa_qty_doffed_kg, msa_qty_transferred_kg, msa_qty_normal_kg, msa_synced_at)
+		VALUES ($1, $2, $3, $4::DATE, $5, $6, $7, $8, $9, $10, $11, $12::DECIMAL, $13::DECIMAL, $14::DECIMAL, NOW())
 		ON CONFLICT (msa_lot_no, msa_machine_line, msa_mlr_machine_no, msa_date) DO UPDATE SET
 			msa_gross_bobbins = EXCLUDED.msa_gross_bobbins,
 			msa_transferred_bobs = EXCLUDED.msa_transferred_bobs,
@@ -97,12 +100,13 @@ func (r *ETLRepository) UpsertMlrSpgActual(ctx context.Context, in MlrSpgActualU
 			msa_not_checked_bobs = EXCLUDED.msa_not_checked_bobs,
 			msa_qty_doffed_kg = EXCLUDED.msa_qty_doffed_kg,
 			msa_qty_transferred_kg = EXCLUDED.msa_qty_transferred_kg,
+			msa_qty_normal_kg = EXCLUDED.msa_qty_normal_kg,
 			msa_synced_at = NOW()`
 	_, err := r.db.ExecContext(ctx, query,
 		in.LotNo, in.MachineLine, in.MlrMachineNo, in.Date,
 		in.GrossBobbins, in.TransferredBobs, in.CutBobbins, in.NotTransfer,
 		in.NormalBobs, in.DowngradeBobs, in.NotCheckedBobs,
-		in.QtyDoffedKg, in.QtyTransferredKg,
+		in.QtyDoffedKg, in.QtyTransferredKg, in.QtyNormalKg,
 	)
 	if err != nil {
 		return fmt.Errorf("upsert mlr spg actual (lot=%s line=%s): %w", in.LotNo, in.MachineLine, err)

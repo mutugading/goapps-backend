@@ -69,14 +69,22 @@ func TestMlrSpgActual_PositionToPlanItem_Integration(t *testing.T) {
 	})
 
 	// Positions 101 + 102 -> A1.1 (matched MLR); 107 -> A1.2 (no MLR for the lot);
-	// 199 has no map. Transferred kg: A1.1 = 8*5 + 6*5 = 70 (doffed 10*5 + 6*5 = 80).
+	// 199 has no map. A1.1 also has CHANGEOVER/WASTE_RM doffs (pos 103: 4 bob, pos 104: 5 bob)
+	// that must not move progress (PLD-06): NORMAL kg = 8*5 + 6*5 = 70, transferred (all
+	// categories) = 70 + 4*5 + 5*5 = 115, doffed = 10*5 + 6*5 + 20 + 25 = 125.
 	row := func(pos, gross, transferred int) oracle.SpgProductionRow {
 		return oracle.SpgProductionRow{LotNo: lot, MachineLine: "A1", DoffDate: date, PositionNo: pos, DoffNo: 1,
 			DoffOption: 1, GrossBobbins: gross, TransferredBob: transferred, CutBobbins: gross - transferred,
-			NormalBobs: transferred, WeightPerBob: 5, LastUpdated: time.Now()}
+			NormalBobs: transferred, WeightPerBob: 5, DoffCategory: "NORMAL", LastUpdated: time.Now()}
+	}
+	nonNormal := func(pos, bobs int, category string) oracle.SpgProductionRow {
+		r := row(pos, bobs, bobs)
+		r.DoffCategory = category
+		return r
 	}
 	src := stubSpgProductionSource{rows: []oracle.SpgProductionRow{
-		row(101, 10, 8), row(102, 6, 6), row(107, 4, 4), row(199, 2, 2),
+		row(101, 10, 8), row(102, 6, 6), nonNormal(103, 4, "CHANGEOVER"), nonNormal(104, 5, "WASTE_RM"),
+		row(107, 4, 4), row(199, 2, 2),
 	}}
 	res, err := etlapp.NewSpgProductionETL(src, postgres.NewETLRepository(db), 0).Run(ctx)
 	require.NoError(t, err)
@@ -108,7 +116,12 @@ func TestMlrSpgActual_PositionToPlanItem_Integration(t *testing.T) {
 	require.NotNil(t, a11.plan)
 	assert.Equal(t, fx.planID, *a11.plan)
 	assert.InDelta(t, 70, *a11.qty, 0.001)
-	assert.InDelta(t, 80, *a11.doffed, 0.001)
+	assert.InDelta(t, 125, *a11.doffed, 0.001)
+	var storedTransferred float64
+	require.NoError(t, db.QueryRowContext(ctx, `
+		SELECT msa_qty_transferred_kg FROM mlr_spg_actual
+		WHERE msa_lot_no = $1 AND msa_mlr_machine_no = 'A1.1'`, lot).Scan(&storedTransferred))
+	assert.InDelta(t, 115, storedTransferred, 0.001, "transferred kg of every category stays stored")
 	require.NotNil(t, got["A1.2"].reason)
 	assert.Equal(t, "NO_MLR", *got["A1.2"].reason)
 	require.NotNil(t, got["A1"].reason, "unmapped position is shown under the parent line")
