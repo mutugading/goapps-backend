@@ -25,6 +25,7 @@ type MlrEntryRow struct {
 	SoiSysID      *int64
 	ItemCode      string
 	ItemDesc      string
+	ShadeCode     string
 	Grade         string
 	Qty           *float64
 	Status        string
@@ -40,7 +41,7 @@ type MlrEntryRow struct {
 // GREATEST returns NULL if any argument is NULL, hence the NVLs.
 const mlrEntryQuery = `SELECT * FROM (SELECT PTME_SYS_ID, PTME_TRANS_NO, PTME_TRN_CODE, PTME_DATE, ` +
 	`PTME_MACH_NO, PTME_LOT_NO, PTME_SO_NO, PTME_SOI_SYS_ID, PTME_SOI_ITEM_CODE, ` +
-	`PTME_SOI_ITEM_DESC, PTME_GRADE, PTME_QTY, PTME_STATUS, PTME_SUBMIT_MLR_DATE, ` +
+	`PTME_SOI_ITEM_DESC, PTME_SHADE_CODE, PTME_GRADE, PTME_QTY, PTME_STATUS, PTME_SUBMIT_MLR_DATE, ` +
 	`PTME_SYS_ID_REF, ` +
 	`GREATEST(PTME_CREATED_TIMESTAMP, ` +
 	`NVL(PTME_MODIFIED_TIMESTAMP, PTME_CREATED_TIMESTAMP), ` +
@@ -85,6 +86,7 @@ func scanMlrEntryRow(rows *sql.Rows) (MlrEntryRow, error) {
 	var (
 		sysID, transNo, area, machineNo, status string
 		lotNo, soNo, itemCode, itemDesc, grade  sql.NullString
+		shadeCode                               sql.NullString
 		sysIDRef                                sql.NullString
 		soiSysID                                sql.NullInt64
 		qty                                     sql.NullFloat64
@@ -93,7 +95,7 @@ func scanMlrEntryRow(rows *sql.Rows) (MlrEntryRow, error) {
 	)
 	if err := rows.Scan(
 		&sysID, &transNo, &area, &date, &machineNo, &lotNo, &soNo, &soiSysID,
-		&itemCode, &itemDesc, &grade, &qty, &status, &submitMlrAt, &sysIDRef,
+		&itemCode, &itemDesc, &shadeCode, &grade, &qty, &status, &submitMlrAt, &sysIDRef,
 		&sourceUpdated,
 	); err != nil {
 		return MlrEntryRow{}, fmt.Errorf("scan PRD_TXT_MLR_ENTRY row: %w", err)
@@ -108,6 +110,7 @@ func scanMlrEntryRow(rows *sql.Rows) (MlrEntryRow, error) {
 		SoNo:          strings.TrimSpace(soNo.String),
 		ItemCode:      strings.TrimSpace(itemCode.String),
 		ItemDesc:      strings.TrimSpace(itemDesc.String),
+		ShadeCode:     strings.TrimSpace(shadeCode.String),
 		Grade:         strings.TrimSpace(grade.String),
 		Status:        strings.TrimSpace(status),
 		SysIDRef:      strings.TrimSpace(sysIDRef.String),

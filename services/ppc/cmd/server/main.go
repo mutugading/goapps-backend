@@ -27,6 +27,7 @@ import (
 	machineapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/machine"
 	machinegroupapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/machinegroup"
 	"github.com/mutugading/goapps-backend/services/ppc/internal/application/machinesync"
+	mlrmatchapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/mlrmatch"
 	planitemapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/planitem"
 	productconfigapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productconfig"
 	pmpapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productmachineparameter"
@@ -181,7 +182,14 @@ func run() error {
 	gradeETL := etlapp.NewGradeActualETL(oracleGradeSource(oracleClient), etlRepo, cfg.ETL.WatermarkBufferMinutes)
 	// Legacy MLR entries (PL004, PLD-02): bridge plan items to bobbin actuals while
 	// work orders still live in the MLR app.
-	mlrETL := etlapp.NewMlrEntryETL(oracleMlrSource(oracleClient), etlRepo, cfg.ETL.WatermarkBufferMinutes)
+	// PL005 / PLD-03: link running MLR entries to plan items after each MLR ETL
+	// run, and in the background whenever plan items change.
+	mlrMatchService := mlrmatchapp.NewService(postgres.NewMlrMatchRepository(db),
+		financeclient.NewStagingResolver(lookupClient))
+	mlrMatchTrigger := mlrmatchapp.NewTrigger(mlrMatchService)
+	go mlrMatchTrigger.Start(ctx)
+	mlrETL := etlapp.NewMlrEntryETL(oracleMlrSource(oracleClient), etlRepo, cfg.ETL.WatermarkBufferMinutes).
+		WithAfterRun(mlrMatchService.AfterETL)
 	go worker.NewTxtProductionETLWorker(txtETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
 	go worker.NewSpgProductionETLWorker(spgETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
 	go worker.NewSoStagingETLWorker(soETL, time.Duration(cfg.ETL.SOIntervalMinutes)*time.Minute).Start(ctx)
@@ -228,6 +236,7 @@ func run() error {
 		etlRepo:        etlRepo,
 		customer:       customerService,
 		lot:            lotService,
+		planChange:     mlrMatchTrigger,
 	})
 
 	return startServers(ctx, cfg, ppcHandler)
@@ -346,6 +355,7 @@ type ppcDeps struct {
 	demandService  *demandapp.Service
 	customer       *customerapp.Service
 	lot            *lotapp.Service
+	planChange     *mlrmatchapp.Trigger
 }
 
 // buildPPCHandler wires repositories and application services into the composite
@@ -369,7 +379,8 @@ func buildPPCHandler(d ppcDeps) *grpcdelivery.PPCHandler {
 			WithCapacity(postgres.NewCapacityRepository(db)).
 			WithRoutes(d.validator).
 			WithMachineGroups(postgres.NewProductConfigRepository(db)).
-			WithDemandLinks(d.demandService),
+			WithDemandLinks(d.demandService).
+			WithChangeNotifier(d.planChange),
 		WorkOrder:         d.woService,
 		Suggest:           d.suggestService,
 		DailyPerf:         d.dailyPerf,

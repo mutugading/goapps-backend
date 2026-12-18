@@ -34,6 +34,15 @@ type MlrEntryETL struct {
 	source     MlrEntrySource
 	repo       MlrStagingRepo
 	bufferMins int
+	afterRun   func(ctx context.Context)
+}
+
+// WithAfterRun attaches a hook called after every successful run in which Oracle
+// was reachable (PL005: the MLR matcher). Runs with nothing pulled still call it,
+// so plan-item edits and the date window are picked up on schedule.
+func (e *MlrEntryETL) WithAfterRun(fn func(ctx context.Context)) *MlrEntryETL {
+	e.afterRun = fn
+	return e
 }
 
 // NewMlrEntryETL builds the usecase. source may be nil (Oracle unavailable);
@@ -49,6 +58,15 @@ func NewMlrEntryETL(source MlrEntrySource, repo MlrStagingRepo, bufferMins int) 
 // upserted in one transaction before the watermark advances, so a failure means
 // the same rows are pulled again next run (the upsert is idempotent).
 func (e *MlrEntryETL) Run(ctx context.Context) (Result, error) {
+	res, err := e.pull(ctx)
+	if err == nil && res.OracleUp && e.afterRun != nil {
+		e.afterRun(ctx)
+	}
+	return res, err
+}
+
+// pull is one incremental copy pass (see Run).
+func (e *MlrEntryETL) pull(ctx context.Context) (Result, error) {
 	res := Result{}
 	if e.source == nil {
 		log.Info().Msg("mlr entry ETL: oracle unavailable, skipping run")
@@ -104,6 +122,7 @@ func mapMlrEntryRow(r oracle.MlrEntryRow) postgres.MlrStagingRow {
 		SoiSysID:      r.SoiSysID,
 		ItemCode:      r.ItemCode,
 		ItemDesc:      r.ItemDesc,
+		ShadeCode:     r.ShadeCode,
 		Grade:         r.Grade,
 		Qty:           r.Qty,
 		Status:        r.Status,
