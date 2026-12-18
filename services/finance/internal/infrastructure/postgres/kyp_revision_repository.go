@@ -318,29 +318,51 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 	return saved, nil
 }
 
-// lockDraft locks the head, then returns the revision id when it is a DRAFT.
-func lockDraft(ctx context.Context, tx *sql.Tx, kypID int64, revNo int32) (int64, error) {
+// lockHead locks the kyp_head row (FOR UPDATE, or FOR SHARE when shared) so that save, release,
+// create-revision and delete of one KYP are serialized; ErrKypNotFound when it does not exist.
+func lockHead(ctx context.Context, tx *sql.Tx, kypID int64, shared bool) error {
+	mode := "UPDATE"
+	if shared {
+		mode = "SHARE"
+	}
 	var id int64
-	err := tx.QueryRowContext(ctx, `SELECT kyp_id FROM kyp_head WHERE kyp_id = $1 FOR UPDATE`, kypID).Scan(&id)
+	err := tx.QueryRowContext(ctx, `SELECT kyp_id FROM kyp_head WHERE kyp_id = $1 FOR `+mode, kypID).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
-		return 0, kyp.ErrKypNotFound
+		return kyp.ErrKypNotFound
 	}
 	if err != nil {
-		return 0, fmt.Errorf("lock kyp head: %w", err)
+		return fmt.Errorf("lock kyp head: %w", err)
 	}
+	return nil
+}
+
+// lockRevision locks one revision row and returns its id and status; ErrRevisionNotFound.
+func lockRevision(ctx context.Context, tx *sql.Tx, kypID int64, revNo int32) (int64, kyp.RevisionStatus, error) {
 	var (
 		revisionID int64
 		status     string
 	)
-	err = tx.QueryRowContext(ctx, `SELECT revision_id, status FROM kyp_revision WHERE kyp_id = $1 AND rev_no = $2 FOR UPDATE`,
+	err := tx.QueryRowContext(ctx, `SELECT revision_id, status FROM kyp_revision WHERE kyp_id = $1 AND rev_no = $2 FOR UPDATE`,
 		kypID, revNo).Scan(&revisionID, &status)
 	if errors.Is(err, sql.ErrNoRows) {
-		return 0, kyp.ErrRevisionNotFound
+		return 0, "", kyp.ErrRevisionNotFound
 	}
 	if err != nil {
-		return 0, fmt.Errorf("lock kyp revision: %w", err)
+		return 0, "", fmt.Errorf("lock kyp revision: %w", err)
 	}
-	if err := kyp.RevisionStatus(status).EnsureEditable(); err != nil {
+	return revisionID, kyp.RevisionStatus(status), nil
+}
+
+// lockDraft locks the head, then returns the revision id when it is a DRAFT.
+func lockDraft(ctx context.Context, tx *sql.Tx, kypID int64, revNo int32) (int64, error) {
+	if err := lockHead(ctx, tx, kypID, false); err != nil {
+		return 0, err
+	}
+	revisionID, status, err := lockRevision(ctx, tx, kypID, revNo)
+	if err != nil {
+		return 0, err
+	}
+	if err := status.EnsureEditable(); err != nil {
 		return 0, err
 	}
 	return revisionID, nil

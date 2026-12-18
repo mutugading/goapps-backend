@@ -2,12 +2,11 @@ package grpc
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 
 	financev1 "github.com/mutugading/goapps-backend/gen/finance/v1"
 	appkypdoc "github.com/mutugading/goapps-backend/services/finance/internal/application/kypdocument"
@@ -19,6 +18,10 @@ import (
 type kypDocStub struct {
 	rev   *kyp.Revision
 	saved *kyp.Content
+	// K005 lifecycle: err is returned by every lifecycle call, headGone by DeleteDraft, src records Duplicate's source revision.
+	err      error
+	headGone bool
+	src      *int32
 }
 
 func (s *kypDocStub) Create(_ context.Context, name string, h kyp.Header, _ string) (*kyp.Document, error) {
@@ -184,10 +187,139 @@ func TestKypHandler_ValidationAndReads(t *testing.T) {
 	assert.Equal(t, int64(1), l.GetPagination().GetTotalItems())
 }
 
-func TestKypHandler_K005RPCsUnimplemented(t *testing.T) {
+func (s *kypDocStub) Release(_ context.Context, kypID int64, revNo int32, actor string) (*kyp.Revision, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return &kyp.Revision{ID: 1, KypID: kypID, RevNo: revNo, Status: kyp.StatusReleased, ReleasedBy: actor}, nil
+}
+
+func (s *kypDocStub) CreateRevision(_ context.Context, kypID int64, _ string) (*kyp.Revision, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return &kyp.Revision{ID: 2, KypID: kypID, RevNo: 1, Status: kyp.StatusDraft}, nil
+}
+
+func (s *kypDocStub) Duplicate(_ context.Context, srcKypID int64, srcRevNo *int32, newName, _, _ string) (*kyp.Document, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	s.src = srcRevNo
+	s.rev = &kyp.Revision{ID: 3, KypID: 9, KypName: newName, Status: kyp.StatusDraft}
+	return &kyp.Document{ID: 9, Name: newName, DuplicatedFromID: srcKypID, LatestStatus: kyp.StatusDraft}, nil
+}
+
+func (s *kypDocStub) DeleteDraft(_ context.Context, _ int64, _ int32, _ string) (bool, error) {
+	return s.headGone, s.err
+}
+
+func TestKypHandler_ReleaseRevision(t *testing.T) {
+	ctx := context.Background()
 	h := newKypDocHandler(t, &kypDocStub{}, kypCustomerStub{})
-	_, err := h.ReleaseRevision(context.Background(), &financev1.ReleaseRevisionRequest{KypId: 1})
-	assert.Equal(t, codes.Unimplemented, status.Code(err))
-	_, err = h.DeleteDraftRevision(context.Background(), &financev1.DeleteDraftRevisionRequest{KypId: 1})
-	assert.Equal(t, codes.Unimplemented, status.Code(err))
+	r, err := h.ReleaseRevision(ctx, &financev1.ReleaseRevisionRequest{KypId: 7, RevNo: 1})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess(), r.GetBase().GetMessage())
+	assert.Equal(t, financev1.KypRevisionStatus_KYP_REVISION_STATUS_RELEASED, r.GetData().GetStatus())
+	assert.Equal(t, int32(1), r.GetData().GetRevNo())
+
+	r, err = h.ReleaseRevision(ctx, &financev1.ReleaseRevisionRequest{KypId: 0})
+	require.NoError(t, err)
+	assert.False(t, r.GetBase().GetIsSuccess(), "protovalidate rejects kyp_id 0")
+
+	for _, tt := range []struct {
+		err  error
+		code string
+	}{
+		{kyp.ErrKypNotFound, "404"}, {kyp.ErrRevisionNotFound, "404"}, {kyp.ErrRevisionNotDraft, "409"},
+		{kyp.ErrEmptyRevision, "400"}, {kyp.ErrNotOneFinalStep, "400"}, {kyp.ErrCycle, "400"}, {errors.New("boom"), "500"},
+	} {
+		h = newKypDocHandler(t, &kypDocStub{err: tt.err}, kypCustomerStub{})
+		r, err = h.ReleaseRevision(ctx, &financev1.ReleaseRevisionRequest{KypId: 7, RevNo: 1})
+		require.NoError(t, err)
+		assert.Equal(t, tt.code, r.GetBase().GetStatusCode(), tt.err.Error())
+		if tt.code == "500" {
+			assert.Equal(t, "internal error", r.GetBase().GetMessage(), "the cause stays in the server log")
+		}
+	}
+}
+
+func TestKypHandler_CreateRevision(t *testing.T) {
+	ctx := context.Background()
+	h := newKypDocHandler(t, &kypDocStub{}, kypCustomerStub{})
+	r, err := h.CreateRevision(ctx, &financev1.CreateRevisionRequest{KypId: 7})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess(), r.GetBase().GetMessage())
+	assert.Equal(t, financev1.KypRevisionStatus_KYP_REVISION_STATUS_DRAFT, r.GetData().GetStatus())
+	assert.Equal(t, int32(1), r.GetData().GetRevNo())
+
+	r, err = h.CreateRevision(ctx, &financev1.CreateRevisionRequest{})
+	require.NoError(t, err)
+	assert.False(t, r.GetBase().GetIsSuccess())
+
+	h = newKypDocHandler(t, &kypDocStub{err: kyp.ErrDraftExists}, kypCustomerStub{})
+	r, err = h.CreateRevision(ctx, &financev1.CreateRevisionRequest{KypId: 7})
+	require.NoError(t, err)
+	assert.Equal(t, "409", r.GetBase().GetStatusCode(), "a KYP already has a draft")
+	h = newKypDocHandler(t, &kypDocStub{err: kyp.ErrRevisionNotFound}, kypCustomerStub{})
+	r, err = h.CreateRevision(ctx, &financev1.CreateRevisionRequest{KypId: 7})
+	require.NoError(t, err)
+	assert.Equal(t, "404", r.GetBase().GetStatusCode())
+}
+
+func TestKypHandler_DuplicateKyp(t *testing.T) {
+	ctx := context.Background()
+	repo := &kypDocStub{}
+	h := newKypDocHandler(t, repo, kypCustomerStub{})
+	r, err := h.DuplicateKyp(ctx, &financev1.DuplicateKypRequest{KypId: 7, NewName: "HELIOS-3", Note: "dari HELIOS-2"})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess(), r.GetBase().GetMessage())
+	assert.Equal(t, "HELIOS-3", r.GetData().GetName())
+	assert.Equal(t, int64(7), r.GetData().GetDuplicatedFromKypId())
+	assert.Equal(t, financev1.KypRevisionStatus_KYP_REVISION_STATUS_DRAFT, r.GetRevision().GetStatus())
+	assert.Nil(t, repo.src, "unset source_rev_no = newest RELEASED")
+
+	zero := int32(0)
+	r, err = h.DuplicateKyp(ctx, &financev1.DuplicateKypRequest{KypId: 7, NewName: "H4", SourceRevNo: &zero})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess(), r.GetBase().GetMessage())
+	require.NotNil(t, repo.src, "an explicit revision 0 is not the same as unset")
+	assert.Equal(t, int32(0), *repo.src)
+
+	r, err = h.DuplicateKyp(ctx, &financev1.DuplicateKypRequest{KypId: 7})
+	require.NoError(t, err)
+	assert.False(t, r.GetBase().GetIsSuccess(), "new_name is required")
+
+	h = newKypDocHandler(t, &kypDocStub{err: kyp.ErrKypNameExists}, kypCustomerStub{})
+	r, err = h.DuplicateKyp(ctx, &financev1.DuplicateKypRequest{KypId: 7, NewName: "HELIOS-2"})
+	require.NoError(t, err)
+	assert.Equal(t, "409", r.GetBase().GetStatusCode())
+	h = newKypDocHandler(t, &kypDocStub{err: kyp.ErrKypNotFound}, kypCustomerStub{})
+	r, err = h.DuplicateKyp(ctx, &financev1.DuplicateKypRequest{KypId: 7, NewName: "X"})
+	require.NoError(t, err)
+	assert.Equal(t, "404", r.GetBase().GetStatusCode())
+}
+
+func TestKypHandler_DeleteDraftRevision(t *testing.T) {
+	ctx := context.Background()
+	h := newKypDocHandler(t, &kypDocStub{headGone: true}, kypCustomerStub{})
+	r, err := h.DeleteDraftRevision(ctx, &financev1.DeleteDraftRevisionRequest{KypId: 7, RevNo: 0})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess(), r.GetBase().GetMessage())
+	assert.True(t, r.GetKypDeleted())
+
+	h = newKypDocHandler(t, &kypDocStub{}, kypCustomerStub{})
+	r, err = h.DeleteDraftRevision(ctx, &financev1.DeleteDraftRevisionRequest{KypId: 7, RevNo: 1})
+	require.NoError(t, err)
+	require.True(t, r.GetBase().GetIsSuccess())
+	assert.False(t, r.GetKypDeleted(), "the head stays when other revisions exist")
+
+	r, err = h.DeleteDraftRevision(ctx, &financev1.DeleteDraftRevisionRequest{KypId: 0})
+	require.NoError(t, err)
+	assert.False(t, r.GetBase().GetIsSuccess())
+
+	h = newKypDocHandler(t, &kypDocStub{err: kyp.ErrRevisionNotDraft}, kypCustomerStub{})
+	r, err = h.DeleteDraftRevision(ctx, &financev1.DeleteDraftRevisionRequest{KypId: 7, RevNo: 1})
+	require.NoError(t, err)
+	assert.Equal(t, "409", r.GetBase().GetStatusCode(), "RELEASED/SUPERSEDED cannot be deleted")
 }

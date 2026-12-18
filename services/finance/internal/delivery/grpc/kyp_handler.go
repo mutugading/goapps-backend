@@ -13,9 +13,9 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/kyp"
 )
 
-// KypHandler implements financev1.KypServiceServer. K004 covers list/get/create and
-// get/save of a DRAFT revision; release, create-revision, duplicate and delete-draft
-// (K005) stay Unimplemented through the embedded server.
+// KypHandler implements financev1.KypServiceServer: list/get/create, get/save of a DRAFT
+// revision (K004) and the revision lifecycle release, create-revision, duplicate and
+// delete-draft (K005).
 type KypHandler struct {
 	financev1.UnimplementedKypServiceServer
 	svc      *appkypdoc.Service
@@ -36,13 +36,13 @@ func kypDocErrToBase(err error) *commonv1.BaseResponse {
 	switch {
 	case errors.Is(err, kyp.ErrKypNotFound), errors.Is(err, kyp.ErrRevisionNotFound):
 		return NotFoundResponse(err.Error())
-	case errors.Is(err, kyp.ErrKypNameExists), errors.Is(err, kyp.ErrRevisionNotDraft):
+	case errors.Is(err, kyp.ErrKypNameExists), errors.Is(err, kyp.ErrRevisionNotDraft), errors.Is(err, kyp.ErrDraftExists):
 		return ConflictResponse(err.Error())
 	case errors.Is(err, kyp.ErrInvalidKypName), errors.Is(err, kyp.ErrInvalidContent), errors.Is(err, kyp.ErrDuplicateRefKey),
 		errors.Is(err, kyp.ErrDuplicateLabel), errors.Is(err, kyp.ErrDuplicateInput), errors.Is(err, kyp.ErrUnknownReference),
 		errors.Is(err, kyp.ErrCycle), errors.Is(err, kyp.ErrNotOneFinalStep), errors.Is(err, kyp.ErrInvalidEnds),
 		errors.Is(err, kyp.ErrUnknownMasterCode), errors.Is(err, kyp.ErrEmptyActor), errors.Is(err, kyp.ErrInvalidCode),
-		errors.Is(err, kyp.ErrEmptyCode), errors.Is(err, kyp.ErrInvalidSortOrder):
+		errors.Is(err, kyp.ErrEmptyCode), errors.Is(err, kyp.ErrInvalidSortOrder), errors.Is(err, kyp.ErrEmptyRevision):
 		return BadRequestResponse(err.Error())
 	default:
 		// The cause stays in the server log; the client only sees a generic message.
@@ -124,6 +124,60 @@ func (h *KypHandler) SaveRevision(ctx context.Context, req *financev1.SaveRevisi
 		return &financev1.SaveRevisionResponse{Base: kypDocErrToBase(err)}, nil
 	}
 	return &financev1.SaveRevisionResponse{Base: successResponse("Revision saved successfully"), Data: kypRevisionProto(rev)}, nil
+}
+
+// ReleaseRevision releases the DRAFT revision; the previous RELEASED one becomes SUPERSEDED (KD-03).
+func (h *KypHandler) ReleaseRevision(ctx context.Context, req *financev1.ReleaseRevisionRequest) (*financev1.ReleaseRevisionResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.ReleaseRevisionResponse{Base: b}, nil
+	}
+	rev, err := h.svc.Release(ctx, req.GetKypId(), req.GetRevNo(), getUserFromContext(ctx))
+	if err != nil {
+		return &financev1.ReleaseRevisionResponse{Base: kypDocErrToBase(err)}, nil
+	}
+	return &financev1.ReleaseRevisionResponse{Base: successResponse("Revision released successfully"), Data: kypRevisionProto(rev)}, nil
+}
+
+// CreateRevision copies the newest RELEASED revision into a new DRAFT (PRD F2.3).
+func (h *KypHandler) CreateRevision(ctx context.Context, req *financev1.CreateRevisionRequest) (*financev1.CreateRevisionResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.CreateRevisionResponse{Base: b}, nil
+	}
+	rev, err := h.svc.CreateRevision(ctx, req.GetKypId(), getUserFromContext(ctx))
+	if err != nil {
+		return &financev1.CreateRevisionResponse{Base: kypDocErrToBase(err)}, nil
+	}
+	return &financev1.CreateRevisionResponse{Base: successResponse("Revision created successfully"), Data: kypRevisionProto(rev)}, nil
+}
+
+// DuplicateKyp copies a revision into a brand-new KYP (PRD F2.4).
+func (h *KypHandler) DuplicateKyp(ctx context.Context, req *financev1.DuplicateKypRequest) (*financev1.DuplicateKypResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.DuplicateKypResponse{Base: b}, nil
+	}
+	var src *int32
+	if req.SourceRevNo != nil {
+		v := req.GetSourceRevNo()
+		src = &v
+	}
+	d, rev, err := h.svc.Duplicate(ctx, req.GetKypId(), src, req.GetNewName(), req.GetNote(), getUserFromContext(ctx))
+	if err != nil {
+		return &financev1.DuplicateKypResponse{Base: kypDocErrToBase(err)}, nil
+	}
+	return &financev1.DuplicateKypResponse{Base: successResponse("KYP duplicated successfully"), Data: kypDocumentProto(d),
+		Revision: kypRevisionProto(rev)}, nil
+}
+
+// DeleteDraftRevision deletes a DRAFT revision; the KYP goes with it when it was the only revision.
+func (h *KypHandler) DeleteDraftRevision(ctx context.Context, req *financev1.DeleteDraftRevisionRequest) (*financev1.DeleteDraftRevisionResponse, error) {
+	if b := h.validate.ValidateRequest(req); b != nil {
+		return &financev1.DeleteDraftRevisionResponse{Base: b}, nil
+	}
+	headDeleted, err := h.svc.DeleteDraft(ctx, req.GetKypId(), req.GetRevNo(), getUserFromContext(ctx))
+	if err != nil {
+		return &financev1.DeleteDraftRevisionResponse{Base: kypDocErrToBase(err)}, nil
+	}
+	return &financev1.DeleteDraftRevisionResponse{Base: successResponse("Draft revision deleted successfully"), KypDeleted: headDeleted}, nil
 }
 
 func kypTime(t *time.Time) string {

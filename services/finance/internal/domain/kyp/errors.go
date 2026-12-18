@@ -69,4 +69,10 @@ var (
 	// ErrUnknownMasterCode is returned when a classification, material type, process type,
 	// machine or customer referenced by the revision does not exist.
 	ErrUnknownMasterCode = errors.New("unknown master reference")
+
+	// ErrDraftExists is returned when a KYP already has a DRAFT revision, so a new revision cannot be opened (F2.2).
+	ErrDraftExists = errors.New("kyp already has a draft revision")
+	// ErrEmptyRevision is returned when a revision without any process step is released (K004 review: an empty
+	// draft is valid to save, not to release).
+	ErrEmptyRevision = errors.New("revision has no process step and cannot be released")
 )
