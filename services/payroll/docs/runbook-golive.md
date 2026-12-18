@@ -15,6 +15,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 - Branch payroll sudah di `main` (T028n), image `ghcr.io/mutugading/payroll-service:<TAG>` ada, staging hijau (T028h).
 - `<TAG>` sama untuk Deployment dan semua Job CLI (Job membawa `deploy/grants.sql` + `check_ready.sql` dari image).
 - `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`).
+- DB dev/kind yang sudah di versi F2 lama (migration 61, 62, 65-68 bernomor 6 digit) wajib di-reset atau `migrate force` ke 64: versi baru F2 berformat timestamp UTC (`2026121801115x`) dan dijalankan ulang (D-115 (4)); production/staging belum punya payroll, tidak terdampak.
 - HRIS: karyawan JAKARTA `sts_payroll=1` (D-59 (1), tindakan tim HRIS). Cek sebelum `sync att` JAKARTA.
 - **Dua akun API: maker ≠ checker (D-80 (5), T033o).** Pengguna yang meng-commit run tidak boleh approve/close periode yang
   sama, juga bukan admin: API menjawab 403 `PERMISSION_DENIED` dengan `details.reason = maker_checker` dan menulis audit
@@ -389,7 +390,7 @@ Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan b
 tambah `-apply` untuk menghapus). Delete lewat fungsi `fn_purge_emp_sync_run` (SECURITY DEFINER, minimal 30 hari); role ETL/app tetap tanpa DELETE.
 Jalankan manual sesekali (mis. tiap kuartal); tidak perlu CronJob.
 
-**Backfill `pe_ktp_hash` (T193, D-108 (2)(a); sekali, sesudah migrasi 000067 di production F2):** kolom `pe_ktp_hash` (kunci YTD cadangan)
+**Backfill `pe_ktp_hash` (T193, D-108 (2)(a); sekali, sesudah migrasi 20261218011155 di production F2):** kolom `pe_ktp_hash` (kunci YTD cadangan)
 kosong untuk semua karyawan lama sampai diisi. Jalankan SEKALI, **sebelum ETL/`hris-emp` pertama dan sebelum `rotate-pii` pertama**
 sesudah migrasi, dengan kunci production (`PAYROLL_PII_KEY`, `PAYROLL_PII_HMAC_KEY`):
 ```sh
@@ -401,7 +402,7 @@ aturan `CleanKTP` (16 digit, bukan satu digit berulang) lalu HMAC; KTP tidak val
 audit `ETL_BACKFILL_KTP_HASH` per run berisi jumlah saja. Backfill **tidak** menaikkan `pe_version` dan tidak mengubah `updated_by`.
 `-apply` ditolak sebelum menulis apa pun bila ada ciphertext tidak terbaca atau hash yang sudah ada tidak cocok (hampir pasti kunci salah);
 perbaiki kunci, jangan paksa. Periode CLOSED tidak terkait (yang berubah master karyawan, bukan run).
-- **ETag UI basi sekali:** ETL pertama sesudah migrasi 000067 mengisi `pe_ktp_hash` (dari NULL) dan menaikkan `pe_version` baris yang hash KTP-nya
+- **ETag UI basi sekali:** ETL pertama sesudah migrasi 20261218011155 mengisi `pe_ktp_hash` (dari NULL) dan menaikkan `pe_version` baris yang hash KTP-nya
   berubah, sehingga ETag yang sedang dipegang UI basi sekali (412 pada simpan; muat ulang). Menjalankan backfill lebih dulu mencegahnya: ETL
   lalu melihat hash sudah sama dan tidak menaikkan versi.
 - **`rotate-pii` abort** bila `pe_ktp_hash` terisi tetapi `pe_ktp_enc` NULL (hash tanpa KTP; tidak bisa diverifikasi). Backfill melaporkan

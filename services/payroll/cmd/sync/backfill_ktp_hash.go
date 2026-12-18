@@ -16,7 +16,7 @@ import (
 
 const backfillKTPHashUsage = "       sync backfill-ktp-hash -dsn <payroll_etl dsn> -company N [-batch 500] [-apply]  (isi pe_ktp_hash dari pe_ktp_enc, D-108 (2)(a); default dry-run: hanya hitung; kunci PAYROLL_PII_KEY/PAYROLL_PII_HMAC_KEY; T193)"
 
-// backfillKTPHash fills pe_ktp_hash for rows that predate migration 000067. Without -apply it only counts. Output is
+// backfillKTPHash fills pe_ktp_hash for rows that predate migration 20261218011155. Without -apply it only counts. Output is
 // counts only: no KTP, hash or key is printed.
 func backfillKTPHash(args []string) error {
 	fs := flag.NewFlagSet("backfill-ktp-hash", flag.ExitOnError)

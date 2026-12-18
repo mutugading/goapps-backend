@@ -25,10 +25,10 @@ R6 services/payroll/migrations/postgres/000040_att_daily_derived.up.sql:6  # COM
 R6 services/payroll/migrations/postgres/000040_att_daily_derived.up.sql:7  # COMMENT ON COLUMN payroll_stg.<t>.<c>: schema internal payroll_stg (D-66 C)
 R2 services/payroll/migrations/postgres/000053_employee_tax_hist.up.sql:24  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); trigger riwayat status pajak T033n
 R2 services/payroll/migrations/postgres/000054_employee_tax_correction.up.sql:26  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); koreksi status pajak mundur T033n2
-R2 services/payroll/migrations/postgres/000061_gl_final_exists.up.sql:5  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); guard kurs BOOK vs FINAL lintas scope T133 D-101
-R2 services/payroll/migrations/postgres/000068_ytd_out_of_scope_ktp.up.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_out_of_scope kunci efektif NPWP/KTP T194 D-108
-R2 services/payroll/migrations/postgres/000068_ytd_out_of_scope_ktp.down.sql:5  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down 000068 = isi 000035
+R2 services/payroll/migrations/postgres/20261218011151_gl_final_exists.up.sql:5  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); guard kurs BOOK vs FINAL lintas scope T133 D-101
+R2 services/payroll/migrations/postgres/20261218011156_ytd_out_of_scope_ktp.up.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_out_of_scope kunci efektif NPWP/KTP T194 D-108
+R2 services/payroll/migrations/postgres/20261218011156_ytd_out_of_scope_ktp.down.sql:5  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down 000068 = isi 000035
 R2 services/payroll/migrations/postgres/000063_tax_correction_period_version.up.sql:13  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); koreksi pajak mundur + pp_version T164
 R2 services/payroll/migrations/postgres/000063_tax_correction_period_version.down.sql:4  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); kembali ke fungsi 000054 T164
-R2 services/payroll/migrations/postgres/000066_emp_sync_run_purge.up.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); purge riwayat sync hris-emp T191 D-112
-R6 services/payroll/migrations/postgres/000067_employee_ktp_hash.up.sql:7  # COMMENT ON COLUMN payroll.<t>.<c>: schema payroll, bukan lintas-database (positif palsu R6); pe_ktp_hash T192 D-108
+R2 services/payroll/migrations/postgres/20261218011154_emp_sync_run_purge.up.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); purge riwayat sync hris-emp T191 D-112
+R6 services/payroll/migrations/postgres/20261218011155_employee_ktp_hash.up.sql:7  # COMMENT ON COLUMN payroll.<t>.<c>: schema payroll, bukan lintas-database (positif palsu R6); pe_ktp_hash T192 D-108

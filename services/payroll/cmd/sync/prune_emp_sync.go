@@ -18,7 +18,7 @@ const (
 const pruneEmpSyncUsage = "       sync prune-emp-sync -dsn <payroll_etl dsn> [-keep-months 24] [-apply]  (hapus riwayat run hris-emp lebih tua dari N bulan + itemnya lewat fn_purge_emp_sync_run; default dry-run; T191)"
 
 // pruneEmpSync removes old pyr_emp_sync_run rows (items cascade). payroll_etl has no DELETE on the tables, so the
-// delete goes through the SECURITY DEFINER function (migration 000066). Without -apply it only counts.
+// delete goes through the SECURITY DEFINER function (migration 20261218011154). Without -apply it only counts.
 func pruneEmpSync(args []string) error {
 	fs := flag.NewFlagSet("prune-emp-sync", flag.ExitOnError)
 	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")

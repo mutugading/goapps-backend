@@ -56,9 +56,9 @@ REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_formula_version, payroll.pyr_formul
 -- riwayat status pajak hanya ditulis trigger SECURITY DEFINER di pyr_employee (000053, T033n) dan
 -- fn_correct_employee_tax (koreksi mundur, 000054, T033n2)
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
--- riwayat run sync hris-emp: ditulis ETL (000063, T187), app hanya membaca
+-- riwayat run sync hris-emp: ditulis ETL (20261218011153, T187), app hanya membaca
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item FROM payroll_app;
--- layout kolom ekspor GL: app hanya membaca; edit oleh DBA lewat SQL (000062, D-98 (6))
+-- layout kolom ekspor GL: app hanya membaca; edit oleh DBA lewat SQL (20261218011152, D-98 (6))
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_export_layout FROM payroll_app;
 -- view THR hanya baca (000039)
 REVOKE INSERT, UPDATE, DELETE ON payroll.v_pyr_thr_main, payroll.v_pyr_thr_detail FROM payroll_app;
@@ -87,7 +87,7 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_component, payroll.pyr_component_leg
 -- level template yang dikelola aplikasi: ETL hanya membaca, lalu melewati level itu (000050, T033h2)
 GRANT SELECT ON payroll.pyr_component_template_owner TO payroll_etl;
 GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
--- riwayat run sync hris-emp, append-only (000063, T187)
+-- riwayat run sync hris-emp, append-only (20261218011153, T187)
 GRANT SELECT, INSERT ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
@@ -125,7 +125,7 @@ GRANT SELECT (ptr_id, ptr_event_id, ptr_kind, ptr_scheme_id, ptr_rule_set_id, pt
 GRANT UPDATE (ptr_status, ptr_input_hash, ptr_emp_count, ptr_tot_tunjangan, ptr_tot_potongan, ptr_finished_at)
   ON payroll.pyr_thr_run TO payroll_etl;
 
--- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 000061, 000066).
+-- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261218011151, 20261218011154).
 REVOKE ALL ON FUNCTION payroll.fn_guard_closed(), payroll.fn_guard_thr_closed(),
   payroll.fn_in_scope(smallint, varchar), payroll.fn_purge_idempotency(interval),
   payroll.fn_component_in_use(bigint), payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int),
@@ -138,7 +138,7 @@ GRANT EXECUTE ON FUNCTION payroll.fn_purge_idempotency(interval) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_component_in_use(bigint) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_correct_employee_tax(bigint, varchar, date, varchar) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_gl_final_exists(int) TO payroll_app;
--- retensi riwayat sync hris-emp: hanya job/CLI ETL (tanpa DELETE di tabelnya; 000066, T191)
+-- retensi riwayat sync hris-emp: hanya job/CLI ETL (tanpa DELETE di tabelnya; 20261218011154, T191)
 GRANT EXECUTE ON FUNCTION payroll.fn_purge_emp_sync_run(interval) TO payroll_etl;
 
 COMMIT;

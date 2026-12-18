@@ -8,7 +8,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 )
 
-// Employee sync history read RPCs (D-112 (1), T188). Mapped to payroll.employee.sync.view (IAM seed 000106). Scope and RLS
+// Employee sync history read RPCs (D-112 (1), T188). Mapped to payroll.employee.sync.view (IAM seed 20261218011157). Scope and RLS
 // decide which runs/items are visible; nothing is written. Item values are already masked when stored: no NIK or name is
 // logged here (I25).
 

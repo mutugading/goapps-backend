@@ -462,7 +462,7 @@ func TestRunLoader_TaxKTPKey(t *testing.T) {
 		}
 	}
 
-	// scope SOLO only: fn_ytd_out_of_scope (000068) finds K-5-J through the KTP; v1 warns, v2 fails.
+	// scope SOLO only: fn_ytd_out_of_scope (20261218011156) finds K-5-J through the KTP; v1 warns, v2 fails.
 	ins, warns, err = load(true, "SOLO")
 	if err != nil {
 		t.Fatal(err)
