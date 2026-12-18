@@ -2,6 +2,7 @@ package kyp_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -222,4 +223,52 @@ func TestDocumentFilter_Normalize(t *testing.T) {
 	assert.Equal(t, "DOPEDYED", f.ClassificationCode)
 	assert.Equal(t, "hel", f.Search)
 	assert.Equal(t, 0, f.Offset())
+}
+
+func TestRevision_ValidateForRelease(t *testing.T) {
+	good := kypfixture.Helios2()
+	require.NoError(t, good.Normalize())
+	rev := func(status kyp.RevisionStatus, c kyp.Content) *kyp.Revision {
+		return &kyp.Revision{Status: status, Header: c.Header, Materials: c.Materials, Steps: c.Steps, Packing: c.Packing, Notes: c.Notes}
+	}
+	assert.NoError(t, rev(kyp.StatusDraft, good).ValidateForRelease())
+	assert.ErrorIs(t, rev(kyp.StatusReleased, good).ValidateForRelease(), kyp.ErrRevisionNotDraft)
+	assert.ErrorIs(t, rev(kyp.StatusSuperseded, good).ValidateForRelease(), kyp.ErrRevisionNotDraft)
+	assert.ErrorIs(t, rev(kyp.StatusDraft, kyp.Content{}).ValidateForRelease(), kyp.ErrEmptyRevision, "an empty draft saves but does not release")
+
+	cyclic := kypfixture.Helios2()
+	require.NoError(t, cyclic.Normalize())
+	cyclic.Steps[0].Inputs = append(cyclic.Steps[0].Inputs, kyp.StepInput{SourceType: kyp.SourceStep, SourceRef: "C", Ends: 1})
+	assert.ErrorIs(t, rev(kyp.StatusDraft, cyclic).ValidateForRelease(), kyp.ErrCycle)
+
+	twoFinals := kypfixture.Helios2()
+	require.NoError(t, twoFinals.Normalize())
+	twoFinals.Steps = append(twoFinals.Steps, kyp.Step{Label: "Z", ProcessTypeCode: "CABLING",
+		Inputs: []kyp.StepInput{{SourceType: kyp.SourceMaterial, SourceRef: twoFinals.Materials[0].RefKey, Ends: 1}}})
+	assert.ErrorIs(t, rev(kyp.StatusDraft, twoFinals).ValidateForRelease(), kyp.ErrNotOneFinalStep)
+}
+
+func TestRevision_Content(t *testing.T) {
+	c := kypfixture.Liza()
+	require.NoError(t, c.Normalize())
+	r := &kyp.Revision{Header: c.Header, Materials: c.Materials, Steps: c.Steps, Packing: c.Packing, Notes: "n"}
+	got := r.Content()
+	assert.Equal(t, c.Header, got.Header)
+	assert.Equal(t, c.Steps, got.Steps)
+	assert.Equal(t, c.Packing, got.Packing)
+	assert.Equal(t, "n", got.Notes)
+	assert.NoError(t, got.Normalize(), "a copied revision is valid content for a new revision")
+}
+
+func TestNormalizeDuplicateNote(t *testing.T) {
+	n, err := kyp.NormalizeDuplicateNote("  dari HELIOS-1 ")
+	require.NoError(t, err)
+	assert.Equal(t, "dari HELIOS-1", n)
+	n, err = kyp.NormalizeDuplicateNote("   ")
+	require.NoError(t, err)
+	assert.Empty(t, n)
+	_, err = kyp.NormalizeDuplicateNote(strings.Repeat("x", kyp.MaxDuplicateNoteLen+1))
+	assert.ErrorIs(t, err, kyp.ErrInvalidContent)
+	_, err = kyp.NormalizeDuplicateNote(strings.Repeat("x", kyp.MaxDuplicateNoteLen))
+	assert.NoError(t, err)
 }

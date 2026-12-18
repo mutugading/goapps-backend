@@ -54,7 +54,7 @@ type MaterialTypeRepository interface {
 	Update(ctx context.Context, m *MaterialType) error
 }
 
-// DocumentRepository persists KYP heads and revisions (K004; lifecycle in K005).
+// DocumentRepository persists KYP heads and revisions (K004; revision lifecycle K005).
 type DocumentRepository interface {
 	// Create inserts the head and its empty DRAFT revision 0 in one transaction;
 	// ErrKypNameExists on a duplicate (case-insensitive) name.
@@ -71,4 +71,19 @@ type DocumentRepository interface {
 	// transaction. The content must be normalized (Content.Normalize).
 	// ErrKypNotFound, ErrRevisionNotFound, ErrRevisionNotDraft, ErrUnknownMasterCode.
 	SaveDraft(ctx context.Context, kypID int64, revNo int32, c Content, actor string) (*Revision, error)
+	// Release turns the DRAFT revision into RELEASED and the previous RELEASED one into SUPERSEDED
+	// in one transaction under the kyp_head lock (KD-03), stamping released_at/released_by.
+	// ErrKypNotFound, ErrRevisionNotFound, ErrRevisionNotDraft, ErrEmptyRevision and the graph errors.
+	Release(ctx context.Context, kypID int64, revNo int32, actor string) (*Revision, error)
+	// CreateRevision copies the newest RELEASED revision into a new DRAFT (PRD F2.3).
+	// ErrKypNotFound, ErrDraftExists.
+	CreateRevision(ctx context.Context, kypID int64, actor string) (*Revision, error)
+	// Duplicate copies a revision into a brand-new KYP (PRD F2.4), keeping its origin and note.
+	// srcRevNo nil = the newest RELEASED revision, else the newest. The copy is DRAFT rev_no 0.
+	// ErrKypNotFound, ErrRevisionNotFound, ErrKypNameExists.
+	Duplicate(ctx context.Context, srcKypID int64, srcRevNo *int32, newName, note, actor string) (*Document, error)
+	// DeleteDraft deletes a DRAFT revision; the head goes with it only when the DRAFT is its sole
+	// revision (reported as true). A head with a RELEASED or SUPERSEDED revision is never deleted.
+	// ErrKypNotFound, ErrRevisionNotFound, ErrRevisionNotDraft.
+	DeleteDraft(ctx context.Context, kypID int64, revNo int32, actor string) (headDeleted bool, err error)
 }

@@ -9,6 +9,7 @@ import (
 // Limits of the KYP document, shared with finance/v1/kyp.proto and the kyp_* table CHECKs.
 const (
 	MaxKypNameLen         = 100
+	MaxDuplicateNoteLen   = 500
 	MaxMaterials          = 100
 	MaxSteps              = 100
 	MaxStepInputs         = 20
@@ -307,4 +308,32 @@ func NewDocument(name string, header Header, actor string) (string, Content, err
 		return "", Content{}, err
 	}
 	return n, c, nil
+}
+
+// NormalizeDuplicateNote trims the origin note of DuplicateKyp and checks its length (max 500).
+func NormalizeDuplicateNote(note string) (string, error) {
+	n := strings.TrimSpace(note)
+	if err := tooLong("note", n, MaxDuplicateNoteLen); err != nil {
+		return "", err
+	}
+	return n, nil
+}
+
+// Content returns the writable content of the revision, used to copy it into a new
+// revision or KYP (PRD F2.3, F2.4). Slices are shared with the receiver.
+func (r *Revision) Content() Content {
+	return Content{Header: r.Header, Materials: r.Materials, Steps: r.Steps, Packing: r.Packing, Notes: r.Notes}
+}
+
+// ValidateForRelease checks that the revision may be released: it must be a DRAFT, have
+// at least one process step, and pass the graph rules of PRD F3.4. An empty draft is
+// valid to save but not to release.
+func (r *Revision) ValidateForRelease() error {
+	if err := r.Status.EnsureEditable(); err != nil {
+		return err
+	}
+	if len(r.Steps) == 0 {
+		return ErrEmptyRevision
+	}
+	return ValidateGraph(r.Materials, r.Steps)
 }
