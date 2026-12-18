@@ -6,8 +6,12 @@ Hanya perintah dan placeholder: **tanpa** NIK, nama, nominal, atau nilai kunci. 
 fallback dua kunci (D-75 (1)), jadi semua pemakai kunci harus berhenti selama jendela rotasi.
 
 Placeholder: `<ENV>` (staging|production), `<NS>` (namespace), `<TAG>` (tag image payroll).
-Kolom yang dirotasi: `pyr_employee.pe_npwp_enc/pe_ktp_enc/pe_bank_acnt_enc`, `pyr_company.pco_npwp_enc`; `pe_npwp_hash` dihitung ulang bila HMAC dirotasi;
+Kolom yang dirotasi: `pyr_employee.pe_npwp_enc/pe_ktp_enc/pe_bank_acnt_enc`, `pyr_company.pco_npwp_enc`, `pyr_slip_pdf.psf_pdf` (salinan PDF slip
+`retain_pdf`, varian `pgp_sym_encrypt_bytea`, T211/D-116 (6)); `pe_npwp_hash` dihitung ulang bila HMAC dirotasi;
 `pyr_idempotency_key` dikosongkan (ciphertext respons lama tidak terbaca kunci baru).
+**`psf_pdf` dengan kunci salah = unduhan/kirim slip gagal keras** (tidak ada fallback render ulang): bila `PAYROLL_SLIP_RETAIN_PDF=true`, salinan yang
+belum dirotasi membuat `ExportReport` PAYSLIP dan `mailer send` error ("Wrong key or corrupt data") untuk run itu. Karena itu `psf_pdf` ikut dirotasi
+di transaksi yang sama, dan `verify-pii` harus melaporkan `psf_pdf gagal=0` sebelum service dinyalakan.
 
 ## 0. Prasyarat
 

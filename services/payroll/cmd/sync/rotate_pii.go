@@ -144,6 +144,10 @@ func verifyPII(args []string) error {
 		return err
 	}
 	for _, c := range rep.Columns {
+		if c.Skipped {
+			fmt.Printf("  %-18s DILEWATI (koneksi tidak berhak membaca tabelnya)\n", c.Column)
+			continue
+		}
 		fmt.Printf("  %-18s total=%-6d terbaca=%-6d gagal=%d\n", c.Column, c.Total, c.Readable, c.Failed)
 	}
 	if rep.HashChecked {

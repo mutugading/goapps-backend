@@ -60,6 +60,9 @@ REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item FROM payroll_app;
 -- layout kolom ekspor GL: app hanya membaca; edit oleh DBA lewat SQL (20261218011152, D-98 (6))
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_export_layout FROM payroll_app;
+-- salinan PDF slip (retain_pdf, 20261218075315, T211 D-116 (6)): app hanya SELECT/INSERT; purge kedaluwarsa lewat fungsi
+-- SECURITY DEFINER (T212), bukan UPDATE/DELETE langsung. payroll_etl tanpa hak.
+REVOKE UPDATE, DELETE ON payroll.pyr_slip_pdf FROM payroll_app;
 -- view THR hanya baca (000039)
 REVOKE INSERT, UPDATE, DELETE ON payroll.v_pyr_thr_main, payroll.v_pyr_thr_detail FROM payroll_app;
 

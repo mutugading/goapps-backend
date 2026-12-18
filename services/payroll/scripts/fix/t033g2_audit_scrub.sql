@@ -66,6 +66,8 @@ SELECT ARRAY[
   'date', 'descr', 'year',
   -- T209 (D-116 (5)): GL export layout edit (position, field key, header text; no personal data). Keep in sync with audit/mask.go.
   'layout_pos', 'layout_key', 'layout_header',
+  -- T211 (D-116 (6)): PAYSLIP retain_pdf flag, count of PDFs served from the kept copy, count of copies stored. Keep in sync with audit/mask.go.
+  'retain_pdf', 'salinan', 'disimpan',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

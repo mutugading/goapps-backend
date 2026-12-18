@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/shopspring/decimal"
@@ -66,4 +67,22 @@ func (c ReportConfig) Validate() error {
 		return errors.New("config: wajib diisi: " + strings.Join(missing, ", "))
 	}
 	return nil
+}
+
+// SlipRetainPDFEnv switches retain_pdf on (D-116 (6), 16§2.7): the password-protected slip PDF is kept encrypted in
+// pyr_slip_pdf and reused for a later download/send of the same run. Default off.
+const SlipRetainPDFEnv = "PAYROLL_SLIP_RETAIN_PDF"
+
+// SlipRetainPDF reads PAYROLL_SLIP_RETAIN_PDF (strconv.ParseBool syntax: true/false/1/0); unset or empty = false. An
+// unreadable value is an error rather than a silent off, so a typo in the deployment is noticed.
+func SlipRetainPDF() (bool, error) {
+	v := strings.TrimSpace(os.Getenv(SlipRetainPDFEnv))
+	if v == "" {
+		return false, nil
+	}
+	on, err := strconv.ParseBool(v)
+	if err != nil {
+		return false, fmt.Errorf("config: %s %q bukan boolean (true/false)", SlipRetainPDFEnv, v)
+	}
+	return on, nil
 }

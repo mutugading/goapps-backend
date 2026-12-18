@@ -20,17 +20,46 @@ import (
 const (
 	tblEmployee = "pyr_employee"
 	tblCompany  = "pyr_company"
+	tblSlipPDF  = "pyr_slip_pdf"
 )
 
-// piiColumn is one pgp_sym_encrypt (text) ciphertext column that RotatePII re-encrypts (D-75 (3)).
-type piiColumn struct{ Table, Column string }
+// piiColumn is one ciphertext column that RotatePII re-encrypts (D-75 (3)): pgp_sym_encrypt (text) or, with Bytea,
+// pgp_sym_encrypt_bytea (binary payload, e.g. the retained slip PDF of T211).
+type piiColumn struct {
+	Table, Column string
+	Bytea         bool
+}
+
+// decryptFn, encryptFn and okFn are the pgcrypto functions of the column's payload type.
+func (c piiColumn) decryptFn() string {
+	if c.Bytea {
+		return "payroll.pgp_sym_decrypt_bytea"
+	}
+	return "payroll.pgp_sym_decrypt"
+}
+
+func (c piiColumn) encryptFn() string {
+	if c.Bytea {
+		return "payroll.pgp_sym_encrypt_bytea"
+	}
+	return "payroll.pgp_sym_encrypt"
+}
+
+func (c piiColumn) okFn() string {
+	if c.Bytea {
+		return "pg_temp.pii_ok_bytea"
+	}
+	return "pg_temp.pii_ok"
+}
 
 // piiColumns is the inventory of ciphertext columns. pyr_idempotency_key.pik_response is NOT here: it is deleted (D-75 (4b)).
 var piiColumns = []piiColumn{
-	{tblEmployee, "pe_npwp_enc"},
-	{tblEmployee, "pe_ktp_enc"},
-	{tblEmployee, "pe_bank_acnt_enc"},
-	{tblCompany, "pco_npwp_enc"},
+	{Table: tblEmployee, Column: "pe_npwp_enc"},
+	{Table: tblEmployee, Column: "pe_ktp_enc"},
+	{Table: tblEmployee, Column: "pe_bank_acnt_enc"},
+	{Table: tblCompany, Column: "pco_npwp_enc"},
+	// retained slip PDFs (retain_pdf, D-116 (6)); psf_sha256 is the hash of the PDF itself, so it does not change.
+	{Table: tblSlipPDF, Column: "psf_pdf", Bytea: true},
 }
 
 // strictEnv applies the non-development PII key rules (min length, no sample value) when Options.Env is empty.
@@ -58,6 +87,9 @@ type PIIColumnStat struct {
 	Total    int
 	Readable int
 	Failed   int
+	// Skipped is true when the connection may not read the table (non-owner VerifyPII; payroll_etl has no right on
+	// pyr_slip_pdf): the counts are 0 because nothing was looked at, not because the table is empty.
+	Skipped bool
 }
 
 // RotatePIIReport is what RotatePII found and did; counts only, never values.
@@ -105,7 +137,9 @@ type piiQuerier interface {
 }
 
 const createPIIOKSQL = `CREATE OR REPLACE FUNCTION pg_temp.pii_ok(b bytea, k text) RETURNS boolean LANGUAGE plpgsql AS $$
-BEGIN PERFORM payroll.pgp_sym_decrypt(b, k); RETURN true; EXCEPTION WHEN OTHERS THEN RETURN false; END $$`
+BEGIN PERFORM payroll.pgp_sym_decrypt(b, k); RETURN true; EXCEPTION WHEN OTHERS THEN RETURN false; END $$;
+CREATE OR REPLACE FUNCTION pg_temp.pii_ok_bytea(b bytea, k text) RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN PERFORM payroll.pgp_sym_decrypt_bytea(b, k); RETURN true; EXCEPTION WHEN OTHERS THEN RETURN false; END $$`
 
 // validateRotatePII rejects unusable key combinations before any connection is used. Messages name the option, never a key.
 func validateRotatePII(o RotatePIIOptions) error {
@@ -187,7 +221,7 @@ func RotatePII(ctx context.Context, ownerDB *sql.DB, o RotatePIIOptions) (Rotate
 func rotatePIITx(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, rep *RotatePIIReport) error {
 	for _, q := range []string{
 		`SET LOCAL lock_timeout = '30s'`,
-		`LOCK TABLE payroll.pyr_employee, payroll.pyr_company, payroll.pyr_idempotency_key IN SHARE ROW EXCLUSIVE MODE`,
+		`LOCK TABLE payroll.pyr_employee, payroll.pyr_company, payroll.pyr_idempotency_key, payroll.pyr_slip_pdf IN SHARE ROW EXCLUSIVE MODE`,
 		createPIIOKSQL,
 	} {
 		if _, err := tx.ExecContext(ctx, q); err != nil {
@@ -213,7 +247,7 @@ func rotatePIITx(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, rep *Rotat
 	// (3) re-encrypt.
 	for _, c := range piiColumns {
 		//nolint:gosec // table/column come from the constant piiColumns inventory, not from input
-		q := "UPDATE payroll." + c.Table + " SET " + c.Column + " = payroll.pgp_sym_encrypt(payroll.pgp_sym_decrypt(" + c.Column + ", $1::text), $2::text) WHERE " + c.Column + " IS NOT NULL"
+		q := "UPDATE payroll." + c.Table + " SET " + c.Column + " = " + c.encryptFn() + "(" + c.decryptFn() + "(" + c.Column + ", $1::text), $2::text) WHERE " + c.Column + " IS NOT NULL"
 		if _, err = tx.ExecContext(ctx, q, o.OldKey, o.NewKey); err != nil {
 			return sanitizeDBError("rotate-pii enkripsi ulang "+c.Column, err)
 		}
@@ -329,9 +363,20 @@ func piiStats(ctx context.Context, q piiQuerier, key string) ([]PIIColumnStat, e
 	out := make([]PIIColumnStat, 0, len(piiColumns))
 	for _, c := range piiColumns {
 		s := PIIColumnStat{Column: c.Column}
+		// A non-owner VerifyPII (reported Partial, never OK) may lack SELECT on a table (payroll_etl has none on
+		// pyr_slip_pdf): count nothing there instead of failing. RotatePII runs as the owner and always reads.
+		var canRead bool
+		if err := q.QueryRowContext(ctx, `SELECT has_table_privilege(current_user, $1, 'SELECT')`, "payroll."+c.Table).Scan(&canRead); err != nil {
+			return nil, sanitizeDBError("rotate-pii hak "+c.Column, err)
+		}
+		if !canRead {
+			s.Skipped = true
+			out = append(out, s)
+			continue
+		}
 		//nolint:gosec // table/column come from the constant piiColumns inventory, not from input
 		query := "SELECT count(*) FILTER (WHERE " + c.Column + " IS NOT NULL), count(*) FILTER (WHERE " + c.Column +
-			" IS NOT NULL AND pg_temp.pii_ok(" + c.Column + ", $1::text)) FROM payroll." + c.Table
+			" IS NOT NULL AND " + c.okFn() + "(" + c.Column + ", $1::text)) FROM payroll." + c.Table
 		if err := q.QueryRowContext(ctx, query, key).Scan(&s.Total, &s.Readable); err != nil {
 			return nil, sanitizeDBError("rotate-pii hitung "+c.Column, err)
 		}
@@ -524,7 +569,8 @@ func auditRotation(ctx context.Context, tx *sql.Tx, o RotatePIIOptions, rep Rota
   (SELECT count(pe_npwp_enc) FROM payroll.pyr_employee e WHERE e.pe_company_id = c.pco_company_id),
   (SELECT count(pe_ktp_enc) FROM payroll.pyr_employee e WHERE e.pe_company_id = c.pco_company_id),
   (SELECT count(pe_bank_acnt_enc) FROM payroll.pyr_employee e WHERE e.pe_company_id = c.pco_company_id),
-  (c.pco_npwp_enc IS NOT NULL)::int
+  (c.pco_npwp_enc IS NOT NULL)::int,
+  (SELECT count(*) FROM payroll.pyr_slip_pdf s WHERE s.psf_company_id = c.pco_company_id)
 FROM payroll.pyr_company c ORDER BY c.pco_company_id`)
 	if err != nil {
 		return sanitizeDBError("rotate-pii audit", err)
@@ -537,14 +583,14 @@ FROM payroll.pyr_company c ORDER BY c.pco_company_id`)
 	var first *entry // the first company is audited even when empty, so an Apply is never unaudited
 	for rows.Next() {
 		var co int16
-		var n [4]int
-		if err = rows.Scan(&co, &n[0], &n[1], &n[2], &n[3]); err != nil {
+		var n [5]int
+		if err = rows.Scan(&co, &n[0], &n[1], &n[2], &n[3], &n[4]); err != nil {
 			closeQuiet(rows)
 			return sanitizeDBError("rotate-pii audit", err)
 		}
 		b, merr := json.Marshal(map[string]any{
 			"columns": map[string]int{
-				"pe_npwp_enc": n[0], "pe_ktp_enc": n[1], "pe_bank_acnt_enc": n[2], "pco_npwp_enc": n[3],
+				"pe_npwp_enc": n[0], "pe_ktp_enc": n[1], "pe_bank_acnt_enc": n[2], "pco_npwp_enc": n[3], "psf_pdf": n[4],
 			},
 			"hmac_rotated": rep.HMACRotated,
 			// pyr_idempotency_key is global (per user, not per company): the SAME total is repeated on every row. Do not sum.
@@ -558,7 +604,7 @@ FROM payroll.pyr_company c ORDER BY c.pco_company_id`)
 		if first == nil {
 			first = &e
 		}
-		if n[0]+n[1]+n[2]+n[3] > 0 {
+		if n[0]+n[1]+n[2]+n[3]+n[4] > 0 {
 			entries = append(entries, e)
 		}
 	}

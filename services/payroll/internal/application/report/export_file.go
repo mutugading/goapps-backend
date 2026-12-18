@@ -160,18 +160,32 @@ func (s *Service) SlipFile(ctx context.Context, q Query, cfg SlipConfig) (File, 
 		return File{}, ErrNoPIIKey
 	}
 	q.AllowOpen, q.AllowLegacy = false, false // ENGINE and APPROVED/CLOSED only, whatever the caller set
-	var f File
+	var (
+		f       File
+		src     *SlipSource
+		reused  int
+		pending []PendingCopy
+	)
+	// Read and render in one REPEATABLE READ snapshot; no write there, so concurrent downloads/sends of the same run
+	// cannot fail it with 40001 (retain_pdf copies are inserted afterwards, T211 review).
 	err := s.DB.ScopedTxOpts(ctx, run.SnapshotTx, func(tx *sql.Tx) error {
-		f = File{} // the tx may be retried
-		src, err := LoadSlipSource(ctx, tx, q, cfg)
-		if err != nil {
+		f, reused, pending = File{}, 0, nil // the tx may be retried
+		var err error
+		if src, err = LoadSlipSource(ctx, tx, q, cfg); err != nil {
 			return err
 		}
-		if f, err = src.slipFile(q, cfg.OnlyNIK); err != nil {
-			return err
-		}
+		f, reused, pending, err = src.slipFile(ctx, tx, q, cfg.OnlyNIK)
+		return err
+	})
+	if err != nil {
+		return File{}, err
+	}
+	// Keep the fresh copies (best effort, savepoint) and write the audit row in one READ COMMITTED transaction; the
+	// bytes are handed out only after the audit row committed.
+	err = s.DB.ScopedTx(ctx, func(tx *sql.Tx) error {
+		stored := src.StoreCopiesTx(ctx, tx, pending)
 		return s.writeAudit(ctx, tx, q, "payslip", f.Rows, map[string]any{keyPeriodStatus: src.d.Status,
-			"skipped": f.Skipped, keyNIKFilter: cfg.OnlyNIK != ""})
+			"skipped": f.Skipped, keyNIKFilter: cfg.OnlyNIK != "", "retain_pdf": src.RetainOn(), "salinan": reused, "disimpan": stored})
 	})
 	if err != nil {
 		return File{}, err
@@ -179,62 +193,75 @@ func (s *Service) SlipFile(ctx context.Context, q Query, cfg SlipConfig) (File, 
 	return f, nil
 }
 
-func (s *SlipSource) slipFile(q Query, only string) (File, error) {
+// slipFile builds the download; reused counts the PDFs taken from the retain_pdf copy (D-116 (6)), pending are the
+// fresh renders to keep.
+func (s *SlipSource) slipFile(ctx context.Context, tx *sql.Tx, q Query, only string) (f File, reused int, pending []PendingCopy, err error) {
 	if only != "" {
-		return s.oneSlip(q, only)
+		return s.oneSlip(ctx, tx, q, only)
 	}
-	return s.slipZip(q)
+	return s.slipZip(ctx, tx, q)
 }
 
 // oneSlip is the encrypted PDF of a single NIK: unknown NIK = ErrNoRows, no birth date = ErrNoBirthDate (no NIK in the text).
-func (s *SlipSource) oneSlip(q Query, nik string) (File, error) {
+func (s *SlipSource) oneSlip(ctx context.Context, tx *sql.Tx, q Query, nik string) (File, int, []PendingCopy, error) {
 	if _, ok := s.idx[nik]; !ok {
-		return File{}, fmt.Errorf("%w: NIK tidak ada di run", ErrNoRows)
+		return File{}, 0, nil, fmt.Errorf("%w: NIK tidak ada di run", ErrNoRows)
 	}
 	name, err := slipPath("", q.YYMM, nik)
 	if err != nil {
-		return File{}, err
+		return File{}, 0, nil, err
 	}
-	_, enc, err := s.Render(nik, PeriodName(q.YYMM))
+	enc, reused, pending, err := s.renderRetained(ctx, tx, nik, PeriodName(q.YYMM))
 	if errors.Is(err, pdf.ErrNoBirthDate) {
-		return File{}, ErrNoBirthDate
+		return File{}, 0, nil, ErrNoBirthDate
 	}
 	if err != nil {
-		return File{}, err
+		return File{}, 0, nil, err
 	}
-	return File{Name: name, Content: enc, Rows: 1}, nil
+	return File{Name: name, Content: enc, Rows: 1}, boolInt(reused), pending, nil
 }
 
-func (s *SlipSource) slipZip(q Query) (File, error) {
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+func (s *SlipSource) slipZip(ctx context.Context, tx *sql.Tx, q Query) (File, int, []PendingCopy, error) {
 	period := PeriodName(q.YYMM)
 	zf := newZipFiles(s.approvedAt, maxSlipZip)
 	f := File{Name: fileNameExt("slip", q, "zip")}
+	reused := 0
+	var pending []PendingCopy
 	for _, nik := range s.NIKs() {
-		_, enc, err := s.Render(nik, period)
+		enc, hit, p, err := s.renderRetained(ctx, tx, nik, period)
 		if errors.Is(err, pdf.ErrNoBirthDate) {
 			f.Skipped++
 			continue
 		}
 		if err != nil {
-			return File{}, err
+			return File{}, 0, nil, err
 		}
+		reused += boolInt(hit)
+		pending = append(pending, p...)
 		name, err := slipPath("", q.YYMM, nik)
 		if err != nil {
-			return File{}, err
+			return File{}, 0, nil, err
 		}
 		if err := zf.add(name, enc); err != nil {
-			return File{}, err
+			return File{}, 0, nil, err
 		}
 		f.Rows++
 	}
 	if f.Rows == 0 {
-		return File{}, fmt.Errorf("%w: tidak ada slip (tanpa tanggal lahir: %d)", ErrNoRows, f.Skipped)
+		return File{}, 0, nil, fmt.Errorf("%w: tidak ada slip (tanpa tanggal lahir: %d)", ErrNoRows, f.Skipped)
 	}
 	var err error
 	if f.Content, err = zf.finish(); err != nil {
-		return File{}, err
+		return File{}, 0, nil, err
 	}
-	return f, nil
+	return f, reused, pending, nil
 }
 
 // zipFiles builds the download zip shared by the slip and the PPh documents: store method (the PDFs are already
