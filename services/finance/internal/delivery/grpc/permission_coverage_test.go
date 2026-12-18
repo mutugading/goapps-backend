@@ -123,6 +123,8 @@ func registeredServiceDescs() []grpc.ServiceDesc {
 		financev1.TqmSampleAttachmentService_ServiceDesc,
 		// KypMasterService (K003): 15 RPCs, all mapped to finance.kyp.master.*.
 		financev1.KypMasterService_ServiceDesc,
+		// KypService (K004): 9 RPCs, all mapped to finance.kyp.document.* (K005 RPCs Unimplemented until then).
+		financev1.KypService_ServiceDesc,
 	}
 }
 
@@ -719,7 +721,8 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 60 -> 61: CustomerService (Q004), guarded from birth.
 	// 61 -> 64: TqmSampleLab/Shipment/AttachmentService (Q026), guarded from birth.
 	// 64 -> 65: KypMasterService (K003), guarded from birth.
-	assert.Len(t, registeredServiceDescs(), 65,
+	// 65 -> 66: KypService (K004), guarded from birth.
+	assert.Len(t, registeredServiceDescs(), 66,
 		"service count changed — reconcile registeredServiceDescs() with cmd/server/main.go")
 	// 374 -> 375: RPC BARU DuplicateMBSpin (P8, gerbang G16 opsi (a)), 392 in gen - 17
 	// 375 -> 378: TIGA RPC BARU unlock MBHeadService (P10-b): RequestUnlockMBHead,
@@ -767,7 +770,8 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 531 -> 547: 16 TqmSample phase 2 RPCs (6 lab + 5 shipment + 4 attachment +
 	// CreateTqmSampleFromColor), Q026.
 	// 547 -> 562: 15 KypMasterService RPCs (K003).
-	assert.Len(t, reachable, 562,
+	// 562 -> 571: 9 KypService RPCs (K004).
+	assert.Len(t, reachable, 571,
 		"reachable RPC count changed (398 in gen − 17 on the 3 unregistered services + 6 for the "+
 			"previously-omitted-from-this-list ShadeService + 5 new Bulk MB Head Regenerate RPCs + 1 new "+
 			"DuplicateProduct RPC + 3 new CostProductParamBulkService RPCs, product-route-fork-attach-bulk "+
@@ -840,7 +844,8 @@ func TestPermissionCoverageCountsAreStable(t *testing.T) {
 	// 305 -> 321: 16 TqmSample phase 2 RPCs guarded FROM BIRTH by finance.tqmsample.*
 	// (iam seed_tqm_sample_phase2_permissions). knownFailOpen does NOT grow.
 	// 321 -> 336: 15 KypMasterService RPCs guarded FROM BIRTH by finance.kyp.master.* (K003).
-	assert.Equal(t, 336, guarded, "number of properly guarded RPCs changed")
+	// 336 -> 345: 9 KypService RPCs guarded FROM BIRTH by finance.kyp.document.* (K004).
+	assert.Equal(t, 345, guarded, "number of properly guarded RPCs changed")
 	assert.Len(t, intentionallyAuthenticatedOnly, 7, "the deliberate authenticated-only set changed")
 	// 237 -> 235: dua kunci basi UOM diperbaiki sehingga ImportUOMs/ExportUOMs keluar dari baseline, K-36
 	// 235 -> 232: tiga bulk RPC CostProductMasterService keluar dari baseline karena kini terjaga, K-43

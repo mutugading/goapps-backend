@@ -844,6 +844,19 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.KypMasterService/UpdateKypMaterialType":   "finance.kyp.master.update",
 		"/finance.v1.KypMasterService/DeleteKypMaterialType":   "finance.kyp.master.delete",
 
+		// KypService (KYP documents, K004/K005, KD-03, KD-09) — permissions seeded by iam migration
+		// 20261218015542. Release and create-revision change a document, so they map to .update
+		// (no release action in the permission convention, KD-03). Duplicate creates a KYP.
+		"/finance.v1.KypService/ListKyps":            "finance.kyp.document.view",
+		"/finance.v1.KypService/GetKyp":              "finance.kyp.document.view",
+		"/finance.v1.KypService/GetRevision":         "finance.kyp.document.view",
+		"/finance.v1.KypService/CreateKyp":           "finance.kyp.document.create",
+		"/finance.v1.KypService/SaveRevision":        "finance.kyp.document.update",
+		"/finance.v1.KypService/ReleaseRevision":     "finance.kyp.document.update",
+		"/finance.v1.KypService/CreateRevision":      "finance.kyp.document.update",
+		"/finance.v1.KypService/DuplicateKyp":        "finance.kyp.document.create",
+		"/finance.v1.KypService/DeleteDraftRevision": "finance.kyp.document.delete",
+
 		// SuperbaCostSpService (topic superba-mb-cost-sp) — permissions seeded by
 		// iam migration 000095.
 		"/finance.v1.SuperbaCostSpService/CreateSuperbaCostSp": "finance.master.superbacostsp.create",
