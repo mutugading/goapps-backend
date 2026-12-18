@@ -15,7 +15,9 @@ import (
 
 // Loader errors.
 var (
-	ErrNoSnapshot          = errors.New("run: no attendance snapshot for the period")
+	ErrNoSnapshot = errors.New("run: no attendance snapshot for the period")
+	// ErrMissingAttdDays is no longer returned by Load since D-116 (3) (JAKARTA and v2 count system work days);
+	// kept for the 07§4 error mapping of callers.
 	ErrMissingAttdDays     = errors.New("run: MISSING_ATTD_DAYS: pyr_attd_days has no row for the period")
 	ErrMissingAttendance   = errors.New("run: MISSING_ATTENDANCE: active employee without attendance recap")
 	ErrBadComponentCode    = engine.ErrBadCompCode
@@ -84,7 +86,7 @@ func (l Loader) Load(ctx context.Context, tx *sql.Tx, q Query, rules Rules) (Res
 	if err != nil {
 		return Result{}, err
 	}
-	workdays, err := loadWorkdays(ctx, tx, q, rules.Set.LegacyCompat())
+	workdays, err := loadWorkdays(ctx, tx, q, period, rules.Set.LegacyCompat())
 	if err != nil {
 		return Result{}, err
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/shopspring/decimal"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/engine"
 )
 
@@ -45,23 +46,60 @@ func nikArray(niks []string) string {
 	return "{" + strings.Join(q, ",") + "}"
 }
 
-// loadWorkdays reads pyr_attd_days (1 query). Rule v1 outside JAKARTA mirrors legacy C_WORKDAYS: a missing
-// row is NULL (SOLO never had ATTD_DAYS rows; T8 yields NULL, D-45). JAKARTA needs the row (P4 divides by it,
-// legacy ORA-01476) and every v2 run too, so those are rejected with MISSING_ATTD_DAYS (07§4).
-func loadWorkdays(ctx context.Context, tx *sql.Tx, q Query, legacyCompat bool) (*int, error) {
-	var d int
-	err := tx.QueryRowContext(ctx, `SELECT pad_days FROM payroll.pyr_attd_days
- WHERE pad_company_id = $1 AND pad_division = $2 AND pad_yymm = $3`, q.CompanyID, q.Division, q.YYMM).Scan(&d)
-	if errors.Is(err, sql.ErrNoRows) {
-		if legacyCompat && !engine.IsJakarta(q.Division) {
-			return nil, nil //nolint:nilnil // NULL workdays is a valid v1 input outside JAKARTA (D-45)
-		}
-		return nil, fmt.Errorf("%w: %s %d", ErrMissingAttdDays, q.Division, q.YYMM)
-	}
+// loadWorkdays reads pyr_attd_days, the period dates and the company holidays in 1 query (D-116 (2)(3)).
+// An existing pyr_attd_days row always wins (ETL legacy, recon periods). Without one, rule v1 outside JAKARTA
+// mirrors legacy C_WORKDAYS: NULL (SOLO never had ATTD_DAYS rows; T8 yields NULL, D-45). JAKARTA and every v2 run
+// use the system work days of pp_date_from..pp_date_to minus Sundays and pyr_holiday dates of the company
+// (calendar.Workdays). Without a pyr_period row yet (dry run of a new period) the dates are those Commit would
+// create: def, the 26..25 window of periodOf.
+func loadWorkdays(ctx context.Context, tx *sql.Tx, q Query, def engine.Period, legacyCompat bool) (*int, error) {
+	var (
+		pad      sql.NullInt32
+		from, to time.Time
+		hols     string
+	)
+	err := tx.QueryRowContext(ctx, `SELECT
+  (SELECT pad_days FROM payroll.pyr_attd_days WHERE pad_company_id = $1 AND pad_division = $2 AND pad_yymm = $3),
+  d.date_from, d.date_to,
+  COALESCE((SELECT string_agg(to_char(h.phd_date, 'YYYY-MM-DD'), ',') FROM payroll.pyr_holiday h
+            WHERE h.phd_company_id = $1 AND h.phd_date BETWEEN d.date_from AND d.date_to), '')
+FROM (SELECT COALESCE(p.pp_date_from, $4::date) date_from, COALESCE(p.pp_date_to, $5::date) date_to
+      FROM (SELECT 1) one
+      LEFT JOIN payroll.pyr_period p ON p.pp_company_id = $1 AND p.pp_division = $2 AND p.pp_yymm = $3) d`,
+		q.CompanyID, q.Division, q.YYMM, def.Start, def.End).Scan(&pad, &from, &to, &hols)
 	if err != nil {
 		return nil, fmt.Errorf("load attd days: %w", err)
 	}
+	if pad.Valid {
+		d := int(pad.Int32)
+		return &d, nil
+	}
+	if legacyCompat && !engine.IsJakarta(q.Division) {
+		return nil, nil //nolint:nilnil // NULL workdays is a valid v1 input outside JAKARTA (D-45)
+	}
+	holidays, err := parseDates(hols)
+	if err != nil {
+		return nil, fmt.Errorf("load holidays: %w", err)
+	}
+	d := calendar.Workdays(from, to, holidays)
 	return &d, nil
+}
+
+// parseDates splits a comma list of YYYY-MM-DD dates ("" = none).
+func parseDates(s string) ([]time.Time, error) {
+	if s == "" {
+		return nil, nil
+	}
+	parts := strings.Split(s, ",")
+	out := make([]time.Time, len(parts))
+	for i, p := range parts {
+		t, err := time.Parse(time.DateOnly, p)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = t
+	}
+	return out, nil
 }
 
 // loadEmployees reads the active (sts_payroll = 2) employees of the division (1 query).
