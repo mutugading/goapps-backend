@@ -17,7 +17,7 @@ type kypQuerier interface {
 
 // GetRevision returns the full content of one revision (header, materials, steps
 // with inputs/machines/params, packing). Machines are ordered by machine code.
-// The five reads run in one read-only REPEATABLE READ transaction, so a concurrent
+// The reads run in one read-only REPEATABLE READ transaction, so a concurrent
 // SaveDraft cannot commit between them.
 func (r *KypDocumentRepository) GetRevision(ctx context.Context, kypID int64, revNo int32) (*kyp.Revision, error) {
 	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
@@ -127,12 +127,51 @@ func loadMaterials(ctx context.Context, q kypQuerier, revisionID int64) ([]kyp.M
 			&m.PositionX, &m.PositionY); err != nil {
 			return nil, fmt.Errorf("scan kyp material: %w", err)
 		}
+		m.Sources = []kyp.MaterialSource{}
 		out = append(out, m)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate kyp materials: %w", err)
 	}
-	return out, nil
+	if len(out) == 0 {
+		return out, nil
+	}
+	return out, loadMaterialSources(ctx, q, revisionID, out)
+}
+
+// loadMaterialSources attaches the sources of KD-11 to the loaded materials.
+func loadMaterialSources(ctx context.Context, q kypQuerier, revisionID int64, materials []kyp.Material) error {
+	index := make(map[int64]int, len(materials))
+	for i, m := range materials {
+		index[m.ID] = i
+	}
+	rows, err := q.QueryContext(ctx, `
+		SELECT ms.material_id, src.ref_key, ms.ends, ms.sort_order
+		FROM kyp_material_source ms
+		JOIN kyp_material src ON src.material_id = ms.source_material_id
+		WHERE ms.revision_id = $1 ORDER BY ms.material_id, ms.sort_order, ms.material_source_id`, revisionID)
+	if err != nil {
+		return fmt.Errorf("load kyp material sources: %w", err)
+	}
+	defer closeRows(rows)
+	for rows.Next() {
+		var (
+			materialID int64
+			src        kyp.MaterialSource
+		)
+		if err := rows.Scan(&materialID, &src.SourceRef, &src.Ends, &src.SortOrder); err != nil {
+			return fmt.Errorf("scan kyp material source: %w", err)
+		}
+		i, ok := index[materialID]
+		if !ok {
+			return fmt.Errorf("kyp material %d is not part of the loaded revision", materialID)
+		}
+		materials[i].Sources = append(materials[i].Sources, src)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("iterate kyp material sources: %w", err)
+	}
+	return nil
 }
 
 func loadSteps(ctx context.Context, q kypQuerier, revisionID int64) ([]kyp.Step, error) {

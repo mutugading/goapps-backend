@@ -9,13 +9,18 @@ import (
 //   - ref_key unique among materials, label unique among steps (case-insensitive);
 //   - every input refers to a material or step of the same revision;
 //   - the step graph has no cycle (a step feeding itself included);
-//   - exactly one final step (consumed by no other step), which feeds the packing.
+//   - exactly one final step (consumed by no other step), which feeds the packing;
+//   - KD-11: every material source is a material of the same revision, and the material
+//     graph (material -> its sources) has no cycle. The step rules above are unchanged.
 //
 // A revision without steps passes: CreateKyp starts with an empty DRAFT, and the
 // one-final-step rule only applies once there is a process to end in.
 func ValidateGraph(materials []Material, steps []Step) error {
 	matKeys, err := materialKeys(materials)
 	if err != nil {
+		return err
+	}
+	if err := validateMaterialSources(materials); err != nil {
 		return err
 	}
 	labels, err := stepLabels(steps)
@@ -58,6 +63,34 @@ func stepLabels(steps []Step) (map[string]int, error) {
 		labels[k] = i
 	}
 	return labels, nil
+}
+
+// validateMaterialSources checks the material graph of KD-11: each source refers to a
+// material of the revision, and following sources never leads back to the same material.
+// The cycle search reuses the step DFS on a graph indexed by material.
+func validateMaterialSources(materials []Material) error {
+	index := make(map[string]int, len(materials))
+	for i, m := range materials {
+		index[strings.ToLower(m.RefKey)] = i
+	}
+	g := &stepGraph{edges: make([][]int, len(materials))}
+	for i, m := range materials {
+		for _, src := range m.Sources {
+			j, ok := index[strings.ToLower(src.SourceRef)]
+			if !ok {
+				return invalidf(ErrUnknownReference, "material %s: source material %q", m.RefKey, src.SourceRef)
+			}
+			g.edges[i] = append(g.edges[i], j)
+		}
+	}
+	if cyc := g.findCycle(); cyc != nil {
+		names := make([]string, len(cyc))
+		for k, idx := range cyc {
+			names[k] = materials[idx].RefKey
+		}
+		return invalidf(ErrCycle, "materials %s", strings.Join(names, " -> "))
+	}
+	return nil
 }
 
 // stepGraph holds, per step index, the steps it consumes, and whether each step feeds another.

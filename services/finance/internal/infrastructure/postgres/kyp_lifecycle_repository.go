@@ -189,7 +189,7 @@ func copySourceRevNo(ctx context.Context, tx *sql.Tx, kypID int64, revNo *int32)
 }
 
 // copyRevision inserts src as a new DRAFT revision revNo of kypID, with the whole content
-// (header, materials, steps with inputs/machines/params, packing, notes). The caller holds the head lock.
+// (header, materials with sources, steps with inputs/machines/params, packing, notes). The caller holds the head lock.
 func copyRevision(ctx context.Context, tx *sql.Tx, src *kyp.Revision, kypID int64, revNo int32, actor string) error {
 	c := src.Content()
 	h, p := c.Header, c.Packing
@@ -205,6 +205,9 @@ func copyRevision(ctx context.Context, tx *sql.Tx, src *kyp.Revision, kypID int6
 	}
 	matIDs, err := insertMaterials(ctx, tx, revisionID, c.Materials)
 	if err != nil {
+		return err
+	}
+	if err := insertMaterialSources(ctx, tx, revisionID, c.Materials, matIDs); err != nil {
 		return err
 	}
 	stepIDs, err := insertSteps(ctx, tx, revisionID, c.Steps)

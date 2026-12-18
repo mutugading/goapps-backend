@@ -664,6 +664,8 @@ type KypMaterial struct {
 	// Generated name "{type} {denier}/{filament} {luster} {shade}" (KD-04).
 	// Response-only: computed by the server, never stored, ignored on save.
 	MaterialDisplayName string `protobuf:"bytes,15,opt,name=material_display_name,json=materialDisplayName,proto3" json:"material_display_name,omitempty"`
+	// Materials this material is made from (KD-11, e.g. POY -> ATY). Empty for a raw material.
+	Sources []*KypMaterialSource `protobuf:"bytes,16,rep,name=sources,proto3" json:"sources,omitempty"`
 	// Flow chart node X position.
 	PositionX float64 `protobuf:"fixed64,21,opt,name=position_x,json=positionX,proto3" json:"position_x,omitempty"`
 	// Flow chart node Y position.
@@ -807,6 +809,13 @@ func (x *KypMaterial) GetMaterialDisplayName() string {
 	return ""
 }
 
+func (x *KypMaterial) GetSources() []*KypMaterialSource {
+	if x != nil {
+		return x.Sources
+	}
+	return nil
+}
+
 func (x *KypMaterial) GetPositionX() float64 {
 	if x != nil {
 		return x.PositionX
@@ -817,6 +826,70 @@ func (x *KypMaterial) GetPositionX() float64 {
 func (x *KypMaterial) GetPositionY() float64 {
 	if x != nil {
 		return x.PositionY
+	}
+	return 0
+}
+
+// KypMaterialSource is one source material of a material (KD-11 kyp_material_source).
+type KypMaterialSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ref_key of the source material (same revision).
+	SourceRef string `protobuf:"bytes,1,opt,name=source_ref,json=sourceRef,proto3" json:"source_ref,omitempty"`
+	// Number of ends taken from the source (the "X3" of the flow chart). At least 1.
+	Ends int32 `protobuf:"varint,2,opt,name=ends,proto3" json:"ends,omitempty"`
+	// Display order within the material.
+	SortOrder     int32 `protobuf:"varint,3,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KypMaterialSource) Reset() {
+	*x = KypMaterialSource{}
+	mi := &file_finance_v1_kyp_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KypMaterialSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KypMaterialSource) ProtoMessage() {}
+
+func (x *KypMaterialSource) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_kyp_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KypMaterialSource.ProtoReflect.Descriptor instead.
+func (*KypMaterialSource) Descriptor() ([]byte, []int) {
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *KypMaterialSource) GetSourceRef() string {
+	if x != nil {
+		return x.SourceRef
+	}
+	return ""
+}
+
+func (x *KypMaterialSource) GetEnds() int32 {
+	if x != nil {
+		return x.Ends
+	}
+	return 0
+}
+
+func (x *KypMaterialSource) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
 	}
 	return 0
 }
@@ -840,7 +913,7 @@ type KypStepSource struct {
 
 func (x *KypStepSource) Reset() {
 	*x = KypStepSource{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[4]
+	mi := &file_finance_v1_kyp_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +925,7 @@ func (x *KypStepSource) String() string {
 func (*KypStepSource) ProtoMessage() {}
 
 func (x *KypStepSource) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[4]
+	mi := &file_finance_v1_kyp_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +938,7 @@ func (x *KypStepSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepSource.ProtoReflect.Descriptor instead.
 func (*KypStepSource) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{4}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *KypStepSource) GetSourceType() KypSourceType {
@@ -918,7 +991,7 @@ type KypStepMachine struct {
 
 func (x *KypStepMachine) Reset() {
 	*x = KypStepMachine{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[5]
+	mi := &file_finance_v1_kyp_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -930,7 +1003,7 @@ func (x *KypStepMachine) String() string {
 func (*KypStepMachine) ProtoMessage() {}
 
 func (x *KypStepMachine) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[5]
+	mi := &file_finance_v1_kyp_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -943,7 +1016,7 @@ func (x *KypStepMachine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepMachine.ProtoReflect.Descriptor instead.
 func (*KypStepMachine) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{5}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *KypStepMachine) GetMachineId() string {
@@ -984,7 +1057,7 @@ type KypStepParam struct {
 
 func (x *KypStepParam) Reset() {
 	*x = KypStepParam{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[6]
+	mi := &file_finance_v1_kyp_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -996,7 +1069,7 @@ func (x *KypStepParam) String() string {
 func (*KypStepParam) ProtoMessage() {}
 
 func (x *KypStepParam) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[6]
+	mi := &file_finance_v1_kyp_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1009,7 +1082,7 @@ func (x *KypStepParam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepParam.ProtoReflect.Descriptor instead.
 func (*KypStepParam) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{6}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *KypStepParam) GetLabel() string {
@@ -1077,7 +1150,7 @@ type KypStep struct {
 
 func (x *KypStep) Reset() {
 	*x = KypStep{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[7]
+	mi := &file_finance_v1_kyp_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1089,7 +1162,7 @@ func (x *KypStep) String() string {
 func (*KypStep) ProtoMessage() {}
 
 func (x *KypStep) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[7]
+	mi := &file_finance_v1_kyp_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1102,7 +1175,7 @@ func (x *KypStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStep.ProtoReflect.Descriptor instead.
 func (*KypStep) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{7}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *KypStep) GetStepId() int64 {
@@ -1220,7 +1293,7 @@ type KypPacking struct {
 
 func (x *KypPacking) Reset() {
 	*x = KypPacking{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[8]
+	mi := &file_finance_v1_kyp_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1232,7 +1305,7 @@ func (x *KypPacking) String() string {
 func (*KypPacking) ProtoMessage() {}
 
 func (x *KypPacking) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[8]
+	mi := &file_finance_v1_kyp_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1245,7 +1318,7 @@ func (x *KypPacking) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypPacking.ProtoReflect.Descriptor instead.
 func (*KypPacking) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{8}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *KypPacking) GetFinalDescription() string {
@@ -1311,7 +1384,7 @@ type KypRevision struct {
 
 func (x *KypRevision) Reset() {
 	*x = KypRevision{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[9]
+	mi := &file_finance_v1_kyp_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1396,7 @@ func (x *KypRevision) String() string {
 func (*KypRevision) ProtoMessage() {}
 
 func (x *KypRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[9]
+	mi := &file_finance_v1_kyp_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1409,7 @@ func (x *KypRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypRevision.ProtoReflect.Descriptor instead.
 func (*KypRevision) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{9}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *KypRevision) GetRevisionId() int64 {
@@ -1454,7 +1527,7 @@ type KypHeaderData struct {
 
 func (x *KypHeaderData) Reset() {
 	*x = KypHeaderData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[10]
+	mi := &file_finance_v1_kyp_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1466,7 +1539,7 @@ func (x *KypHeaderData) String() string {
 func (*KypHeaderData) ProtoMessage() {}
 
 func (x *KypHeaderData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[10]
+	mi := &file_finance_v1_kyp_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1479,7 +1552,7 @@ func (x *KypHeaderData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypHeaderData.ProtoReflect.Descriptor instead.
 func (*KypHeaderData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{10}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *KypHeaderData) GetClassificationCode() string {
@@ -1558,6 +1631,9 @@ type KypMaterialData struct {
 	ItemCode string `protobuf:"bytes,11,opt,name=item_code,json=itemCode,proto3" json:"item_code,omitempty"`
 	// Display order within the revision.
 	SortOrder int32 `protobuf:"varint,12,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	// Source materials (KD-11, max 20). Each must be another material of the same revision,
+	// and the material graph must have no cycle.
+	Sources []*KypMaterialSourceData `protobuf:"bytes,13,rep,name=sources,proto3" json:"sources,omitempty"`
 	// Flow chart node X position.
 	PositionX float64 `protobuf:"fixed64,21,opt,name=position_x,json=positionX,proto3" json:"position_x,omitempty"`
 	// Flow chart node Y position.
@@ -1568,7 +1644,7 @@ type KypMaterialData struct {
 
 func (x *KypMaterialData) Reset() {
 	*x = KypMaterialData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[11]
+	mi := &file_finance_v1_kyp_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1580,7 +1656,7 @@ func (x *KypMaterialData) String() string {
 func (*KypMaterialData) ProtoMessage() {}
 
 func (x *KypMaterialData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[11]
+	mi := &file_finance_v1_kyp_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1593,7 +1669,7 @@ func (x *KypMaterialData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypMaterialData.ProtoReflect.Descriptor instead.
 func (*KypMaterialData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{11}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *KypMaterialData) GetRefKey() string {
@@ -1680,6 +1756,13 @@ func (x *KypMaterialData) GetSortOrder() int32 {
 	return 0
 }
 
+func (x *KypMaterialData) GetSources() []*KypMaterialSourceData {
+	if x != nil {
+		return x.Sources
+	}
+	return nil
+}
+
 func (x *KypMaterialData) GetPositionX() float64 {
 	if x != nil {
 		return x.PositionX
@@ -1690,6 +1773,70 @@ func (x *KypMaterialData) GetPositionX() float64 {
 func (x *KypMaterialData) GetPositionY() float64 {
 	if x != nil {
 		return x.PositionY
+	}
+	return 0
+}
+
+// KypMaterialSourceData is one writable source material of a material (KD-11).
+type KypMaterialSourceData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ref_key of the source material (same revision, not the material itself).
+	SourceRef string `protobuf:"bytes,1,opt,name=source_ref,json=sourceRef,proto3" json:"source_ref,omitempty"`
+	// Number of ends taken from the source (1-999).
+	Ends int32 `protobuf:"varint,2,opt,name=ends,proto3" json:"ends,omitempty"`
+	// Display order within the material.
+	SortOrder     int32 `protobuf:"varint,3,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KypMaterialSourceData) Reset() {
+	*x = KypMaterialSourceData{}
+	mi := &file_finance_v1_kyp_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KypMaterialSourceData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KypMaterialSourceData) ProtoMessage() {}
+
+func (x *KypMaterialSourceData) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_kyp_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KypMaterialSourceData.ProtoReflect.Descriptor instead.
+func (*KypMaterialSourceData) Descriptor() ([]byte, []int) {
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *KypMaterialSourceData) GetSourceRef() string {
+	if x != nil {
+		return x.SourceRef
+	}
+	return ""
+}
+
+func (x *KypMaterialSourceData) GetEnds() int32 {
+	if x != nil {
+		return x.Ends
+	}
+	return 0
+}
+
+func (x *KypMaterialSourceData) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
 	}
 	return 0
 }
@@ -1713,7 +1860,7 @@ type KypStepSourceData struct {
 
 func (x *KypStepSourceData) Reset() {
 	*x = KypStepSourceData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[12]
+	mi := &file_finance_v1_kyp_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1725,7 +1872,7 @@ func (x *KypStepSourceData) String() string {
 func (*KypStepSourceData) ProtoMessage() {}
 
 func (x *KypStepSourceData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[12]
+	mi := &file_finance_v1_kyp_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1738,7 +1885,7 @@ func (x *KypStepSourceData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepSourceData.ProtoReflect.Descriptor instead.
 func (*KypStepSourceData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{12}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *KypStepSourceData) GetSourceType() KypSourceType {
@@ -1787,7 +1934,7 @@ type KypStepMachineData struct {
 
 func (x *KypStepMachineData) Reset() {
 	*x = KypStepMachineData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[13]
+	mi := &file_finance_v1_kyp_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1799,7 +1946,7 @@ func (x *KypStepMachineData) String() string {
 func (*KypStepMachineData) ProtoMessage() {}
 
 func (x *KypStepMachineData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[13]
+	mi := &file_finance_v1_kyp_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1812,7 +1959,7 @@ func (x *KypStepMachineData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepMachineData.ProtoReflect.Descriptor instead.
 func (*KypStepMachineData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{13}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *KypStepMachineData) GetMachineId() string {
@@ -1839,7 +1986,7 @@ type KypStepParamData struct {
 
 func (x *KypStepParamData) Reset() {
 	*x = KypStepParamData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[14]
+	mi := &file_finance_v1_kyp_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1851,7 +1998,7 @@ func (x *KypStepParamData) String() string {
 func (*KypStepParamData) ProtoMessage() {}
 
 func (x *KypStepParamData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[14]
+	mi := &file_finance_v1_kyp_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1864,7 +2011,7 @@ func (x *KypStepParamData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepParamData.ProtoReflect.Descriptor instead.
 func (*KypStepParamData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{14}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *KypStepParamData) GetLabel() string {
@@ -1928,7 +2075,7 @@ type KypStepData struct {
 
 func (x *KypStepData) Reset() {
 	*x = KypStepData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[15]
+	mi := &file_finance_v1_kyp_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1940,7 +2087,7 @@ func (x *KypStepData) String() string {
 func (*KypStepData) ProtoMessage() {}
 
 func (x *KypStepData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[15]
+	mi := &file_finance_v1_kyp_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1953,7 +2100,7 @@ func (x *KypStepData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypStepData.ProtoReflect.Descriptor instead.
 func (*KypStepData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{15}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *KypStepData) GetLabel() string {
@@ -2057,7 +2204,7 @@ type KypPackingData struct {
 
 func (x *KypPackingData) Reset() {
 	*x = KypPackingData{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[16]
+	mi := &file_finance_v1_kyp_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2069,7 +2216,7 @@ func (x *KypPackingData) String() string {
 func (*KypPackingData) ProtoMessage() {}
 
 func (x *KypPackingData) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[16]
+	mi := &file_finance_v1_kyp_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2082,7 +2229,7 @@ func (x *KypPackingData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KypPackingData.ProtoReflect.Descriptor instead.
 func (*KypPackingData) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{16}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *KypPackingData) GetFinalDescription() string {
@@ -2138,7 +2285,7 @@ type ListKypsRequest struct {
 
 func (x *ListKypsRequest) Reset() {
 	*x = ListKypsRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[17]
+	mi := &file_finance_v1_kyp_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2297,7 @@ func (x *ListKypsRequest) String() string {
 func (*ListKypsRequest) ProtoMessage() {}
 
 func (x *ListKypsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[17]
+	mi := &file_finance_v1_kyp_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2310,7 @@ func (x *ListKypsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListKypsRequest.ProtoReflect.Descriptor instead.
 func (*ListKypsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{17}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListKypsRequest) GetPage() int32 {
@@ -2237,7 +2384,7 @@ type ListKypsResponse struct {
 
 func (x *ListKypsResponse) Reset() {
 	*x = ListKypsResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[18]
+	mi := &file_finance_v1_kyp_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2249,7 +2396,7 @@ func (x *ListKypsResponse) String() string {
 func (*ListKypsResponse) ProtoMessage() {}
 
 func (x *ListKypsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[18]
+	mi := &file_finance_v1_kyp_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2262,7 +2409,7 @@ func (x *ListKypsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListKypsResponse.ProtoReflect.Descriptor instead.
 func (*ListKypsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{18}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListKypsResponse) GetBase() *v1.BaseResponse {
@@ -2297,7 +2444,7 @@ type GetKypRequest struct {
 
 func (x *GetKypRequest) Reset() {
 	*x = GetKypRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[19]
+	mi := &file_finance_v1_kyp_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2309,7 +2456,7 @@ func (x *GetKypRequest) String() string {
 func (*GetKypRequest) ProtoMessage() {}
 
 func (x *GetKypRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[19]
+	mi := &file_finance_v1_kyp_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2322,7 +2469,7 @@ func (x *GetKypRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKypRequest.ProtoReflect.Descriptor instead.
 func (*GetKypRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{19}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetKypRequest) GetKypId() int64 {
@@ -2347,7 +2494,7 @@ type GetKypResponse struct {
 
 func (x *GetKypResponse) Reset() {
 	*x = GetKypResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[20]
+	mi := &file_finance_v1_kyp_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2359,7 +2506,7 @@ func (x *GetKypResponse) String() string {
 func (*GetKypResponse) ProtoMessage() {}
 
 func (x *GetKypResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[20]
+	mi := &file_finance_v1_kyp_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2372,7 +2519,7 @@ func (x *GetKypResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKypResponse.ProtoReflect.Descriptor instead.
 func (*GetKypResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{20}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetKypResponse) GetBase() *v1.BaseResponse {
@@ -2409,7 +2556,7 @@ type CreateKypRequest struct {
 
 func (x *CreateKypRequest) Reset() {
 	*x = CreateKypRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[21]
+	mi := &file_finance_v1_kyp_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2421,7 +2568,7 @@ func (x *CreateKypRequest) String() string {
 func (*CreateKypRequest) ProtoMessage() {}
 
 func (x *CreateKypRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[21]
+	mi := &file_finance_v1_kyp_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2434,7 +2581,7 @@ func (x *CreateKypRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateKypRequest.ProtoReflect.Descriptor instead.
 func (*CreateKypRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{21}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CreateKypRequest) GetName() string {
@@ -2466,7 +2613,7 @@ type CreateKypResponse struct {
 
 func (x *CreateKypResponse) Reset() {
 	*x = CreateKypResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[22]
+	mi := &file_finance_v1_kyp_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2478,7 +2625,7 @@ func (x *CreateKypResponse) String() string {
 func (*CreateKypResponse) ProtoMessage() {}
 
 func (x *CreateKypResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[22]
+	mi := &file_finance_v1_kyp_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2491,7 +2638,7 @@ func (x *CreateKypResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateKypResponse.ProtoReflect.Descriptor instead.
 func (*CreateKypResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{22}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CreateKypResponse) GetBase() *v1.BaseResponse {
@@ -2528,7 +2675,7 @@ type GetRevisionRequest struct {
 
 func (x *GetRevisionRequest) Reset() {
 	*x = GetRevisionRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[23]
+	mi := &file_finance_v1_kyp_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2540,7 +2687,7 @@ func (x *GetRevisionRequest) String() string {
 func (*GetRevisionRequest) ProtoMessage() {}
 
 func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[23]
+	mi := &file_finance_v1_kyp_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2553,7 +2700,7 @@ func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionRequest.ProtoReflect.Descriptor instead.
 func (*GetRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{23}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetRevisionRequest) GetKypId() int64 {
@@ -2583,7 +2730,7 @@ type GetRevisionResponse struct {
 
 func (x *GetRevisionResponse) Reset() {
 	*x = GetRevisionResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[24]
+	mi := &file_finance_v1_kyp_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2595,7 +2742,7 @@ func (x *GetRevisionResponse) String() string {
 func (*GetRevisionResponse) ProtoMessage() {}
 
 func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[24]
+	mi := &file_finance_v1_kyp_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2608,7 +2755,7 @@ func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionResponse.ProtoReflect.Descriptor instead.
 func (*GetRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{24}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetRevisionResponse) GetBase() *v1.BaseResponse {
@@ -2650,7 +2797,7 @@ type SaveRevisionRequest struct {
 
 func (x *SaveRevisionRequest) Reset() {
 	*x = SaveRevisionRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[25]
+	mi := &file_finance_v1_kyp_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2662,7 +2809,7 @@ func (x *SaveRevisionRequest) String() string {
 func (*SaveRevisionRequest) ProtoMessage() {}
 
 func (x *SaveRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[25]
+	mi := &file_finance_v1_kyp_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2675,7 +2822,7 @@ func (x *SaveRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRevisionRequest.ProtoReflect.Descriptor instead.
 func (*SaveRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{25}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SaveRevisionRequest) GetKypId() int64 {
@@ -2740,7 +2887,7 @@ type SaveRevisionResponse struct {
 
 func (x *SaveRevisionResponse) Reset() {
 	*x = SaveRevisionResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[26]
+	mi := &file_finance_v1_kyp_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2752,7 +2899,7 @@ func (x *SaveRevisionResponse) String() string {
 func (*SaveRevisionResponse) ProtoMessage() {}
 
 func (x *SaveRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[26]
+	mi := &file_finance_v1_kyp_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2765,7 +2912,7 @@ func (x *SaveRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRevisionResponse.ProtoReflect.Descriptor instead.
 func (*SaveRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{26}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SaveRevisionResponse) GetBase() *v1.BaseResponse {
@@ -2796,7 +2943,7 @@ type ReleaseRevisionRequest struct {
 
 func (x *ReleaseRevisionRequest) Reset() {
 	*x = ReleaseRevisionRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[27]
+	mi := &file_finance_v1_kyp_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2808,7 +2955,7 @@ func (x *ReleaseRevisionRequest) String() string {
 func (*ReleaseRevisionRequest) ProtoMessage() {}
 
 func (x *ReleaseRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[27]
+	mi := &file_finance_v1_kyp_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2821,7 +2968,7 @@ func (x *ReleaseRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseRevisionRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{27}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ReleaseRevisionRequest) GetKypId() int64 {
@@ -2851,7 +2998,7 @@ type ReleaseRevisionResponse struct {
 
 func (x *ReleaseRevisionResponse) Reset() {
 	*x = ReleaseRevisionResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[28]
+	mi := &file_finance_v1_kyp_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2863,7 +3010,7 @@ func (x *ReleaseRevisionResponse) String() string {
 func (*ReleaseRevisionResponse) ProtoMessage() {}
 
 func (x *ReleaseRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[28]
+	mi := &file_finance_v1_kyp_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2876,7 +3023,7 @@ func (x *ReleaseRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseRevisionResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{28}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ReleaseRevisionResponse) GetBase() *v1.BaseResponse {
@@ -2905,7 +3052,7 @@ type CreateRevisionRequest struct {
 
 func (x *CreateRevisionRequest) Reset() {
 	*x = CreateRevisionRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[29]
+	mi := &file_finance_v1_kyp_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2917,7 +3064,7 @@ func (x *CreateRevisionRequest) String() string {
 func (*CreateRevisionRequest) ProtoMessage() {}
 
 func (x *CreateRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[29]
+	mi := &file_finance_v1_kyp_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2930,7 +3077,7 @@ func (x *CreateRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRevisionRequest.ProtoReflect.Descriptor instead.
 func (*CreateRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{29}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CreateRevisionRequest) GetKypId() int64 {
@@ -2953,7 +3100,7 @@ type CreateRevisionResponse struct {
 
 func (x *CreateRevisionResponse) Reset() {
 	*x = CreateRevisionResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[30]
+	mi := &file_finance_v1_kyp_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2965,7 +3112,7 @@ func (x *CreateRevisionResponse) String() string {
 func (*CreateRevisionResponse) ProtoMessage() {}
 
 func (x *CreateRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[30]
+	mi := &file_finance_v1_kyp_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2978,7 +3125,7 @@ func (x *CreateRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRevisionResponse.ProtoReflect.Descriptor instead.
 func (*CreateRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{30}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CreateRevisionResponse) GetBase() *v1.BaseResponse {
@@ -3013,7 +3160,7 @@ type DuplicateKypRequest struct {
 
 func (x *DuplicateKypRequest) Reset() {
 	*x = DuplicateKypRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[31]
+	mi := &file_finance_v1_kyp_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3025,7 +3172,7 @@ func (x *DuplicateKypRequest) String() string {
 func (*DuplicateKypRequest) ProtoMessage() {}
 
 func (x *DuplicateKypRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[31]
+	mi := &file_finance_v1_kyp_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3038,7 +3185,7 @@ func (x *DuplicateKypRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DuplicateKypRequest.ProtoReflect.Descriptor instead.
 func (*DuplicateKypRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{31}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DuplicateKypRequest) GetKypId() int64 {
@@ -3084,7 +3231,7 @@ type DuplicateKypResponse struct {
 
 func (x *DuplicateKypResponse) Reset() {
 	*x = DuplicateKypResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[32]
+	mi := &file_finance_v1_kyp_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3096,7 +3243,7 @@ func (x *DuplicateKypResponse) String() string {
 func (*DuplicateKypResponse) ProtoMessage() {}
 
 func (x *DuplicateKypResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[32]
+	mi := &file_finance_v1_kyp_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3109,7 +3256,7 @@ func (x *DuplicateKypResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DuplicateKypResponse.ProtoReflect.Descriptor instead.
 func (*DuplicateKypResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{32}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *DuplicateKypResponse) GetBase() *v1.BaseResponse {
@@ -3148,7 +3295,7 @@ type DeleteDraftRevisionRequest struct {
 
 func (x *DeleteDraftRevisionRequest) Reset() {
 	*x = DeleteDraftRevisionRequest{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[33]
+	mi := &file_finance_v1_kyp_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3160,7 +3307,7 @@ func (x *DeleteDraftRevisionRequest) String() string {
 func (*DeleteDraftRevisionRequest) ProtoMessage() {}
 
 func (x *DeleteDraftRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[33]
+	mi := &file_finance_v1_kyp_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3173,7 +3320,7 @@ func (x *DeleteDraftRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDraftRevisionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDraftRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{33}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *DeleteDraftRevisionRequest) GetKypId() int64 {
@@ -3203,7 +3350,7 @@ type DeleteDraftRevisionResponse struct {
 
 func (x *DeleteDraftRevisionResponse) Reset() {
 	*x = DeleteDraftRevisionResponse{}
-	mi := &file_finance_v1_kyp_proto_msgTypes[34]
+	mi := &file_finance_v1_kyp_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3215,7 +3362,7 @@ func (x *DeleteDraftRevisionResponse) String() string {
 func (*DeleteDraftRevisionResponse) ProtoMessage() {}
 
 func (x *DeleteDraftRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_kyp_proto_msgTypes[34]
+	mi := &file_finance_v1_kyp_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3228,7 +3375,7 @@ func (x *DeleteDraftRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDraftRevisionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteDraftRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{34}
+	return file_finance_v1_kyp_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *DeleteDraftRevisionResponse) GetBase() *v1.BaseResponse {
@@ -3288,7 +3435,7 @@ const file_finance_v1_kyp_proto_rawDesc = "" +
 	"\x14product_desc_display\x18\x05 \x01(\tR\x12productDescDisplay\x12\x13\n" +
 	"\x05sr_no\x18\x06 \x01(\tR\x04srNo\x12#\n" +
 	"\rcustomer_code\x18\a \x01(\tR\fcustomerCode\x12#\n" +
-	"\rcustomer_name\x18\b \x01(\tR\fcustomerName\"\xc0\x04\n" +
+	"\rcustomer_name\x18\b \x01(\tR\fcustomerName\"\xf9\x04\n" +
 	"\vKypMaterial\x12\x1f\n" +
 	"\vmaterial_id\x18\x01 \x01(\x03R\n" +
 	"materialId\x12\x17\n" +
@@ -3309,11 +3456,18 @@ const file_finance_v1_kyp_proto_rawDesc = "" +
 	"\titem_code\x18\r \x01(\tR\bitemCode\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x0e \x01(\x05R\tsortOrder\x122\n" +
-	"\x15material_display_name\x18\x0f \x01(\tR\x13materialDisplayName\x12\x1d\n" +
+	"\x15material_display_name\x18\x0f \x01(\tR\x13materialDisplayName\x127\n" +
+	"\asources\x18\x10 \x03(\v2\x1d.finance.v1.KypMaterialSourceR\asources\x12\x1d\n" +
 	"\n" +
 	"position_x\x18\x15 \x01(\x01R\tpositionX\x12\x1d\n" +
 	"\n" +
-	"position_y\x18\x16 \x01(\x01R\tpositionY\"\xd7\x01\n" +
+	"position_y\x18\x16 \x01(\x01R\tpositionY\"e\n" +
+	"\x11KypMaterialSource\x12\x1d\n" +
+	"\n" +
+	"source_ref\x18\x01 \x01(\tR\tsourceRef\x12\x12\n" +
+	"\x04ends\x18\x02 \x01(\x05R\x04ends\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x03 \x01(\x05R\tsortOrder\"\xd7\x01\n" +
 	"\rKypStepSource\x12:\n" +
 	"\vsource_type\x18\x01 \x01(\x0e2\x19.finance.v1.KypSourceTypeR\n" +
 	"sourceType\x12\x1d\n" +
@@ -3387,7 +3541,7 @@ const file_finance_v1_kyp_proto_rawDesc = "" +
 	"\x14product_desc_display\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x12productDescDisplay\x12\x1c\n" +
 	"\x05sr_no\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18dR\x04srNo\x12,\n" +
 	"\rcustomer_code\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x182R\fcustomerCode\x12-\n" +
-	"\rcustomer_name\x18\a \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\fcustomerName\"\xe2\x04\n" +
+	"\rcustomer_name\x18\a \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\fcustomerName\"\xa9\x05\n" +
 	"\x0fKypMaterialData\x124\n" +
 	"\aref_key\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x01\x18\x1e2\x10^[A-Za-z0-9_-]+$R\x06refKey\x12$\n" +
 	"\bgroup_no\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x182(\x01R\agroupNo\x127\n" +
@@ -3405,11 +3559,20 @@ const file_finance_v1_kyp_proto_rawDesc = "" +
 	"\titem_code\x18\v \x01(\tB\a\xbaH\x04r\x02\x182R\bitemCode\x12)\n" +
 	"\n" +
 	"sort_order\x18\f \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\x90N(\x00R\tsortOrder\x12&\n" +
+	"\xbaH\a\x1a\x05\x18\x90N(\x00R\tsortOrder\x12E\n" +
+	"\asources\x18\r \x03(\v2!.finance.v1.KypMaterialSourceDataB\b\xbaH\x05\x92\x01\x02\x10\x14R\asources\x12&\n" +
 	"\n" +
 	"position_x\x18\x15 \x01(\x01B\a\xbaH\x04\x12\x02@\x01R\tpositionX\x12&\n" +
 	"\n" +
-	"position_y\x18\x16 \x01(\x01B\a\xbaH\x04\x12\x02@\x01R\tpositionY\"\x94\x02\n" +
+	"position_y\x18\x16 \x01(\x01B\a\xbaH\x04\x12\x02@\x01R\tpositionY\"\x9e\x01\n" +
+	"\x15KypMaterialSourceData\x12:\n" +
+	"\n" +
+	"source_ref\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x01\x18\x1e2\x10^[A-Za-z0-9_-]+$R\tsourceRef\x12\x1e\n" +
+	"\x04ends\x18\x02 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe7\a(\x01R\x04ends\x12)\n" +
+	"\n" +
+	"sort_order\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x00R\tsortOrder\"\x94\x02\n" +
 	"\x11KypStepSourceData\x12F\n" +
 	"\vsource_type\x18\x01 \x01(\x0e2\x19.finance.v1.KypSourceTypeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\n" +
@@ -3581,7 +3744,7 @@ func file_finance_v1_kyp_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_v1_kyp_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_finance_v1_kyp_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
+var file_finance_v1_kyp_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_finance_v1_kyp_proto_goTypes = []any{
 	(KypRevisionStatus)(0),              // 0: finance.v1.KypRevisionStatus
 	(KypSourceType)(0),                  // 1: finance.v1.KypSourceType
@@ -3591,114 +3754,118 @@ var file_finance_v1_kyp_proto_goTypes = []any{
 	(*KypRevisionSummary)(nil),          // 5: finance.v1.KypRevisionSummary
 	(*KypHeader)(nil),                   // 6: finance.v1.KypHeader
 	(*KypMaterial)(nil),                 // 7: finance.v1.KypMaterial
-	(*KypStepSource)(nil),               // 8: finance.v1.KypStepSource
-	(*KypStepMachine)(nil),              // 9: finance.v1.KypStepMachine
-	(*KypStepParam)(nil),                // 10: finance.v1.KypStepParam
-	(*KypStep)(nil),                     // 11: finance.v1.KypStep
-	(*KypPacking)(nil),                  // 12: finance.v1.KypPacking
-	(*KypRevision)(nil),                 // 13: finance.v1.KypRevision
-	(*KypHeaderData)(nil),               // 14: finance.v1.KypHeaderData
-	(*KypMaterialData)(nil),             // 15: finance.v1.KypMaterialData
-	(*KypStepSourceData)(nil),           // 16: finance.v1.KypStepSourceData
-	(*KypStepMachineData)(nil),          // 17: finance.v1.KypStepMachineData
-	(*KypStepParamData)(nil),            // 18: finance.v1.KypStepParamData
-	(*KypStepData)(nil),                 // 19: finance.v1.KypStepData
-	(*KypPackingData)(nil),              // 20: finance.v1.KypPackingData
-	(*ListKypsRequest)(nil),             // 21: finance.v1.ListKypsRequest
-	(*ListKypsResponse)(nil),            // 22: finance.v1.ListKypsResponse
-	(*GetKypRequest)(nil),               // 23: finance.v1.GetKypRequest
-	(*GetKypResponse)(nil),              // 24: finance.v1.GetKypResponse
-	(*CreateKypRequest)(nil),            // 25: finance.v1.CreateKypRequest
-	(*CreateKypResponse)(nil),           // 26: finance.v1.CreateKypResponse
-	(*GetRevisionRequest)(nil),          // 27: finance.v1.GetRevisionRequest
-	(*GetRevisionResponse)(nil),         // 28: finance.v1.GetRevisionResponse
-	(*SaveRevisionRequest)(nil),         // 29: finance.v1.SaveRevisionRequest
-	(*SaveRevisionResponse)(nil),        // 30: finance.v1.SaveRevisionResponse
-	(*ReleaseRevisionRequest)(nil),      // 31: finance.v1.ReleaseRevisionRequest
-	(*ReleaseRevisionResponse)(nil),     // 32: finance.v1.ReleaseRevisionResponse
-	(*CreateRevisionRequest)(nil),       // 33: finance.v1.CreateRevisionRequest
-	(*CreateRevisionResponse)(nil),      // 34: finance.v1.CreateRevisionResponse
-	(*DuplicateKypRequest)(nil),         // 35: finance.v1.DuplicateKypRequest
-	(*DuplicateKypResponse)(nil),        // 36: finance.v1.DuplicateKypResponse
-	(*DeleteDraftRevisionRequest)(nil),  // 37: finance.v1.DeleteDraftRevisionRequest
-	(*DeleteDraftRevisionResponse)(nil), // 38: finance.v1.DeleteDraftRevisionResponse
-	(*v1.AuditInfo)(nil),                // 39: common.v1.AuditInfo
-	(*v1.BaseResponse)(nil),             // 40: common.v1.BaseResponse
-	(*v1.PaginationResponse)(nil),       // 41: common.v1.PaginationResponse
+	(*KypMaterialSource)(nil),           // 8: finance.v1.KypMaterialSource
+	(*KypStepSource)(nil),               // 9: finance.v1.KypStepSource
+	(*KypStepMachine)(nil),              // 10: finance.v1.KypStepMachine
+	(*KypStepParam)(nil),                // 11: finance.v1.KypStepParam
+	(*KypStep)(nil),                     // 12: finance.v1.KypStep
+	(*KypPacking)(nil),                  // 13: finance.v1.KypPacking
+	(*KypRevision)(nil),                 // 14: finance.v1.KypRevision
+	(*KypHeaderData)(nil),               // 15: finance.v1.KypHeaderData
+	(*KypMaterialData)(nil),             // 16: finance.v1.KypMaterialData
+	(*KypMaterialSourceData)(nil),       // 17: finance.v1.KypMaterialSourceData
+	(*KypStepSourceData)(nil),           // 18: finance.v1.KypStepSourceData
+	(*KypStepMachineData)(nil),          // 19: finance.v1.KypStepMachineData
+	(*KypStepParamData)(nil),            // 20: finance.v1.KypStepParamData
+	(*KypStepData)(nil),                 // 21: finance.v1.KypStepData
+	(*KypPackingData)(nil),              // 22: finance.v1.KypPackingData
+	(*ListKypsRequest)(nil),             // 23: finance.v1.ListKypsRequest
+	(*ListKypsResponse)(nil),            // 24: finance.v1.ListKypsResponse
+	(*GetKypRequest)(nil),               // 25: finance.v1.GetKypRequest
+	(*GetKypResponse)(nil),              // 26: finance.v1.GetKypResponse
+	(*CreateKypRequest)(nil),            // 27: finance.v1.CreateKypRequest
+	(*CreateKypResponse)(nil),           // 28: finance.v1.CreateKypResponse
+	(*GetRevisionRequest)(nil),          // 29: finance.v1.GetRevisionRequest
+	(*GetRevisionResponse)(nil),         // 30: finance.v1.GetRevisionResponse
+	(*SaveRevisionRequest)(nil),         // 31: finance.v1.SaveRevisionRequest
+	(*SaveRevisionResponse)(nil),        // 32: finance.v1.SaveRevisionResponse
+	(*ReleaseRevisionRequest)(nil),      // 33: finance.v1.ReleaseRevisionRequest
+	(*ReleaseRevisionResponse)(nil),     // 34: finance.v1.ReleaseRevisionResponse
+	(*CreateRevisionRequest)(nil),       // 35: finance.v1.CreateRevisionRequest
+	(*CreateRevisionResponse)(nil),      // 36: finance.v1.CreateRevisionResponse
+	(*DuplicateKypRequest)(nil),         // 37: finance.v1.DuplicateKypRequest
+	(*DuplicateKypResponse)(nil),        // 38: finance.v1.DuplicateKypResponse
+	(*DeleteDraftRevisionRequest)(nil),  // 39: finance.v1.DeleteDraftRevisionRequest
+	(*DeleteDraftRevisionResponse)(nil), // 40: finance.v1.DeleteDraftRevisionResponse
+	(*v1.AuditInfo)(nil),                // 41: common.v1.AuditInfo
+	(*v1.BaseResponse)(nil),             // 42: common.v1.BaseResponse
+	(*v1.PaginationResponse)(nil),       // 43: common.v1.PaginationResponse
 }
 var file_finance_v1_kyp_proto_depIdxs = []int32{
 	0,  // 0: finance.v1.Kyp.latest_status:type_name -> finance.v1.KypRevisionStatus
-	39, // 1: finance.v1.Kyp.audit:type_name -> common.v1.AuditInfo
+	41, // 1: finance.v1.Kyp.audit:type_name -> common.v1.AuditInfo
 	0,  // 2: finance.v1.KypRevisionSummary.status:type_name -> finance.v1.KypRevisionStatus
-	39, // 3: finance.v1.KypRevisionSummary.audit:type_name -> common.v1.AuditInfo
-	1,  // 4: finance.v1.KypStepSource.source_type:type_name -> finance.v1.KypSourceType
-	2,  // 5: finance.v1.KypStepSource.position:type_name -> finance.v1.KypInputPosition
-	3,  // 6: finance.v1.KypStep.twist_direction:type_name -> finance.v1.KypTwistDirection
-	8,  // 7: finance.v1.KypStep.inputs:type_name -> finance.v1.KypStepSource
-	9,  // 8: finance.v1.KypStep.machines:type_name -> finance.v1.KypStepMachine
-	10, // 9: finance.v1.KypStep.params:type_name -> finance.v1.KypStepParam
-	0,  // 10: finance.v1.KypRevision.status:type_name -> finance.v1.KypRevisionStatus
-	6,  // 11: finance.v1.KypRevision.header:type_name -> finance.v1.KypHeader
-	7,  // 12: finance.v1.KypRevision.materials:type_name -> finance.v1.KypMaterial
-	11, // 13: finance.v1.KypRevision.steps:type_name -> finance.v1.KypStep
-	12, // 14: finance.v1.KypRevision.packing:type_name -> finance.v1.KypPacking
-	39, // 15: finance.v1.KypRevision.audit:type_name -> common.v1.AuditInfo
-	1,  // 16: finance.v1.KypStepSourceData.source_type:type_name -> finance.v1.KypSourceType
-	2,  // 17: finance.v1.KypStepSourceData.position:type_name -> finance.v1.KypInputPosition
-	3,  // 18: finance.v1.KypStepData.twist_direction:type_name -> finance.v1.KypTwistDirection
-	16, // 19: finance.v1.KypStepData.inputs:type_name -> finance.v1.KypStepSourceData
-	17, // 20: finance.v1.KypStepData.machines:type_name -> finance.v1.KypStepMachineData
-	18, // 21: finance.v1.KypStepData.params:type_name -> finance.v1.KypStepParamData
-	0,  // 22: finance.v1.ListKypsRequest.status:type_name -> finance.v1.KypRevisionStatus
-	40, // 23: finance.v1.ListKypsResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 24: finance.v1.ListKypsResponse.data:type_name -> finance.v1.Kyp
-	41, // 25: finance.v1.ListKypsResponse.pagination:type_name -> common.v1.PaginationResponse
-	40, // 26: finance.v1.GetKypResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 27: finance.v1.GetKypResponse.data:type_name -> finance.v1.Kyp
-	5,  // 28: finance.v1.GetKypResponse.revisions:type_name -> finance.v1.KypRevisionSummary
-	14, // 29: finance.v1.CreateKypRequest.header:type_name -> finance.v1.KypHeaderData
-	40, // 30: finance.v1.CreateKypResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 31: finance.v1.CreateKypResponse.data:type_name -> finance.v1.Kyp
-	13, // 32: finance.v1.CreateKypResponse.revision:type_name -> finance.v1.KypRevision
-	40, // 33: finance.v1.GetRevisionResponse.base:type_name -> common.v1.BaseResponse
-	13, // 34: finance.v1.GetRevisionResponse.data:type_name -> finance.v1.KypRevision
-	14, // 35: finance.v1.SaveRevisionRequest.header:type_name -> finance.v1.KypHeaderData
-	15, // 36: finance.v1.SaveRevisionRequest.materials:type_name -> finance.v1.KypMaterialData
-	19, // 37: finance.v1.SaveRevisionRequest.steps:type_name -> finance.v1.KypStepData
-	20, // 38: finance.v1.SaveRevisionRequest.packing:type_name -> finance.v1.KypPackingData
-	40, // 39: finance.v1.SaveRevisionResponse.base:type_name -> common.v1.BaseResponse
-	13, // 40: finance.v1.SaveRevisionResponse.data:type_name -> finance.v1.KypRevision
-	40, // 41: finance.v1.ReleaseRevisionResponse.base:type_name -> common.v1.BaseResponse
-	13, // 42: finance.v1.ReleaseRevisionResponse.data:type_name -> finance.v1.KypRevision
-	40, // 43: finance.v1.CreateRevisionResponse.base:type_name -> common.v1.BaseResponse
-	13, // 44: finance.v1.CreateRevisionResponse.data:type_name -> finance.v1.KypRevision
-	40, // 45: finance.v1.DuplicateKypResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 46: finance.v1.DuplicateKypResponse.data:type_name -> finance.v1.Kyp
-	13, // 47: finance.v1.DuplicateKypResponse.revision:type_name -> finance.v1.KypRevision
-	40, // 48: finance.v1.DeleteDraftRevisionResponse.base:type_name -> common.v1.BaseResponse
-	21, // 49: finance.v1.KypService.ListKyps:input_type -> finance.v1.ListKypsRequest
-	23, // 50: finance.v1.KypService.GetKyp:input_type -> finance.v1.GetKypRequest
-	25, // 51: finance.v1.KypService.CreateKyp:input_type -> finance.v1.CreateKypRequest
-	27, // 52: finance.v1.KypService.GetRevision:input_type -> finance.v1.GetRevisionRequest
-	29, // 53: finance.v1.KypService.SaveRevision:input_type -> finance.v1.SaveRevisionRequest
-	31, // 54: finance.v1.KypService.ReleaseRevision:input_type -> finance.v1.ReleaseRevisionRequest
-	33, // 55: finance.v1.KypService.CreateRevision:input_type -> finance.v1.CreateRevisionRequest
-	35, // 56: finance.v1.KypService.DuplicateKyp:input_type -> finance.v1.DuplicateKypRequest
-	37, // 57: finance.v1.KypService.DeleteDraftRevision:input_type -> finance.v1.DeleteDraftRevisionRequest
-	22, // 58: finance.v1.KypService.ListKyps:output_type -> finance.v1.ListKypsResponse
-	24, // 59: finance.v1.KypService.GetKyp:output_type -> finance.v1.GetKypResponse
-	26, // 60: finance.v1.KypService.CreateKyp:output_type -> finance.v1.CreateKypResponse
-	28, // 61: finance.v1.KypService.GetRevision:output_type -> finance.v1.GetRevisionResponse
-	30, // 62: finance.v1.KypService.SaveRevision:output_type -> finance.v1.SaveRevisionResponse
-	32, // 63: finance.v1.KypService.ReleaseRevision:output_type -> finance.v1.ReleaseRevisionResponse
-	34, // 64: finance.v1.KypService.CreateRevision:output_type -> finance.v1.CreateRevisionResponse
-	36, // 65: finance.v1.KypService.DuplicateKyp:output_type -> finance.v1.DuplicateKypResponse
-	38, // 66: finance.v1.KypService.DeleteDraftRevision:output_type -> finance.v1.DeleteDraftRevisionResponse
-	58, // [58:67] is the sub-list for method output_type
-	49, // [49:58] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	41, // 3: finance.v1.KypRevisionSummary.audit:type_name -> common.v1.AuditInfo
+	8,  // 4: finance.v1.KypMaterial.sources:type_name -> finance.v1.KypMaterialSource
+	1,  // 5: finance.v1.KypStepSource.source_type:type_name -> finance.v1.KypSourceType
+	2,  // 6: finance.v1.KypStepSource.position:type_name -> finance.v1.KypInputPosition
+	3,  // 7: finance.v1.KypStep.twist_direction:type_name -> finance.v1.KypTwistDirection
+	9,  // 8: finance.v1.KypStep.inputs:type_name -> finance.v1.KypStepSource
+	10, // 9: finance.v1.KypStep.machines:type_name -> finance.v1.KypStepMachine
+	11, // 10: finance.v1.KypStep.params:type_name -> finance.v1.KypStepParam
+	0,  // 11: finance.v1.KypRevision.status:type_name -> finance.v1.KypRevisionStatus
+	6,  // 12: finance.v1.KypRevision.header:type_name -> finance.v1.KypHeader
+	7,  // 13: finance.v1.KypRevision.materials:type_name -> finance.v1.KypMaterial
+	12, // 14: finance.v1.KypRevision.steps:type_name -> finance.v1.KypStep
+	13, // 15: finance.v1.KypRevision.packing:type_name -> finance.v1.KypPacking
+	41, // 16: finance.v1.KypRevision.audit:type_name -> common.v1.AuditInfo
+	17, // 17: finance.v1.KypMaterialData.sources:type_name -> finance.v1.KypMaterialSourceData
+	1,  // 18: finance.v1.KypStepSourceData.source_type:type_name -> finance.v1.KypSourceType
+	2,  // 19: finance.v1.KypStepSourceData.position:type_name -> finance.v1.KypInputPosition
+	3,  // 20: finance.v1.KypStepData.twist_direction:type_name -> finance.v1.KypTwistDirection
+	18, // 21: finance.v1.KypStepData.inputs:type_name -> finance.v1.KypStepSourceData
+	19, // 22: finance.v1.KypStepData.machines:type_name -> finance.v1.KypStepMachineData
+	20, // 23: finance.v1.KypStepData.params:type_name -> finance.v1.KypStepParamData
+	0,  // 24: finance.v1.ListKypsRequest.status:type_name -> finance.v1.KypRevisionStatus
+	42, // 25: finance.v1.ListKypsResponse.base:type_name -> common.v1.BaseResponse
+	4,  // 26: finance.v1.ListKypsResponse.data:type_name -> finance.v1.Kyp
+	43, // 27: finance.v1.ListKypsResponse.pagination:type_name -> common.v1.PaginationResponse
+	42, // 28: finance.v1.GetKypResponse.base:type_name -> common.v1.BaseResponse
+	4,  // 29: finance.v1.GetKypResponse.data:type_name -> finance.v1.Kyp
+	5,  // 30: finance.v1.GetKypResponse.revisions:type_name -> finance.v1.KypRevisionSummary
+	15, // 31: finance.v1.CreateKypRequest.header:type_name -> finance.v1.KypHeaderData
+	42, // 32: finance.v1.CreateKypResponse.base:type_name -> common.v1.BaseResponse
+	4,  // 33: finance.v1.CreateKypResponse.data:type_name -> finance.v1.Kyp
+	14, // 34: finance.v1.CreateKypResponse.revision:type_name -> finance.v1.KypRevision
+	42, // 35: finance.v1.GetRevisionResponse.base:type_name -> common.v1.BaseResponse
+	14, // 36: finance.v1.GetRevisionResponse.data:type_name -> finance.v1.KypRevision
+	15, // 37: finance.v1.SaveRevisionRequest.header:type_name -> finance.v1.KypHeaderData
+	16, // 38: finance.v1.SaveRevisionRequest.materials:type_name -> finance.v1.KypMaterialData
+	21, // 39: finance.v1.SaveRevisionRequest.steps:type_name -> finance.v1.KypStepData
+	22, // 40: finance.v1.SaveRevisionRequest.packing:type_name -> finance.v1.KypPackingData
+	42, // 41: finance.v1.SaveRevisionResponse.base:type_name -> common.v1.BaseResponse
+	14, // 42: finance.v1.SaveRevisionResponse.data:type_name -> finance.v1.KypRevision
+	42, // 43: finance.v1.ReleaseRevisionResponse.base:type_name -> common.v1.BaseResponse
+	14, // 44: finance.v1.ReleaseRevisionResponse.data:type_name -> finance.v1.KypRevision
+	42, // 45: finance.v1.CreateRevisionResponse.base:type_name -> common.v1.BaseResponse
+	14, // 46: finance.v1.CreateRevisionResponse.data:type_name -> finance.v1.KypRevision
+	42, // 47: finance.v1.DuplicateKypResponse.base:type_name -> common.v1.BaseResponse
+	4,  // 48: finance.v1.DuplicateKypResponse.data:type_name -> finance.v1.Kyp
+	14, // 49: finance.v1.DuplicateKypResponse.revision:type_name -> finance.v1.KypRevision
+	42, // 50: finance.v1.DeleteDraftRevisionResponse.base:type_name -> common.v1.BaseResponse
+	23, // 51: finance.v1.KypService.ListKyps:input_type -> finance.v1.ListKypsRequest
+	25, // 52: finance.v1.KypService.GetKyp:input_type -> finance.v1.GetKypRequest
+	27, // 53: finance.v1.KypService.CreateKyp:input_type -> finance.v1.CreateKypRequest
+	29, // 54: finance.v1.KypService.GetRevision:input_type -> finance.v1.GetRevisionRequest
+	31, // 55: finance.v1.KypService.SaveRevision:input_type -> finance.v1.SaveRevisionRequest
+	33, // 56: finance.v1.KypService.ReleaseRevision:input_type -> finance.v1.ReleaseRevisionRequest
+	35, // 57: finance.v1.KypService.CreateRevision:input_type -> finance.v1.CreateRevisionRequest
+	37, // 58: finance.v1.KypService.DuplicateKyp:input_type -> finance.v1.DuplicateKypRequest
+	39, // 59: finance.v1.KypService.DeleteDraftRevision:input_type -> finance.v1.DeleteDraftRevisionRequest
+	24, // 60: finance.v1.KypService.ListKyps:output_type -> finance.v1.ListKypsResponse
+	26, // 61: finance.v1.KypService.GetKyp:output_type -> finance.v1.GetKypResponse
+	28, // 62: finance.v1.KypService.CreateKyp:output_type -> finance.v1.CreateKypResponse
+	30, // 63: finance.v1.KypService.GetRevision:output_type -> finance.v1.GetRevisionResponse
+	32, // 64: finance.v1.KypService.SaveRevision:output_type -> finance.v1.SaveRevisionResponse
+	34, // 65: finance.v1.KypService.ReleaseRevision:output_type -> finance.v1.ReleaseRevisionResponse
+	36, // 66: finance.v1.KypService.CreateRevision:output_type -> finance.v1.CreateRevisionResponse
+	38, // 67: finance.v1.KypService.DuplicateKyp:output_type -> finance.v1.DuplicateKypResponse
+	40, // 68: finance.v1.KypService.DeleteDraftRevision:output_type -> finance.v1.DeleteDraftRevisionResponse
+	60, // [60:69] is the sub-list for method output_type
+	51, // [51:60] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_kyp_proto_init() }
@@ -3706,14 +3873,14 @@ func file_finance_v1_kyp_proto_init() {
 	if File_finance_v1_kyp_proto != nil {
 		return
 	}
-	file_finance_v1_kyp_proto_msgTypes[31].OneofWrappers = []any{}
+	file_finance_v1_kyp_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_v1_kyp_proto_rawDesc), len(file_finance_v1_kyp_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   35,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

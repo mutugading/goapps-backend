@@ -135,7 +135,41 @@ func (m *Material) normalize() error {
 	if err := ValidateSortOrder(m.SortOrder); err != nil {
 		return invalidf(ErrInvalidContent, "material %s: %v", m.RefKey, err)
 	}
+	if err := m.normalizeSources(); err != nil {
+		return err
+	}
 	return m.normalizeText()
+}
+
+// normalizeSources checks the source rows of KD-11 on their own; whether each source
+// exists and the material graph has no cycle is checked by ValidateGraph.
+func (m *Material) normalizeSources() error {
+	if len(m.Sources) > MaxMaterialSources {
+		return invalidf(ErrInvalidContent, "material %s: at most %d sources", m.RefKey, MaxMaterialSources)
+	}
+	seen := make(map[string]bool, len(m.Sources))
+	for i := range m.Sources {
+		src := &m.Sources[i]
+		src.SourceRef = strings.TrimSpace(src.SourceRef)
+		if src.SourceRef == "" || len(src.SourceRef) > MaxRefKeyLen || !refKeyPattern.MatchString(src.SourceRef) {
+			return invalidf(ErrInvalidContent, "material %s: source ref_key %q must match ^[A-Za-z0-9_-]+$ (max %d)", m.RefKey, src.SourceRef, MaxRefKeyLen)
+		}
+		key := strings.ToLower(src.SourceRef)
+		if key == strings.ToLower(m.RefKey) {
+			return invalidf(ErrInvalidContent, "material %s cannot be its own source", m.RefKey)
+		}
+		if src.Ends < 1 || src.Ends > MaxEnds {
+			return invalidf(ErrInvalidEnds, "material %s: source %q ends must be 1..%d", m.RefKey, src.SourceRef, MaxEnds)
+		}
+		if src.SortOrder < 0 || src.SortOrder > MaxChildSortOrder {
+			return invalidf(ErrInvalidContent, "material %s: source sort order must be 0..%d", m.RefKey, MaxChildSortOrder)
+		}
+		if seen[key] {
+			return invalidf(ErrDuplicateInput, "material %s: source %q listed twice", m.RefKey, src.SourceRef)
+		}
+		seen[key] = true
+	}
+	return nil
 }
 
 func (m *Material) normalizeText() error {
