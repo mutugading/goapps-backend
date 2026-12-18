@@ -25,7 +25,7 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 		if err := saveRevisionHeader(ctx, tx, revisionID, c, actor, now); err != nil {
 			return err
 		}
-		// Children cascade: inputs, machines and params go with their steps/materials.
+		// Children cascade: inputs, machines, params and material sources go with their steps/materials.
 		if _, err := tx.ExecContext(ctx, `DELETE FROM kyp_step WHERE revision_id = $1`, revisionID); err != nil {
 			return fmt.Errorf("clear kyp steps: %w", err)
 		}
@@ -34,6 +34,9 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 		}
 		matIDs, err := insertMaterials(ctx, tx, revisionID, c.Materials)
 		if err != nil {
+			return err
+		}
+		if err := insertMaterialSources(ctx, tx, revisionID, c.Materials, matIDs); err != nil {
 			return err
 		}
 		stepIDs, err := insertSteps(ctx, tx, revisionID, c.Steps)
@@ -134,6 +137,24 @@ func insertMaterials(ctx context.Context, tx *sql.Tx, revisionID int64, material
 		ids[strings.ToLower(m.RefKey)] = id
 	}
 	return ids, nil
+}
+
+// insertMaterialSources writes the material sources of KD-11; matIDs maps lower-case ref_key to material_id.
+func insertMaterialSources(ctx context.Context, tx *sql.Tx, revisionID int64, materials []kyp.Material, matIDs map[string]int64) error {
+	for _, m := range materials {
+		matID := matIDs[strings.ToLower(m.RefKey)]
+		for _, src := range m.Sources {
+			srcID, ok := matIDs[strings.ToLower(src.SourceRef)]
+			if !ok {
+				return fmt.Errorf("%w: material %s: source material %q", kyp.ErrUnknownReference, m.RefKey, src.SourceRef)
+			}
+			if _, err := tx.ExecContext(ctx, `INSERT INTO kyp_material_source (revision_id, material_id, source_material_id,
+				ends, sort_order) VALUES ($1,$2,$3,$4,$5)`, revisionID, matID, srcID, src.Ends, src.SortOrder); err != nil {
+				return fmt.Errorf("insert kyp material source %s<-%s: %w", m.RefKey, src.SourceRef, err)
+			}
+		}
+	}
+	return nil
 }
 
 func insertSteps(ctx context.Context, tx *sql.Tx, revisionID int64, steps []kyp.Step) (map[string]int64, error) {

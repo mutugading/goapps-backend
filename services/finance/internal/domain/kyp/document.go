@@ -13,6 +13,7 @@ const (
 	MaxMaterials          = 100
 	MaxSteps              = 100
 	MaxStepInputs         = 20
+	MaxMaterialSources    = 20
 	MaxStepMachines       = 10
 	MaxStepParams         = 50
 	MaxRefKeyLen          = 30
@@ -102,8 +103,17 @@ type Material struct {
 	TrialCode        string
 	ItemCode         string
 	SortOrder        int32
+	Sources          []MaterialSource // KD-11: materials this one is made from; empty for a raw material
 	PositionX        float64
 	PositionY        float64
+}
+
+// MaterialSource is one source of a material (KD-11, e.g. POY -> ATY): another material of
+// the same revision, by ref_key, with the ends taken from it. Steps are never a source.
+type MaterialSource struct {
+	SourceRef string
+	Ends      int32
+	SortOrder int32
 }
 
 // StepInput is one input of a step: a material (by ref_key) or another step (by label).

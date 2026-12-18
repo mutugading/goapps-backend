@@ -30,7 +30,7 @@ func kypMapWriteErr(err error) error {
 	switch {
 	case ok && state == sqlStateUniqueViolation && constraint == "uq_kyp_head_name":
 		return kyp.ErrKypNameExists
-	case ok && state == sqlStateUniqueViolation && strings.HasPrefix(constraint, "uq_kyp_step_input_"):
+	case ok && state == sqlStateUniqueViolation && (strings.HasPrefix(constraint, "uq_kyp_step_input_") || constraint == "uq_kyp_material_source"):
 		return kyp.ErrDuplicateInput
 	case ok && state == sqlStateFKViolation:
 		return kypFKError(constraint)

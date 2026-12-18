@@ -126,19 +126,28 @@ func kypRevisionProto(r *kyp.Revision) *financev1.KypRevision {
 			PositionX: r.Packing.PositionX, PositionY: r.Packing.PositionY},
 		Notes: r.Notes, ReleasedAt: kypTime(r.ReleasedAt), ReleasedBy: r.ReleasedBy, Audit: kypAuditProto(r.Audit),
 	}
-	for i, m := range r.Materials {
-		out.Materials[i] = &financev1.KypMaterial{
-			MaterialId: m.ID, RefKey: m.RefKey, GroupNo: m.GroupNo, MaterialTypeCode: m.MaterialTypeCode,
-			MaterialTypeName: m.MaterialTypeName, SuitableLine: m.SuitableLine, Denier: m.Denier, Filament: m.Filament,
-			Luster: m.Luster, ShadeName: m.ShadeName, CrossSection: m.CrossSection, TrialCode: m.TrialCode,
-			ItemCode: m.ItemCode, SortOrder: m.SortOrder, MaterialDisplayName: m.DisplayName(),
-			PositionX: m.PositionX, PositionY: m.PositionY,
-		}
+	for i := range r.Materials {
+		out.Materials[i] = kypMaterialProto(&r.Materials[i])
 	}
 	for i := range r.Steps {
 		out.Steps[i] = kypStepProto(&r.Steps[i])
 	}
 	return out
+}
+
+func kypMaterialProto(m *kyp.Material) *financev1.KypMaterial {
+	p := &financev1.KypMaterial{
+		MaterialId: m.ID, RefKey: m.RefKey, GroupNo: m.GroupNo, MaterialTypeCode: m.MaterialTypeCode,
+		MaterialTypeName: m.MaterialTypeName, SuitableLine: m.SuitableLine, Denier: m.Denier, Filament: m.Filament,
+		Luster: m.Luster, ShadeName: m.ShadeName, CrossSection: m.CrossSection, TrialCode: m.TrialCode,
+		ItemCode: m.ItemCode, SortOrder: m.SortOrder, MaterialDisplayName: m.DisplayName(),
+		PositionX: m.PositionX, PositionY: m.PositionY,
+		Sources: make([]*financev1.KypMaterialSource, len(m.Sources)),
+	}
+	for i, src := range m.Sources {
+		p.Sources[i] = &financev1.KypMaterialSource{SourceRef: src.SourceRef, Ends: src.Ends, SortOrder: src.SortOrder}
+	}
+	return p
 }
 
 func kypStepProto(s *kyp.Step) *financev1.KypStep {
@@ -187,6 +196,10 @@ func kypContentFromProto(req *financev1.SaveRevisionRequest) kyp.Content {
 			SuitableLine: m.GetSuitableLine(), Denier: m.GetDenier(), Filament: m.GetFilament(), Luster: m.GetLuster(),
 			ShadeName: m.GetShadeName(), CrossSection: m.GetCrossSection(), TrialCode: m.GetTrialCode(),
 			ItemCode: m.GetItemCode(), SortOrder: m.GetSortOrder(), PositionX: m.GetPositionX(), PositionY: m.GetPositionY(),
+			Sources: make([]kyp.MaterialSource, len(m.GetSources())),
+		}
+		for j, src := range m.GetSources() {
+			c.Materials[i].Sources[j] = kyp.MaterialSource{SourceRef: src.GetSourceRef(), Ends: src.GetEnds(), SortOrder: src.GetSortOrder()}
 		}
 	}
 	for i, s := range req.GetSteps() {

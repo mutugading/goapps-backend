@@ -906,6 +906,14 @@
           "type": "string",
           "description": "Generated name \"{type} {denier}/{filament} {luster} {shade}\" (KD-04).\nResponse-only: computed by the server, never stored, ignored on save."
         },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1KypMaterialSource"
+          },
+          "description": "Materials this material is made from (KD-11, e.g. POY -\u003e ATY). Empty for a raw material."
+        },
         "positionX": {
           "type": "number",
           "format": "double",
@@ -974,6 +982,14 @@
           "format": "int32",
           "description": "Display order within the revision."
         },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1KypMaterialSourceData"
+          },
+          "description": "Source materials (KD-11, max 20). Each must be another material of the same revision,\nand the material graph must have no cycle."
+        },
         "positionX": {
           "type": "number",
           "format": "double",
@@ -986,6 +1002,46 @@
         }
       },
       "description": "KypMaterialData is one writable material."
+    },
+    "v1KypMaterialSource": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "type": "string",
+          "description": "ref_key of the source material (same revision)."
+        },
+        "ends": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of ends taken from the source (the \"X3\" of the flow chart). At least 1."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Display order within the material."
+        }
+      },
+      "description": "KypMaterialSource is one source material of a material (KD-11 kyp_material_source)."
+    },
+    "v1KypMaterialSourceData": {
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "type": "string",
+          "description": "ref_key of the source material (same revision, not the material itself)."
+        },
+        "ends": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of ends taken from the source (1-999)."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Display order within the material."
+        }
+      },
+      "description": "KypMaterialSourceData is one writable source material of a material (KD-11)."
     },
     "v1KypPacking": {
       "type": "object",

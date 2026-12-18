@@ -15,7 +15,8 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/testutil/pgcontainer"
 )
 
-const kypTablesMigration uint64 = 20261218072607
+// kypTablesMigration is the newest KYP migration (K014: kyp_material_source, KD-11).
+const kypTablesMigration uint64 = 20261218084500
 
 func newKypDB(t *testing.T, name string) *postgres.DB {
 	t.Helper()
