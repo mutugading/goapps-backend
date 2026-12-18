@@ -1,5 +1,5 @@
 // Package kyp holds the KYP (Know Your Product) domain: master data (process types,
-// classifications, material types) and, in later tasks, the KYP document.
+// classifications, material types) and the KYP document with its revisions.
 package kyp
 
 import "errors"
@@ -36,4 +36,37 @@ var (
 	ErrDuplicateField = errors.New("duplicate relevant field")
 	// ErrEmptyActor is returned when the acting user is empty.
 	ErrEmptyActor = errors.New("created_by/updated_by cannot be empty")
+)
+
+// Domain errors for KYP documents and revisions (K004).
+var (
+	// ErrKypNotFound is returned when a KYP does not exist.
+	ErrKypNotFound = errors.New("kyp not found")
+	// ErrRevisionNotFound is returned when a revision does not exist.
+	ErrRevisionNotFound = errors.New("kyp revision not found")
+	// ErrKypNameExists is returned when the (case-insensitive) KYP name is already used.
+	ErrKypNameExists = errors.New("kyp name already exists")
+	// ErrInvalidKypName is returned when the KYP name is empty or longer than 100 characters.
+	ErrInvalidKypName = errors.New("kyp name must be 1-100 characters")
+	// ErrRevisionNotDraft is returned when a non-DRAFT revision is edited (RELEASED is immutable).
+	ErrRevisionNotDraft = errors.New("only a DRAFT revision can be changed")
+	// ErrInvalidContent is returned when a revision field is invalid.
+	ErrInvalidContent = errors.New("invalid kyp content")
+	// ErrDuplicateRefKey is returned when two materials share a ref_key.
+	ErrDuplicateRefKey = errors.New("duplicate material ref_key")
+	// ErrDuplicateLabel is returned when two steps share a label.
+	ErrDuplicateLabel = errors.New("duplicate step label")
+	// ErrDuplicateInput is returned when a step lists the same source at the same position twice.
+	ErrDuplicateInput = errors.New("duplicate step input")
+	// ErrUnknownReference is returned when an input refers to a material or step not in the revision.
+	ErrUnknownReference = errors.New("input refers to an unknown material or step")
+	// ErrCycle is returned when the step graph has a cycle.
+	ErrCycle = errors.New("process graph has a cycle")
+	// ErrNotOneFinalStep is returned when the graph does not end in exactly one step.
+	ErrNotOneFinalStep = errors.New("exactly one final process must feed the packing")
+	// ErrInvalidEnds is returned when an input has ends outside 1..999.
+	ErrInvalidEnds = errors.New("ends must be between 1 and 999")
+	// ErrUnknownMasterCode is returned when a classification, material type, process type,
+	// machine or customer referenced by the revision does not exist.
+	ErrUnknownMasterCode = errors.New("unknown master reference")
 )

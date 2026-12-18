@@ -130,6 +130,9 @@ func (s *Server) Start(ctx context.Context) error { //nolint:gocognit,gocyclo //
 	if err := financev1.RegisterKypMasterServiceHandlerFromEndpoint(ctx, gwMux, s.grpcTarget, opts); err != nil {
 		return fmt.Errorf("failed to register KypMaster gateway: %w", err)
 	}
+	if err := financev1.RegisterKypServiceHandlerFromEndpoint(ctx, gwMux, s.grpcTarget, opts); err != nil {
+		return fmt.Errorf("failed to register Kyp gateway: %w", err)
+	}
 	if err := financev1.RegisterSuperbaCostSpServiceHandlerFromEndpoint(ctx, gwMux, s.grpcTarget, opts); err != nil {
 		return fmt.Errorf("failed to register SuperbaCostSp gateway: %w", err)
 	}

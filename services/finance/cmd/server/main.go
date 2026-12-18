@@ -37,6 +37,7 @@ import (
 	costrouteapp "github.com/mutugading/goapps-backend/services/finance/internal/application/costroute"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/costsheet"
 	appcustomer "github.com/mutugading/goapps-backend/services/finance/internal/application/customer"
+	appkypdocument "github.com/mutugading/goapps-backend/services/finance/internal/application/kypdocument"
 	appkypmaster "github.com/mutugading/goapps-backend/services/finance/internal/application/kypmaster"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupregistry"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsync"
@@ -1011,6 +1012,13 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	if err != nil {
 		return fmt.Errorf("new kyp master handler: %w", err)
 	}
+	// KYP documents + revisions (K004; release/revision lifecycle in K005).
+	kypHandler, err := grpcdelivery.NewKypHandler(
+		appkypdocument.NewService(postgres.NewKypDocumentRepository(db), customerRepo),
+	)
+	if err != nil {
+		return fmt.Errorf("new kyp handler: %w", err)
+	}
 
 	// TQM sample development requests (Q012). Approve/reject notify the requester via IAM (Q013).
 	tqmReqRepo := postgres.NewTqmSampleRequestRepository(db)
@@ -1114,7 +1122,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
 		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler, tqmLabHandler, tqmShipmentHandler, tqmAttachmentHandler,
-		kypMasterHandler,
+		kypMasterHandler, kypHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1260,6 +1268,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	tqmShipmentHandler *grpcdelivery.TqmSampleShipmentHandler,
 	tqmAttachmentHandler *grpcdelivery.TqmSampleAttachmentHandler,
 	kypMasterHandler *grpcdelivery.KypMasterHandler,
+	kypHandler *grpcdelivery.KypHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1335,6 +1344,7 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterTqmSampleShipmentServiceServer(grpcServer.GRPCServer(), tqmShipmentHandler)
 	financev1.RegisterTqmSampleAttachmentServiceServer(grpcServer.GRPCServer(), tqmAttachmentHandler)
 	financev1.RegisterKypMasterServiceServer(grpcServer.GRPCServer(), kypMasterHandler)
+	financev1.RegisterKypServiceServer(grpcServer.GRPCServer(), kypHandler)
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
 	financev1.RegisterOracleSyncServiceServer(grpcServer.GRPCServer(), oracleSyncHandler)
 	financev1.RegisterRMGroupServiceServer(grpcServer.GRPCServer(), rmGroupHandler)
