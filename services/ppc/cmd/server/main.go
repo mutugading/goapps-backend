@@ -179,10 +179,14 @@ func run() error {
 	// Packing grade-actual ETL (Phase 3): PPC_GRADE_ACTUAL → wo_grade_actual,
 	// which makes the suggest-chain P1 (PACKING_DONE) branch live.
 	gradeETL := etlapp.NewGradeActualETL(oracleGradeSource(oracleClient), etlRepo, cfg.ETL.WatermarkBufferMinutes)
+	// Legacy MLR entries (PL004, PLD-02): bridge plan items to bobbin actuals while
+	// work orders still live in the MLR app.
+	mlrETL := etlapp.NewMlrEntryETL(oracleMlrSource(oracleClient), etlRepo, cfg.ETL.WatermarkBufferMinutes)
 	go worker.NewTxtProductionETLWorker(txtETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
 	go worker.NewSpgProductionETLWorker(spgETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
 	go worker.NewSoStagingETLWorker(soETL, time.Duration(cfg.ETL.SOIntervalMinutes)*time.Minute).Start(ctx)
 	go worker.NewGradeActualETLWorker(gradeETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
+	go worker.NewMlrEntryETLWorker(mlrETL, time.Duration(cfg.ETL.IntervalMinutes)*time.Minute).Start(ctx)
 
 	// Daily Performance (v1.2): shift-entry, efficiency engine (derived-only from
 	// well-known pinned params), snapshot roll-up worker, shift-log notes.
@@ -288,6 +292,15 @@ func oracleSoSource(c *oracle.Client) etlapp.SoPendingSource {
 // oracleGradeSource maps the Oracle client to the packing grade-actual ETL source,
 // or nil when Oracle is unavailable so the ETL degrades to a no-op.
 func oracleGradeSource(c *oracle.Client) etlapp.GradeActualSource {
+	if c == nil {
+		return nil
+	}
+	return c
+}
+
+// oracleMlrSource adapts the Oracle client to the MLR entry source, returning a
+// true nil interface when Oracle is unavailable.
+func oracleMlrSource(c *oracle.Client) etlapp.MlrEntrySource {
 	if c == nil {
 		return nil
 	}
