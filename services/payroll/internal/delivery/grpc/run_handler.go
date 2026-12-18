@@ -114,14 +114,14 @@ func identityOf(ctx context.Context) (string, bool) {
 	return id.UserID, found
 }
 
-// canSeeAmounts requires payroll.salary.amount.view itself: SUPER_ADMIN gets no bypass for nominals
-// (seed IAM 000102 §4 excludes it from SUPER_ADMIN; D-73 (3), review #283).
+// canSeeAmounts requires payroll.salary.amount.view itself; no role bypasses it (seed IAM seed_payroll_menu_and_permissions §4 excludes
+// it from SUPER_ADMIN; D-73 (3), D-79 (4)).
 func canSeeAmounts(ctx context.Context) bool {
 	return HasPermission(ctx, permSalaryAmount)
 }
 
 // requireAmounts rejects a write of nominals by a caller who may not see them (masked "***" would round-trip
-// into a validation error, an empty amount into a silent 0). SUPER_ADMIN gets no bypass (D-73 (3)).
+// into a validation error, an empty amount into a silent 0). No role bypass (D-73 (3), D-79 (4)).
 func requireAmounts(ctx context.Context) error {
 	if canSeeAmounts(ctx) {
 		return nil
@@ -280,7 +280,7 @@ func validateCreateRun(ctx context.Context, r *payrollv1.CreateRunRequest) (time
 	if !commit && r.GetMode() != payrollv1.RunMode_RUN_MODE_DRY {
 		return time.Time{}, apperr.New(apperr.CodeValidation, "mode wajib dry atau commit", map[string]string{keyField: "mode"})
 	}
-	if commit && !IsSuperAdmin(ctx) && !HasPermission(ctx, permRunCommit) {
+	if commit && !HasPermission(ctx, permRunCommit) { // no SUPER_ADMIN bypass (D-79 (4))
 		return time.Time{}, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permRunCommit, nil)
 	}
 	if commit && len(r.GetNik()) > 0 {

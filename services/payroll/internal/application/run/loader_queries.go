@@ -117,7 +117,7 @@ func timePtr(t sql.NullTime) *time.Time {
 // whose flag disagrees with pc_tax_class is reported once per component as TAX_CLASS_MISMATCH (T033f);
 // pc_tax_class comes from one legacy flag per component (lossy), so this is a hint, not an error.
 func loadComponents(ctx context.Context, tx *sql.Tx, q Query) (map[string][]engine.EmpComponent, []Issue, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT e.pec_nik, c.pc_type::text, c.pc_code, COALESCE(e.pec_amount,0)::text,
+	rows, err := tx.QueryContext(ctx, `SELECT e.pec_nik, c.pc_type::text, c.pc_code, COALESCE(e.pec_amount,0)::text, e.pec_amount IS NULL,
   COALESCE(e.pec_sts, c.pc_default_sts), COALESCE(e.pec_tax,0) = 2, COALESCE(e.pec_tax_paid_company,'N') = 'Y',
   c.pc_subsidy_eligible, e.pec_frz_flag <> 2,
   c.pc_type = 'Tunjangan' AND (COALESCE(e.pec_tax,0) = 2) <> (c.pc_tax_class IN ('TAXABLE','TAX_PAID_COMPANY'))
@@ -139,7 +139,7 @@ ORDER BY e.pec_nik, c.pc_type, c.pc_code`, q.CompanyID, q.Division, q.YYMM, nikA
 		var nik, typ, code, amount, sts string
 		var c engine.EmpComponent
 		var differs bool
-		if err := rows.Scan(&nik, &typ, &code, &amount, &sts, &c.Tax, &c.TaxPaidCompany, &c.TaxSubsidy, &c.Frozen, &differs); err != nil {
+		if err := rows.Scan(&nik, &typ, &code, &amount, &c.AmountNull, &sts, &c.Tax, &c.TaxPaidCompany, &c.TaxSubsidy, &c.Frozen, &differs); err != nil {
 			return nil, nil, fmt.Errorf("scan component: %w", err)
 		}
 		var err error

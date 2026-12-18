@@ -141,8 +141,11 @@ type Employee struct {
 type EmpComponent struct {
 	Key    CompKey
 	Amount decimal.Decimal
-	Sts    string // 'F' full / 'D' prorate
-	Tax    bool
+	// AmountNull marks pec_amount IS NULL (Amount is then 0). Legacy SUM(MPCE_AMOUNT) skips it, so a
+	// basis whose rows are all NULL is NULL, not 0 (D-107 (b)).
+	AmountNull bool
+	Sts        string // 'F' full / 'D' prorate
+	Tax        bool
 	// TaxPaidCompany is pcm_tax_paid_company = Y: PPh on it is borne by the company (P5, 06§6.3).
 	TaxPaidCompany bool
 	// TaxSubsidy is pcm_tax_subsidy = Y: the component forms the PPh subsidy basis (P0, 06§6.4).

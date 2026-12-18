@@ -92,8 +92,14 @@ GRANT SELECT, INSERT ON payroll.pyr_emp_sync_run, payroll.pyr_emp_sync_item TO p
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
   payroll.pyr_employee_component TO payroll_etl;
--- rule & input (000028, 000034, 000042, 000043)
-GRANT SELECT, INSERT, UPDATE ON payroll.pyr_static_value, payroll.pyr_rule_set, payroll.pyr_rule_constant,
+-- attachment ETL yang hilang dari spool COMPNT_EMP dihapus; policy p_etl_del hanya baris milik ETL (000055, T067a)
+GRANT DELETE ON payroll.pyr_employee_component TO payroll_etl;
+-- rule & input (000028, 000034, 000042, 000043). static_value/rule_set/rule_constant: RLS p_etl_ins/upd hanya rule set
+-- legacy id 1 (000049, 000064; D-105), tanpa DELETE. pyr_rule_set: ETL hanya INSERT ... ON CONFLICT DO NOTHING
+-- (etl/input.go), jadi tanpa UPDATE (D-105 (4), T178): login ETL tidak bisa mengubah status/nama rule set v1.
+GRANT SELECT, INSERT ON payroll.pyr_rule_set TO payroll_etl;
+REVOKE UPDATE ON payroll.pyr_rule_set FROM payroll_etl;
+GRANT SELECT, INSERT, UPDATE ON payroll.pyr_static_value, payroll.pyr_rule_constant,
   payroll.pyr_attd_days, payroll.pyr_subsidi_pph, payroll.pyr_tax_adj, payroll.pyr_holiday, payroll.pyr_addition,
   payroll.pyr_abnormal_premi, payroll.pyr_batal_premi, payroll.pyr_subsidy_rule,
   payroll.pyr_gl_setup, payroll.pyr_gl_group_map, payroll.pyr_fx_rate TO payroll_etl;

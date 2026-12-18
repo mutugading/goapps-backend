@@ -400,6 +400,7 @@ func TestLegacyExportHeadersArePinned(t *testing.T) {
 		"No", "MB Costing", "Mgt Name", "Dev Code", "Shade Code", "Shade Name",
 		"Cross Section", "Lusture Code", "Denier", "Filament", "Dozing",
 		"Is Bought Out", "Active", "Created At", "Created By",
+		"CMB Code", "VS Number",
 	}
 
 	if len(mbHeadExportHeaders) != len(want) {
@@ -467,6 +468,8 @@ func colOf(t *testing.T, header string) int {
 func TestExportFullHandler_MBCostValuesLandInTheCostColumns(t *testing.T) {
 	h := NewExportFullHandler(&fakeRecipeFullReader{rows: []RecipeFullRow{{
 		MBCosting:        "MB-001",
+		CMBCode:          strp("CMB0001130"),
+		VSNumber:         strp("VS-78545"),
 		EntryStatus:      "VALIDATED",
 		CompSeqNo:        i32p(1),
 		CompSourceType:   strp("GROUP"),
@@ -493,6 +496,8 @@ func TestExportFullHandler_MBCostValuesLandInTheCostColumns(t *testing.T) {
 	body := sheet[1]
 
 	for _, tc := range []struct{ header, want string }{
+		{"CMB Code", "CMB0001130"},
+		{"VS Number", "VS-78545"},
 		{"Cost Period", "202608"},
 		{"Cost Type", "ACTUAL"},
 		{"Cost Value", "12345.6789"},
@@ -546,5 +551,39 @@ func TestExportFullHandler_RecipeWithoutMBCostLeavesCostColumnsBlank(t *testing.
 		if col < len(body) && body[col] != "" {
 			t.Errorf("column %q = %q, want blank for a never-pushed recipe", header, body[col])
 		}
+	}
+}
+
+func TestRecipeFullHeaders_CMBCodeFollowsCode(t *testing.T) {
+	if colOf(t, "CMB Code") != colOf(t, "Code")+1 {
+		t.Fatal("CMB Code must sit right after Code")
+	}
+}
+
+// Active is appended last (existing positions never shift) and renders like Boughtout.
+func TestExportFullHandler_ActiveColumnIsLast(t *testing.T) {
+	if colOf(t, "Active") != len(recipeFullHeaders)-1 {
+		t.Fatal("Active must be the last column")
+	}
+	h := NewExportFullHandler(&fakeRecipeFullReader{rows: []RecipeFullRow{
+		{MBCosting: "MB-ON", EntryStatus: "VALIDATED", IsBoughtout: true, IsActive: true},
+		{MBCosting: "MB-OFF", EntryStatus: "VALIDATED", IsBoughtout: false, IsActive: false},
+	}})
+	content, _, err := h.Handle(context.Background(), ExportFullCommand{})
+	if err != nil {
+		t.Fatalf("Handle: %v", err)
+	}
+	sheet := readSheet(t, content)
+	if len(sheet) < 3 {
+		t.Fatalf("expected 2 body rows, got %d sheet rows", len(sheet))
+	}
+	active, bought := colOf(t, "Active"), colOf(t, "Boughtout")
+	for _, body := range sheet[1:3] {
+		if active >= len(body) || body[active] != body[bought] {
+			t.Errorf("row %v: Active cell must render like Boughtout (%q)", body[1], body[bought])
+		}
+	}
+	if sheet[1][active] == sheet[2][active] {
+		t.Errorf("active and inactive rows render the same Active cell %q", sheet[1][active])
 	}
 }

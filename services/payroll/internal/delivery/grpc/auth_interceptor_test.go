@@ -190,7 +190,10 @@ func TestPermissionInterceptor_Scenarios(t *testing.T) {
 	}{
 		{"has permission", context.WithValue(base, AuthPermissionsKey, []string{"payroll.run.run.commit"}), codes.OK},
 		{"missing permission", context.WithValue(base, AuthPermissionsKey, []string{"payroll.run.run.view"}), codes.PermissionDenied},
-		{"super admin bypass", context.WithValue(base, AuthRolesKey, []string{"SUPER_ADMIN"}), codes.OK},
+		// D-79 (4), T033q: SUPER_ADMIN has no bypass; it needs the permission like any other role.
+		{"super admin without permission is denied", context.WithValue(base, AuthRolesKey, []string{"SUPER_ADMIN"}), codes.PermissionDenied},
+		{"super admin with permission", context.WithValue(context.WithValue(base, AuthRolesKey, []string{"SUPER_ADMIN"}),
+			AuthPermissionsKey, []string{"payroll.run.run.commit"}), codes.OK},
 	}
 	t.Run("unmapped RPC is denied", func(t *testing.T) {
 		ctx := context.WithValue(base, AuthPermissionsKey, []string{"payroll.run.run.commit"})
@@ -275,5 +278,44 @@ func TestMasterRPCPermissionMap(t *testing.T) {
 	holder := context.WithValue(context.Background(), AuthPermissionsKey, []string{permTaxStatusUpdate})
 	if _, err := PermissionInterceptor()(holder, nil, info, noop); err != nil {
 		t.Errorf("CorrectEmployeeTaxStatus with taxstatus.update: %v", err)
+	}
+}
+
+// TestAuthInterceptor_AdminRevocationApplies (D-79 (4), T033q): permissions come from the IAM Redis cache, so a
+// permission revoked in IAM is gone for SUPER_ADMIN too. Real IAM tokens carry no permissions, so a cache miss
+// denies the admin as well (no fallback to the role).
+func TestAuthInterceptor_AdminRevocationApplies(t *testing.T) {
+	const method = "/payroll.v1.PayrollService/TestAdminRevoke"
+	rpcPermissions[method] = permRunCommit
+	t.Cleanup(func() { delete(rpcPermissions, method) })
+	info := &grpc.UnaryServerInfo{FullMethod: method}
+	claims := JWTClaims{
+		RegisteredClaims: jwt.RegisteredClaims{ID: "jti-admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))},
+		TokenType:        "access", UserID: "admin", Roles: []string{"SUPER_ADMIN"}, // like IAM: no permissions in the JWT
+	}
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(testSecret))
+	if err != nil {
+		t.Fatalf("sign: %v", err)
+	}
+	tests := []struct {
+		name     string
+		cached   []string
+		wantCode codes.Code
+	}{
+		{"revoked in IAM (cache without commit)", []string{permRunDry}, codes.PermissionDenied},
+		{"granted in IAM", []string{permRunCommit}, codes.OK},
+		{"cache miss", nil, codes.PermissionDenied},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			auth := AuthInterceptor(&config.JWTConfig{AccessTokenSecret: testSecret}, fakeResolver{}, nil,
+				fakePerms{perms: map[string][]string{"admin": tt.cached}})
+			chain := func(ctx context.Context, req any) (any, error) {
+				return PermissionInterceptor()(ctx, req, info, func(context.Context, any) (any, error) { return nil, nil })
+			}
+			if _, err := auth(ctxWithToken(token), nil, info, chain); status.Code(err) != tt.wantCode {
+				t.Fatalf("code = %v, want %v (err=%v)", status.Code(err), tt.wantCode, err)
+			}
+		})
 	}
 }

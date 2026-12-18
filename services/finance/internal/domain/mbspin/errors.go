@@ -7,6 +7,9 @@ import "errors"
 var (
 	// ErrNotFound is returned when an MB spin record is not found.
 	ErrNotFound = errors.New("mb spin not found")
+	// ErrMBCostingAmbiguous is returned when an mb_costing name matches several live spins
+	// and the unique/FG/active chain cannot pick one.
+	ErrMBCostingAmbiguous = errors.New("mb spin mb_costing name is ambiguous")
 	// ErrAlreadyExists is returned when the oracle_sys_id already exists.
 	ErrAlreadyExists = errors.New("mb spin oracle_sys_id already exists")
 	// ErrInvalidHeadID is returned when headID is nil UUID.
@@ -40,6 +43,15 @@ var (
 	// 000486's unique index was permanently abandoned, so this is the sole
 	// enforcer of the invariant.
 	ErrDuplicateOrionItemCode = errors.New("mb spin orion_item_code already in use")
+	// ErrDuplicateSourceNotLive is returned when the source spin's MB head is
+	// soft-deleted or inactive (checked under the duplicate tx).
+	ErrDuplicateSourceNotLive = errors.New("mb spin or its MB head is not live (deleted or inactive) and cannot be duplicated")
+	// ErrInvalidDuplicateLDR is returned when the duplicate LDR override is not > 0.
+	ErrInvalidDuplicateLDR = errors.New("duplicate ldr must be greater than zero")
+	// ErrInvalidCrossSection is returned when a duplicate cross-section override
+	// is not an active code of mst_mb_cross_section. The message contains
+	// "invalid" so the generic delivery mapper answers 400.
+	ErrInvalidCrossSection = errors.New("mb spin cross section is invalid or inactive")
 	// ErrAlreadyDuplicated is returned when the SOURCE spin passed to
 	// DuplicateMBSpin already has a non-nil mbs_parent_spin_id, i.e. it is
 	// itself the result of a prior duplicate. Only a root spin (mbs_parent_spin_id
@@ -85,8 +97,6 @@ var (
 	// ErrSpinShadeFgExists is returned when a live spin already exists for the same shade + FG
 	// (index uix_mbs_shade_fg_live).
 	ErrSpinShadeFgExists = errors.New("a live spin for this shade and fg product already exists")
-	// ErrFgFollowsRecipe is returned when a manual FG change targets a spin whose FG comes from its recipe.
-	ErrFgFollowsRecipe = errors.New("fg of a recipe-generated spin follows its recipe; change it on the recipe")
 	// ErrSpinSuperseded is returned (400) when a superseded spin is re-activated outside Un-supersede.
 	ErrSpinSuperseded = errors.New("mb spin is superseded; use Un-supersede to restore it")
 	// ErrFgSpinNotLive is returned when a manual FG change targets an inactive or superseded spin.

@@ -112,7 +112,7 @@ func TestClassifyRows_Rules(t *testing.T) {
 		frow(8, "S3", "POY2", "POY 150/48/RD", "X438T", 2), // rule 4 DUP
 		frow(9, "S2", "POY5", spec380, "Y145T", 1.39),      // rule 10 REACTIVATE
 		frow(10, "S4", "POY6", spec380, "Y145T", 1.39),     // KEEP→UPDATE_SHADE(format)+SET_HEAD_SHADE
-		frow(11, "S5", "POY7", spec380, "Y145T", 1.39),     // 7b REVIEW head_shade_differs
+		frow(11, "S5", "POY7", spec380, "Y145T", 1.39),     // 7b single Excel shade → Excel wins (FORCE)
 		frow(12, "S1", "POY8", spec380, "X438T", 1.39),     // rule 6 spin_taken
 	}
 	got := classify(t, rows, snap)
@@ -137,7 +137,7 @@ func TestClassifyRows_Rules(t *testing.T) {
 		8:  {ActionGenerateSpin, RoleDup, PhaseC, DecisionApply, nil, []string{SubSetFG, SubSetLDR, SubSetShade}, "ln:7"},
 		9:  {ActionReactivate, RoleNone, PhaseD, DecisionApply, nil, []string{SubSetFG, SubActSpin, SubActHead}, ""},
 		10: {ActionUpdateShade, RoleNone, PhaseA, DecisionApply, []string{ReasonShadeFormat}, []string{SubSetFG, SubSetShade, SubSetHeadShade}, ""},
-		11: {ActionKeep, RoleNone, PhaseA, DecisionReview, []string{ReasonHeadShadeDiffers}, []string{SubSetFG}, ""},
+		11: {ActionKeep, RoleNone, PhaseA, DecisionApply, nil, []string{SubSetFG, SubSetHeadShade, SubForceHeadShade}, ""},
 		12: {ActionDuplicateSpin, RoleNone, PhaseC, DecisionApply, []string{ReasonSpinTaken}, []string{SubSetFG, SubSetLDR, SubSetShade}, root1.ID.String()},
 	}
 	for ln, w := range cases {
@@ -195,9 +195,10 @@ func TestClassifyRows_UpdateShadeAndLDR(t *testing.T) {
 			t.Fatalf("%+v", got)
 		}
 	})
-	t.Run("UPDATE_SHADE real shade on root → REVIEW head_shade_differs", func(t *testing.T) {
+	t.Run("UPDATE_SHADE real shade on root, single Excel shade → FORCE head shade", func(t *testing.T) {
 		got := classify(t, []FileRow{frow(1, "S1", "POY1", spec380, "X438T", 1.39)}, snap)[1]
-		if got.Action != ActionUpdateShade || !got.HasSub(SubSetShade) || got.Decision != DecisionReview || !got.HasReason(ReasonHeadShadeDiffers) {
+		if got.Action != ActionUpdateShade || !got.HasSub(SubSetShade) || got.Decision != DecisionApply ||
+			got.HasReason(ReasonHeadShadeDiffers) || !got.HasSub(SubSetHeadShade) || !got.HasSub(SubForceHeadShade) {
 			t.Fatalf("%+v", got)
 		}
 	})
@@ -342,7 +343,7 @@ func TestClassifyRows_POYAmbiguousAndInactive(t *testing.T) {
 	h := head(1, "S1", "Y145T", true)
 	h.ShadeName = "N Y145T"
 	sp := spin(1, h, 380, 144, "TBL", "Y145T", 1.39, named)
-	p3 := poy(30, "POY1", "Y-145-T")
+	p3 := poy(30, "POY1", "Y145T")
 	p2 := poy(20, "POY1", "Y145T")
 	p1 := poy(5, "POY1", "Y145T")
 	p1.IsActive = false
@@ -606,11 +607,13 @@ func TestClassifyRows_EmptyHeadShadeMultiRoot(t *testing.T) {
 			frow(2, "S1", poy2, "POY 150/48/RD", sh2, 1.39),
 		}, snap)
 	}
-	t.Run("different shades → both REVIEW", func(t *testing.T) {
-		for ln, p := range run("X438T", "POY2") {
-			if p.HasSub(SubSetHeadShade) || p.Decision != DecisionReview || !p.HasReason(ReasonHeadShadeDiffers) {
-				t.Fatalf("ln %d: %+v", ln, p)
-			}
+	t.Run("different shades → lowest ln sets the head, other KEEP", func(t *testing.T) {
+		got := run("X438T", "POY2")
+		if p := got[1]; p.Decision != DecisionApply || !p.HasSub(SubSetHeadShade) || p.HasReason(ReasonHeadShadeDiffers) {
+			t.Fatalf("ln 1: %+v", p)
+		}
+		if p := got[2]; p.Decision != DecisionApply || p.HasSub(SubSetHeadShade) || !p.HasSub(SubKeepHeadShade) {
+			t.Fatalf("ln 2: %+v", p)
 		}
 	})
 	t.Run("same loose shade → APPLY with SET_HEAD_SHADE", func(t *testing.T) {
@@ -668,5 +671,180 @@ func TestAllocate_FGRankFirst(t *testing.T) {
 		if a.OldSpin != nil && (a.OldSpin.ID == cloneA.ID || a.OldSpin.ID == cloneB.ID) {
 			t.Errorf("clone must not get a head action: %s %v", a.Kind, a.Reasons)
 		}
+	}
+}
+
+// Residual 2026-11-20: legacy heads carry several parentless spins, so one head can
+// have several Excel shades on "root" rows. (a) head shade is one of them → KEEP_HEAD_SHADE
+// (spin only); (a2) head shade in none → lowest-ln row's shade wins (FORCE), others KEEP.
+func TestClassifyRows_MultiShadeHead(t *testing.T) {
+	pys := []POYSnap{poy(1, "POY1", "Y145T"), poy(2, "POY2", "X438T"), poy(3, "POY3", "Z111T")}
+	run := func(headShade string) map[int]*RowPlan {
+		h := head(1, "S1", headShade, true)
+		h.ShadeName = "N " + headShade
+		s1 := spin(1, h, 380, 144, "TBL", headShade, 1.39, named)
+		s2 := spin(2, h, 150, 48, "RD", headShade, 1.39, named)
+		snap := &Snapshot{Heads: []HeadSnap{h}, Spins: []SpinSnap{s1, s2}, POYs: pys}
+		return classify(t, []FileRow{
+			frow(1, "S1", "POY1", spec380, "Y145T", 1.39),
+			frow(2, "S1", "POY2", "POY 150/48/RD", "X438T", 1.39),
+		}, snap)
+	}
+	t.Run("(a) head shade is an Excel shade → KEEP on the other row", func(t *testing.T) {
+		got := run("Y145T")
+		if p := got[2]; p.Decision != DecisionApply || !p.HasSub(SubKeepHeadShade) || p.HasSub(SubSetHeadShade) || !p.HasSub(SubSetShade) {
+			t.Fatalf("ln 2: %+v", p)
+		}
+		if p := got[1]; p.Decision != DecisionApply || p.HasSub(SubKeepHeadShade) || p.HasSub(SubSetHeadShade) {
+			t.Fatalf("ln 1: %+v", p)
+		}
+	})
+	t.Run("(a2) head shade in none → lowest ln FORCE, other KEEP", func(t *testing.T) {
+		got := run("Z111T")
+		if p := got[1]; p.Decision != DecisionApply || !p.HasSub(SubSetHeadShade) || !p.HasSub(SubForceHeadShade) || p.HasSub(SubKeepHeadShade) {
+			t.Fatalf("ln 1: %+v", p)
+		}
+		if p := got[2]; p.Decision != DecisionApply || !p.HasSub(SubKeepHeadShade) || p.HasSub(SubSetHeadShade) {
+			t.Fatalf("ln 2: %+v", p)
+		}
+	})
+}
+
+// A source spin re-shaded in phase A must not hand its new shade to a phase-C clone
+// planned without SET_SHADE (residual partial_clone shade_mismatch).
+func TestClassifyRows_DuplicateOfReshadedSource(t *testing.T) {
+	h := head(1, "S1", "Y145T", true)
+	h.ShadeName = "N Y145T"
+	r1 := spin(1, h, 380, 144, "TBL", "Y145T", 1.39, named)
+	r2 := spin(2, h, 150, 48, "RD", "Y145T", 1.39, named)
+	snap := &Snapshot{Heads: []HeadSnap{h}, Spins: []SpinSnap{r1, r2},
+		POYs: []POYSnap{poy(1, "POY1", "Y145T"), poy(2, "POY2", "X438T"), poy(3, "POY3", "Y145T")}}
+	got := classify(t, []FileRow{
+		frow(1, "S1", "POY1", spec380, "Y145T", 1.39),
+		frow(2, "S1", "POY2", "POY 150/48/RD", "X438T", 1.39),
+		frow(3, "S1", "POY3", "POY 150/72/RD", "Y145T", 1.39),
+	}, snap)
+	if p := got[2]; p.Spin == nil || p.Spin.ID != r2.ID || !p.HasSub(SubSetShade) {
+		t.Fatalf("ln 2 must re-shade r2: %+v", p)
+	}
+	if p := got[3]; p.Action != ActionDuplicateSpin || p.SourceSpin == nil {
+		t.Fatalf("ln 3 must duplicate: %+v", p)
+	} else if p.SourceSpin.ID == r2.ID && !p.HasSub(SubSetShade) {
+		t.Fatalf("ln 3 duplicates re-shaded r2 without SET_SHADE: %+v", p)
+	}
+}
+
+// Review 2026-11-20 #1: a child/duplicate row with another shade must not make a
+// single-root head "multi-shade" (KEEP would leave root != head, undone on re-validate).
+func TestClassifyRows_HeadShadeCountsRootRowsOnly(t *testing.T) {
+	h := head(1, "S1", "X438T", true)
+	h.ShadeName = "N X438T"
+	root := spin(1, h, 380, 144, "TBL", "X438T", 1.39, named)
+	kid := spin(2, h, 150, 48, "RD", "X438T", 1.39, named, child(root.ID))
+	snap := &Snapshot{Heads: []HeadSnap{h}, Spins: []SpinSnap{root, kid},
+		POYs: []POYSnap{poy(1, "POY1", "Y145T"), poy(2, "POY2", "X438T")}}
+	got := classify(t, []FileRow{
+		frow(1, "S1", "POY1", spec380, "Y145T", 1.39),
+		frow(2, "S1", "POY2", "POY 150/48/RD", "X438T", 1.39),
+	}, snap)
+	if p := got[1]; p.HasSub(SubKeepHeadShade) || !p.HasSub(SubForceHeadShade) || p.HeadShadeCode != "Y145T" {
+		t.Fatalf("root row must FORCE the head (child shade does not count): %+v", p)
+	}
+}
+
+// Review #4: two winner rows with the same loose shade write ONE exact head code.
+func TestClassifyRows_ForceOneExactCodePerHead(t *testing.T) {
+	h := head(1, "S1", "Z999T", true)
+	h.ShadeName = "N Z999T"
+	r1 := spin(1, h, 380, 144, "TBL", "Z999T", 1.39, named)
+	r2 := spin(2, h, 150, 48, "RD", "Z999T", 1.39, named)
+	snap := &Snapshot{Heads: []HeadSnap{h}, Spins: []SpinSnap{r1, r2},
+		POYs: []POYSnap{poy(1, "POY1", "Y145T"), poy(2, "POY2", "Y-145-T")}}
+	got := classify(t, []FileRow{
+		frow(1, "S1", "POY1", spec380, "Y145T", 1.39),
+		frow(2, "S1", "POY2", "POY 150/48/RD", "Y-145-T", 1.39),
+	}, snap)
+	for ln, p := range got {
+		if !p.HasSub(SubForceHeadShade) || p.HeadShadeCode != "Y145T" {
+			t.Fatalf("ln %d: %+v", ln, p)
+		}
+	}
+}
+
+func TestClassifyRows_POYShadeNameTieBreak(t *testing.T) {
+	h1, h2 := head(1, "S1", "X121T", true), head(2, "S2", "X 121T", true)
+	pa, pb := poy(1545, "POY1", "X121T"), poy(1548, "POY1", "X 121T")
+	pa.ShadeName, pb.ShadeName = "WHITE PLUS", "BLANCO OPTICO WHITE PLUS"
+	snap := &Snapshot{Heads: []HeadSnap{h1, h2}, POYs: []POYSnap{pa, pb}}
+	r1, r2 := frow(1, "S1", "POY1", spec380, "X121T", 1), frow(2, "S2", "POY1", spec380, "X 121T", 1)
+	r1.ShadeName, r2.ShadeName = " white plus ", "BLANCO OPTICO WHITE PLUS"
+	// same head so the old (loose shade, POY) dup key would collide
+	h2.SysID = "S1"
+	snap.Heads = []HeadSnap{h1}
+	r2.SysID = "S1"
+	got := classify(t, []FileRow{r1, r2}, snap)
+	for ln, want := range map[int]int64{1: 1545, 2: 1548} {
+		p := got[ln]
+		if p.POY == nil || p.POY.SysID != want || p.HasReason(ReasonPOYAmbiguous) || p.HasReason(ReasonDupRow) {
+			t.Fatalf("ln %d want POY %d: %+v", ln, want, p)
+		}
+	}
+}
+
+func TestMatchPOY_NarrowOrder(t *testing.T) {
+	mk := func(id int64, shade, name string) POYSnap {
+		p := poy(id, "P", shade)
+		p.ShadeName = name
+		return p
+	}
+	tests := []struct {
+		name      string
+		poys      []POYSnap
+		shade, sn string
+		want      int64
+		ambiguous bool
+	}{
+		{"name wins", []POYSnap{mk(1, "Z1", "A"), mk(2, "Z1", "B")}, "Z1", "b", 2, false},
+		{"name none -> exact code", []POYSnap{mk(1, "Z-1", "A"), mk(2, "Z1", "B")}, "Z1", "C", 2, false},
+		{"still tied -> min id", []POYSnap{mk(5, "Z1", "A"), mk(3, "Z1", "A")}, "Z1", "A", 3, true},
+		{"nothing narrows -> min id", []POYSnap{mk(5, "Z1", "A"), mk(3, "Z1", "B")}, "Z1", "C", 3, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			c := newClassifier(&Snapshot{POYs: tc.poys})
+			got, amb := c.matchPOY(FileRow{POY: "P", Shade: tc.shade, ShadeName: tc.sn})
+			if got == nil || got.SysID != tc.want || amb != tc.ambiguous {
+				t.Fatalf("got %+v amb=%v", got, amb)
+			}
+		})
+	}
+}
+
+func TestClassifyRows_SpecFallbackFromPOY(t *testing.T) {
+	h := head(1, "S1", "Y145T", true)
+	p := poy(10, "POY1", "Y145T")
+	p.Den, p.Fil, p.CS = fp(250), ip(48), "RND"
+	tests := []struct {
+		name   string
+		poy    POYSnap
+		wantOK bool
+	}{
+		{"filled from POY", p, true},
+		{"neither has spec", poy(10, "POY1", "Y145T"), false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			snap := &Snapshot{Heads: []HeadSnap{h}, POYs: []POYSnap{tc.poy}}
+			got := classify(t, []FileRow{frow(1, "S1", "POY1", "POY MGT/MIX/B/JLT", "Y145T", 1)}, snap)[1]
+			if tc.wantOK {
+				if got.HasReason(ReasonSpecUnparsed) || got.Row.Den == nil || *got.Row.Den != 250 || *got.Row.Fil != 48 || got.Row.CS != "RND" {
+					t.Fatalf("%+v", got)
+				}
+				return
+			}
+			if got.Action != ActionReportOnly || !got.HasReason(ReasonSpecUnparsed) {
+				t.Fatalf("%+v", got)
+			}
+		})
 	}
 }

@@ -34,6 +34,9 @@ type MBSpinHandler struct {
 	// unsupersedeHandler is nil unless WithUnsuperseder was called.
 	unsupersedeHandler *appmbspin.UnsupersedeHandler
 	validation         *ValidationHelper
+	// replaceHandler / previewReplaceHandler are nil unless WithReplacer was called.
+	replaceHandler        *appmbspin.ReplaceHandler
+	previewReplaceHandler *appmbspin.PreviewReplaceHandler
 }
 
 // NewMBSpinHandler constructs an MBSpinHandler without the duplicate/recalc
@@ -90,6 +93,34 @@ func newMBSpinHandler(
 		h.updateHandler = h.updateHandler.WithManualFg(fgRepo)
 	}
 	return h, nil
+}
+
+// WithCrossSections enables the cross-section override on DuplicateMBSpin.
+// Without it any mbs_cross_section override is rejected. No-op when the
+// handler was built without the duplicate collaborators.
+func (h *MBSpinHandler) WithCrossSections(cs appmbspin.CrossSectionLookup) *MBSpinHandler {
+	if h.duplicateHandler != nil {
+		h.duplicateHandler = h.duplicateHandler.WithCrossSections(cs)
+	}
+	return h
+}
+
+// WithAutoRelink re-links (after commit, best-effort) the products of a spin's shade after
+// DuplicateMBSpin and after an UpdateMBSpin that changes is_active or the FG link.
+func (h *MBSpinHandler) WithAutoRelink(r appmbspin.ShadeRelinker) *MBSpinHandler {
+	h.updateHandler = h.updateHandler.WithAutoRelink(r)
+	if h.duplicateHandler != nil {
+		h.duplicateHandler = h.duplicateHandler.WithAutoRelink(r)
+	}
+	return h
+}
+
+// WithLookupSyncTrigger queues, after an UpdateMBSpin that changed a fill-source value of
+// the spin (run LDR, adjustment, cc, rate, ...) or recalculated its children, a lookup sync
+// so the product copies follow. nil disables it.
+func (h *MBSpinHandler) WithLookupSyncTrigger(t appmbspin.LookupSyncTrigger) *MBSpinHandler {
+	h.updateHandler = h.updateHandler.WithLookupSyncTrigger(t)
+	return h
 }
 
 // CreateMBSpin creates a new MB spin record.
@@ -277,6 +308,7 @@ func (h *MBSpinHandler) ListMBSpins(ctx context.Context, req *financev1.ListMBSp
 		FgProductID:       req.GetFgProductId(),
 		FgSearch:          req.GetFgSearch(),
 		IncludeSuperseded: req.GetIncludeSuperseded(),
+		ShadeCode:         req.GetShadeCode(),
 	}
 
 	switch req.ActiveFilter {
@@ -369,6 +401,9 @@ func mbSpinEntityToProto(e *mbspin.Entity) *financev1.MBSpin {
 	p.MbsLdrCalculatedPct = e.LDRCalculatedPct()
 	p.MbsLdrAdjustmentPct = e.LDRAdjustmentPct()
 	p.MbsLdrIsActual = e.LDRIsActual()
+	if pid := e.ParentSpinID(); pid != nil {
+		p.ParentSpinId = pid.String()
+	}
 	p.MbsVsNumber = e.VSNumber()
 	if e.ShadeCode() != nil {
 		p.MbsShadeCode = *e.ShadeCode()
@@ -406,7 +441,6 @@ func mbSpinFgToProto(p *financev1.MBSpin, e *mbspin.Entity) {
 	if v := e.FgLinkSource(); v != nil {
 		p.FgLinkSource = *v
 	}
-	p.FgFollowsRecipe = e.FgFollowsRecipe()
 	if v := e.SupersededBySpinID(); v != nil {
 		p.SupersededBySpinId = v.String()
 	}
@@ -465,12 +499,15 @@ func (h *MBSpinHandler) DuplicateMBSpin(ctx context.Context, req *financev1.Dupl
 	}
 
 	result, err := h.duplicateHandler.Handle(ctx, appmbspin.DuplicateCommand{
-		FgProductID:  fgID,
-		SourceSpinID: spinID,
-		HeadID:       &headID,
-		MgtName:      req.MbsMgtName,
-		Denier:       req.MbsDenier,
-		Filament:     filament,
+		RequireLiveHead: true,
+		FgProductID:     fgID,
+		RunLDRPct:       req.MbsRunLdrPct,
+		CrossSection:    req.MbsCrossSection,
+		SourceSpinID:    spinID,
+		HeadID:          &headID,
+		MgtName:         req.MbsMgtName,
+		Denier:          req.MbsDenier,
+		Filament:        filament,
 		// OrionItemCode stays nil: D19 requires the clone's ERP keys to be NULL,
 		// which is why DuplicateMBSpinRequest carries no such field.
 		ActorUserID: getUserFromContext(ctx),
@@ -573,7 +610,8 @@ func applyRecalcToUpdateResponse(resp *financev1.UpdateMBSpinResponse, recalc *a
 // not server faults.
 func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 	switch {
-	case errors.Is(err, mbspin.ErrDuplicateOrionItemCode):
+	case errors.Is(err, mbspin.ErrDuplicateOrionItemCode),
+		errors.Is(err, mbspin.ErrReplaceConflict): // before the ErrReplaceOldNotLive 400 case
 		return ConflictResponse(err.Error())
 	case errors.Is(err, mbspin.ErrAlreadyDuplicated),
 		errors.Is(err, mbspin.ErrSpinShadeFgExists),
@@ -584,14 +622,21 @@ func mbSpinErrorToBaseResponse(err error) *commonv1.BaseResponse {
 		return NotFoundResponse(err.Error())
 	case errors.Is(err, mbspin.ErrNotSuperseded),
 		errors.Is(err, mbspin.ErrSpinSuperseded),
-		errors.Is(err, mbspin.ErrFgFollowsRecipe),
 		errors.Is(err, mbspin.ErrFgSpinNotLive),
 		errors.Is(err, mbspin.ErrFgNotPoy),
-		errors.Is(err, mbspin.ErrFgShadeMismatch):
+		errors.Is(err, mbspin.ErrFgShadeMismatch),
+		errors.Is(err, mbspin.ErrReplaceSameSpin),
+		errors.Is(err, mbspin.ErrReplaceOldNotLive),
+		errors.Is(err, mbspin.ErrReplaceNewNotReady),
+		errors.Is(err, mbspin.ErrReplaceSameHead),
+		errors.Is(err, mbspin.ErrReplaceShadeMismatch):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, mbspin.ErrParentCycle),
 		errors.Is(err, mbspin.ErrMaxDuplicateDepth),
 		errors.Is(err, mbspin.ErrAlreadyDeleted),
+		errors.Is(err, mbspin.ErrDuplicateSourceNotLive),
+		errors.Is(err, mbspin.ErrInvalidDuplicateLDR),
+		errors.Is(err, mbspin.ErrInvalidCrossSection),
 		errors.Is(err, mbspin.ErrLDRLockedActual):
 		return BadRequestResponse(err.Error())
 	case errors.Is(err, mbspin.ErrTooManyChildren):

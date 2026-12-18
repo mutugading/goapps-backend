@@ -1,8 +1,8 @@
 # Payroll — peta permission (spec 07 → IAM, D-05)
 
 Format IAM: `payroll.<modul>.<entitas>.<aksi>` (4 segmen, huruf kecil, tanpa underscore).
-Seed: `services/iam/migrations/postgres/000102_seed_payroll_menu_and_permissions.up.sql`
-(+ `000103_seed_payroll_master_global_permissions.up.sql` untuk company/currency, D-18).
+Seed: `services/iam/migrations/postgres/20261217080000_seed_payroll_menu_and_permissions.up.sql`
+(+ `20261217080001_seed_payroll_master_global_permissions.up.sql` untuk company/currency, D-18).
 Aksi `commit` dan `close` ditambahkan ke whitelist `chk_permission_action` di migrasi yang sama.
 Kolom role = pemberian default menurut spec 07 (belum di-seed ke role kecuali SUPER_ADMIN, lihat D-12).
 O=Officer, S=Supervisor, F=Finance, A=Admin.
@@ -52,3 +52,9 @@ Catatan:
 - 4-eyes (pembuat ≠ approver) dicek di API dan constraint DB, bukan oleh IAM.
 - Menu: HR > Payroll (`HR_PAYROLL`, `/hr/payroll`), dikunci `payroll.module.root.view`.
 - SUPER_ADMIN menerima semua kecuali `payroll.salary.amount.view` (spec 07: admin tidak melihat gaji).
+- Tidak ada bypass role (D-79 (4), T033q): SUPER_ADMIN lolos hanya lewat permission yang di-seed di atas, termasuk
+  commit run (`payroll.run.salary.commit`) dan buka PII (`payroll.master.employee.update`). Permission dibaca dari
+  cache Redis IAM (JWT IAM tidak membawa permission), jadi pencabutan di IAM juga berlaku untuk admin, paling lambat
+  setelah entri cache kedaluwarsa (satu TTL access token; IAM belum meng-invalidasi saat role berubah). Redis auth
+  mati = semua user, admin juga, ditolak. Permission `payroll.*` baru wajib di-seed ke
+  SUPER_ADMIN (atau role lain) di migrasi IAM yang sama, kalau tidak admin ikut terkunci.

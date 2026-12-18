@@ -115,7 +115,7 @@ func (r *MBSpinRepository) List(ctx context.Context, filter mbspin.ListFilter) (
 		idx++
 	}
 	if filter.Search != "" {
-		base += fmt.Sprintf(` AND (mbs_mgt_name ILIKE $%d OR mbs_mb_costing ILIKE $%d OR mbs_orion_item_code ILIKE $%d)`, idx, idx, idx)
+		base += fmt.Sprintf(` AND (mbs_mgt_name ILIKE $%d OR mbs_mb_costing ILIKE $%d OR mbs_orion_item_code ILIKE $%d OR mbs_shade_code ILIKE $%d OR mbs_shade_name ILIKE $%d)`, idx, idx, idx, idx, idx)
 		args = append(args, "%"+filter.Search+"%")
 		idx++
 	}
@@ -304,11 +304,30 @@ func (r *MBSpinRepository) IsUsedByCostProduct(ctx context.Context, id uuid.UUID
 	return exists, nil
 }
 
-// GetByMBCosting retrieves an MB Spin by its MB costing code.
-func (r *MBSpinRepository) GetByMBCosting(ctx context.Context, code string) (*mbspin.Entity, error) {
-	// D20/M2a: deterministic tie-breaker on duplicate keys; no mbs_is_active filter on purpose
-	// (filtering would shift the winner and empty out keys that have zero active spins).
-	return r.scanOne(r.db.QueryRowContext(ctx, r.selectCols()+` WHERE mbs_mb_costing = $1 AND deleted_at IS NULL ORDER BY created_at ASC, mbs_id ASC LIMIT 1`, code))
+// ListLiveByMBCosting returns all live MB Spins with this mb_costing (name is not unique).
+// No mbs_is_active filter: the caller's pick chain uses the flag itself.
+func (r *MBSpinRepository) ListLiveByMBCosting(ctx context.Context, mbCosting string) ([]*mbspin.Entity, error) {
+	rows, err := r.db.QueryContext(ctx,
+		r.selectCols()+` WHERE mbs_mb_costing = $1 AND deleted_at IS NULL ORDER BY created_at ASC, mbs_id ASC`,
+		mbCosting,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list live by mb_costing: %w", err)
+	}
+	defer closeRows(rows)
+
+	var items []*mbspin.Entity
+	for rows.Next() {
+		e, scanErr := r.scanRow(rows)
+		if scanErr != nil {
+			return nil, scanErr
+		}
+		items = append(items, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate mb_costing matches: %w", err)
+	}
+	return items, nil
 }
 
 // GetByOrionItemCode retrieves the first active MB Spin with the given ORION item code.
@@ -403,8 +422,7 @@ func (r *MBSpinRepository) selectCols() string {
 		       mbs_superseded_by_spin_id, mbs_superseded_at, mbs_superseded_by,
 		       (SELECT p.cpm_product_code FROM cost_product_master p WHERE p.cpm_product_sys_id = mst_mb_spin.mbs_fg_product_id),
 		       (SELECT p.cpm_product_name FROM cost_product_master p WHERE p.cpm_product_sys_id = mst_mb_spin.mbs_fg_product_id),
-		       (SELECT COALESCE(NULLIF(TRIM(x.mbs_orion_item_code), ''), x.mbs_mb_costing) FROM mst_mb_spin x WHERE x.mbs_id = mst_mb_spin.mbs_superseded_by_spin_id),
-		       EXISTS (SELECT 1 FROM mst_mb_head h WHERE h.mbh_id = mst_mb_spin.mbs_mbh_id AND h.mbh_fg_product_id IS NOT NULL)
+		       (SELECT COALESCE(NULLIF(TRIM(x.mbs_orion_item_code), ''), x.mbs_mb_costing) FROM mst_mb_spin x WHERE x.mbs_id = mst_mb_spin.mbs_superseded_by_spin_id)
 		FROM mst_mb_spin
 	`
 }
@@ -480,7 +498,6 @@ type mbSpinDTO struct {
 	FgProductCode        sql.NullString
 	FgProductName        sql.NullString
 	SupersededBySpinCode sql.NullString
-	HeadHasFg            bool
 }
 
 func (d *mbSpinDTO) toEntity() *mbspin.Entity {
@@ -513,7 +530,6 @@ func (d *mbSpinDTO) toEntity() *mbspin.Entity {
 		FgProductCode:        nullableStringPtr(d.FgProductCode),
 		FgProductName:        nullableStringPtr(d.FgProductName),
 		SupersededBySpinCode: nullableStringPtr(d.SupersededBySpinCode),
-		HeadHasFg:            d.HeadHasFg,
 	})
 	return e
 }
@@ -563,7 +579,7 @@ func (r *MBSpinRepository) scanOne(row *sql.Row) (*mbspin.Entity, error) {
 		&d.VSNumber, &d.LustureCode,
 		&d.FgProductID, &d.FgItemCode, &d.FgLinkSource,
 		&d.SupersededBySpinID, &d.SupersededAt, &d.SupersededBy,
-		&d.FgProductCode, &d.FgProductName, &d.SupersededBySpinCode, &d.HeadHasFg,
+		&d.FgProductCode, &d.FgProductName, &d.SupersededBySpinCode,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, mbspin.ErrNotFound
@@ -591,7 +607,7 @@ func (r *MBSpinRepository) scanRow(rows *sql.Rows) (*mbspin.Entity, error) {
 		&d.VSNumber, &d.LustureCode,
 		&d.FgProductID, &d.FgItemCode, &d.FgLinkSource,
 		&d.SupersededBySpinID, &d.SupersededAt, &d.SupersededBy,
-		&d.FgProductCode, &d.FgProductName, &d.SupersededBySpinCode, &d.HeadHasFg,
+		&d.FgProductCode, &d.FgProductName, &d.SupersededBySpinCode,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("scan mb spin row: %w", err)
@@ -631,7 +647,7 @@ func mapMBSpinUniqueErr(err error) error {
 // Superseded spins are hidden unless IncludeSuperseded. FgSearch is fully parameterized.
 func buildMBSpinFgWhere(filter mbspin.ListFilter, idx int) (string, []interface{}) {
 	var sb strings.Builder
-	args := make([]interface{}, 0, 2)
+	args := make([]interface{}, 0, 3)
 	if !filter.IncludeSuperseded {
 		sb.WriteString(" AND mbs_superseded_by_spin_id IS NULL")
 	}
@@ -646,12 +662,20 @@ func buildMBSpinFgWhere(filter mbspin.ListFilter, idx int) (string, []interface{
 			WHERE fgp.cpm_product_sys_id = mst_mb_spin.mbs_fg_product_id
 			  AND (fgp.cpm_product_code ILIKE $%d ESCAPE '\' OR fgp.cpm_product_name ILIKE $%d ESCAPE '\')))`, idx, idx, idx)
 		args = append(args, "%"+escapeLikePattern(s)+"%")
+		idx++
+	}
+	if s := strings.TrimSpace(filter.ShadeCode); s != "" {
+		// Loose match (mbactivesync.NormShadeLoose): both sides normalized in SQL.
+		fmt.Fprintf(&sb, ` AND REPLACE(REPLACE(UPPER(TRIM(COALESCE(mbs_shade_code, ''))), '-', ''), ' ', '')
+			= REPLACE(REPLACE(UPPER(TRIM($%d)), '-', ''), ' ', '')`, idx)
+		args = append(args, s)
 	}
 	return sb.String(), args
 }
 
 // FindByShades returns, per normalized shade (UPPER(TRIM)), the single live + active MB spin
-// picked by mbsource.SpinPickOrderSQL (Spinning > Boughtout > R and D, newest, id).
+// picked by mbsource.SpinPickOrderRuntimeSQL (Spinning > Boughtout > R and D, original over
+// duplicate, newest, id).
 // One batched query for any number of shades (implements mbsource.SpinShadeFinder).
 func (r *MBSpinRepository) FindByShades(ctx context.Context, normShades []string) (map[string]*mbspin.Entity, error) {
 	out := make(map[string]*mbspin.Entity, len(normShades))
@@ -665,7 +689,7 @@ func (r *MBSpinRepository) FindByShades(ctx context.Context, normShades []string
 			WHERE deleted_at IS NULL AND mbs_is_active
 			  AND COALESCE(TRIM(mbs_shade_code), '') <> ''
 			  AND UPPER(TRIM(mbs_shade_code)) = ANY($1)
-			ORDER BY ` + mbsource.SpinPickOrderSQL + `)`
+			ORDER BY ` + mbsource.SpinPickOrderRuntimeSQL + `)`
 	rows, err := r.db.QueryContext(ctx, q, pq.Array(normShades))
 	if err != nil {
 		return nil, fmt.Errorf("find mb spins by shade: %w", err)

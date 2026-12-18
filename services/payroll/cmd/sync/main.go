@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"flag"
 	"fmt"
 	"math"
@@ -48,13 +49,13 @@ var commands = map[string]func([]string) error{
 func main() {
 	if len(os.Args) < 2 || commands[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: sync migrate -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-valid-from 202001] [-expect-master 133 -expect-template 762]")
-		fmt.Fprintln(os.Stderr, "       sync employees -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-emp 2860 -expect-compe 117827]  (kunci: PAYROLL_PII_KEY, PAYROLL_PII_HMAC_KEY)")
+		fmt.Fprintln(os.Stderr, "       sync employees -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-emp 2860 -expect-compe 117827] [-max-prune 50] [-allow-prune] [-dry]  (kunci: PAYROLL_PII_KEY, PAYROLL_PII_HMAC_KEY)")
 		fmt.Fprintln(os.Stderr, "       sync att -dsn <payroll_etl dsn> -yymm 202610 [-company 1] [-division SOLO|JAKARTA] [-source rekap|daily|add|sch|all] [-insert-only] [-dry]  (Oracle: PAYROLL_SYNC_ORACLE_HOST/PORT/SERVICE/USER/PASSWORD; D-58)")
 		fmt.Fprintln(os.Stderr, "       sync snapshot -dsn <payroll_etl dsn> -yymm 202610 [-company 1] [-division SOLO|JAKARTA]  (bekukan staging → pyr_att_snapshot + PREMI/BERAS_FAIL, 05§6–7; sesudah att)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rekap 68925 -expect-add 870 -expect-sch 3996]")
 		fmt.Fprintln(os.Stderr, "       sync thr-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 14918 -expect-detail 62246] [-allow-exceptions]  (setelah employees; D-56)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy-fail -dir <psv dir> -dsn <payroll_etl dsn>  (setelah salary-legacy; isi premi_fail/beras_fail dari DETAIL T40/T74, D-33)")
-		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions]  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
+		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions -expect-exceptions 4 -allow-exception-match '<teks>']  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
 		fmt.Fprintln(os.Stderr, "       sync cost-group -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 41] [-allow-exceptions]  (FM_DEPARTMENT.DEPT_FIELD_01 → pyr_employee.pe_cost_group per dept; sesudah employees, D-63/T028q)")
 		fmt.Fprintln(os.Stderr, "       sync fx-rate -dir <psv dir> -dsn <payroll_etl dsn> [-expect-rows 297] [-allow-exceptions]  (FM_EXCHANGE_RATE IDR→USD BOOK → pyr_fx_rate; spool dengan SET NUMWIDTH 40, D-63)")
 		fmt.Fprintln(os.Stderr, "       sync migration-log -report <validate.json dari recon validate -dump -out> -dsn <payroll_etl dsn> [-company N]  (catat hasil validasi 08§6 ke pyr_migration_log, idempoten; D-88 (6a), T081)")
@@ -84,6 +85,9 @@ func employees(args []string) error {
 	company := fs.Int("company", 1, "pyr_company.pco_company_id")
 	expE := fs.Int("expect-emp", 0, "jumlah baris MGT_PAYROLL_EMP yang diharapkan (2860)")
 	expC := fs.Int("expect-compe", 0, "jumlah baris MGT_PAYROLL_COMPNT_EMP yang diharapkan (117827)")
+	maxPrune := fs.Int("max-prune", etl.DefaultMaxPrune, "ambang baris attachment ETL basi yang dihapus per divisi (T067a)")
+	allowPrune := fs.Bool("allow-prune", false, "izinkan menghapus baris basi di atas -max-prune (default: gagal + rollback, spool COMPNT_EMP terpotong?)")
+	dry := fs.Bool("dry", false, "lapor saja: jalankan seluruh load di transaksi yang di-rollback (baris basi dilaporkan, tidak ada yang tersimpan)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -105,6 +109,7 @@ func employees(args []string) error {
 	reps, err := etl.RunEmployees(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.EmployeeOptions{
 		CompanyID: int16(*company), //nolint:gosec // flag range checked by FK
 		EncKey:    os.Getenv("PAYROLL_PII_KEY"), HMACKey: os.Getenv("PAYROLL_PII_HMAC_KEY"), ExpectEmp: *expE, ExpectCompE: *expC,
+		MaxPrune: *maxPrune, AllowPrune: *allowPrune, Dry: *dry,
 	})
 	for _, r := range reps {
 		fmt.Printf("%-40s src=%-6d dst=%-6d exc=%-4d warn=%-4d sha256=%s\n", r.Table, r.SrcRows, r.DstRows, len(r.Exceptions), len(r.Warnings), r.Checksum)
@@ -312,12 +317,18 @@ func glSetup(args []string) error {
 	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")
 	company := fs.Int("company", 1, "pyr_company.pco_company_id")
 	expRows := fs.Int("expect-rows", 0, "jumlah baris MGT_PAYROLL_SETUP yang diharapkan (1338)")
-	allowExc := fs.Bool("allow-exceptions", false, "exit 0 walau ada exception (default: exit non-nol bila ada exception)")
+	allowExc := fs.Bool("allow-exceptions", false, "commit walau ada exception, HANYA bila cocok -expect-exceptions + -allow-exception-match (D-114 (3))")
+	expExc := fs.Int("expect-exceptions", 0, "jumlah exception yang disetujui (wajib dengan -allow-exceptions; D-114 (3a): 4)")
+	excMatch := fs.String("allow-exception-match", "", "teks exception yang disetujui, persis (wajib dengan -allow-exceptions)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *dir == "" || *dsn == "" {
 		return fmt.Errorf("-dir dan -dsn (atau PAYROLL_ETL_DSN) wajib")
+	}
+	accept, err := glSetupGuard(*allowExc, *expExc, *excMatch, *expRows)
+	if err != nil {
+		return err
 	}
 	db, err := sql.Open("pgx", *dsn)
 	if err != nil {
@@ -329,11 +340,22 @@ func glSetup(args []string) error {
 		}
 	}()
 	r, err := etl.RunGlSetup(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.GlSetupOptions{
-		CompanyID: int16(*company), ExpectRows: *expRows, //nolint:gosec // flag range checked by FK
+		CompanyID: int16(*company), ExpectRows: *expRows, AcceptExceptions: accept, //nolint:gosec // flag range checked by FK
 	})
-	if err != nil {
-		return err
+	if err != nil && !errors.Is(err, etl.ErrGlSetupExceptions) {
+		return err // load stopped before the report was complete (expect-rows, columns, DB)
 	}
+	printGlSetupReport(r)
+	if err != nil {
+		return fmt.Errorf("%w (rollback; laporkan ke Finance, D-114)", err)
+	}
+	if len(r.Exceptions) > 0 {
+		fmt.Printf("  DIIZINKAN %d exception sesuai D-114 (3a)\n", len(r.Exceptions))
+	}
+	return nil
+}
+
+func printGlSetupReport(r etl.TableReport) {
 	fmt.Printf("%-20s src=%-8d dst=%-8d exc=%-4d sha256=%s\n", r.Table, r.SrcRows, r.DstRows, len(r.Exceptions), r.Checksum)
 	for _, w := range r.Warnings {
 		fmt.Println("  WARNING", w)
@@ -341,10 +363,25 @@ func glSetup(args []string) error {
 	for _, e := range r.Exceptions {
 		fmt.Println("  EXCEPTION", e)
 	}
-	if len(r.Exceptions) > 0 && !*allowExc {
-		return fmt.Errorf("%d exception (baris ditahan; laporkan ke Finance lalu jalankan ulang, atau -allow-exceptions)", len(r.Exceptions))
+}
+
+// glSetupGuard turns the gl-setup flags into the exception check (D-114 (3), T028i2c). -allow-exceptions alone is
+// refused: it needs the exact count, the exact message and -expect-rows. The guard flags without -allow-exceptions are
+// refused too, so a forgotten flag never looks like an approval.
+func glSetupGuard(allow bool, count int, match string, expRows int) (func([]string) error, error) {
+	if !allow {
+		if count != 0 || match != "" {
+			return nil, errors.New("-expect-exceptions/-allow-exception-match hanya berlaku dengan -allow-exceptions")
+		}
+		return nil, nil //nolint:nilnil // nil guard = no exception accepted (RunGlSetup rolls back)
 	}
-	return nil
+	if count <= 0 || strings.TrimSpace(match) == "" {
+		return nil, errors.New("-allow-exceptions wajib dengan -expect-exceptions N (>0) dan -allow-exception-match '<teks exception>' (D-114 (3))")
+	}
+	if expRows <= 0 {
+		return nil, errors.New("-allow-exceptions wajib dengan -expect-rows (jumlah baris dump, D-114 (3))")
+	}
+	return etl.ExceptionGuard{Count: count, Message: match}.Check, nil
 }
 
 func fxRate(args []string) error {

@@ -198,7 +198,7 @@ func (MasterRepository) ListEmployees(ctx context.Context, tx *sql.Tx, f domain.
 }
 
 // TaxStatusKnown reports whether code is an EMPTAX row of an ACTIVE rule set (T033i). pyr_static_value and
-// pyr_rule_set are global reference tables (no RLS), readable by payroll_app.
+// pyr_rule_set are global reference tables, readable in full by payroll_app (RLS p_app_sel USING true, 000064).
 func (MasterRepository) TaxStatusKnown(ctx context.Context, tx *sql.Tx, code string) (bool, error) {
 	var ok bool
 	err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM payroll.pyr_static_value v

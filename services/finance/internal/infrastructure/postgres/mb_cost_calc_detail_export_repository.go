@@ -206,20 +206,42 @@ SELECT
     -- human-facing product code here; ITEM and GROUP refs are already codes and
     -- pass through untouched. See the rm_ref note above.
     COALESCE(rp.cpm_product_code, d.elem ->> 'ref_code', ''),
-    g.group_name,
+    -- RM name column: the RM group's name, or for a nested-MB line the referenced MB's
+    -- mb_costing (rh), so both kinds of RM line carry their name in this one column.
+    COALESCE(g.group_name, rh.mbh_mb_costing),
     (d.elem ->> 'ratio')::float8,
     (d.elem ->> 'unit_cost')::float8,
     (d.elem ->> 'contribution')::float8,
     rc.valuation_flag_v2,
     rc.flag_valuation_used,
     (rc.rm_code IS NOT NULL) AS has_rm_cost,
-    rc.cl_rate, rc.sl_rate, rc.fl_rate, rc.cr_rate, rc.sr_rate, rc.pr_rate
+    rc.cl_rate, rc.sl_rate, rc.fl_rate, rc.cr_rate, rc.sr_rate, rc.pr_rate,
+    -- Staleness block, APPENDED (existing columns keep name+order). Per-head values,
+    -- repeated on each RM line.
+    pc.cpc_period,
+    h.mbh_current_version,
+    pc.cpc_calculated_at,
+    cv.validated_at,
+    COALESCE(NULLIF(TRIM(h.mbh_orion_item_code), ''), sp.orion, ''),
+    COALESCE(NULLIF(NULLIF(TRIM(h.mbh_vs_number), ''), '0'), sp.vs, ''),
+    h.mbh_is_active
 FROM mst_mb_head h
 CROSS JOIN target_period tp
 JOIN cost_product_master p
        ON p.cpm_product_sys_id = h.mbh_cost_product_id
+LEFT JOIN LATERAL (
+    -- ponytail: oldest ACTIVE, non-deleted spin of the head (any depth); inactive spins are
+    -- ignored so idx_mst_mb_spin_mbh_id (partial, 000389) is usable. Upgrade: index on
+    -- (mbs_mbh_id, created_at, mbs_id) WHERE deleted_at IS NULL.
+    SELECT NULLIF(TRIM(x.mbs_orion_item_code), '') AS orion, NULLIF(NULLIF(TRIM(x.mbs_vs_number), ''), '0') AS vs
+    FROM mst_mb_spin x
+    WHERE x.mbs_mbh_id = h.mbh_id AND x.mbs_is_active = TRUE AND x.deleted_at IS NULL
+    ORDER BY x.created_at ASC, x.mbs_id ASC
+    LIMIT 1
+) sp ON TRUE
 JOIN LATERAL (
     SELECT x.cpc_cost_id, x.cpc_version, x.cpc_status, x.cpc_period,
+           x.cpc_calculated_at,
            x.cpc_param_snapshot, x.cpc_rm_cost_detail
     FROM cst_product_cost x
     WHERE x.cpc_product_sys_id = h.mbh_cost_product_id
@@ -230,6 +252,15 @@ JOIN LATERAL (
     ORDER BY x.cpc_version DESC, x.cpc_cost_id DESC
     LIMIT 1
 ) pc ON TRUE
+-- cv: when the head's CURRENT composition version was validated. Evaluated once per
+-- head (before the RM-line explosion) via the (head, version) index; NULL when no snapshot
+-- rows exist, which renders snapshot_stale "N" (unknown is never flagged).
+LEFT JOIN LATERAL (
+    SELECT MAX(v.mbcv_validated_at) AS validated_at
+    FROM mst_mb_composition_version v
+    WHERE v.mbcv_mbh_id = h.mbh_id
+      AND v.mbcv_version = h.mbh_current_version
+) cv ON TRUE
 CROSS JOIN LATERAL jsonb_array_elements(
     CASE WHEN jsonb_typeof(pc.cpc_rm_cost_detail) = 'array'
          THEN pc.cpc_rm_cost_detail
@@ -247,6 +278,15 @@ LEFT JOIN cst_rm_cost rc
 LEFT JOIN cost_product_master rp
        ON rp.cpm_product_sys_id =
           NULLIF(substring(d.elem ->> 'ref_code' FROM '^product:([0-9]+)$'), '')::bigint
+-- rh: the MB head behind a nested-MB ref (rp is an MB product). LATERAL LIMIT 1 because
+-- mbh_cost_product_id is not unique; keeps the row count unchanged. NULL for non-MB lines.
+LEFT JOIN LATERAL (
+    SELECT x.mbh_mb_costing
+    FROM mst_mb_head x
+    WHERE x.mbh_cost_product_id = rp.cpm_product_sys_id AND x.deleted_at IS NULL
+    ORDER BY x.created_at, x.mbh_id
+    LIMIT 1
+) rh ON TRUE
 WHERE h.deleted_at IS NULL
   AND tp.period IS NOT NULL
   AND ($1::boolean IS NULL OR h.mbh_is_active = $1::boolean)
@@ -433,6 +473,13 @@ type costCalcDetailDTO struct {
 	HasRMCost              bool
 	CLRate, SLRate, FLRate sql.NullFloat64
 	CRRate, SRRate, PRRate sql.NullFloat64
+
+	CalcPeriod         string
+	CompositionVersion int32
+	CalculatedAt       sql.NullTime
+	ValidatedAt        sql.NullTime
+	CMBCode, VSNumber  string
+	IsActive           bool
 }
 
 func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) {
@@ -448,6 +495,9 @@ func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) 
 		&d.Komposisi, &d.RMRate, &d.CostActual,
 		&d.ValuationFlagV2, &d.FlagValuationUsed, &d.HasRMCost,
 		&d.CLRate, &d.SLRate, &d.FLRate, &d.CRRate, &d.SRRate, &d.PRRate,
+		&d.CalcPeriod, &d.CompositionVersion, &d.CalculatedAt, &d.ValidatedAt,
+		&d.CMBCode, &d.VSNumber,
+		&d.IsActive,
 	)
 	if err != nil {
 		return appmbhead.CostCalcDetailRow{}, fmt.Errorf("mb_cost_calc_detail_export_repository: scan row: %w", err)
@@ -483,6 +533,16 @@ func scanCostCalcDetailRow(rows *sql.Rows) (appmbhead.CostCalcDetailRow, error) 
 		RMRateActual:    nullFloatPtr(d.RMRate),
 		RMRateTier:      resolveRMRateTier(&d),
 		CostActual:      nullFloatPtr(d.CostActual),
+
+		CMBCode:                d.CMBCode,
+		VSNumber:               d.VSNumber,
+		IsActive:               d.IsActive,
+		CalcPeriod:             d.CalcPeriod,
+		CompositionVersion:     d.CompositionVersion,
+		SnapshotCalculatedAt:   nullTimePtr(d.CalculatedAt),
+		CompositionValidatedAt: nullTimePtr(d.ValidatedAt),
+		SnapshotStale: appmbhead.IsSnapshotStale(
+			nullTimePtr(d.CalculatedAt), nullTimePtr(d.ValidatedAt)),
 	}, nil
 }
 

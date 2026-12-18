@@ -11,7 +11,6 @@ import (
 	"github.com/lib/pq"
 
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbhead"
-	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbspin"
 )
 
 // supersedeWorkflowLogToState is the mbwl_to_state of the supersede audit row. Like the
@@ -21,52 +20,6 @@ import (
 // PreUnlockStatus subquery (mb_head_repository selectCols, mb_head_relock) reads the latest
 // row with to_state='UNLOCK_REQUESTED' and would then restore UNLOCK_REQUESTED itself.
 const supersedeWorkflowLogToState = "SUPERSEDE"
-
-// mbAutoGenSupersedeCandidates locks (FOR UPDATE) and returns the live spins of other
-// heads that the head's new root spin would collide with. A head without FG or shade
-// never conflicts (pre-FG behavior).
-func mbAutoGenSupersedeCandidates(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity *mbhead.Entity) ([]supersedeSpin, error) {
-	fg := entity.FgProductID()
-	if fg == nil || *fg <= 0 {
-		return nil, nil
-	}
-	return findSupersedeCandidatesOn(ctx, tx, headID, entity.ShadeCode(), *fg, true)
-}
-
-// supersedeOnAutoGenTx runs design §2.5 inside the Validate tx, in the order the unique
-// index uix_mbs_shade_fg_live requires: deactivate S_old → insert S_new → link
-// S_old.mbs_superseded_by_spin_id → repoint params (one batch) → deactivate orphaned old
-// heads / old MB products → workflow log rows (new head + each old head). No hard delete.
-func supersedeOnAutoGenTx(ctx context.Context, tx *sql.Tx, newHeadID uuid.UUID, newSpin *mbspin.Entity, cands []supersedeSpin, actor string) (*mbhead.SupersedeOutcome, error) {
-	out := &mbhead.SupersedeOutcome{BatchID: uuid.New(), NewSpinID: newSpin.ID()}
-	oldIDs := make([]string, 0, len(cands))
-	for _, c := range cands {
-		out.OldSpinIDs = append(out.OldSpinIDs, c.SpinID)
-		oldIDs = append(oldIDs, c.SpinID.String())
-	}
-	if err := supersedeDeactivateOldSpinsTx(ctx, tx, oldIDs, actor); err != nil {
-		return nil, err
-	}
-	if err := createSpinOn(ctx, tx, newSpin); err != nil {
-		return nil, fmt.Errorf("mb_autogen: insert superseding mb spin: %w", err)
-	}
-	if err := supersedeLinkOldSpinsTx(ctx, tx, oldIDs, newSpin.ID()); err != nil {
-		return nil, err
-	}
-	if err := supersedeRepointAllTx(ctx, tx, out, cands, actor); err != nil {
-		return nil, err
-	}
-	if err := supersedeDeactivateOldHeadsTx(ctx, tx, out, cands, newHeadID, oldIDs, actor); err != nil {
-		return nil, err
-	}
-	if err := supersedeDeactivateOldProductsTx(ctx, tx, out, cands, oldIDs, actor); err != nil {
-		return nil, err
-	}
-	if err := supersedeWriteWorkflowLogsTx(ctx, tx, out, cands, newHeadID, actor); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
 
 // supersedeDeactivateOldSpinsTx is step 1: S_old leaves the live set of the unique index.
 func supersedeDeactivateOldSpinsTx(ctx context.Context, tx *sql.Tx, oldIDs []string, actor string) error {
@@ -181,15 +134,23 @@ type supersedeLogMeta struct {
 	// supersede deactivated for that old head, so un-supersede restores only those.
 	DeactivatedProductIDs []int64     `json:"deactivated_product_ids,omitempty"`
 	DeactivatedHeadIDs    []uuid.UUID `json:"deactivated_head_ids,omitempty"`
+	// Source is set only by the user "Replace with" action (supersedeSourceReplace): there
+	// the new spin pre-existed and serves its own FG, so un-supersede must leave it live.
+	// Empty (omitted) for recipe-validate and active-sync supersedes: their JSON is unchanged.
+	Source string `json:"source,omitempty"`
 }
+
+// supersedeSourceReplace marks the supersede log rows written by MBSpinReplaceRepository.
+const supersedeSourceReplace = "REPLACE"
 
 // supersedeWriteWorkflowLogsTx is step 7: one mst_mb_workflow_log row for the new head and
 // one per old head (from_state = current status, to_state = SUPERSEDE, version unchanged).
-func supersedeWriteWorkflowLogsTx(ctx context.Context, tx *sql.Tx, out *mbhead.SupersedeOutcome, cands []supersedeSpin, newHeadID uuid.UUID, actor string) error {
+// source is "" except for the Replace action (supersedeSourceReplace).
+func supersedeWriteWorkflowLogsTx(ctx context.Context, tx *sql.Tx, out *mbhead.SupersedeOutcome, cands []supersedeSpin, newHeadID uuid.UUID, source, actor string) error {
 	meta := supersedeLogMeta{
 		Event: supersedeWorkflowLogToState, Role: "NEW", BatchID: out.BatchID, NewHeadID: newHeadID,
 		NewSpinID: out.NewSpinID, OldSpinIDs: out.OldSpinIDs,
-		AffectedProducts: out.AffectedProductIDs, RepointedRows: out.RepointedRows,
+		AffectedProducts: out.AffectedProductIDs, RepointedRows: out.RepointedRows, Source: source,
 	}
 	if err := insertSupersedeLogTx(ctx, tx, newHeadID, actor, "SUPERSEDE: superseded live spin(s) of other recipe(s) with the same shade and FG", meta); err != nil {
 		return err

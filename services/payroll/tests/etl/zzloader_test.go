@@ -164,6 +164,45 @@ func TestRunLoader_ThreeNIKFixture(t *testing.T) {
 			}
 		}
 	})
+	// T026c1c: pec_amount IS NULL loads as AmountNull (Amount 0), while a stored 0 stays a real amount.
+	t.Run("pec_amount NULL marks AmountNull", func(t *testing.T) {
+		for _, q := range []string{
+			`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_level, pe_tax_id, pe_sts_payroll, pe_orion_sub_acnt)
+			 VALUES (1,'L-SOLO-NULL','SOLO','Solo amount NULL','Driver','TK',2,'L-SOLO-NULL')`,
+			`INSERT INTO payroll.pyr_employee_component (pec_company_id, pec_nik, pec_division, pec_component_sysid, pec_sts, pec_tax, pec_amount, pec_frz_flag)
+			 SELECT 1, 'L-SOLO-NULL', 'SOLO', c.pc_sysid, v.sts, 0, v.amt, 2
+			 FROM (VALUES ('T001','F',NULL::numeric), ('T074','D',0::numeric)) v(code,sts,amt)
+			 JOIN payroll.pyr_component c ON c.pc_company_id = 1 AND c.pc_code = v.code`,
+		} {
+			if _, err := ownDB.Exec(q); err != nil {
+				t.Fatalf("%v\n%s", err, q)
+			}
+		}
+		t.Cleanup(func() {
+			_, _ = ownDB.Exec(`DELETE FROM payroll.pyr_employee WHERE pe_nik = 'L-SOLO-NULL'`) //nolint:errcheck // cleanup
+		})
+		r, err := load(run.Query{CompanyID: 1, Division: "SOLO", YYMM: loaderYYMM, NIKs: []string{"L-SOLO-NULL"}}, true)
+		if err != nil || len(r.Inputs) != 1 {
+			t.Fatalf("load: %v %+v", err, r.Inputs)
+		}
+		got := map[engine.CompKey]engine.EmpComponent{}
+		for _, c := range r.Inputs[0].Components {
+			got[c.Key] = c
+		}
+		t1, t74 := got[engine.CompKey{Type: engine.CompT, ID: 1}], got[engine.CompKey{Type: engine.CompT, ID: 74}]
+		if !t1.AmountNull || !t1.Amount.IsZero() {
+			t.Errorf("T001 NULL amount: AmountNull=%v Amount=%s, want true/0", t1.AmountNull, t1.Amount)
+		}
+		if t74.AmountNull || !t74.Amount.IsZero() {
+			t.Errorf("T074 stored 0: AmountNull=%v Amount=%s, want false/0", t74.AmountNull, t74.Amount)
+		}
+		// The pre-existing rows of the fixture keep AmountNull false.
+		for _, c := range f.Components {
+			if c.AmountNull {
+				t.Errorf("%s: AmountNull set for a stored amount", c.Key)
+			}
+		}
+	})
 	t.Run("JAKARTA beras = alpa + ijin", func(t *testing.T) {
 		r, err := load(run.Query{CompanyID: 1, Division: "JAKARTA", YYMM: loaderYYMM, NIKs: []string{"L-JKT", "L-JKT-FRZ", "L-JKT-NOT1"}}, true)
 		if err != nil || len(r.Inputs) != 3 {

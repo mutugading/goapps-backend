@@ -179,10 +179,14 @@ func buildHeader(in Input, b Basis, lines []Line) *Header {
 	}
 }
 
-// componentAmount is the MAIN scalar subquery on COMPNT_EMP: A(T,id) or NULL.
+// componentAmount is the MAIN scalar subquery on COMPNT_EMP: A(T,id), or NULL when the
+// component is absent or its pec_amount IS NULL.
 func componentAmount(in Input, id int) *decimal.Decimal {
 	for _, c := range in.Components {
 		if c.Key == (CompKey{CompT, id}) {
+			if c.AmountNull { // pec_amount IS NULL stays NULL (D-107 (b))
+				return nil
+			}
 			a := c.Amount
 			return &a
 		}

@@ -277,6 +277,10 @@ func TestRunAPI_CommitPermission(t *testing.T) {
 	ctx := ctxFor(t, userRW, "payroll.run.dryrun.execute")
 	_, err := h.CreateRun(ctx, createRun("SOLO", payrollv1.RunMode_RUN_MODE_COMMIT))
 	wantCode(t, "commit without permission", err, apperr.CodePermissionDenied)
+	// D-79 (4), T033q: the SUPER_ADMIN role is no substitute for payroll.run.salary.commit.
+	admin := context.WithValue(ctx, grpcdelivery.AuthRolesKey, []string{"SUPER_ADMIN"})
+	_, err = h.CreateRun(admin, createRun("SOLO", payrollv1.RunMode_RUN_MODE_COMMIT))
+	wantCode(t, "SUPER_ADMIN commit without permission", err, apperr.CodePermissionDenied)
 }
 
 func scalar(t *testing.T, q string) string {

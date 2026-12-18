@@ -152,7 +152,8 @@ func (subsidiPPh) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal
 	if add, _, ok := ctx.addition(CompKey{CompT, 38}); ok {
 		sum = &add
 	}
-	if t74, ok := ctx.component(CompKey{CompT, 74}); ok && ctx.In.HasRekap() {
+	// A NULL T74 amount makes its union branch NULL, which the legacy SUM skips like a missing row.
+	if t74, ok := ctx.component(CompKey{CompT, 74}); ok && !t74.AmountNull && ctx.In.HasRekap() {
 		bd, err := constant(ctx.In.Rules, ConstBerasDays)
 		if err != nil {
 			return nil, "", err
@@ -195,11 +196,10 @@ func (premiHadir) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal
 	}
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
 		dayWork, ok := ctx.rekap(colDayWork)
-		if !ok {
+		if !ok || c.AmountNull { // NULL / DM × day_work
 			return nil, "", nil
 		}
 		q, err := money.Div(c.Amount, ctx.Basis.DaysMonth)
@@ -220,9 +220,11 @@ func (beras) Code() string { return FormulaBeras }
 func (beras) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, string, error) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
+		if c.AmountNull { // NULL − NULL / 25 × fail
+			return nil, "", nil
+		}
 		bd, err := constant(ctx.In.Rules, ConstBerasDays)
 		if err != nil {
 			return nil, "", err
@@ -251,11 +253,14 @@ func (f daysPct) Eval(ctx *EvalCtx, c EmpComponent, p Params) (*decimal.Decimal,
 	}
 	switch c.Sts {
 	case stsFull:
+		if c.AmountNull { // NULL × pct
+			return nil, "", nil
+		}
 		a := money.Mul(c.Amount, pct)
 		return &a, fmt.Sprintf("%s × %s", c.Amount, pct), nil
 	case stsProrate:
 		days, ok := ctx.rekap(p[paramCol])
-		if !ok {
+		if !ok || c.AmountNull { // NULL / DM × days × pct
 			return nil, "", nil
 		}
 		q, err := money.Div(c.Amount, ctx.Basis.DaysMonth)
@@ -280,10 +285,13 @@ func (notWorking) Eval(ctx *EvalCtx, c EmpComponent, p Params) (*decimal.Decimal
 	}
 	switch c.Sts {
 	case stsFull:
+		if c.AmountNull { // NULL / 2
+			return nil, "", nil
+		}
 		return &half, fmt.Sprintf("%s / 2", c.Amount), nil
 	case stsProrate:
 		sch, ok := ctx.In.Sch[p[paramSchedule]]
-		if !ok {
+		if !ok || c.AmountNull { // NULL / 2 / DM × SCH
 			return nil, "", nil
 		}
 		q, err := money.Div(half, ctx.Basis.DaysMonth)
@@ -326,6 +334,9 @@ func (f bpjs) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, st
 		base, present = b.TetapD, b.hasTetap
 	}
 	if !present { // NULL base: every comparison is unknown, ELSE branch gives NULL × A
+		return nil, "", nil
+	}
+	if c.AmountNull { // base × NULL rate (every branch multiplies by P_AMOUNT)
 		return nil, "", nil
 	}
 	// Same IF/ELSIF order as legacy: max is checked before min. The cap is required (T033f): a

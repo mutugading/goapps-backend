@@ -37,8 +37,12 @@ func (f *fakeFrozenMBHeadRepo) GetByID(_ context.Context, _ uuid.UUID) (*mbhead.
 	return f.stored, nil
 }
 
-func (f *fakeFrozenMBHeadRepo) GetByMBCosting(_ context.Context, _ string) (*mbhead.Entity, error) {
+func (f *fakeFrozenMBHeadRepo) GetByOracleSysID(_ context.Context, _ string) (*mbhead.Entity, error) {
 	return nil, mbhead.ErrNotFound
+}
+
+func (f *fakeFrozenMBHeadRepo) ListLiveByMBCosting(_ context.Context, _ string) ([]*mbhead.Entity, error) {
+	return nil, nil
 }
 
 func (f *fakeFrozenMBHeadRepo) List(_ context.Context, _ mbhead.ListFilter) ([]*mbhead.Entity, int64, error) {
@@ -56,10 +60,6 @@ func (f *fakeFrozenMBHeadRepo) UpdateWithCascade(ctx context.Context, e *mbhead.
 }
 
 func (f *fakeFrozenMBHeadRepo) SoftDelete(_ context.Context, _ uuid.UUID, _ string) error { return nil }
-
-func (f *fakeFrozenMBHeadRepo) ExistsByMBCosting(_ context.Context, _ string) (bool, error) {
-	return false, nil
-}
 
 func (f *fakeFrozenMBHeadRepo) ExistsByID(_ context.Context, _ uuid.UUID) (bool, error) {
 	return f.stored != nil, nil
@@ -245,7 +245,7 @@ func TestUpdateMBHead_WithoutCheckStatusSucceedsAndPreservesTrace(t *testing.T) 
 	assert.Equal(t, "Current", *repo.stored.MBHCheckStatus(),
 		"the seal must PRESERVE the Oracle trace, never blank it")
 	require.NotNil(t, repo.stored.MgtName())
-	assert.Equal(t, "renamed", *repo.stored.MgtName())
+	assert.Equal(t, repo.stored.MBCosting(), *repo.stored.MgtName(), "MB Name always equals MB Costing; the requested name is ignored")
 
 	// The frozen column is still READ back to the client — sealing the write path
 	// must not hide the value.

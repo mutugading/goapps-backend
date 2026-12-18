@@ -32,12 +32,20 @@ func (m *MockRepository) GetByID(ctx context.Context, id uuid.UUID) (*mbheaddoma
 	return args.Get(0).(*mbheaddomain.Entity), args.Error(1)
 }
 
-func (m *MockRepository) GetByMBCosting(ctx context.Context, mbCosting string) (*mbheaddomain.Entity, error) {
-	args := m.Called(ctx, mbCosting)
+func (m *MockRepository) GetByOracleSysID(ctx context.Context, sysID string) (*mbheaddomain.Entity, error) {
+	args := m.Called(ctx, sysID)
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 	return args.Get(0).(*mbheaddomain.Entity), args.Error(1)
+}
+
+func (m *MockRepository) ListLiveByMBCosting(ctx context.Context, mbCosting string) ([]*mbheaddomain.Entity, error) {
+	args := m.Called(ctx, mbCosting)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*mbheaddomain.Entity), args.Error(1)
 }
 
 func (m *MockRepository) List(ctx context.Context, filter mbheaddomain.ListFilter) ([]*mbheaddomain.Entity, int64, error) {
@@ -61,11 +69,6 @@ func (m *MockRepository) UpdateWithCascade(ctx context.Context, entity *mbheaddo
 func (m *MockRepository) SoftDelete(ctx context.Context, id uuid.UUID, deletedBy string) error {
 	args := m.Called(ctx, id, deletedBy)
 	return args.Error(0)
-}
-
-func (m *MockRepository) ExistsByMBCosting(ctx context.Context, mbCosting string) (bool, error) {
-	args := m.Called(ctx, mbCosting)
-	return args.Bool(0), args.Error(1)
 }
 
 func (m *MockRepository) ExistsByID(ctx context.Context, id uuid.UUID) (bool, error) {
@@ -149,7 +152,6 @@ func TestCreateHandler_Handle(t *testing.T) {
 			CreatedBy: "admin",
 		}
 
-		mockRepo.On("ExistsByMBCosting", ctx, "MB001").Return(false, nil)
 		mockRepo.On("Create", ctx, mock.AnythingOfType("*mbhead.Entity")).Return(nil)
 
 		result, err := handler.Handle(ctx, cmd)
@@ -157,25 +159,6 @@ func TestCreateHandler_Handle(t *testing.T) {
 		require.NoError(t, err)
 		assert.NotNil(t, result)
 		assert.Equal(t, "MB001", result.MBCosting())
-		mockRepo.AssertExpectations(t)
-	})
-
-	t.Run("error - duplicate mb_costing", func(t *testing.T) {
-		mockRepo := new(MockRepository)
-		handler := mbhead.NewCreateHandler(mockRepo, newMBMachineRepo(), nil)
-		ctx := context.Background()
-
-		cmd := mbhead.CreateCommand{
-			MBCosting: "MB001",
-			CreatedBy: "admin",
-		}
-
-		mockRepo.On("ExistsByMBCosting", ctx, "MB001").Return(true, nil)
-
-		result, err := handler.Handle(ctx, cmd)
-
-		assert.Nil(t, result)
-		assert.ErrorIs(t, err, mbheaddomain.ErrAlreadyExists)
 		mockRepo.AssertExpectations(t)
 	})
 
@@ -188,8 +171,6 @@ func TestCreateHandler_Handle(t *testing.T) {
 			MBCosting: "",
 			CreatedBy: "admin",
 		}
-
-		mockRepo.On("ExistsByMBCosting", ctx, "").Return(false, nil)
 
 		result, err := handler.Handle(ctx, cmd)
 
@@ -206,8 +187,6 @@ func TestCreateHandler_Handle(t *testing.T) {
 			MBCosting: "MB002",
 			CreatedBy: "",
 		}
-
-		mockRepo.On("ExistsByMBCosting", ctx, "MB002").Return(false, nil)
 
 		result, err := handler.Handle(ctx, cmd)
 
@@ -286,7 +265,6 @@ func TestUpdateHandler_Handle(t *testing.T) {
 		}
 
 		mockRepo.On("GetByID", ctx, id).Return(entity, nil)
-		mockRepo.On("ExistsByMBCosting", ctx, "MB001-UPD").Return(false, nil)
 		mockRepo.On("UpdateWithCascade", ctx, mock.AnythingOfType("*mbhead.Entity"), "MB001", (*mbheaddomain.ParamSnapshot)(nil)).Return(nil, nil)
 
 		result, err := handler.Handle(ctx, cmd)

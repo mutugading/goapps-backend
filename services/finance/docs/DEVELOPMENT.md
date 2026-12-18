@@ -307,7 +307,7 @@ financev1.RegisterNewModuleServiceServer(grpcServer, newmoduleHandler)
 
 ```bash
 # Create new migration
-make migrate-create NAME=create_new_table
+make migrate-create NAME=create_new_table   # snake_case; UTC timestamp version — see ../../../docs/migrations.md
 
 # Apply migrations
 make migrate-up

@@ -1,11 +1,11 @@
 package oracle
 
 // erp_reader_recon.go holds the read-only recon reader (plan-06 P5-T6;
-// design Part 1 §2 step 12, Part 2 §9.1 "recon aggregate, CST_GOAPPS_*
+// design Part 1 §2 step 12, Part 2 §9.1 "recon aggregate, GAP_STD_*
 // read-back"; PRD recon §4 / §4a / §7). It reads back:
 //
-//   - the GoApps batch header (CST_GOAPPS_STD_BATCH) and its cost rows
-//     (CST_GOAPPS_STD_COST), so the control totals and md5 can be rebuilt
+//   - the GoApps batch header (GAP_STD_BATCH) and its cost rows
+//     (GAP_STD_COST), so the control totals and md5 can be rebuilt
 //     from what Oracle actually holds;
 //   - the period's INVADJ / MBINVADJ / MBINVADJRP items aggregated per
 //     (item, grade, shade): COUNT, COUNT(DISTINCT rate), MAX(rate),
@@ -37,7 +37,7 @@ const (
        TO_CHAR(b.GSB_SUM_STD, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSB_SUM_STD,
        TO_CHAR(b.GSB_SUM_CONV, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSB_SUM_CONV,
        TO_CHAR(b.GSB_SUM_PVL, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSB_SUM_PVL
-  FROM MGTDAT.CST_GOAPPS_STD_BATCH b
+  FROM MGTDAT.GAP_STD_BATCH b
  WHERE b.GSB_BATCH_ID = :1`
 
 	// erpReconCostQuery reads the digest columns of the batch's cost rows
@@ -52,7 +52,7 @@ const (
        TO_CHAR(c.GSC_AX_COST, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSC_AX_COST,
        TO_CHAR(c.GSC_STD_COST, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSC_STD_COST,
        TO_CHAR(c.GSC_PROD_VAL_LOSS, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''') GSC_PROD_VAL_LOSS
-  FROM MGTDAT.CST_GOAPPS_STD_COST c
+  FROM MGTDAT.GAP_STD_COST c
  WHERE c.GSC_BATCH_ID = :1
  ORDER BY c.GSC_ITEM_CODE, c.GSC_GRADE_CODE, c.GSC_SHADE_CODE`
 

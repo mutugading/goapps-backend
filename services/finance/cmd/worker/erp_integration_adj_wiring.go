@@ -17,7 +17,7 @@ import (
 
 // wireErpAdjSteps attaches the W2 steps (plan-06 P5-T5) and the recon
 // read-back step (P5-T6). Oracle is changed only through the OracleWriter
-// package calls (PKG_GOAPPS_ADJ); the ADJ rows and the recon read-back go
+// package calls (PKG_GAP_ADJ); the ADJ rows and the recon read-back go
 // through the ReadOnlyGuard querier (SELECT only). Without Oracle
 // the snapshot / recon readers and the posted probe stay true nil interfaces,
 // so the steps fail closed before any call. Flags default off and the writer

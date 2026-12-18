@@ -1,6 +1,6 @@
 package erpintegration
 
-// adj_w2_call.go issues one W2 package call (PKG_GOAPPS_ADJ.VALUATE_ADJ /
+// adj_w2_call.go issues one W2 package call (PKG_GAP_ADJ.VALUATE_ADJ /
 // APPROVE_ADJ / RESTORE_ADJ / LOCK_BATCH) through the OracleWriter port only
 // (plan-06 P5-T5; design Part 2 §9.3, §9.4; Part 1 §S-R11). Every attempt is
 // one STARTED row (committed before the call) plus one terminal row in the

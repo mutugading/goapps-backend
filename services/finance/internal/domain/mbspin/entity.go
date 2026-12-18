@@ -67,7 +67,6 @@ type Entity struct {
 	// Read-model (joined) display values; never persisted from the entity.
 	fgProductCode        *string
 	fgProductName        *string
-	headHasFg            bool
 	supersededBySpinCode *string
 	createdAt            time.Time
 	createdBy            string
@@ -597,6 +596,10 @@ func (e *Entity) SetActualLDR(pct float64, updatedBy string) error {
 	}
 	v := pct
 	e.mbsRunLdrPct = &v
+	// Confirmed Actual wins: drop any stale manual adjustment so effective LDR == pct.
+	c := pct
+	e.ldrCalculatedPct = &c
+	e.ldrAdjustmentPct = nil
 	fixed := true
 	e.ldrIsFixed = &fixed
 	e.LockLDRActual()

@@ -218,7 +218,7 @@ func (s *PushStep) pushHeader(b *domain.Batch, plan pushPlan, actor string) (dom
 	}
 	t := plan.digest.Totals
 	return domain.PushBatch{
-		BatchID: b.ID(), Period: b.Period(), Seq: seq, RuleHash: b.RuleHash(), RowCount: t.RowCount(),
+		BatchID: b.ID(), Period: b.Period(), Seq: seq, Mode: b.Mode(), RuleHash: b.RuleHash(), RowCount: t.RowCount(),
 		SumStd: t.SumStd(), SumConv: t.SumConv(), SumPvl: t.SumPvl(), PushedBy: strings.TrimSpace(actor),
 	}, nil
 }

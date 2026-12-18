@@ -694,15 +694,23 @@ func (x *ErpBatch) GetFailedReason() string {
 
 // ErpCoverageLine is one demand line with its coverage result.
 type ErpCoverageLine struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CecId         int64                  `protobuf:"varint,1,opt,name=cec_id,json=cecId,proto3" json:"cec_id,omitempty"`
-	ErpItemCode   string                 `protobuf:"bytes,2,opt,name=erp_item_code,json=erpItemCode,proto3" json:"erp_item_code,omitempty"`
-	ProductId     string                 `protobuf:"bytes,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
-	ProductCode   string                 `protobuf:"bytes,4,opt,name=product_code,json=productCode,proto3" json:"product_code,omitempty"`
-	Qty           string                 `protobuf:"bytes,5,opt,name=qty,proto3" json:"qty,omitempty"`
-	CostUsd       string                 `protobuf:"bytes,6,opt,name=cost_usd,json=costUsd,proto3" json:"cost_usd,omitempty"`
-	Status        ErpCoverageStatus      `protobuf:"varint,7,opt,name=status,proto3,enum=finance.v1.ErpCoverageStatus" json:"status,omitempty"`
-	Message       string                 `protobuf:"bytes,8,opt,name=message,proto3" json:"message,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	CecId       int64                  `protobuf:"varint,1,opt,name=cec_id,json=cecId,proto3" json:"cec_id,omitempty"`
+	ErpItemCode string                 `protobuf:"bytes,2,opt,name=erp_item_code,json=erpItemCode,proto3" json:"erp_item_code,omitempty"`
+	ProductId   string                 `protobuf:"bytes,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductCode string                 `protobuf:"bytes,4,opt,name=product_code,json=productCode,proto3" json:"product_code,omitempty"`
+	Qty         string                 `protobuf:"bytes,5,opt,name=qty,proto3" json:"qty,omitempty"`
+	CostUsd     string                 `protobuf:"bytes,6,opt,name=cost_usd,json=costUsd,proto3" json:"cost_usd,omitempty"`
+	Status      ErpCoverageStatus      `protobuf:"varint,7,opt,name=status,proto3,enum=finance.v1.ErpCoverageStatus" json:"status,omitempty"`
+	Message     string                 `protobuf:"bytes,8,opt,name=message,proto3" json:"message,omitempty"`
+	// ERP shade code of the demand combo.
+	ShadeCode string `protobuf:"bytes,9,opt,name=shade_code,json=shadeCode,proto3" json:"shade_code,omitempty"`
+	// Shade display name (from the ADJ demand snapshot).
+	ShadeName string `protobuf:"bytes,10,opt,name=shade_name,json=shadeName,proto3" json:"shade_name,omitempty"`
+	// ERP item display name (from the ADJ demand snapshot).
+	ItemName string `protobuf:"bytes,11,opt,name=item_name,json=itemName,proto3" json:"item_name,omitempty"`
+	// Grade codes of the combo.
+	GradeCodes    []string `protobuf:"bytes,12,rep,name=grade_codes,json=gradeCodes,proto3" json:"grade_codes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -793,6 +801,34 @@ func (x *ErpCoverageLine) GetMessage() string {
 	return ""
 }
 
+func (x *ErpCoverageLine) GetShadeCode() string {
+	if x != nil {
+		return x.ShadeCode
+	}
+	return ""
+}
+
+func (x *ErpCoverageLine) GetShadeName() string {
+	if x != nil {
+		return x.ShadeName
+	}
+	return ""
+}
+
+func (x *ErpCoverageLine) GetItemName() string {
+	if x != nil {
+		return x.ItemName
+	}
+	return ""
+}
+
+func (x *ErpCoverageLine) GetGradeCodes() []string {
+	if x != nil {
+		return x.GradeCodes
+	}
+	return nil
+}
+
 // ErpStdCostRow is one derived standard cost row.
 type ErpStdCostRow struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -808,6 +844,33 @@ type ErpStdCostRow struct {
 	Message       string                 `protobuf:"bytes,10,opt,name=message,proto3" json:"message,omitempty"`
 	GradeCode     string                 `protobuf:"bytes,11,opt,name=grade_code,json=gradeCode,proto3" json:"grade_code,omitempty"`
 	ShadeCode     string                 `protobuf:"bytes,12,opt,name=shade_code,json=shadeCode,proto3" json:"shade_code,omitempty"`
+	// Detail components from cst_erp_std_cost (decimals as 5 dp strings).
+	ItemName      string `protobuf:"bytes,13,opt,name=item_name,json=itemName,proto3" json:"item_name,omitempty"`
+	ShadeName     string `protobuf:"bytes,14,opt,name=shade_name,json=shadeName,proto3" json:"shade_name,omitempty"`
+	GradeGroup    string `protobuf:"bytes,15,opt,name=grade_group,json=gradeGroup,proto3" json:"grade_group,omitempty"`
+	ProdType      string `protobuf:"bytes,16,opt,name=prod_type,json=prodType,proto3" json:"prod_type,omitempty"`
+	FgType        string `protobuf:"bytes,17,opt,name=fg_type,json=fgType,proto3" json:"fg_type,omitempty"`
+	ChpItemCode   string `protobuf:"bytes,18,opt,name=chp_item_code,json=chpItemCode,proto3" json:"chp_item_code,omitempty"`
+	ChpCost       string `protobuf:"bytes,19,opt,name=chp_cost,json=chpCost,proto3" json:"chp_cost,omitempty"`
+	ChpConKg      string `protobuf:"bytes,20,opt,name=chp_con_kg,json=chpConKg,proto3" json:"chp_con_kg,omitempty"`
+	AxConvCost    string `protobuf:"bytes,21,opt,name=ax_conv_cost,json=axConvCost,proto3" json:"ax_conv_cost,omitempty"`
+	AxCost        string `protobuf:"bytes,22,opt,name=ax_cost,json=axCost,proto3" json:"ax_cost,omitempty"`
+	ConvCost      string `protobuf:"bytes,23,opt,name=conv_cost,json=convCost,proto3" json:"conv_cost,omitempty"`
+	SellingPrice  string `protobuf:"bytes,24,opt,name=selling_price,json=sellingPrice,proto3" json:"selling_price,omitempty"`
+	ValueLoss     string `protobuf:"bytes,25,opt,name=value_loss,json=valueLoss,proto3" json:"value_loss,omitempty"`
+	ProdValueLoss string `protobuf:"bytes,26,opt,name=prod_value_loss,json=prodValueLoss,proto3" json:"prod_value_loss,omitempty"`
+	AxCostSysId   int64  `protobuf:"varint,27,opt,name=ax_cost_sys_id,json=axCostSysId,proto3" json:"ax_cost_sys_id,omitempty"`
+	AxCostVersion int32  `protobuf:"varint,28,opt,name=ax_cost_version,json=axCostVersion,proto3" json:"ax_cost_version,omitempty"`
+	ProductSysId  int64  `protobuf:"varint,29,opt,name=product_sys_id,json=productSysId,proto3" json:"product_sys_id,omitempty"`
+	// Legacy backtest comparison (cst_erp_backtest_line), empty when no line.
+	LegacyRate     string `protobuf:"bytes,30,opt,name=legacy_rate,json=legacyRate,proto3" json:"legacy_rate,omitempty"`
+	LegacyDelta    string `protobuf:"bytes,31,opt,name=legacy_delta,json=legacyDelta,proto3" json:"legacy_delta,omitempty"`
+	LegacyDeltaPct string `protobuf:"bytes,32,opt,name=legacy_delta_pct,json=legacyDeltaPct,proto3" json:"legacy_delta_pct,omitempty"`
+	BacktestClass  string `protobuf:"bytes,33,opt,name=backtest_class,json=backtestClass,proto3" json:"backtest_class,omitempty"`
+	// Adjusted demand quantity (kg) summed over transaction codes.
+	QtyKg string `protobuf:"bytes,34,opt,name=qty_kg,json=qtyKg,proto3" json:"qty_kg,omitempty"`
+	// Validation issue messages (cesc_validation).
+	Issues        []string `protobuf:"bytes,35,rep,name=issues,proto3" json:"issues,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -924,6 +987,167 @@ func (x *ErpStdCostRow) GetShadeCode() string {
 		return x.ShadeCode
 	}
 	return ""
+}
+
+func (x *ErpStdCostRow) GetItemName() string {
+	if x != nil {
+		return x.ItemName
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetShadeName() string {
+	if x != nil {
+		return x.ShadeName
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetGradeGroup() string {
+	if x != nil {
+		return x.GradeGroup
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetProdType() string {
+	if x != nil {
+		return x.ProdType
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetFgType() string {
+	if x != nil {
+		return x.FgType
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetChpItemCode() string {
+	if x != nil {
+		return x.ChpItemCode
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetChpCost() string {
+	if x != nil {
+		return x.ChpCost
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetChpConKg() string {
+	if x != nil {
+		return x.ChpConKg
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetAxConvCost() string {
+	if x != nil {
+		return x.AxConvCost
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetAxCost() string {
+	if x != nil {
+		return x.AxCost
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetConvCost() string {
+	if x != nil {
+		return x.ConvCost
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetSellingPrice() string {
+	if x != nil {
+		return x.SellingPrice
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetValueLoss() string {
+	if x != nil {
+		return x.ValueLoss
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetProdValueLoss() string {
+	if x != nil {
+		return x.ProdValueLoss
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetAxCostSysId() int64 {
+	if x != nil {
+		return x.AxCostSysId
+	}
+	return 0
+}
+
+func (x *ErpStdCostRow) GetAxCostVersion() int32 {
+	if x != nil {
+		return x.AxCostVersion
+	}
+	return 0
+}
+
+func (x *ErpStdCostRow) GetProductSysId() int64 {
+	if x != nil {
+		return x.ProductSysId
+	}
+	return 0
+}
+
+func (x *ErpStdCostRow) GetLegacyRate() string {
+	if x != nil {
+		return x.LegacyRate
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetLegacyDelta() string {
+	if x != nil {
+		return x.LegacyDelta
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetLegacyDeltaPct() string {
+	if x != nil {
+		return x.LegacyDeltaPct
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetBacktestClass() string {
+	if x != nil {
+		return x.BacktestClass
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetQtyKg() string {
+	if x != nil {
+		return x.QtyKg
+	}
+	return ""
+}
+
+func (x *ErpStdCostRow) GetIssues() []string {
+	if x != nil {
+		return x.Issues
+	}
+	return nil
 }
 
 // ErpOracleCall is one audited Oracle call.
@@ -3315,13 +3539,17 @@ func (x *AckErpWarningsResponse) GetData() *ErpBatch {
 }
 
 type ListErpStdCostRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	BatchId       int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
-	Source        ErpStdSource           `protobuf:"varint,2,opt,name=source,proto3,enum=finance.v1.ErpStdSource" json:"source,omitempty"`
-	ReconStatus   ErpReconStatus         `protobuf:"varint,3,opt,name=recon_status,json=reconStatus,proto3,enum=finance.v1.ErpReconStatus" json:"recon_status,omitempty"`
-	Basis         string                 `protobuf:"bytes,4,opt,name=basis,proto3" json:"basis,omitempty"`
-	Status        string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
-	Pagination    *v1.PaginationRequest  `protobuf:"bytes,6,opt,name=pagination,proto3" json:"pagination,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	BatchId     int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Source      ErpStdSource           `protobuf:"varint,2,opt,name=source,proto3,enum=finance.v1.ErpStdSource" json:"source,omitempty"`
+	ReconStatus ErpReconStatus         `protobuf:"varint,3,opt,name=recon_status,json=reconStatus,proto3,enum=finance.v1.ErpReconStatus" json:"recon_status,omitempty"`
+	Basis       string                 `protobuf:"bytes,4,opt,name=basis,proto3" json:"basis,omitempty"`
+	Status      string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	Pagination  *v1.PaginationRequest  `protobuf:"bytes,6,opt,name=pagination,proto3" json:"pagination,omitempty"`
+	// Case-insensitive contains match on item code or item name.
+	Search string `protobuf:"bytes,7,opt,name=search,proto3" json:"search,omitempty"`
+	// Backtest class filter; empty = all.
+	BacktestClass string `protobuf:"bytes,8,opt,name=backtest_class,json=backtestClass,proto3" json:"backtest_class,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3398,6 +3626,20 @@ func (x *ListErpStdCostRequest) GetPagination() *v1.PaginationRequest {
 	return nil
 }
 
+func (x *ListErpStdCostRequest) GetSearch() string {
+	if x != nil {
+		return x.Search
+	}
+	return ""
+}
+
+func (x *ListErpStdCostRequest) GetBacktestClass() string {
+	if x != nil {
+		return x.BacktestClass
+	}
+	return ""
+}
+
 type ListErpStdCostResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
@@ -3458,6 +3700,487 @@ func (x *ListErpStdCostResponse) GetPagination() *v1.PaginationResponse {
 	return nil
 }
 
+// ErpAdjControlRow is one pre-valuate control line (decimals as strings, 5 dp).
+type ErpAdjControlRow struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	TxnCode  string                 `protobuf:"bytes,1,opt,name=txn_code,json=txnCode,proto3" json:"txn_code,omitempty"`
+	ItemCode string                 `protobuf:"bytes,2,opt,name=item_code,json=itemCode,proto3" json:"item_code,omitempty"`
+	ItemName string                 `protobuf:"bytes,3,opt,name=item_name,json=itemName,proto3" json:"item_name,omitempty"`
+	// grade1 = grade_code, grade2 = shade_code.
+	Grade1     string `protobuf:"bytes,4,opt,name=grade1,proto3" json:"grade1,omitempty"`
+	Grade2     string `protobuf:"bytes,5,opt,name=grade2,proto3" json:"grade2,omitempty"`
+	ItemCount  int32  `protobuf:"varint,6,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
+	QtyKg      string `protobuf:"bytes,7,opt,name=qty_kg,json=qtyKg,proto3" json:"qty_kg,omitempty"`
+	OldMinRate string `protobuf:"bytes,8,opt,name=old_min_rate,json=oldMinRate,proto3" json:"old_min_rate,omitempty"`
+	OldMaxRate string `protobuf:"bytes,9,opt,name=old_max_rate,json=oldMaxRate,proto3" json:"old_max_rate,omitempty"`
+	OldValue   string `protobuf:"bytes,10,opt,name=old_value,json=oldValue,proto3" json:"old_value,omitempty"`
+	// Derived std cost; empty when NOT_COVERED.
+	NewRate string `protobuf:"bytes,11,opt,name=new_rate,json=newRate,proto3" json:"new_rate,omitempty"`
+	// Round5(qty_kg * new_rate); empty when NOT_COVERED.
+	NewValue string `protobuf:"bytes,12,opt,name=new_value,json=newValue,proto3" json:"new_value,omitempty"`
+	// new_value - old_value (old_value NULL counts as 0); empty when NOT_COVERED.
+	Delta string `protobuf:"bytes,13,opt,name=delta,proto3" json:"delta,omitempty"`
+	// NOT_COVERED, RATE_GT_20, POSTED.
+	Flags         []string `protobuf:"bytes,14,rep,name=flags,proto3" json:"flags,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ErpAdjControlRow) Reset() {
+	*x = ErpAdjControlRow{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ErpAdjControlRow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ErpAdjControlRow) ProtoMessage() {}
+
+func (x *ErpAdjControlRow) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ErpAdjControlRow.ProtoReflect.Descriptor instead.
+func (*ErpAdjControlRow) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ErpAdjControlRow) GetTxnCode() string {
+	if x != nil {
+		return x.TxnCode
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetItemCode() string {
+	if x != nil {
+		return x.ItemCode
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetItemName() string {
+	if x != nil {
+		return x.ItemName
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetGrade1() string {
+	if x != nil {
+		return x.Grade1
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetGrade2() string {
+	if x != nil {
+		return x.Grade2
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetItemCount() int32 {
+	if x != nil {
+		return x.ItemCount
+	}
+	return 0
+}
+
+func (x *ErpAdjControlRow) GetQtyKg() string {
+	if x != nil {
+		return x.QtyKg
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetOldMinRate() string {
+	if x != nil {
+		return x.OldMinRate
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetOldMaxRate() string {
+	if x != nil {
+		return x.OldMaxRate
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetOldValue() string {
+	if x != nil {
+		return x.OldValue
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetNewRate() string {
+	if x != nil {
+		return x.NewRate
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetNewValue() string {
+	if x != nil {
+		return x.NewValue
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetDelta() string {
+	if x != nil {
+		return x.Delta
+	}
+	return ""
+}
+
+func (x *ErpAdjControlRow) GetFlags() []string {
+	if x != nil {
+		return x.Flags
+	}
+	return nil
+}
+
+// ErpAdjControlTotals sums the (filtered) control rows.
+type ErpAdjControlTotals struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	RowCount        int32                  `protobuf:"varint,1,opt,name=row_count,json=rowCount,proto3" json:"row_count,omitempty"`
+	QtyKg           string                 `protobuf:"bytes,2,opt,name=qty_kg,json=qtyKg,proto3" json:"qty_kg,omitempty"`
+	OldValue        string                 `protobuf:"bytes,3,opt,name=old_value,json=oldValue,proto3" json:"old_value,omitempty"`
+	NewValue        string                 `protobuf:"bytes,4,opt,name=new_value,json=newValue,proto3" json:"new_value,omitempty"`
+	Delta           string                 `protobuf:"bytes,5,opt,name=delta,proto3" json:"delta,omitempty"`
+	NotCoveredCount int32                  `protobuf:"varint,6,opt,name=not_covered_count,json=notCoveredCount,proto3" json:"not_covered_count,omitempty"`
+	RateGt_20Count  int32                  `protobuf:"varint,7,opt,name=rate_gt_20_count,json=rateGt20Count,proto3" json:"rate_gt_20_count,omitempty"`
+	PostedCount     int32                  `protobuf:"varint,8,opt,name=posted_count,json=postedCount,proto3" json:"posted_count,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ErpAdjControlTotals) Reset() {
+	*x = ErpAdjControlTotals{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ErpAdjControlTotals) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ErpAdjControlTotals) ProtoMessage() {}
+
+func (x *ErpAdjControlTotals) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ErpAdjControlTotals.ProtoReflect.Descriptor instead.
+func (*ErpAdjControlTotals) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ErpAdjControlTotals) GetRowCount() int32 {
+	if x != nil {
+		return x.RowCount
+	}
+	return 0
+}
+
+func (x *ErpAdjControlTotals) GetQtyKg() string {
+	if x != nil {
+		return x.QtyKg
+	}
+	return ""
+}
+
+func (x *ErpAdjControlTotals) GetOldValue() string {
+	if x != nil {
+		return x.OldValue
+	}
+	return ""
+}
+
+func (x *ErpAdjControlTotals) GetNewValue() string {
+	if x != nil {
+		return x.NewValue
+	}
+	return ""
+}
+
+func (x *ErpAdjControlTotals) GetDelta() string {
+	if x != nil {
+		return x.Delta
+	}
+	return ""
+}
+
+func (x *ErpAdjControlTotals) GetNotCoveredCount() int32 {
+	if x != nil {
+		return x.NotCoveredCount
+	}
+	return 0
+}
+
+func (x *ErpAdjControlTotals) GetRateGt_20Count() int32 {
+	if x != nil {
+		return x.RateGt_20Count
+	}
+	return 0
+}
+
+func (x *ErpAdjControlTotals) GetPostedCount() int32 {
+	if x != nil {
+		return x.PostedCount
+	}
+	return 0
+}
+
+type ListErpAdjControlReportRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	BatchId int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	// Only rows carrying this flag; empty = all rows.
+	Flag          string `protobuf:"bytes,2,opt,name=flag,proto3" json:"flag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListErpAdjControlReportRequest) Reset() {
+	*x = ListErpAdjControlReportRequest{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListErpAdjControlReportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListErpAdjControlReportRequest) ProtoMessage() {}
+
+func (x *ListErpAdjControlReportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListErpAdjControlReportRequest.ProtoReflect.Descriptor instead.
+func (*ListErpAdjControlReportRequest) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ListErpAdjControlReportRequest) GetBatchId() int64 {
+	if x != nil {
+		return x.BatchId
+	}
+	return 0
+}
+
+func (x *ListErpAdjControlReportRequest) GetFlag() string {
+	if x != nil {
+		return x.Flag
+	}
+	return ""
+}
+
+// The response returns every row (no pagination).
+type ListErpAdjControlReportResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          []*ErpAdjControlRow    `protobuf:"bytes,2,rep,name=data,proto3" json:"data,omitempty"`
+	Totals        *ErpAdjControlTotals   `protobuf:"bytes,3,opt,name=totals,proto3" json:"totals,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListErpAdjControlReportResponse) Reset() {
+	*x = ListErpAdjControlReportResponse{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListErpAdjControlReportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListErpAdjControlReportResponse) ProtoMessage() {}
+
+func (x *ListErpAdjControlReportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListErpAdjControlReportResponse.ProtoReflect.Descriptor instead.
+func (*ListErpAdjControlReportResponse) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListErpAdjControlReportResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *ListErpAdjControlReportResponse) GetData() []*ErpAdjControlRow {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *ListErpAdjControlReportResponse) GetTotals() *ErpAdjControlTotals {
+	if x != nil {
+		return x.Totals
+	}
+	return nil
+}
+
+type ExportErpAdjControlReportRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Flag          string                 `protobuf:"bytes,2,opt,name=flag,proto3" json:"flag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportErpAdjControlReportRequest) Reset() {
+	*x = ExportErpAdjControlReportRequest{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportErpAdjControlReportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportErpAdjControlReportRequest) ProtoMessage() {}
+
+func (x *ExportErpAdjControlReportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportErpAdjControlReportRequest.ProtoReflect.Descriptor instead.
+func (*ExportErpAdjControlReportRequest) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *ExportErpAdjControlReportRequest) GetBatchId() int64 {
+	if x != nil {
+		return x.BatchId
+	}
+	return 0
+}
+
+func (x *ExportErpAdjControlReportRequest) GetFlag() string {
+	if x != nil {
+		return x.Flag
+	}
+	return ""
+}
+
+type ExportErpAdjControlReportResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	FileContent   []byte                 `protobuf:"bytes,2,opt,name=file_content,json=fileContent,proto3" json:"file_content,omitempty"`
+	FileName      string                 `protobuf:"bytes,3,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportErpAdjControlReportResponse) Reset() {
+	*x = ExportErpAdjControlReportResponse{}
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportErpAdjControlReportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportErpAdjControlReportResponse) ProtoMessage() {}
+
+func (x *ExportErpAdjControlReportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportErpAdjControlReportResponse.ProtoReflect.Descriptor instead.
+func (*ExportErpAdjControlReportResponse) Descriptor() ([]byte, []int) {
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *ExportErpAdjControlReportResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *ExportErpAdjControlReportResponse) GetFileContent() []byte {
+	if x != nil {
+		return x.FileContent
+	}
+	return nil
+}
+
+func (x *ExportErpAdjControlReportResponse) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
 type PreviewErpPushRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BatchId       int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
@@ -3467,7 +4190,7 @@ type PreviewErpPushRequest struct {
 
 func (x *PreviewErpPushRequest) Reset() {
 	*x = PreviewErpPushRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[42]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3479,7 +4202,7 @@ func (x *PreviewErpPushRequest) String() string {
 func (*PreviewErpPushRequest) ProtoMessage() {}
 
 func (x *PreviewErpPushRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[42]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3492,7 +4215,7 @@ func (x *PreviewErpPushRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewErpPushRequest.ProtoReflect.Descriptor instead.
 func (*PreviewErpPushRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{42}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *PreviewErpPushRequest) GetBatchId() int64 {
@@ -3515,7 +4238,7 @@ type PreviewErpPushResponse struct {
 
 func (x *PreviewErpPushResponse) Reset() {
 	*x = PreviewErpPushResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[43]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3527,7 +4250,7 @@ func (x *PreviewErpPushResponse) String() string {
 func (*PreviewErpPushResponse) ProtoMessage() {}
 
 func (x *PreviewErpPushResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[43]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3540,7 +4263,7 @@ func (x *PreviewErpPushResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewErpPushResponse.ProtoReflect.Descriptor instead.
 func (*PreviewErpPushResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{43}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *PreviewErpPushResponse) GetBase() *v1.BaseResponse {
@@ -3589,7 +4312,7 @@ type PushErpBatchRequest struct {
 
 func (x *PushErpBatchRequest) Reset() {
 	*x = PushErpBatchRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[44]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3601,7 +4324,7 @@ func (x *PushErpBatchRequest) String() string {
 func (*PushErpBatchRequest) ProtoMessage() {}
 
 func (x *PushErpBatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[44]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3614,7 +4337,7 @@ func (x *PushErpBatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushErpBatchRequest.ProtoReflect.Descriptor instead.
 func (*PushErpBatchRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{44}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *PushErpBatchRequest) GetBatchId() int64 {
@@ -3649,7 +4372,7 @@ type PushErpBatchResponse struct {
 
 func (x *PushErpBatchResponse) Reset() {
 	*x = PushErpBatchResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[45]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3661,7 +4384,7 @@ func (x *PushErpBatchResponse) String() string {
 func (*PushErpBatchResponse) ProtoMessage() {}
 
 func (x *PushErpBatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[45]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3674,7 +4397,7 @@ func (x *PushErpBatchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushErpBatchResponse.ProtoReflect.Descriptor instead.
 func (*PushErpBatchResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{45}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *PushErpBatchResponse) GetBase() *v1.BaseResponse {
@@ -3708,7 +4431,7 @@ type PreviewErpAdjOperationRequest struct {
 
 func (x *PreviewErpAdjOperationRequest) Reset() {
 	*x = PreviewErpAdjOperationRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[46]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3720,7 +4443,7 @@ func (x *PreviewErpAdjOperationRequest) String() string {
 func (*PreviewErpAdjOperationRequest) ProtoMessage() {}
 
 func (x *PreviewErpAdjOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[46]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3733,7 +4456,7 @@ func (x *PreviewErpAdjOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewErpAdjOperationRequest.ProtoReflect.Descriptor instead.
 func (*PreviewErpAdjOperationRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{46}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *PreviewErpAdjOperationRequest) GetBatchId() int64 {
@@ -3762,7 +4485,7 @@ type PreviewErpAdjOperationResponse struct {
 
 func (x *PreviewErpAdjOperationResponse) Reset() {
 	*x = PreviewErpAdjOperationResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[47]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3774,7 +4497,7 @@ func (x *PreviewErpAdjOperationResponse) String() string {
 func (*PreviewErpAdjOperationResponse) ProtoMessage() {}
 
 func (x *PreviewErpAdjOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[47]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3787,7 +4510,7 @@ func (x *PreviewErpAdjOperationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewErpAdjOperationResponse.ProtoReflect.Descriptor instead.
 func (*PreviewErpAdjOperationResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{47}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *PreviewErpAdjOperationResponse) GetBase() *v1.BaseResponse {
@@ -3828,7 +4551,7 @@ type GetErpAdjPreviewRequest struct {
 
 func (x *GetErpAdjPreviewRequest) Reset() {
 	*x = GetErpAdjPreviewRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[48]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3840,7 +4563,7 @@ func (x *GetErpAdjPreviewRequest) String() string {
 func (*GetErpAdjPreviewRequest) ProtoMessage() {}
 
 func (x *GetErpAdjPreviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[48]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3853,7 +4576,7 @@ func (x *GetErpAdjPreviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpAdjPreviewRequest.ProtoReflect.Descriptor instead.
 func (*GetErpAdjPreviewRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{48}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GetErpAdjPreviewRequest) GetPreviewId() string {
@@ -3881,7 +4604,7 @@ type GetErpAdjPreviewResponse struct {
 
 func (x *GetErpAdjPreviewResponse) Reset() {
 	*x = GetErpAdjPreviewResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[49]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3893,7 +4616,7 @@ func (x *GetErpAdjPreviewResponse) String() string {
 func (*GetErpAdjPreviewResponse) ProtoMessage() {}
 
 func (x *GetErpAdjPreviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[49]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3906,7 +4629,7 @@ func (x *GetErpAdjPreviewResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpAdjPreviewResponse.ProtoReflect.Descriptor instead.
 func (*GetErpAdjPreviewResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{49}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GetErpAdjPreviewResponse) GetBase() *v1.BaseResponse {
@@ -3941,7 +4664,7 @@ type ExecuteErpAdjOperationRequest struct {
 
 func (x *ExecuteErpAdjOperationRequest) Reset() {
 	*x = ExecuteErpAdjOperationRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[50]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3953,7 +4676,7 @@ func (x *ExecuteErpAdjOperationRequest) String() string {
 func (*ExecuteErpAdjOperationRequest) ProtoMessage() {}
 
 func (x *ExecuteErpAdjOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[50]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3966,7 +4689,7 @@ func (x *ExecuteErpAdjOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteErpAdjOperationRequest.ProtoReflect.Descriptor instead.
 func (*ExecuteErpAdjOperationRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{50}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ExecuteErpAdjOperationRequest) GetPreviewId() string {
@@ -4001,7 +4724,7 @@ type ExecuteErpAdjOperationResponse struct {
 
 func (x *ExecuteErpAdjOperationResponse) Reset() {
 	*x = ExecuteErpAdjOperationResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[51]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4013,7 +4736,7 @@ func (x *ExecuteErpAdjOperationResponse) String() string {
 func (*ExecuteErpAdjOperationResponse) ProtoMessage() {}
 
 func (x *ExecuteErpAdjOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[51]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4026,7 +4749,7 @@ func (x *ExecuteErpAdjOperationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecuteErpAdjOperationResponse.ProtoReflect.Descriptor instead.
 func (*ExecuteErpAdjOperationResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{51}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ExecuteErpAdjOperationResponse) GetBase() *v1.BaseResponse {
@@ -4059,7 +4782,7 @@ type LockErpBatchRequest struct {
 
 func (x *LockErpBatchRequest) Reset() {
 	*x = LockErpBatchRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[52]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4071,7 +4794,7 @@ func (x *LockErpBatchRequest) String() string {
 func (*LockErpBatchRequest) ProtoMessage() {}
 
 func (x *LockErpBatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[52]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4084,7 +4807,7 @@ func (x *LockErpBatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockErpBatchRequest.ProtoReflect.Descriptor instead.
 func (*LockErpBatchRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{52}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *LockErpBatchRequest) GetBatchId() int64 {
@@ -4104,7 +4827,7 @@ type LockErpBatchResponse struct {
 
 func (x *LockErpBatchResponse) Reset() {
 	*x = LockErpBatchResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[53]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4116,7 +4839,7 @@ func (x *LockErpBatchResponse) String() string {
 func (*LockErpBatchResponse) ProtoMessage() {}
 
 func (x *LockErpBatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[53]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4129,7 +4852,7 @@ func (x *LockErpBatchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockErpBatchResponse.ProtoReflect.Descriptor instead.
 func (*LockErpBatchResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{53}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *LockErpBatchResponse) GetBase() *v1.BaseResponse {
@@ -4156,7 +4879,7 @@ type ListErpOracleCallsRequest struct {
 
 func (x *ListErpOracleCallsRequest) Reset() {
 	*x = ListErpOracleCallsRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[54]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4168,7 +4891,7 @@ func (x *ListErpOracleCallsRequest) String() string {
 func (*ListErpOracleCallsRequest) ProtoMessage() {}
 
 func (x *ListErpOracleCallsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[54]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4181,7 +4904,7 @@ func (x *ListErpOracleCallsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListErpOracleCallsRequest.ProtoReflect.Descriptor instead.
 func (*ListErpOracleCallsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{54}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListErpOracleCallsRequest) GetBatchId() int64 {
@@ -4209,7 +4932,7 @@ type ListErpOracleCallsResponse struct {
 
 func (x *ListErpOracleCallsResponse) Reset() {
 	*x = ListErpOracleCallsResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[55]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4221,7 +4944,7 @@ func (x *ListErpOracleCallsResponse) String() string {
 func (*ListErpOracleCallsResponse) ProtoMessage() {}
 
 func (x *ListErpOracleCallsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[55]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4234,7 +4957,7 @@ func (x *ListErpOracleCallsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListErpOracleCallsResponse.ProtoReflect.Descriptor instead.
 func (*ListErpOracleCallsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{55}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ListErpOracleCallsResponse) GetBase() *v1.BaseResponse {
@@ -4268,7 +4991,7 @@ type LockErpPeriodRequest struct {
 
 func (x *LockErpPeriodRequest) Reset() {
 	*x = LockErpPeriodRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[56]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4280,7 +5003,7 @@ func (x *LockErpPeriodRequest) String() string {
 func (*LockErpPeriodRequest) ProtoMessage() {}
 
 func (x *LockErpPeriodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[56]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4293,7 +5016,7 @@ func (x *LockErpPeriodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockErpPeriodRequest.ProtoReflect.Descriptor instead.
 func (*LockErpPeriodRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{56}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *LockErpPeriodRequest) GetPeriod() string {
@@ -4320,7 +5043,7 @@ type LockErpPeriodResponse struct {
 
 func (x *LockErpPeriodResponse) Reset() {
 	*x = LockErpPeriodResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[57]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4332,7 +5055,7 @@ func (x *LockErpPeriodResponse) String() string {
 func (*LockErpPeriodResponse) ProtoMessage() {}
 
 func (x *LockErpPeriodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[57]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4345,7 +5068,7 @@ func (x *LockErpPeriodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockErpPeriodResponse.ProtoReflect.Descriptor instead.
 func (*LockErpPeriodResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{57}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *LockErpPeriodResponse) GetBase() *v1.BaseResponse {
@@ -4375,7 +5098,7 @@ type UnlockErpPeriodRequest struct {
 
 func (x *UnlockErpPeriodRequest) Reset() {
 	*x = UnlockErpPeriodRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[58]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4387,7 +5110,7 @@ func (x *UnlockErpPeriodRequest) String() string {
 func (*UnlockErpPeriodRequest) ProtoMessage() {}
 
 func (x *UnlockErpPeriodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[58]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4400,7 +5123,7 @@ func (x *UnlockErpPeriodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockErpPeriodRequest.ProtoReflect.Descriptor instead.
 func (*UnlockErpPeriodRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{58}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *UnlockErpPeriodRequest) GetPeriod() string {
@@ -4434,7 +5157,7 @@ type UnlockErpPeriodResponse struct {
 
 func (x *UnlockErpPeriodResponse) Reset() {
 	*x = UnlockErpPeriodResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[59]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4446,7 +5169,7 @@ func (x *UnlockErpPeriodResponse) String() string {
 func (*UnlockErpPeriodResponse) ProtoMessage() {}
 
 func (x *UnlockErpPeriodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[59]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4459,7 +5182,7 @@ func (x *UnlockErpPeriodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockErpPeriodResponse.ProtoReflect.Descriptor instead.
 func (*UnlockErpPeriodResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{59}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *UnlockErpPeriodResponse) GetBase() *v1.BaseResponse {
@@ -4485,7 +5208,7 @@ type GetErpPeriodLockRequest struct {
 
 func (x *GetErpPeriodLockRequest) Reset() {
 	*x = GetErpPeriodLockRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[60]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4497,7 +5220,7 @@ func (x *GetErpPeriodLockRequest) String() string {
 func (*GetErpPeriodLockRequest) ProtoMessage() {}
 
 func (x *GetErpPeriodLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[60]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4510,7 +5233,7 @@ func (x *GetErpPeriodLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpPeriodLockRequest.ProtoReflect.Descriptor instead.
 func (*GetErpPeriodLockRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{60}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GetErpPeriodLockRequest) GetPeriod() string {
@@ -4530,7 +5253,7 @@ type GetErpPeriodLockResponse struct {
 
 func (x *GetErpPeriodLockResponse) Reset() {
 	*x = GetErpPeriodLockResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[61]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4542,7 +5265,7 @@ func (x *GetErpPeriodLockResponse) String() string {
 func (*GetErpPeriodLockResponse) ProtoMessage() {}
 
 func (x *GetErpPeriodLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[61]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4555,7 +5278,7 @@ func (x *GetErpPeriodLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpPeriodLockResponse.ProtoReflect.Descriptor instead.
 func (*GetErpPeriodLockResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{61}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GetErpPeriodLockResponse) GetBase() *v1.BaseResponse {
@@ -4582,7 +5305,7 @@ type LinkErpToProductRequest struct {
 
 func (x *LinkErpToProductRequest) Reset() {
 	*x = LinkErpToProductRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[62]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4594,7 +5317,7 @@ func (x *LinkErpToProductRequest) String() string {
 func (*LinkErpToProductRequest) ProtoMessage() {}
 
 func (x *LinkErpToProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[62]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4607,7 +5330,7 @@ func (x *LinkErpToProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkErpToProductRequest.ProtoReflect.Descriptor instead.
 func (*LinkErpToProductRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{62}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *LinkErpToProductRequest) GetProductSysId() int64 {
@@ -4635,7 +5358,7 @@ type LinkErpToProductResponse struct {
 
 func (x *LinkErpToProductResponse) Reset() {
 	*x = LinkErpToProductResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[63]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4647,7 +5370,7 @@ func (x *LinkErpToProductResponse) String() string {
 func (*LinkErpToProductResponse) ProtoMessage() {}
 
 func (x *LinkErpToProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[63]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4660,7 +5383,7 @@ func (x *LinkErpToProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkErpToProductResponse.ProtoReflect.Descriptor instead.
 func (*LinkErpToProductResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{63}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *LinkErpToProductResponse) GetBase() *v1.BaseResponse {
@@ -4694,7 +5417,7 @@ type CreateCostProductFromDemandRequest struct {
 
 func (x *CreateCostProductFromDemandRequest) Reset() {
 	*x = CreateCostProductFromDemandRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[64]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4706,7 +5429,7 @@ func (x *CreateCostProductFromDemandRequest) String() string {
 func (*CreateCostProductFromDemandRequest) ProtoMessage() {}
 
 func (x *CreateCostProductFromDemandRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[64]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4719,7 +5442,7 @@ func (x *CreateCostProductFromDemandRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreateCostProductFromDemandRequest.ProtoReflect.Descriptor instead.
 func (*CreateCostProductFromDemandRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{64}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *CreateCostProductFromDemandRequest) GetBatchId() int64 {
@@ -4746,7 +5469,7 @@ type CreateCostProductFromDemandResponse struct {
 
 func (x *CreateCostProductFromDemandResponse) Reset() {
 	*x = CreateCostProductFromDemandResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[65]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4758,7 +5481,7 @@ func (x *CreateCostProductFromDemandResponse) String() string {
 func (*CreateCostProductFromDemandResponse) ProtoMessage() {}
 
 func (x *CreateCostProductFromDemandResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[65]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4771,7 +5494,7 @@ func (x *CreateCostProductFromDemandResponse) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CreateCostProductFromDemandResponse.ProtoReflect.Descriptor instead.
 func (*CreateCostProductFromDemandResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{65}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *CreateCostProductFromDemandResponse) GetBase() *v1.BaseResponse {
@@ -4797,7 +5520,7 @@ type GetErpItemLinkReportRequest struct {
 
 func (x *GetErpItemLinkReportRequest) Reset() {
 	*x = GetErpItemLinkReportRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[66]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4809,7 +5532,7 @@ func (x *GetErpItemLinkReportRequest) String() string {
 func (*GetErpItemLinkReportRequest) ProtoMessage() {}
 
 func (x *GetErpItemLinkReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[66]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4822,7 +5545,7 @@ func (x *GetErpItemLinkReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpItemLinkReportRequest.ProtoReflect.Descriptor instead.
 func (*GetErpItemLinkReportRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{66}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GetErpItemLinkReportRequest) GetPagination() *v1.PaginationRequest {
@@ -4843,7 +5566,7 @@ type GetErpItemLinkReportResponse struct {
 
 func (x *GetErpItemLinkReportResponse) Reset() {
 	*x = GetErpItemLinkReportResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[67]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4855,7 +5578,7 @@ func (x *GetErpItemLinkReportResponse) String() string {
 func (*GetErpItemLinkReportResponse) ProtoMessage() {}
 
 func (x *GetErpItemLinkReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[67]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4868,7 +5591,7 @@ func (x *GetErpItemLinkReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpItemLinkReportResponse.ProtoReflect.Descriptor instead.
 func (*GetErpItemLinkReportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{67}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetErpItemLinkReportResponse) GetBase() *v1.BaseResponse {
@@ -4901,7 +5624,7 @@ type RunErpAttributeBackfillRequest struct {
 
 func (x *RunErpAttributeBackfillRequest) Reset() {
 	*x = RunErpAttributeBackfillRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[68]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4913,7 +5636,7 @@ func (x *RunErpAttributeBackfillRequest) String() string {
 func (*RunErpAttributeBackfillRequest) ProtoMessage() {}
 
 func (x *RunErpAttributeBackfillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[68]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4926,7 +5649,7 @@ func (x *RunErpAttributeBackfillRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpAttributeBackfillRequest.ProtoReflect.Descriptor instead.
 func (*RunErpAttributeBackfillRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{68}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *RunErpAttributeBackfillRequest) GetDryRun() bool {
@@ -4946,7 +5669,7 @@ type RunErpAttributeBackfillResponse struct {
 
 func (x *RunErpAttributeBackfillResponse) Reset() {
 	*x = RunErpAttributeBackfillResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[69]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4958,7 +5681,7 @@ func (x *RunErpAttributeBackfillResponse) String() string {
 func (*RunErpAttributeBackfillResponse) ProtoMessage() {}
 
 func (x *RunErpAttributeBackfillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[69]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4971,7 +5694,7 @@ func (x *RunErpAttributeBackfillResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpAttributeBackfillResponse.ProtoReflect.Descriptor instead.
 func (*RunErpAttributeBackfillResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{69}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *RunErpAttributeBackfillResponse) GetBase() *v1.BaseResponse {
@@ -4996,7 +5719,7 @@ type RunErpMasterSyncRequest struct {
 
 func (x *RunErpMasterSyncRequest) Reset() {
 	*x = RunErpMasterSyncRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[70]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5008,7 +5731,7 @@ func (x *RunErpMasterSyncRequest) String() string {
 func (*RunErpMasterSyncRequest) ProtoMessage() {}
 
 func (x *RunErpMasterSyncRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[70]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5021,7 +5744,7 @@ func (x *RunErpMasterSyncRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpMasterSyncRequest.ProtoReflect.Descriptor instead.
 func (*RunErpMasterSyncRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{70}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{76}
 }
 
 type RunErpMasterSyncResponse struct {
@@ -5034,7 +5757,7 @@ type RunErpMasterSyncResponse struct {
 
 func (x *RunErpMasterSyncResponse) Reset() {
 	*x = RunErpMasterSyncResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[71]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5046,7 +5769,7 @@ func (x *RunErpMasterSyncResponse) String() string {
 func (*RunErpMasterSyncResponse) ProtoMessage() {}
 
 func (x *RunErpMasterSyncResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[71]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5059,7 +5782,7 @@ func (x *RunErpMasterSyncResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpMasterSyncResponse.ProtoReflect.Descriptor instead.
 func (*RunErpMasterSyncResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{71}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *RunErpMasterSyncResponse) GetBase() *v1.BaseResponse {
@@ -5085,7 +5808,7 @@ type ExportErpManualSampleRequest struct {
 
 func (x *ExportErpManualSampleRequest) Reset() {
 	*x = ExportErpManualSampleRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[72]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5097,7 +5820,7 @@ func (x *ExportErpManualSampleRequest) String() string {
 func (*ExportErpManualSampleRequest) ProtoMessage() {}
 
 func (x *ExportErpManualSampleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[72]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5110,7 +5833,7 @@ func (x *ExportErpManualSampleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportErpManualSampleRequest.ProtoReflect.Descriptor instead.
 func (*ExportErpManualSampleRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{72}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ExportErpManualSampleRequest) GetBatchId() int64 {
@@ -5131,7 +5854,7 @@ type ExportErpManualSampleResponse struct {
 
 func (x *ExportErpManualSampleResponse) Reset() {
 	*x = ExportErpManualSampleResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[73]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5143,7 +5866,7 @@ func (x *ExportErpManualSampleResponse) String() string {
 func (*ExportErpManualSampleResponse) ProtoMessage() {}
 
 func (x *ExportErpManualSampleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[73]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5156,7 +5879,7 @@ func (x *ExportErpManualSampleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportErpManualSampleResponse.ProtoReflect.Descriptor instead.
 func (*ExportErpManualSampleResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{73}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ExportErpManualSampleResponse) GetBase() *v1.BaseResponse {
@@ -5189,7 +5912,7 @@ type GetErpCurrencySanityRequest struct {
 
 func (x *GetErpCurrencySanityRequest) Reset() {
 	*x = GetErpCurrencySanityRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[74]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5201,7 +5924,7 @@ func (x *GetErpCurrencySanityRequest) String() string {
 func (*GetErpCurrencySanityRequest) ProtoMessage() {}
 
 func (x *GetErpCurrencySanityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[74]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5214,7 +5937,7 @@ func (x *GetErpCurrencySanityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpCurrencySanityRequest.ProtoReflect.Descriptor instead.
 func (*GetErpCurrencySanityRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{74}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *GetErpCurrencySanityRequest) GetPeriod() string {
@@ -5234,7 +5957,7 @@ type GetErpCurrencySanityResponse struct {
 
 func (x *GetErpCurrencySanityResponse) Reset() {
 	*x = GetErpCurrencySanityResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[75]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5246,7 +5969,7 @@ func (x *GetErpCurrencySanityResponse) String() string {
 func (*GetErpCurrencySanityResponse) ProtoMessage() {}
 
 func (x *GetErpCurrencySanityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[75]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5259,7 +5982,7 @@ func (x *GetErpCurrencySanityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpCurrencySanityResponse.ProtoReflect.Descriptor instead.
 func (*GetErpCurrencySanityResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{75}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *GetErpCurrencySanityResponse) GetBase() *v1.BaseResponse {
@@ -5284,7 +6007,7 @@ type GetErpIntegrationConfigRequest struct {
 
 func (x *GetErpIntegrationConfigRequest) Reset() {
 	*x = GetErpIntegrationConfigRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[76]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5296,7 +6019,7 @@ func (x *GetErpIntegrationConfigRequest) String() string {
 func (*GetErpIntegrationConfigRequest) ProtoMessage() {}
 
 func (x *GetErpIntegrationConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[76]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5309,7 +6032,7 @@ func (x *GetErpIntegrationConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpIntegrationConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetErpIntegrationConfigRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{76}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{82}
 }
 
 type GetErpIntegrationConfigResponse struct {
@@ -5322,7 +6045,7 @@ type GetErpIntegrationConfigResponse struct {
 
 func (x *GetErpIntegrationConfigResponse) Reset() {
 	*x = GetErpIntegrationConfigResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[77]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5334,7 +6057,7 @@ func (x *GetErpIntegrationConfigResponse) String() string {
 func (*GetErpIntegrationConfigResponse) ProtoMessage() {}
 
 func (x *GetErpIntegrationConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[77]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5347,7 +6070,7 @@ func (x *GetErpIntegrationConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpIntegrationConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetErpIntegrationConfigResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{77}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *GetErpIntegrationConfigResponse) GetBase() *v1.BaseResponse {
@@ -5372,7 +6095,7 @@ type GetErpIntegrationScheduleRequest struct {
 
 func (x *GetErpIntegrationScheduleRequest) Reset() {
 	*x = GetErpIntegrationScheduleRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[78]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5384,7 +6107,7 @@ func (x *GetErpIntegrationScheduleRequest) String() string {
 func (*GetErpIntegrationScheduleRequest) ProtoMessage() {}
 
 func (x *GetErpIntegrationScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[78]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5397,7 +6120,7 @@ func (x *GetErpIntegrationScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpIntegrationScheduleRequest.ProtoReflect.Descriptor instead.
 func (*GetErpIntegrationScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{78}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{84}
 }
 
 type GetErpIntegrationScheduleResponse struct {
@@ -5410,7 +6133,7 @@ type GetErpIntegrationScheduleResponse struct {
 
 func (x *GetErpIntegrationScheduleResponse) Reset() {
 	*x = GetErpIntegrationScheduleResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[79]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5422,7 +6145,7 @@ func (x *GetErpIntegrationScheduleResponse) String() string {
 func (*GetErpIntegrationScheduleResponse) ProtoMessage() {}
 
 func (x *GetErpIntegrationScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[79]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5435,7 +6158,7 @@ func (x *GetErpIntegrationScheduleResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetErpIntegrationScheduleResponse.ProtoReflect.Descriptor instead.
 func (*GetErpIntegrationScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{79}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *GetErpIntegrationScheduleResponse) GetBase() *v1.BaseResponse {
@@ -5467,7 +6190,7 @@ type UpdateErpIntegrationScheduleRequest struct {
 
 func (x *UpdateErpIntegrationScheduleRequest) Reset() {
 	*x = UpdateErpIntegrationScheduleRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[80]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5479,7 +6202,7 @@ func (x *UpdateErpIntegrationScheduleRequest) String() string {
 func (*UpdateErpIntegrationScheduleRequest) ProtoMessage() {}
 
 func (x *UpdateErpIntegrationScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[80]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5492,7 +6215,7 @@ func (x *UpdateErpIntegrationScheduleRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdateErpIntegrationScheduleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateErpIntegrationScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{80}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *UpdateErpIntegrationScheduleRequest) GetEnabled() bool {
@@ -5554,7 +6277,7 @@ type UpdateErpIntegrationScheduleResponse struct {
 
 func (x *UpdateErpIntegrationScheduleResponse) Reset() {
 	*x = UpdateErpIntegrationScheduleResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[81]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5566,7 +6289,7 @@ func (x *UpdateErpIntegrationScheduleResponse) String() string {
 func (*UpdateErpIntegrationScheduleResponse) ProtoMessage() {}
 
 func (x *UpdateErpIntegrationScheduleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[81]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5579,7 +6302,7 @@ func (x *UpdateErpIntegrationScheduleResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use UpdateErpIntegrationScheduleResponse.ProtoReflect.Descriptor instead.
 func (*UpdateErpIntegrationScheduleResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{81}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *UpdateErpIntegrationScheduleResponse) GetBase() *v1.BaseResponse {
@@ -5605,7 +6328,7 @@ type RunErpBacktestRequest struct {
 
 func (x *RunErpBacktestRequest) Reset() {
 	*x = RunErpBacktestRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[82]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5617,7 +6340,7 @@ func (x *RunErpBacktestRequest) String() string {
 func (*RunErpBacktestRequest) ProtoMessage() {}
 
 func (x *RunErpBacktestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[82]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5630,7 +6353,7 @@ func (x *RunErpBacktestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpBacktestRequest.ProtoReflect.Descriptor instead.
 func (*RunErpBacktestRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{82}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *RunErpBacktestRequest) GetPeriod() string {
@@ -5651,7 +6374,7 @@ type RunErpBacktestResponse struct {
 
 func (x *RunErpBacktestResponse) Reset() {
 	*x = RunErpBacktestResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[83]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5663,7 +6386,7 @@ func (x *RunErpBacktestResponse) String() string {
 func (*RunErpBacktestResponse) ProtoMessage() {}
 
 func (x *RunErpBacktestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[83]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5676,7 +6399,7 @@ func (x *RunErpBacktestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunErpBacktestResponse.ProtoReflect.Descriptor instead.
 func (*RunErpBacktestResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{83}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *RunErpBacktestResponse) GetBase() *v1.BaseResponse {
@@ -5710,7 +6433,7 @@ type GetErpBacktestReportRequest struct {
 
 func (x *GetErpBacktestReportRequest) Reset() {
 	*x = GetErpBacktestReportRequest{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[84]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5722,7 +6445,7 @@ func (x *GetErpBacktestReportRequest) String() string {
 func (*GetErpBacktestReportRequest) ProtoMessage() {}
 
 func (x *GetErpBacktestReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[84]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5735,7 +6458,7 @@ func (x *GetErpBacktestReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpBacktestReportRequest.ProtoReflect.Descriptor instead.
 func (*GetErpBacktestReportRequest) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{84}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *GetErpBacktestReportRequest) GetBatchId() int64 {
@@ -5763,7 +6486,7 @@ type GetErpBacktestReportResponse struct {
 
 func (x *GetErpBacktestReportResponse) Reset() {
 	*x = GetErpBacktestReportResponse{}
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[85]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5775,7 +6498,7 @@ func (x *GetErpBacktestReportResponse) String() string {
 func (*GetErpBacktestReportResponse) ProtoMessage() {}
 
 func (x *GetErpBacktestReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_v1_erp_integration_proto_msgTypes[85]
+	mi := &file_finance_v1_erp_integration_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5788,7 +6511,7 @@ func (x *GetErpBacktestReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetErpBacktestReportResponse.ProtoReflect.Descriptor instead.
 func (*GetErpBacktestReportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{85}
+	return file_finance_v1_erp_integration_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *GetErpBacktestReportResponse) GetBase() *v1.BaseResponse {
@@ -5834,7 +6557,7 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\bprogress\x18\n" +
 	" \x01(\x05R\bprogress\x12'\n" +
 	"\x0fallowed_actions\x18\v \x03(\tR\x0eallowedActions\x12#\n" +
-	"\rfailed_reason\x18\f \x01(\tR\ffailedReason\"\x8c\x02\n" +
+	"\rfailed_reason\x18\f \x01(\tR\ffailedReason\"\x88\x03\n" +
 	"\x0fErpCoverageLine\x12\x15\n" +
 	"\x06cec_id\x18\x01 \x01(\x03R\x05cecId\x12\"\n" +
 	"\rerp_item_code\x18\x02 \x01(\tR\verpItemCode\x12\x1d\n" +
@@ -5844,7 +6567,15 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\x03qty\x18\x05 \x01(\tR\x03qty\x12\x19\n" +
 	"\bcost_usd\x18\x06 \x01(\tR\acostUsd\x125\n" +
 	"\x06status\x18\a \x01(\x0e2\x1d.finance.v1.ErpCoverageStatusR\x06status\x12\x18\n" +
-	"\amessage\x18\b \x01(\tR\amessage\"\xbb\x03\n" +
+	"\amessage\x18\b \x01(\tR\amessage\x12\x1d\n" +
+	"\n" +
+	"shade_code\x18\t \x01(\tR\tshadeCode\x12\x1d\n" +
+	"\n" +
+	"shade_name\x18\n" +
+	" \x01(\tR\tshadeName\x12\x1b\n" +
+	"\titem_name\x18\v \x01(\tR\bitemName\x12\x1f\n" +
+	"\vgrade_codes\x18\f \x03(\tR\n" +
+	"gradeCodes\"\xa6\t\n" +
 	"\rErpStdCostRow\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
 	"\rerp_item_code\x18\x02 \x01(\tR\verpItemCode\x12\x14\n" +
@@ -5860,7 +6591,36 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\n" +
 	"grade_code\x18\v \x01(\tR\tgradeCode\x12\x1d\n" +
 	"\n" +
-	"shade_code\x18\f \x01(\tR\tshadeCode\"\x98\x02\n" +
+	"shade_code\x18\f \x01(\tR\tshadeCode\x12\x1b\n" +
+	"\titem_name\x18\r \x01(\tR\bitemName\x12\x1d\n" +
+	"\n" +
+	"shade_name\x18\x0e \x01(\tR\tshadeName\x12\x1f\n" +
+	"\vgrade_group\x18\x0f \x01(\tR\n" +
+	"gradeGroup\x12\x1b\n" +
+	"\tprod_type\x18\x10 \x01(\tR\bprodType\x12\x17\n" +
+	"\afg_type\x18\x11 \x01(\tR\x06fgType\x12\"\n" +
+	"\rchp_item_code\x18\x12 \x01(\tR\vchpItemCode\x12\x19\n" +
+	"\bchp_cost\x18\x13 \x01(\tR\achpCost\x12\x1c\n" +
+	"\n" +
+	"chp_con_kg\x18\x14 \x01(\tR\bchpConKg\x12 \n" +
+	"\fax_conv_cost\x18\x15 \x01(\tR\n" +
+	"axConvCost\x12\x17\n" +
+	"\aax_cost\x18\x16 \x01(\tR\x06axCost\x12\x1b\n" +
+	"\tconv_cost\x18\x17 \x01(\tR\bconvCost\x12#\n" +
+	"\rselling_price\x18\x18 \x01(\tR\fsellingPrice\x12\x1d\n" +
+	"\n" +
+	"value_loss\x18\x19 \x01(\tR\tvalueLoss\x12&\n" +
+	"\x0fprod_value_loss\x18\x1a \x01(\tR\rprodValueLoss\x12#\n" +
+	"\x0eax_cost_sys_id\x18\x1b \x01(\x03R\vaxCostSysId\x12&\n" +
+	"\x0fax_cost_version\x18\x1c \x01(\x05R\raxCostVersion\x12$\n" +
+	"\x0eproduct_sys_id\x18\x1d \x01(\x03R\fproductSysId\x12\x1f\n" +
+	"\vlegacy_rate\x18\x1e \x01(\tR\n" +
+	"legacyRate\x12!\n" +
+	"\flegacy_delta\x18\x1f \x01(\tR\vlegacyDelta\x12(\n" +
+	"\x10legacy_delta_pct\x18  \x01(\tR\x0elegacyDeltaPct\x12%\n" +
+	"\x0ebacktest_class\x18! \x01(\tR\rbacktestClass\x12\x15\n" +
+	"\x06qty_kg\x18\" \x01(\tR\x05qtyKg\x12\x16\n" +
+	"\x06issues\x18# \x03(\tR\x06issues\"\x98\x02\n" +
 	"\rErpOracleCall\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
 	"\tcall_type\x18\x02 \x01(\tR\bcallType\x12\x16\n" +
@@ -6057,7 +6817,7 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\x10warning_set_hash\x18\x03 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{64}$R\x0ewarningSetHash\"o\n" +
 	"\x16AckErpWarningsResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12(\n" +
-	"\x04data\x18\x02 \x01(\v2\x14.finance.v1.ErpBatchR\x04data\"\x98\x02\n" +
+	"\x04data\x18\x02 \x01(\v2\x14.finance.v1.ErpBatchR\x04data\"\x90\x03\n" +
 	"\x15ListErpStdCostRequest\x12\"\n" +
 	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\x120\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x18.finance.v1.ErpStdSourceR\x06source\x12=\n" +
@@ -6066,13 +6826,59 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\x06status\x18\x05 \x01(\tR\x06status\x12<\n" +
 	"\n" +
 	"pagination\x18\x06 \x01(\v2\x1c.common.v1.PaginationRequestR\n" +
-	"pagination\"\xb3\x01\n" +
+	"pagination\x12\x1f\n" +
+	"\x06search\x18\a \x01(\tB\a\xbaH\x04r\x02\x18@R\x06search\x12U\n" +
+	"\x0ebacktest_class\x18\b \x01(\tB.\xbaH+r)R\x00R\x05MATCHR\x04DIFFR\vONLY_GOAPPSR\vONLY_LEGACYR\rbacktestClass\"\xb3\x01\n" +
 	"\x16ListErpStdCostResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12-\n" +
 	"\x04data\x18\x02 \x03(\v2\x19.finance.v1.ErpStdCostRowR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\";\n" +
+	"pagination\"\x92\x03\n" +
+	"\x10ErpAdjControlRow\x12\x19\n" +
+	"\btxn_code\x18\x01 \x01(\tR\atxnCode\x12\x1b\n" +
+	"\titem_code\x18\x02 \x01(\tR\bitemCode\x12\x1b\n" +
+	"\titem_name\x18\x03 \x01(\tR\bitemName\x12\x16\n" +
+	"\x06grade1\x18\x04 \x01(\tR\x06grade1\x12\x16\n" +
+	"\x06grade2\x18\x05 \x01(\tR\x06grade2\x12\x1d\n" +
+	"\n" +
+	"item_count\x18\x06 \x01(\x05R\titemCount\x12\x15\n" +
+	"\x06qty_kg\x18\a \x01(\tR\x05qtyKg\x12 \n" +
+	"\fold_min_rate\x18\b \x01(\tR\n" +
+	"oldMinRate\x12 \n" +
+	"\fold_max_rate\x18\t \x01(\tR\n" +
+	"oldMaxRate\x12\x1b\n" +
+	"\told_value\x18\n" +
+	" \x01(\tR\boldValue\x12\x19\n" +
+	"\bnew_rate\x18\v \x01(\tR\anewRate\x12\x1b\n" +
+	"\tnew_value\x18\f \x01(\tR\bnewValue\x12\x14\n" +
+	"\x05delta\x18\r \x01(\tR\x05delta\x12\x14\n" +
+	"\x05flags\x18\x0e \x03(\tR\x05flags\"\x91\x02\n" +
+	"\x13ErpAdjControlTotals\x12\x1b\n" +
+	"\trow_count\x18\x01 \x01(\x05R\browCount\x12\x15\n" +
+	"\x06qty_kg\x18\x02 \x01(\tR\x05qtyKg\x12\x1b\n" +
+	"\told_value\x18\x03 \x01(\tR\boldValue\x12\x1b\n" +
+	"\tnew_value\x18\x04 \x01(\tR\bnewValue\x12\x14\n" +
+	"\x05delta\x18\x05 \x01(\tR\x05delta\x12*\n" +
+	"\x11not_covered_count\x18\x06 \x01(\x05R\x0fnotCoveredCount\x12'\n" +
+	"\x10rate_gt_20_count\x18\a \x01(\x05R\rrateGt20Count\x12!\n" +
+	"\fposted_count\x18\b \x01(\x05R\vpostedCount\"\x82\x01\n" +
+	"\x1eListErpAdjControlReportRequest\x12\"\n" +
+	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\x12<\n" +
+	"\x04flag\x18\x02 \x01(\tB(\xbaH%r#R\x00R\vNOT_COVEREDR\n" +
+	"RATE_GT_20R\x06POSTEDR\x04flag\"\xb9\x01\n" +
+	"\x1fListErpAdjControlReportResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x120\n" +
+	"\x04data\x18\x02 \x03(\v2\x1c.finance.v1.ErpAdjControlRowR\x04data\x127\n" +
+	"\x06totals\x18\x03 \x01(\v2\x1f.finance.v1.ErpAdjControlTotalsR\x06totals\"\x84\x01\n" +
+	" ExportErpAdjControlReportRequest\x12\"\n" +
+	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\x12<\n" +
+	"\x04flag\x18\x02 \x01(\tB(\xbaH%r#R\x00R\vNOT_COVEREDR\n" +
+	"RATE_GT_20R\x06POSTEDR\x04flag\"\x90\x01\n" +
+	"!ExportErpAdjControlReportResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
+	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\";\n" +
 	"\x15PreviewErpPushRequest\x12\"\n" +
 	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\"\xb2\x01\n" +
 	"\x16PreviewErpPushResponse\x12+\n" +
@@ -6302,7 +7108,7 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\x18ERP_BACKTEST_CLASS_MATCH\x10\x01\x12\x1b\n" +
 	"\x17ERP_BACKTEST_CLASS_DIFF\x10\x02\x12\"\n" +
 	"\x1eERP_BACKTEST_CLASS_ONLY_GOAPPS\x10\x03\x12\"\n" +
-	"\x1eERP_BACKTEST_CLASS_ONLY_LEGACY\x10\x042\xca.\n" +
+	"\x1eERP_BACKTEST_CLASS_ONLY_LEGACY\x10\x042\xdf1\n" +
 	"\x15ErpIntegrationService\x12\x8b\x01\n" +
 	"\x0eCreateErpBatch\x12!.finance.v1.CreateErpBatchRequest\x1a\".finance.v1.CreateErpBatchResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/finance/erp-integration/batches\x12\x88\x01\n" +
 	"\x0eListErpBatches\x12!.finance.v1.ListErpBatchesRequest\x1a\".finance.v1.ListErpBatchesResponse\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/finance/erp-integration/batches\x12\x8a\x01\n" +
@@ -6317,7 +7123,9 @@ const file_finance_v1_erp_integration_proto_rawDesc = "" +
 	"\x11ExportErpCoverage\x12$.finance.v1.ExportErpCoverageRequest\x1a%.finance.v1.ExportErpCoverageResponse\"J\x82\xd3\xe4\x93\x02D\x12B/api/v1/finance/erp-integration/batches/{batch_id}/coverage/export\x12\xa0\x01\n" +
 	"\x0eExportErpRecon\x12!.finance.v1.ExportErpReconRequest\x1a\".finance.v1.ExportErpReconResponse\"G\x82\xd3\xe4\x93\x02A\x12?/api/v1/finance/erp-integration/batches/{batch_id}/recon/export\x12\xa3\x01\n" +
 	"\x0eAckErpWarnings\x12!.finance.v1.AckErpWarningsRequest\x1a\".finance.v1.AckErpWarningsResponse\"J\x82\xd3\xe4\x93\x02D:\x01*\"?/api/v1/finance/erp-integration/batches/{batch_id}/ack-warnings\x12\x9c\x01\n" +
-	"\x0eListErpStdCost\x12!.finance.v1.ListErpStdCostRequest\x1a\".finance.v1.ListErpStdCostResponse\"C\x82\xd3\xe4\x93\x02=\x12;/api/v1/finance/erp-integration/batches/{batch_id}/std-cost\x12\xa0\x01\n" +
+	"\x0eListErpStdCost\x12!.finance.v1.ListErpStdCostRequest\x1a\".finance.v1.ListErpStdCostResponse\"C\x82\xd3\xe4\x93\x02=\x12;/api/v1/finance/erp-integration/batches/{batch_id}/std-cost\x12\xc1\x01\n" +
+	"\x17ListErpAdjControlReport\x12*.finance.v1.ListErpAdjControlReportRequest\x1a+.finance.v1.ListErpAdjControlReportResponse\"M\x82\xd3\xe4\x93\x02G\x12E/api/v1/finance/erp-integration/batches/{batch_id}/adj-control-report\x12\xce\x01\n" +
+	"\x19ExportErpAdjControlReport\x12,.finance.v1.ExportErpAdjControlReportRequest\x1a-.finance.v1.ExportErpAdjControlReportResponse\"T\x82\xd3\xe4\x93\x02N\x12L/api/v1/finance/erp-integration/batches/{batch_id}/adj-control-report/export\x12\xa0\x01\n" +
 	"\x0ePreviewErpPush\x12!.finance.v1.PreviewErpPushRequest\x1a\".finance.v1.PreviewErpPushResponse\"G\x82\xd3\xe4\x93\x02A\x12?/api/v1/finance/erp-integration/batches/{batch_id}/push/preview\x12\x95\x01\n" +
 	"\fPushErpBatch\x12\x1f.finance.v1.PushErpBatchRequest\x1a .finance.v1.PushErpBatchResponse\"B\x82\xd3\xe4\x93\x02<:\x01*\"7/api/v1/finance/erp-integration/batches/{batch_id}/push\x12\xba\x01\n" +
 	"\x16PreviewErpAdjOperation\x12).finance.v1.PreviewErpAdjOperationRequest\x1a*.finance.v1.PreviewErpAdjOperationResponse\"I\x82\xd3\xe4\x93\x02C:\x01*\">/api/v1/finance/erp-integration/batches/{batch_id}/adj-preview\x12\xa0\x01\n" +
@@ -6357,7 +7165,7 @@ func file_finance_v1_erp_integration_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_v1_erp_integration_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_finance_v1_erp_integration_proto_msgTypes = make([]protoimpl.MessageInfo, 87)
+var file_finance_v1_erp_integration_proto_msgTypes = make([]protoimpl.MessageInfo, 93)
 var file_finance_v1_erp_integration_proto_goTypes = []any{
 	(ErpScheduleMode)(0),                         // 0: finance.v1.ErpScheduleMode
 	(ErpBatchStatus)(0),                          // 1: finance.v1.ErpBatchStatus
@@ -6410,54 +7218,60 @@ var file_finance_v1_erp_integration_proto_goTypes = []any{
 	(*AckErpWarningsResponse)(nil),               // 48: finance.v1.AckErpWarningsResponse
 	(*ListErpStdCostRequest)(nil),                // 49: finance.v1.ListErpStdCostRequest
 	(*ListErpStdCostResponse)(nil),               // 50: finance.v1.ListErpStdCostResponse
-	(*PreviewErpPushRequest)(nil),                // 51: finance.v1.PreviewErpPushRequest
-	(*PreviewErpPushResponse)(nil),               // 52: finance.v1.PreviewErpPushResponse
-	(*PushErpBatchRequest)(nil),                  // 53: finance.v1.PushErpBatchRequest
-	(*PushErpBatchResponse)(nil),                 // 54: finance.v1.PushErpBatchResponse
-	(*PreviewErpAdjOperationRequest)(nil),        // 55: finance.v1.PreviewErpAdjOperationRequest
-	(*PreviewErpAdjOperationResponse)(nil),       // 56: finance.v1.PreviewErpAdjOperationResponse
-	(*GetErpAdjPreviewRequest)(nil),              // 57: finance.v1.GetErpAdjPreviewRequest
-	(*GetErpAdjPreviewResponse)(nil),             // 58: finance.v1.GetErpAdjPreviewResponse
-	(*ExecuteErpAdjOperationRequest)(nil),        // 59: finance.v1.ExecuteErpAdjOperationRequest
-	(*ExecuteErpAdjOperationResponse)(nil),       // 60: finance.v1.ExecuteErpAdjOperationResponse
-	(*LockErpBatchRequest)(nil),                  // 61: finance.v1.LockErpBatchRequest
-	(*LockErpBatchResponse)(nil),                 // 62: finance.v1.LockErpBatchResponse
-	(*ListErpOracleCallsRequest)(nil),            // 63: finance.v1.ListErpOracleCallsRequest
-	(*ListErpOracleCallsResponse)(nil),           // 64: finance.v1.ListErpOracleCallsResponse
-	(*LockErpPeriodRequest)(nil),                 // 65: finance.v1.LockErpPeriodRequest
-	(*LockErpPeriodResponse)(nil),                // 66: finance.v1.LockErpPeriodResponse
-	(*UnlockErpPeriodRequest)(nil),               // 67: finance.v1.UnlockErpPeriodRequest
-	(*UnlockErpPeriodResponse)(nil),              // 68: finance.v1.UnlockErpPeriodResponse
-	(*GetErpPeriodLockRequest)(nil),              // 69: finance.v1.GetErpPeriodLockRequest
-	(*GetErpPeriodLockResponse)(nil),             // 70: finance.v1.GetErpPeriodLockResponse
-	(*LinkErpToProductRequest)(nil),              // 71: finance.v1.LinkErpToProductRequest
-	(*LinkErpToProductResponse)(nil),             // 72: finance.v1.LinkErpToProductResponse
-	(*CreateCostProductFromDemandRequest)(nil),   // 73: finance.v1.CreateCostProductFromDemandRequest
-	(*CreateCostProductFromDemandResponse)(nil),  // 74: finance.v1.CreateCostProductFromDemandResponse
-	(*GetErpItemLinkReportRequest)(nil),          // 75: finance.v1.GetErpItemLinkReportRequest
-	(*GetErpItemLinkReportResponse)(nil),         // 76: finance.v1.GetErpItemLinkReportResponse
-	(*RunErpAttributeBackfillRequest)(nil),       // 77: finance.v1.RunErpAttributeBackfillRequest
-	(*RunErpAttributeBackfillResponse)(nil),      // 78: finance.v1.RunErpAttributeBackfillResponse
-	(*RunErpMasterSyncRequest)(nil),              // 79: finance.v1.RunErpMasterSyncRequest
-	(*RunErpMasterSyncResponse)(nil),             // 80: finance.v1.RunErpMasterSyncResponse
-	(*ExportErpManualSampleRequest)(nil),         // 81: finance.v1.ExportErpManualSampleRequest
-	(*ExportErpManualSampleResponse)(nil),        // 82: finance.v1.ExportErpManualSampleResponse
-	(*GetErpCurrencySanityRequest)(nil),          // 83: finance.v1.GetErpCurrencySanityRequest
-	(*GetErpCurrencySanityResponse)(nil),         // 84: finance.v1.GetErpCurrencySanityResponse
-	(*GetErpIntegrationConfigRequest)(nil),       // 85: finance.v1.GetErpIntegrationConfigRequest
-	(*GetErpIntegrationConfigResponse)(nil),      // 86: finance.v1.GetErpIntegrationConfigResponse
-	(*GetErpIntegrationScheduleRequest)(nil),     // 87: finance.v1.GetErpIntegrationScheduleRequest
-	(*GetErpIntegrationScheduleResponse)(nil),    // 88: finance.v1.GetErpIntegrationScheduleResponse
-	(*UpdateErpIntegrationScheduleRequest)(nil),  // 89: finance.v1.UpdateErpIntegrationScheduleRequest
-	(*UpdateErpIntegrationScheduleResponse)(nil), // 90: finance.v1.UpdateErpIntegrationScheduleResponse
-	(*RunErpBacktestRequest)(nil),                // 91: finance.v1.RunErpBacktestRequest
-	(*RunErpBacktestResponse)(nil),               // 92: finance.v1.RunErpBacktestResponse
-	(*GetErpBacktestReportRequest)(nil),          // 93: finance.v1.GetErpBacktestReportRequest
-	(*GetErpBacktestReportResponse)(nil),         // 94: finance.v1.GetErpBacktestReportResponse
-	nil,                                          // 95: finance.v1.ErpBacktestReport.CountsEntry
-	(*v1.BaseResponse)(nil),                      // 96: common.v1.BaseResponse
-	(*v1.PaginationRequest)(nil),                 // 97: common.v1.PaginationRequest
-	(*v1.PaginationResponse)(nil),                // 98: common.v1.PaginationResponse
+	(*ErpAdjControlRow)(nil),                     // 51: finance.v1.ErpAdjControlRow
+	(*ErpAdjControlTotals)(nil),                  // 52: finance.v1.ErpAdjControlTotals
+	(*ListErpAdjControlReportRequest)(nil),       // 53: finance.v1.ListErpAdjControlReportRequest
+	(*ListErpAdjControlReportResponse)(nil),      // 54: finance.v1.ListErpAdjControlReportResponse
+	(*ExportErpAdjControlReportRequest)(nil),     // 55: finance.v1.ExportErpAdjControlReportRequest
+	(*ExportErpAdjControlReportResponse)(nil),    // 56: finance.v1.ExportErpAdjControlReportResponse
+	(*PreviewErpPushRequest)(nil),                // 57: finance.v1.PreviewErpPushRequest
+	(*PreviewErpPushResponse)(nil),               // 58: finance.v1.PreviewErpPushResponse
+	(*PushErpBatchRequest)(nil),                  // 59: finance.v1.PushErpBatchRequest
+	(*PushErpBatchResponse)(nil),                 // 60: finance.v1.PushErpBatchResponse
+	(*PreviewErpAdjOperationRequest)(nil),        // 61: finance.v1.PreviewErpAdjOperationRequest
+	(*PreviewErpAdjOperationResponse)(nil),       // 62: finance.v1.PreviewErpAdjOperationResponse
+	(*GetErpAdjPreviewRequest)(nil),              // 63: finance.v1.GetErpAdjPreviewRequest
+	(*GetErpAdjPreviewResponse)(nil),             // 64: finance.v1.GetErpAdjPreviewResponse
+	(*ExecuteErpAdjOperationRequest)(nil),        // 65: finance.v1.ExecuteErpAdjOperationRequest
+	(*ExecuteErpAdjOperationResponse)(nil),       // 66: finance.v1.ExecuteErpAdjOperationResponse
+	(*LockErpBatchRequest)(nil),                  // 67: finance.v1.LockErpBatchRequest
+	(*LockErpBatchResponse)(nil),                 // 68: finance.v1.LockErpBatchResponse
+	(*ListErpOracleCallsRequest)(nil),            // 69: finance.v1.ListErpOracleCallsRequest
+	(*ListErpOracleCallsResponse)(nil),           // 70: finance.v1.ListErpOracleCallsResponse
+	(*LockErpPeriodRequest)(nil),                 // 71: finance.v1.LockErpPeriodRequest
+	(*LockErpPeriodResponse)(nil),                // 72: finance.v1.LockErpPeriodResponse
+	(*UnlockErpPeriodRequest)(nil),               // 73: finance.v1.UnlockErpPeriodRequest
+	(*UnlockErpPeriodResponse)(nil),              // 74: finance.v1.UnlockErpPeriodResponse
+	(*GetErpPeriodLockRequest)(nil),              // 75: finance.v1.GetErpPeriodLockRequest
+	(*GetErpPeriodLockResponse)(nil),             // 76: finance.v1.GetErpPeriodLockResponse
+	(*LinkErpToProductRequest)(nil),              // 77: finance.v1.LinkErpToProductRequest
+	(*LinkErpToProductResponse)(nil),             // 78: finance.v1.LinkErpToProductResponse
+	(*CreateCostProductFromDemandRequest)(nil),   // 79: finance.v1.CreateCostProductFromDemandRequest
+	(*CreateCostProductFromDemandResponse)(nil),  // 80: finance.v1.CreateCostProductFromDemandResponse
+	(*GetErpItemLinkReportRequest)(nil),          // 81: finance.v1.GetErpItemLinkReportRequest
+	(*GetErpItemLinkReportResponse)(nil),         // 82: finance.v1.GetErpItemLinkReportResponse
+	(*RunErpAttributeBackfillRequest)(nil),       // 83: finance.v1.RunErpAttributeBackfillRequest
+	(*RunErpAttributeBackfillResponse)(nil),      // 84: finance.v1.RunErpAttributeBackfillResponse
+	(*RunErpMasterSyncRequest)(nil),              // 85: finance.v1.RunErpMasterSyncRequest
+	(*RunErpMasterSyncResponse)(nil),             // 86: finance.v1.RunErpMasterSyncResponse
+	(*ExportErpManualSampleRequest)(nil),         // 87: finance.v1.ExportErpManualSampleRequest
+	(*ExportErpManualSampleResponse)(nil),        // 88: finance.v1.ExportErpManualSampleResponse
+	(*GetErpCurrencySanityRequest)(nil),          // 89: finance.v1.GetErpCurrencySanityRequest
+	(*GetErpCurrencySanityResponse)(nil),         // 90: finance.v1.GetErpCurrencySanityResponse
+	(*GetErpIntegrationConfigRequest)(nil),       // 91: finance.v1.GetErpIntegrationConfigRequest
+	(*GetErpIntegrationConfigResponse)(nil),      // 92: finance.v1.GetErpIntegrationConfigResponse
+	(*GetErpIntegrationScheduleRequest)(nil),     // 93: finance.v1.GetErpIntegrationScheduleRequest
+	(*GetErpIntegrationScheduleResponse)(nil),    // 94: finance.v1.GetErpIntegrationScheduleResponse
+	(*UpdateErpIntegrationScheduleRequest)(nil),  // 95: finance.v1.UpdateErpIntegrationScheduleRequest
+	(*UpdateErpIntegrationScheduleResponse)(nil), // 96: finance.v1.UpdateErpIntegrationScheduleResponse
+	(*RunErpBacktestRequest)(nil),                // 97: finance.v1.RunErpBacktestRequest
+	(*RunErpBacktestResponse)(nil),               // 98: finance.v1.RunErpBacktestResponse
+	(*GetErpBacktestReportRequest)(nil),          // 99: finance.v1.GetErpBacktestReportRequest
+	(*GetErpBacktestReportResponse)(nil),         // 100: finance.v1.GetErpBacktestReportResponse
+	nil,                                          // 101: finance.v1.ErpBacktestReport.CountsEntry
+	(*v1.BaseResponse)(nil),                      // 102: common.v1.BaseResponse
+	(*v1.PaginationRequest)(nil),                 // 103: common.v1.PaginationRequest
+	(*v1.PaginationResponse)(nil),                // 104: common.v1.PaginationResponse
 }
 var file_finance_v1_erp_integration_proto_depIdxs = []int32{
 	2,   // 0: finance.v1.ErpBatch.mode:type_name -> finance.v1.ErpBatchMode
@@ -6471,162 +7285,170 @@ var file_finance_v1_erp_integration_proto_depIdxs = []int32{
 	13,  // 8: finance.v1.ErpAdjPreview.heads:type_name -> finance.v1.ErpAdjHead
 	0,   // 9: finance.v1.ErpSchedule.mode:type_name -> finance.v1.ErpScheduleMode
 	8,   // 10: finance.v1.ErpBacktestLine.class:type_name -> finance.v1.ErpBacktestClass
-	95,  // 11: finance.v1.ErpBacktestReport.counts:type_name -> finance.v1.ErpBacktestReport.CountsEntry
+	101, // 11: finance.v1.ErpBacktestReport.counts:type_name -> finance.v1.ErpBacktestReport.CountsEntry
 	21,  // 12: finance.v1.ErpBacktestReport.lines:type_name -> finance.v1.ErpBacktestLine
 	2,   // 13: finance.v1.CreateErpBatchRequest.mode:type_name -> finance.v1.ErpBatchMode
-	96,  // 14: finance.v1.CreateErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	102, // 14: finance.v1.CreateErpBatchResponse.base:type_name -> common.v1.BaseResponse
 	9,   // 15: finance.v1.CreateErpBatchResponse.data:type_name -> finance.v1.ErpBatch
 	1,   // 16: finance.v1.ListErpBatchesRequest.status:type_name -> finance.v1.ErpBatchStatus
 	2,   // 17: finance.v1.ListErpBatchesRequest.mode:type_name -> finance.v1.ErpBatchMode
-	97,  // 18: finance.v1.ListErpBatchesRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 19: finance.v1.ListErpBatchesResponse.base:type_name -> common.v1.BaseResponse
+	103, // 18: finance.v1.ListErpBatchesRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 19: finance.v1.ListErpBatchesResponse.base:type_name -> common.v1.BaseResponse
 	9,   // 20: finance.v1.ListErpBatchesResponse.data:type_name -> finance.v1.ErpBatch
-	98,  // 21: finance.v1.ListErpBatchesResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 22: finance.v1.GetErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	104, // 21: finance.v1.ListErpBatchesResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 22: finance.v1.GetErpBatchResponse.base:type_name -> common.v1.BaseResponse
 	9,   // 23: finance.v1.GetErpBatchResponse.data:type_name -> finance.v1.ErpBatch
-	96,  // 24: finance.v1.AbandonErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	102, // 24: finance.v1.AbandonErpBatchResponse.base:type_name -> common.v1.BaseResponse
 	9,   // 25: finance.v1.AbandonErpBatchResponse.data:type_name -> finance.v1.ErpBatch
-	96,  // 26: finance.v1.LoadErpDemandResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 27: finance.v1.RunErpCoverageResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 28: finance.v1.RunErpDeriveResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 29: finance.v1.ValidateErpBatchResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 30: finance.v1.ReconErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	102, // 26: finance.v1.LoadErpDemandResponse.base:type_name -> common.v1.BaseResponse
+	102, // 27: finance.v1.RunErpCoverageResponse.base:type_name -> common.v1.BaseResponse
+	102, // 28: finance.v1.RunErpDeriveResponse.base:type_name -> common.v1.BaseResponse
+	102, // 29: finance.v1.ValidateErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	102, // 30: finance.v1.ReconErpBatchResponse.base:type_name -> common.v1.BaseResponse
 	4,   // 31: finance.v1.ListErpCoverageRequest.status:type_name -> finance.v1.ErpCoverageStatus
-	97,  // 32: finance.v1.ListErpCoverageRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 33: finance.v1.ListErpCoverageResponse.base:type_name -> common.v1.BaseResponse
+	103, // 32: finance.v1.ListErpCoverageRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 33: finance.v1.ListErpCoverageResponse.base:type_name -> common.v1.BaseResponse
 	10,  // 34: finance.v1.ListErpCoverageResponse.data:type_name -> finance.v1.ErpCoverageLine
-	98,  // 35: finance.v1.ListErpCoverageResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 36: finance.v1.ExportErpCoverageResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 37: finance.v1.ExportErpReconResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 38: finance.v1.AckErpWarningsResponse.base:type_name -> common.v1.BaseResponse
+	104, // 35: finance.v1.ListErpCoverageResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 36: finance.v1.ExportErpCoverageResponse.base:type_name -> common.v1.BaseResponse
+	102, // 37: finance.v1.ExportErpReconResponse.base:type_name -> common.v1.BaseResponse
+	102, // 38: finance.v1.AckErpWarningsResponse.base:type_name -> common.v1.BaseResponse
 	9,   // 39: finance.v1.AckErpWarningsResponse.data:type_name -> finance.v1.ErpBatch
 	6,   // 40: finance.v1.ListErpStdCostRequest.source:type_name -> finance.v1.ErpStdSource
 	7,   // 41: finance.v1.ListErpStdCostRequest.recon_status:type_name -> finance.v1.ErpReconStatus
-	97,  // 42: finance.v1.ListErpStdCostRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 43: finance.v1.ListErpStdCostResponse.base:type_name -> common.v1.BaseResponse
+	103, // 42: finance.v1.ListErpStdCostRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 43: finance.v1.ListErpStdCostResponse.base:type_name -> common.v1.BaseResponse
 	11,  // 44: finance.v1.ListErpStdCostResponse.data:type_name -> finance.v1.ErpStdCostRow
-	98,  // 45: finance.v1.ListErpStdCostResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 46: finance.v1.PreviewErpPushResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 47: finance.v1.PushErpBatchResponse.base:type_name -> common.v1.BaseResponse
-	3,   // 48: finance.v1.PreviewErpAdjOperationRequest.operation:type_name -> finance.v1.ErpAdjOperation
-	96,  // 49: finance.v1.PreviewErpAdjOperationResponse.base:type_name -> common.v1.BaseResponse
-	97,  // 50: finance.v1.GetErpAdjPreviewRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 51: finance.v1.GetErpAdjPreviewResponse.base:type_name -> common.v1.BaseResponse
-	15,  // 52: finance.v1.GetErpAdjPreviewResponse.data:type_name -> finance.v1.ErpAdjPreview
-	98,  // 53: finance.v1.GetErpAdjPreviewResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 54: finance.v1.ExecuteErpAdjOperationResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 55: finance.v1.LockErpBatchResponse.base:type_name -> common.v1.BaseResponse
-	9,   // 56: finance.v1.LockErpBatchResponse.data:type_name -> finance.v1.ErpBatch
-	97,  // 57: finance.v1.ListErpOracleCallsRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 58: finance.v1.ListErpOracleCallsResponse.base:type_name -> common.v1.BaseResponse
-	12,  // 59: finance.v1.ListErpOracleCallsResponse.data:type_name -> finance.v1.ErpOracleCall
-	98,  // 60: finance.v1.ListErpOracleCallsResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 61: finance.v1.LockErpPeriodResponse.base:type_name -> common.v1.BaseResponse
-	16,  // 62: finance.v1.LockErpPeriodResponse.data:type_name -> finance.v1.ErpPeriodLock
-	96,  // 63: finance.v1.UnlockErpPeriodResponse.base:type_name -> common.v1.BaseResponse
-	16,  // 64: finance.v1.UnlockErpPeriodResponse.data:type_name -> finance.v1.ErpPeriodLock
-	96,  // 65: finance.v1.GetErpPeriodLockResponse.base:type_name -> common.v1.BaseResponse
-	16,  // 66: finance.v1.GetErpPeriodLockResponse.data:type_name -> finance.v1.ErpPeriodLock
-	96,  // 67: finance.v1.LinkErpToProductResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 68: finance.v1.CreateCostProductFromDemandResponse.base:type_name -> common.v1.BaseResponse
-	97,  // 69: finance.v1.GetErpItemLinkReportRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 70: finance.v1.GetErpItemLinkReportResponse.base:type_name -> common.v1.BaseResponse
-	17,  // 71: finance.v1.GetErpItemLinkReportResponse.data:type_name -> finance.v1.ErpLinkReportRow
-	98,  // 72: finance.v1.GetErpItemLinkReportResponse.pagination:type_name -> common.v1.PaginationResponse
-	96,  // 73: finance.v1.RunErpAttributeBackfillResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 74: finance.v1.RunErpMasterSyncResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 75: finance.v1.ExportErpManualSampleResponse.base:type_name -> common.v1.BaseResponse
-	96,  // 76: finance.v1.GetErpCurrencySanityResponse.base:type_name -> common.v1.BaseResponse
-	18,  // 77: finance.v1.GetErpCurrencySanityResponse.data:type_name -> finance.v1.ErpCurrencySanityRow
-	96,  // 78: finance.v1.GetErpIntegrationConfigResponse.base:type_name -> common.v1.BaseResponse
-	19,  // 79: finance.v1.GetErpIntegrationConfigResponse.data:type_name -> finance.v1.ErpIntegrationConfig
-	96,  // 80: finance.v1.GetErpIntegrationScheduleResponse.base:type_name -> common.v1.BaseResponse
-	20,  // 81: finance.v1.GetErpIntegrationScheduleResponse.data:type_name -> finance.v1.ErpSchedule
-	0,   // 82: finance.v1.UpdateErpIntegrationScheduleRequest.mode:type_name -> finance.v1.ErpScheduleMode
-	96,  // 83: finance.v1.UpdateErpIntegrationScheduleResponse.base:type_name -> common.v1.BaseResponse
-	20,  // 84: finance.v1.UpdateErpIntegrationScheduleResponse.data:type_name -> finance.v1.ErpSchedule
-	96,  // 85: finance.v1.RunErpBacktestResponse.base:type_name -> common.v1.BaseResponse
-	97,  // 86: finance.v1.GetErpBacktestReportRequest.pagination:type_name -> common.v1.PaginationRequest
-	96,  // 87: finance.v1.GetErpBacktestReportResponse.base:type_name -> common.v1.BaseResponse
-	22,  // 88: finance.v1.GetErpBacktestReportResponse.data:type_name -> finance.v1.ErpBacktestReport
-	98,  // 89: finance.v1.GetErpBacktestReportResponse.pagination:type_name -> common.v1.PaginationResponse
-	23,  // 90: finance.v1.ErpIntegrationService.CreateErpBatch:input_type -> finance.v1.CreateErpBatchRequest
-	25,  // 91: finance.v1.ErpIntegrationService.ListErpBatches:input_type -> finance.v1.ListErpBatchesRequest
-	27,  // 92: finance.v1.ErpIntegrationService.GetErpBatch:input_type -> finance.v1.GetErpBatchRequest
-	29,  // 93: finance.v1.ErpIntegrationService.AbandonErpBatch:input_type -> finance.v1.AbandonErpBatchRequest
-	31,  // 94: finance.v1.ErpIntegrationService.LoadErpDemand:input_type -> finance.v1.LoadErpDemandRequest
-	33,  // 95: finance.v1.ErpIntegrationService.RunErpCoverage:input_type -> finance.v1.RunErpCoverageRequest
-	35,  // 96: finance.v1.ErpIntegrationService.RunErpDerive:input_type -> finance.v1.RunErpDeriveRequest
-	37,  // 97: finance.v1.ErpIntegrationService.ValidateErpBatch:input_type -> finance.v1.ValidateErpBatchRequest
-	39,  // 98: finance.v1.ErpIntegrationService.ReconErpBatch:input_type -> finance.v1.ReconErpBatchRequest
-	41,  // 99: finance.v1.ErpIntegrationService.ListErpCoverage:input_type -> finance.v1.ListErpCoverageRequest
-	43,  // 100: finance.v1.ErpIntegrationService.ExportErpCoverage:input_type -> finance.v1.ExportErpCoverageRequest
-	45,  // 101: finance.v1.ErpIntegrationService.ExportErpRecon:input_type -> finance.v1.ExportErpReconRequest
-	47,  // 102: finance.v1.ErpIntegrationService.AckErpWarnings:input_type -> finance.v1.AckErpWarningsRequest
-	49,  // 103: finance.v1.ErpIntegrationService.ListErpStdCost:input_type -> finance.v1.ListErpStdCostRequest
-	51,  // 104: finance.v1.ErpIntegrationService.PreviewErpPush:input_type -> finance.v1.PreviewErpPushRequest
-	53,  // 105: finance.v1.ErpIntegrationService.PushErpBatch:input_type -> finance.v1.PushErpBatchRequest
-	55,  // 106: finance.v1.ErpIntegrationService.PreviewErpAdjOperation:input_type -> finance.v1.PreviewErpAdjOperationRequest
-	57,  // 107: finance.v1.ErpIntegrationService.GetErpAdjPreview:input_type -> finance.v1.GetErpAdjPreviewRequest
-	59,  // 108: finance.v1.ErpIntegrationService.ExecuteErpAdjOperation:input_type -> finance.v1.ExecuteErpAdjOperationRequest
-	61,  // 109: finance.v1.ErpIntegrationService.LockErpBatch:input_type -> finance.v1.LockErpBatchRequest
-	63,  // 110: finance.v1.ErpIntegrationService.ListErpOracleCalls:input_type -> finance.v1.ListErpOracleCallsRequest
-	65,  // 111: finance.v1.ErpIntegrationService.LockErpPeriod:input_type -> finance.v1.LockErpPeriodRequest
-	67,  // 112: finance.v1.ErpIntegrationService.UnlockErpPeriod:input_type -> finance.v1.UnlockErpPeriodRequest
-	69,  // 113: finance.v1.ErpIntegrationService.GetErpPeriodLock:input_type -> finance.v1.GetErpPeriodLockRequest
-	71,  // 114: finance.v1.ErpIntegrationService.LinkErpToProduct:input_type -> finance.v1.LinkErpToProductRequest
-	73,  // 115: finance.v1.ErpIntegrationService.CreateCostProductFromDemand:input_type -> finance.v1.CreateCostProductFromDemandRequest
-	75,  // 116: finance.v1.ErpIntegrationService.GetErpItemLinkReport:input_type -> finance.v1.GetErpItemLinkReportRequest
-	77,  // 117: finance.v1.ErpIntegrationService.RunErpAttributeBackfill:input_type -> finance.v1.RunErpAttributeBackfillRequest
-	79,  // 118: finance.v1.ErpIntegrationService.RunErpMasterSync:input_type -> finance.v1.RunErpMasterSyncRequest
-	81,  // 119: finance.v1.ErpIntegrationService.ExportErpManualSample:input_type -> finance.v1.ExportErpManualSampleRequest
-	83,  // 120: finance.v1.ErpIntegrationService.GetErpCurrencySanity:input_type -> finance.v1.GetErpCurrencySanityRequest
-	85,  // 121: finance.v1.ErpIntegrationService.GetErpIntegrationConfig:input_type -> finance.v1.GetErpIntegrationConfigRequest
-	87,  // 122: finance.v1.ErpIntegrationService.GetErpIntegrationSchedule:input_type -> finance.v1.GetErpIntegrationScheduleRequest
-	89,  // 123: finance.v1.ErpIntegrationService.UpdateErpIntegrationSchedule:input_type -> finance.v1.UpdateErpIntegrationScheduleRequest
-	91,  // 124: finance.v1.ErpIntegrationService.RunErpBacktest:input_type -> finance.v1.RunErpBacktestRequest
-	93,  // 125: finance.v1.ErpIntegrationService.GetErpBacktestReport:input_type -> finance.v1.GetErpBacktestReportRequest
-	24,  // 126: finance.v1.ErpIntegrationService.CreateErpBatch:output_type -> finance.v1.CreateErpBatchResponse
-	26,  // 127: finance.v1.ErpIntegrationService.ListErpBatches:output_type -> finance.v1.ListErpBatchesResponse
-	28,  // 128: finance.v1.ErpIntegrationService.GetErpBatch:output_type -> finance.v1.GetErpBatchResponse
-	30,  // 129: finance.v1.ErpIntegrationService.AbandonErpBatch:output_type -> finance.v1.AbandonErpBatchResponse
-	32,  // 130: finance.v1.ErpIntegrationService.LoadErpDemand:output_type -> finance.v1.LoadErpDemandResponse
-	34,  // 131: finance.v1.ErpIntegrationService.RunErpCoverage:output_type -> finance.v1.RunErpCoverageResponse
-	36,  // 132: finance.v1.ErpIntegrationService.RunErpDerive:output_type -> finance.v1.RunErpDeriveResponse
-	38,  // 133: finance.v1.ErpIntegrationService.ValidateErpBatch:output_type -> finance.v1.ValidateErpBatchResponse
-	40,  // 134: finance.v1.ErpIntegrationService.ReconErpBatch:output_type -> finance.v1.ReconErpBatchResponse
-	42,  // 135: finance.v1.ErpIntegrationService.ListErpCoverage:output_type -> finance.v1.ListErpCoverageResponse
-	44,  // 136: finance.v1.ErpIntegrationService.ExportErpCoverage:output_type -> finance.v1.ExportErpCoverageResponse
-	46,  // 137: finance.v1.ErpIntegrationService.ExportErpRecon:output_type -> finance.v1.ExportErpReconResponse
-	48,  // 138: finance.v1.ErpIntegrationService.AckErpWarnings:output_type -> finance.v1.AckErpWarningsResponse
-	50,  // 139: finance.v1.ErpIntegrationService.ListErpStdCost:output_type -> finance.v1.ListErpStdCostResponse
-	52,  // 140: finance.v1.ErpIntegrationService.PreviewErpPush:output_type -> finance.v1.PreviewErpPushResponse
-	54,  // 141: finance.v1.ErpIntegrationService.PushErpBatch:output_type -> finance.v1.PushErpBatchResponse
-	56,  // 142: finance.v1.ErpIntegrationService.PreviewErpAdjOperation:output_type -> finance.v1.PreviewErpAdjOperationResponse
-	58,  // 143: finance.v1.ErpIntegrationService.GetErpAdjPreview:output_type -> finance.v1.GetErpAdjPreviewResponse
-	60,  // 144: finance.v1.ErpIntegrationService.ExecuteErpAdjOperation:output_type -> finance.v1.ExecuteErpAdjOperationResponse
-	62,  // 145: finance.v1.ErpIntegrationService.LockErpBatch:output_type -> finance.v1.LockErpBatchResponse
-	64,  // 146: finance.v1.ErpIntegrationService.ListErpOracleCalls:output_type -> finance.v1.ListErpOracleCallsResponse
-	66,  // 147: finance.v1.ErpIntegrationService.LockErpPeriod:output_type -> finance.v1.LockErpPeriodResponse
-	68,  // 148: finance.v1.ErpIntegrationService.UnlockErpPeriod:output_type -> finance.v1.UnlockErpPeriodResponse
-	70,  // 149: finance.v1.ErpIntegrationService.GetErpPeriodLock:output_type -> finance.v1.GetErpPeriodLockResponse
-	72,  // 150: finance.v1.ErpIntegrationService.LinkErpToProduct:output_type -> finance.v1.LinkErpToProductResponse
-	74,  // 151: finance.v1.ErpIntegrationService.CreateCostProductFromDemand:output_type -> finance.v1.CreateCostProductFromDemandResponse
-	76,  // 152: finance.v1.ErpIntegrationService.GetErpItemLinkReport:output_type -> finance.v1.GetErpItemLinkReportResponse
-	78,  // 153: finance.v1.ErpIntegrationService.RunErpAttributeBackfill:output_type -> finance.v1.RunErpAttributeBackfillResponse
-	80,  // 154: finance.v1.ErpIntegrationService.RunErpMasterSync:output_type -> finance.v1.RunErpMasterSyncResponse
-	82,  // 155: finance.v1.ErpIntegrationService.ExportErpManualSample:output_type -> finance.v1.ExportErpManualSampleResponse
-	84,  // 156: finance.v1.ErpIntegrationService.GetErpCurrencySanity:output_type -> finance.v1.GetErpCurrencySanityResponse
-	86,  // 157: finance.v1.ErpIntegrationService.GetErpIntegrationConfig:output_type -> finance.v1.GetErpIntegrationConfigResponse
-	88,  // 158: finance.v1.ErpIntegrationService.GetErpIntegrationSchedule:output_type -> finance.v1.GetErpIntegrationScheduleResponse
-	90,  // 159: finance.v1.ErpIntegrationService.UpdateErpIntegrationSchedule:output_type -> finance.v1.UpdateErpIntegrationScheduleResponse
-	92,  // 160: finance.v1.ErpIntegrationService.RunErpBacktest:output_type -> finance.v1.RunErpBacktestResponse
-	94,  // 161: finance.v1.ErpIntegrationService.GetErpBacktestReport:output_type -> finance.v1.GetErpBacktestReportResponse
-	126, // [126:162] is the sub-list for method output_type
-	90,  // [90:126] is the sub-list for method input_type
-	90,  // [90:90] is the sub-list for extension type_name
-	90,  // [90:90] is the sub-list for extension extendee
-	0,   // [0:90] is the sub-list for field type_name
+	104, // 45: finance.v1.ListErpStdCostResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 46: finance.v1.ListErpAdjControlReportResponse.base:type_name -> common.v1.BaseResponse
+	51,  // 47: finance.v1.ListErpAdjControlReportResponse.data:type_name -> finance.v1.ErpAdjControlRow
+	52,  // 48: finance.v1.ListErpAdjControlReportResponse.totals:type_name -> finance.v1.ErpAdjControlTotals
+	102, // 49: finance.v1.ExportErpAdjControlReportResponse.base:type_name -> common.v1.BaseResponse
+	102, // 50: finance.v1.PreviewErpPushResponse.base:type_name -> common.v1.BaseResponse
+	102, // 51: finance.v1.PushErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	3,   // 52: finance.v1.PreviewErpAdjOperationRequest.operation:type_name -> finance.v1.ErpAdjOperation
+	102, // 53: finance.v1.PreviewErpAdjOperationResponse.base:type_name -> common.v1.BaseResponse
+	103, // 54: finance.v1.GetErpAdjPreviewRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 55: finance.v1.GetErpAdjPreviewResponse.base:type_name -> common.v1.BaseResponse
+	15,  // 56: finance.v1.GetErpAdjPreviewResponse.data:type_name -> finance.v1.ErpAdjPreview
+	104, // 57: finance.v1.GetErpAdjPreviewResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 58: finance.v1.ExecuteErpAdjOperationResponse.base:type_name -> common.v1.BaseResponse
+	102, // 59: finance.v1.LockErpBatchResponse.base:type_name -> common.v1.BaseResponse
+	9,   // 60: finance.v1.LockErpBatchResponse.data:type_name -> finance.v1.ErpBatch
+	103, // 61: finance.v1.ListErpOracleCallsRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 62: finance.v1.ListErpOracleCallsResponse.base:type_name -> common.v1.BaseResponse
+	12,  // 63: finance.v1.ListErpOracleCallsResponse.data:type_name -> finance.v1.ErpOracleCall
+	104, // 64: finance.v1.ListErpOracleCallsResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 65: finance.v1.LockErpPeriodResponse.base:type_name -> common.v1.BaseResponse
+	16,  // 66: finance.v1.LockErpPeriodResponse.data:type_name -> finance.v1.ErpPeriodLock
+	102, // 67: finance.v1.UnlockErpPeriodResponse.base:type_name -> common.v1.BaseResponse
+	16,  // 68: finance.v1.UnlockErpPeriodResponse.data:type_name -> finance.v1.ErpPeriodLock
+	102, // 69: finance.v1.GetErpPeriodLockResponse.base:type_name -> common.v1.BaseResponse
+	16,  // 70: finance.v1.GetErpPeriodLockResponse.data:type_name -> finance.v1.ErpPeriodLock
+	102, // 71: finance.v1.LinkErpToProductResponse.base:type_name -> common.v1.BaseResponse
+	102, // 72: finance.v1.CreateCostProductFromDemandResponse.base:type_name -> common.v1.BaseResponse
+	103, // 73: finance.v1.GetErpItemLinkReportRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 74: finance.v1.GetErpItemLinkReportResponse.base:type_name -> common.v1.BaseResponse
+	17,  // 75: finance.v1.GetErpItemLinkReportResponse.data:type_name -> finance.v1.ErpLinkReportRow
+	104, // 76: finance.v1.GetErpItemLinkReportResponse.pagination:type_name -> common.v1.PaginationResponse
+	102, // 77: finance.v1.RunErpAttributeBackfillResponse.base:type_name -> common.v1.BaseResponse
+	102, // 78: finance.v1.RunErpMasterSyncResponse.base:type_name -> common.v1.BaseResponse
+	102, // 79: finance.v1.ExportErpManualSampleResponse.base:type_name -> common.v1.BaseResponse
+	102, // 80: finance.v1.GetErpCurrencySanityResponse.base:type_name -> common.v1.BaseResponse
+	18,  // 81: finance.v1.GetErpCurrencySanityResponse.data:type_name -> finance.v1.ErpCurrencySanityRow
+	102, // 82: finance.v1.GetErpIntegrationConfigResponse.base:type_name -> common.v1.BaseResponse
+	19,  // 83: finance.v1.GetErpIntegrationConfigResponse.data:type_name -> finance.v1.ErpIntegrationConfig
+	102, // 84: finance.v1.GetErpIntegrationScheduleResponse.base:type_name -> common.v1.BaseResponse
+	20,  // 85: finance.v1.GetErpIntegrationScheduleResponse.data:type_name -> finance.v1.ErpSchedule
+	0,   // 86: finance.v1.UpdateErpIntegrationScheduleRequest.mode:type_name -> finance.v1.ErpScheduleMode
+	102, // 87: finance.v1.UpdateErpIntegrationScheduleResponse.base:type_name -> common.v1.BaseResponse
+	20,  // 88: finance.v1.UpdateErpIntegrationScheduleResponse.data:type_name -> finance.v1.ErpSchedule
+	102, // 89: finance.v1.RunErpBacktestResponse.base:type_name -> common.v1.BaseResponse
+	103, // 90: finance.v1.GetErpBacktestReportRequest.pagination:type_name -> common.v1.PaginationRequest
+	102, // 91: finance.v1.GetErpBacktestReportResponse.base:type_name -> common.v1.BaseResponse
+	22,  // 92: finance.v1.GetErpBacktestReportResponse.data:type_name -> finance.v1.ErpBacktestReport
+	104, // 93: finance.v1.GetErpBacktestReportResponse.pagination:type_name -> common.v1.PaginationResponse
+	23,  // 94: finance.v1.ErpIntegrationService.CreateErpBatch:input_type -> finance.v1.CreateErpBatchRequest
+	25,  // 95: finance.v1.ErpIntegrationService.ListErpBatches:input_type -> finance.v1.ListErpBatchesRequest
+	27,  // 96: finance.v1.ErpIntegrationService.GetErpBatch:input_type -> finance.v1.GetErpBatchRequest
+	29,  // 97: finance.v1.ErpIntegrationService.AbandonErpBatch:input_type -> finance.v1.AbandonErpBatchRequest
+	31,  // 98: finance.v1.ErpIntegrationService.LoadErpDemand:input_type -> finance.v1.LoadErpDemandRequest
+	33,  // 99: finance.v1.ErpIntegrationService.RunErpCoverage:input_type -> finance.v1.RunErpCoverageRequest
+	35,  // 100: finance.v1.ErpIntegrationService.RunErpDerive:input_type -> finance.v1.RunErpDeriveRequest
+	37,  // 101: finance.v1.ErpIntegrationService.ValidateErpBatch:input_type -> finance.v1.ValidateErpBatchRequest
+	39,  // 102: finance.v1.ErpIntegrationService.ReconErpBatch:input_type -> finance.v1.ReconErpBatchRequest
+	41,  // 103: finance.v1.ErpIntegrationService.ListErpCoverage:input_type -> finance.v1.ListErpCoverageRequest
+	43,  // 104: finance.v1.ErpIntegrationService.ExportErpCoverage:input_type -> finance.v1.ExportErpCoverageRequest
+	45,  // 105: finance.v1.ErpIntegrationService.ExportErpRecon:input_type -> finance.v1.ExportErpReconRequest
+	47,  // 106: finance.v1.ErpIntegrationService.AckErpWarnings:input_type -> finance.v1.AckErpWarningsRequest
+	49,  // 107: finance.v1.ErpIntegrationService.ListErpStdCost:input_type -> finance.v1.ListErpStdCostRequest
+	53,  // 108: finance.v1.ErpIntegrationService.ListErpAdjControlReport:input_type -> finance.v1.ListErpAdjControlReportRequest
+	55,  // 109: finance.v1.ErpIntegrationService.ExportErpAdjControlReport:input_type -> finance.v1.ExportErpAdjControlReportRequest
+	57,  // 110: finance.v1.ErpIntegrationService.PreviewErpPush:input_type -> finance.v1.PreviewErpPushRequest
+	59,  // 111: finance.v1.ErpIntegrationService.PushErpBatch:input_type -> finance.v1.PushErpBatchRequest
+	61,  // 112: finance.v1.ErpIntegrationService.PreviewErpAdjOperation:input_type -> finance.v1.PreviewErpAdjOperationRequest
+	63,  // 113: finance.v1.ErpIntegrationService.GetErpAdjPreview:input_type -> finance.v1.GetErpAdjPreviewRequest
+	65,  // 114: finance.v1.ErpIntegrationService.ExecuteErpAdjOperation:input_type -> finance.v1.ExecuteErpAdjOperationRequest
+	67,  // 115: finance.v1.ErpIntegrationService.LockErpBatch:input_type -> finance.v1.LockErpBatchRequest
+	69,  // 116: finance.v1.ErpIntegrationService.ListErpOracleCalls:input_type -> finance.v1.ListErpOracleCallsRequest
+	71,  // 117: finance.v1.ErpIntegrationService.LockErpPeriod:input_type -> finance.v1.LockErpPeriodRequest
+	73,  // 118: finance.v1.ErpIntegrationService.UnlockErpPeriod:input_type -> finance.v1.UnlockErpPeriodRequest
+	75,  // 119: finance.v1.ErpIntegrationService.GetErpPeriodLock:input_type -> finance.v1.GetErpPeriodLockRequest
+	77,  // 120: finance.v1.ErpIntegrationService.LinkErpToProduct:input_type -> finance.v1.LinkErpToProductRequest
+	79,  // 121: finance.v1.ErpIntegrationService.CreateCostProductFromDemand:input_type -> finance.v1.CreateCostProductFromDemandRequest
+	81,  // 122: finance.v1.ErpIntegrationService.GetErpItemLinkReport:input_type -> finance.v1.GetErpItemLinkReportRequest
+	83,  // 123: finance.v1.ErpIntegrationService.RunErpAttributeBackfill:input_type -> finance.v1.RunErpAttributeBackfillRequest
+	85,  // 124: finance.v1.ErpIntegrationService.RunErpMasterSync:input_type -> finance.v1.RunErpMasterSyncRequest
+	87,  // 125: finance.v1.ErpIntegrationService.ExportErpManualSample:input_type -> finance.v1.ExportErpManualSampleRequest
+	89,  // 126: finance.v1.ErpIntegrationService.GetErpCurrencySanity:input_type -> finance.v1.GetErpCurrencySanityRequest
+	91,  // 127: finance.v1.ErpIntegrationService.GetErpIntegrationConfig:input_type -> finance.v1.GetErpIntegrationConfigRequest
+	93,  // 128: finance.v1.ErpIntegrationService.GetErpIntegrationSchedule:input_type -> finance.v1.GetErpIntegrationScheduleRequest
+	95,  // 129: finance.v1.ErpIntegrationService.UpdateErpIntegrationSchedule:input_type -> finance.v1.UpdateErpIntegrationScheduleRequest
+	97,  // 130: finance.v1.ErpIntegrationService.RunErpBacktest:input_type -> finance.v1.RunErpBacktestRequest
+	99,  // 131: finance.v1.ErpIntegrationService.GetErpBacktestReport:input_type -> finance.v1.GetErpBacktestReportRequest
+	24,  // 132: finance.v1.ErpIntegrationService.CreateErpBatch:output_type -> finance.v1.CreateErpBatchResponse
+	26,  // 133: finance.v1.ErpIntegrationService.ListErpBatches:output_type -> finance.v1.ListErpBatchesResponse
+	28,  // 134: finance.v1.ErpIntegrationService.GetErpBatch:output_type -> finance.v1.GetErpBatchResponse
+	30,  // 135: finance.v1.ErpIntegrationService.AbandonErpBatch:output_type -> finance.v1.AbandonErpBatchResponse
+	32,  // 136: finance.v1.ErpIntegrationService.LoadErpDemand:output_type -> finance.v1.LoadErpDemandResponse
+	34,  // 137: finance.v1.ErpIntegrationService.RunErpCoverage:output_type -> finance.v1.RunErpCoverageResponse
+	36,  // 138: finance.v1.ErpIntegrationService.RunErpDerive:output_type -> finance.v1.RunErpDeriveResponse
+	38,  // 139: finance.v1.ErpIntegrationService.ValidateErpBatch:output_type -> finance.v1.ValidateErpBatchResponse
+	40,  // 140: finance.v1.ErpIntegrationService.ReconErpBatch:output_type -> finance.v1.ReconErpBatchResponse
+	42,  // 141: finance.v1.ErpIntegrationService.ListErpCoverage:output_type -> finance.v1.ListErpCoverageResponse
+	44,  // 142: finance.v1.ErpIntegrationService.ExportErpCoverage:output_type -> finance.v1.ExportErpCoverageResponse
+	46,  // 143: finance.v1.ErpIntegrationService.ExportErpRecon:output_type -> finance.v1.ExportErpReconResponse
+	48,  // 144: finance.v1.ErpIntegrationService.AckErpWarnings:output_type -> finance.v1.AckErpWarningsResponse
+	50,  // 145: finance.v1.ErpIntegrationService.ListErpStdCost:output_type -> finance.v1.ListErpStdCostResponse
+	54,  // 146: finance.v1.ErpIntegrationService.ListErpAdjControlReport:output_type -> finance.v1.ListErpAdjControlReportResponse
+	56,  // 147: finance.v1.ErpIntegrationService.ExportErpAdjControlReport:output_type -> finance.v1.ExportErpAdjControlReportResponse
+	58,  // 148: finance.v1.ErpIntegrationService.PreviewErpPush:output_type -> finance.v1.PreviewErpPushResponse
+	60,  // 149: finance.v1.ErpIntegrationService.PushErpBatch:output_type -> finance.v1.PushErpBatchResponse
+	62,  // 150: finance.v1.ErpIntegrationService.PreviewErpAdjOperation:output_type -> finance.v1.PreviewErpAdjOperationResponse
+	64,  // 151: finance.v1.ErpIntegrationService.GetErpAdjPreview:output_type -> finance.v1.GetErpAdjPreviewResponse
+	66,  // 152: finance.v1.ErpIntegrationService.ExecuteErpAdjOperation:output_type -> finance.v1.ExecuteErpAdjOperationResponse
+	68,  // 153: finance.v1.ErpIntegrationService.LockErpBatch:output_type -> finance.v1.LockErpBatchResponse
+	70,  // 154: finance.v1.ErpIntegrationService.ListErpOracleCalls:output_type -> finance.v1.ListErpOracleCallsResponse
+	72,  // 155: finance.v1.ErpIntegrationService.LockErpPeriod:output_type -> finance.v1.LockErpPeriodResponse
+	74,  // 156: finance.v1.ErpIntegrationService.UnlockErpPeriod:output_type -> finance.v1.UnlockErpPeriodResponse
+	76,  // 157: finance.v1.ErpIntegrationService.GetErpPeriodLock:output_type -> finance.v1.GetErpPeriodLockResponse
+	78,  // 158: finance.v1.ErpIntegrationService.LinkErpToProduct:output_type -> finance.v1.LinkErpToProductResponse
+	80,  // 159: finance.v1.ErpIntegrationService.CreateCostProductFromDemand:output_type -> finance.v1.CreateCostProductFromDemandResponse
+	82,  // 160: finance.v1.ErpIntegrationService.GetErpItemLinkReport:output_type -> finance.v1.GetErpItemLinkReportResponse
+	84,  // 161: finance.v1.ErpIntegrationService.RunErpAttributeBackfill:output_type -> finance.v1.RunErpAttributeBackfillResponse
+	86,  // 162: finance.v1.ErpIntegrationService.RunErpMasterSync:output_type -> finance.v1.RunErpMasterSyncResponse
+	88,  // 163: finance.v1.ErpIntegrationService.ExportErpManualSample:output_type -> finance.v1.ExportErpManualSampleResponse
+	90,  // 164: finance.v1.ErpIntegrationService.GetErpCurrencySanity:output_type -> finance.v1.GetErpCurrencySanityResponse
+	92,  // 165: finance.v1.ErpIntegrationService.GetErpIntegrationConfig:output_type -> finance.v1.GetErpIntegrationConfigResponse
+	94,  // 166: finance.v1.ErpIntegrationService.GetErpIntegrationSchedule:output_type -> finance.v1.GetErpIntegrationScheduleResponse
+	96,  // 167: finance.v1.ErpIntegrationService.UpdateErpIntegrationSchedule:output_type -> finance.v1.UpdateErpIntegrationScheduleResponse
+	98,  // 168: finance.v1.ErpIntegrationService.RunErpBacktest:output_type -> finance.v1.RunErpBacktestResponse
+	100, // 169: finance.v1.ErpIntegrationService.GetErpBacktestReport:output_type -> finance.v1.GetErpBacktestReportResponse
+	132, // [132:170] is the sub-list for method output_type
+	94,  // [94:132] is the sub-list for method input_type
+	94,  // [94:94] is the sub-list for extension type_name
+	94,  // [94:94] is the sub-list for extension extendee
+	0,   // [0:94] is the sub-list for field type_name
 }
 
 func init() { file_finance_v1_erp_integration_proto_init() }
@@ -6640,7 +7462,7 @@ func file_finance_v1_erp_integration_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_v1_erp_integration_proto_rawDesc), len(file_finance_v1_erp_integration_proto_rawDesc)),
 			NumEnums:      9,
-			NumMessages:   87,
+			NumMessages:   93,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

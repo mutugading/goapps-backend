@@ -36,6 +36,7 @@ import (
 	cprapp "github.com/mutugading/goapps-backend/services/finance/internal/application/costproductrequest"
 	costrouteapp "github.com/mutugading/goapps-backend/services/finance/internal/application/costroute"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/costsheet"
+	appcustomer "github.com/mutugading/goapps-backend/services/finance/internal/application/customer"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupregistry"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsync"
 	"github.com/mutugading/goapps-backend/services/finance/internal/application/lookupsyncjob"
@@ -49,10 +50,13 @@ import (
 	apprmcost "github.com/mutugading/goapps-backend/services/finance/internal/application/rmcost"
 	appshade "github.com/mutugading/goapps-backend/services/finance/internal/application/shade"
 	appsuperbacostsp "github.com/mutugading/goapps-backend/services/finance/internal/application/superbacostsp"
+	apptqmreq "github.com/mutugading/goapps-backend/services/finance/internal/application/tqmsample"
+	apptqmmaster "github.com/mutugading/goapps-backend/services/finance/internal/application/tqmsamplemaster"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/finance/internal/delivery/grpc"
 	httpdelivery "github.com/mutugading/goapps-backend/services/finance/internal/delivery/httpdelivery"
 	notifDomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/costnotification"
 	cpmdomain "github.com/mutugading/goapps-backend/services/finance/internal/domain/costproductmaster"
+	domaincustomer "github.com/mutugading/goapps-backend/services/finance/internal/domain/customer"
 	"github.com/mutugading/goapps-backend/services/finance/internal/domain/mbsource"
 	domainshade "github.com/mutugading/goapps-backend/services/finance/internal/domain/shade"
 
@@ -276,6 +280,9 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// Un-supersede (restore a superseded spin); the lookup-sync trigger is added below when RabbitMQ is wired.
 	mbUnsupersedeRepo := postgres.NewMBUnsupersedeRepository(db)
 	mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, nil)
+	mbSpinReplaceRepo := postgres.NewMBSpinReplaceRepository(db)
+	mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, nil)
+	mbSpinHandler = mbSpinHandler.WithCrossSections(mbCrossSectionRepo)
 
 	mbCompositionHandler, err := grpcdelivery.NewMBCompositionHandler(mbCompositionRepo)
 	if err != nil {
@@ -377,7 +384,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		rmCostRepo.ListDistinctPeriods,
 		syncDataRepo.GetDistinctPeriods,
 	)
-	rmGroupHandler, err := grpcdelivery.NewRMGroupHandler(rmGroupRepo, syncDataRepo, syncDataRepo, syncDataRepo, rmCostRepo, syncDataRepo, recalcChain)
+	rmGroupHandler, err := grpcdelivery.NewRMGroupHandler(rmGroupRepo, syncDataRepo, syncDataRepo, syncDataRepo, rmCostRepo, syncDataRepo, rmGroupRepo, recalcChain)
 	if err != nil {
 		return err
 	}
@@ -479,6 +486,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	costProductMasterHandler.WithImportSupport(costImportJobRepo, storageSvc, rmqAdapter)
 	costProductMasterHandler.WithAuditSupport(costAuditLogRepo)
 	costProductMasterHandler.WithRMDenierOverrides(costProductMasterRepo)
+	costProductMasterHandler.WithRmUsages(postgres.NewCostProductRmUsageRepository(db))
 	costProductMasterHandler.WithMBSourceAutoFill(mbSourceAutoFill)
 	costProductMasterHandler.WithMBLink(mbLinkService)
 	costProductMasterHandler.WithShadeMaster(shadeRepo)
@@ -585,7 +593,8 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		WithParamRepo(parameterRepo).
 		WithFormulaRepo(formulaRepo).
 		WithAuditSupport(costAuditLogRepo).
-		WithSuperbaColours(costcalc.NewSuperbaColourLoader(db.DB))
+		WithSuperbaColours(costcalc.NewSuperbaColourLoader(db.DB)).
+		WithMachineParamDefaults(costcalc.NewMachineParamDefaultLoader(db.DB))
 
 	// Bulk Edit Product Params (F4, B4). productParamBulkPublisher is the SAME
 	// rmqAdapter every other job publisher above uses — nil when RabbitMQ is
@@ -621,7 +630,22 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	if lookupSyncPublisher != nil {
 		mbHeadHandler = mbHeadHandler.WithLookupSyncTrigger(lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
 		mbSpinHandler = mbSpinHandler.WithUnsuperseder(mbUnsupersedeRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
+		mbSpinHandler = mbSpinHandler.WithReplacer(mbSpinReplaceRepo, lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
+		// Spin LDR / dozing / fill-value edits and re-validate keep product copies fresh.
+		mbSpinHandler = mbSpinHandler.WithLookupSyncTrigger(lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer))
+		mbHeadHandler = mbHeadHandler.WithRevalidateSpinSync(mbSourceStore)
 	}
+	// MB spin auto-relink (mb-spin-auto-relink, D1): after Duplicate / Validate / recipe
+	// (de)activation / spin is_active or FG edit, relink only products of
+	// the affected shade(s) whose pointer is dead or now has a better FG spin (detached,
+	// best-effort), then queue a lookup sync per new spin.
+	var relinkSync mbsourceautofill.SpinSyncTrigger
+	if lookupSyncPublisher != nil {
+		relinkSync = lookupsyncjob.NewCascadeTrigger(lookupSyncPlanner, lookupSyncEnqueuer)
+	}
+	mbLinkService.WithShadeRelink(mbSourceStore, relinkSync)
+	mbHeadHandler = mbHeadHandler.WithAutoRelink(mbLinkService)
+	mbSpinHandler = mbSpinHandler.WithAutoRelink(mbLinkService)
 
 	// Fill-assignment repositories + handlers.
 	fillConfigRepo := postgres.NewCostFillConfigRepository(db)
@@ -791,7 +815,11 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		costAuditHistoryRepo,
 		calcJobRepo,
 	)
-	mbBatchTriggerHandler := mbbatch.NewTriggerHandler(mbBatchSvc, calcJobRepo, mbbatch.WithPeriodLock(periodLockRepo))
+	mbBatchTriggerHandler := mbbatch.NewTriggerHandler(mbBatchSvc, calcJobRepo, mbbatch.WithPeriodLock(periodLockRepo),
+		mbbatch.WithSnapshotPeriods(costResultRepo))
+	// Re-validating an already-costed recipe refreshes its snapshots (+ MB dependents) for
+	// every unlocked period that has one, after commit, detached from the approve request.
+	mbHeadHandler = mbHeadHandler.WithRevalidateRecompute(mbBatchTriggerHandler)
 	mbBatchHandler, err := grpcdelivery.NewMBBatchHandler(mbBatchTriggerHandler)
 	if err != nil {
 		return err
@@ -835,8 +863,9 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	}
 
 	// ERP cost integration writer (P0-T14). Always non-nil and fails closed to
-	// "disabled": nothing here opens a GOAPPS_IF connection (that lands in
-	// P8-T2), so the service boots unchanged when Oracle is absent.
+	// "disabled". In oracle mode the oracle_if pool is opened lazily (no
+	// connection until a call), so the service boots unchanged when Oracle is
+	// absent; the server only reads the mode (G2), the worker does the calls.
 	erpWriter := setupErpWriter(cfg)
 
 	// Oracle BI ETL runners (optional — graceful degradation when Oracle is unavailable).
@@ -889,12 +918,13 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	// Core RPCs exposed via ErpIntegrationService (P6-T3a).
 	costProductMasterHandler.WithErpAttributes(cpmapp.NewUpdateErpAttributesHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
 	costProductMasterHandler.WithRMRatioMode(cpmapp.NewUpdateRMRatioModeHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
+	costProductMasterHandler.WithFixCostMinThreshold(cpmapp.NewUpdateFixCostMinThresholdHandler(costProductMasterRepo, costProductMasterRepo, auditapp.NewEmitter(costAuditLogRepo)))
 	erpInt := setupErpIntegration(cfg, db, jobRepo, periodLockRepo, costAuditLogRepo, oracleClient, oracleErr, rmqAdapter, erpWriter, costProductMasterRepo, costProductTypeRepo)
 	erpIntegrationHandler := grpcdelivery.NewErpIntegrationGRPCHandler(grpcdelivery.ErpIntegrationDeps{
 		Create: erpInt.createBatch, Steps: erpInt.stepTrigger, Batches: erpInt.batches, Ack: erpInt.ackWarnings,
 		PushPrev: erpInt.pushPreview, ValPreview: erpInt.valuationPreview, Lock: erpInt.lock, Unlock: erpInt.unlock,
 		Previews: erpInt.previews, Schedule: erpInt.scheduleHandler, PeriodLock: periodlockapp.NewGetHandler(periodLockRepo),
-		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
+		Coverage: erpInt.coverage, StdCost: erpInt.stdCost, AdjControl: erpInt.stdCost, Recon: erpInt.stdCost, OracleCall: erpInt.oracleCall, Sanity: erpInt.sanity,
 		LinkReport: erpInt.linkReadiness, Backtest: erpInt.backtest, Config: erpInt.cfgView,
 		Abandon: erpInt.abandon, LinkErp: erpInt.linkErp, CreateProduct: erpInt.createProduct, MasterSync: erpInt.masterSync,
 	})
@@ -936,6 +966,94 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 	)
 	if err != nil {
 		return fmt.Errorf("new shade handler: %w", err)
+	}
+
+	// Customer master Oracle sync (Q004) — same graceful degradation as shade: a nil
+	// Source makes SyncCustomers report ErrSyncNotConfigured instead of crashing.
+	customerRepo := postgres.NewCustomerRepository(db)
+	var customerOracleSource domaincustomer.Source
+	if oracleErr == nil {
+		customerOracleSource = oracleinfra.NewCustomerRepository(oracleClient)
+	} else {
+		log.Warn().Msg("Oracle unavailable; customer master Sync RPC will report ErrSyncNotConfigured")
+	}
+	customerHandler, err := grpcdelivery.NewCustomerHandler(
+		appcustomer.NewCreateHandler(customerRepo),
+		appcustomer.NewGetHandler(customerRepo),
+		appcustomer.NewListHandler(customerRepo),
+		appcustomer.NewUpdateHandler(customerRepo),
+		appcustomer.NewSyncHandler(customerOracleSource, customerRepo, log.Logger),
+	)
+	if err != nil {
+		return fmt.Errorf("new customer handler: %w", err)
+	}
+
+	// TQM sample master data (Q010).
+	tqmBaseRepo := postgres.NewTqmSampleBaseColorRepository(db)
+	tqmLookupRepo := postgres.NewTqmSampleLookupRepository(db)
+	tqmMasterHandler, err := grpcdelivery.NewTqmSampleMasterHandler(
+		apptqmmaster.NewLookupService(tqmLookupRepo),
+		apptqmmaster.NewBaseColorService(tqmBaseRepo),
+		apptqmmaster.NewColorService(postgres.NewTqmSampleColorRepository(db), tqmBaseRepo),
+		apptqmmaster.NewSupplierService(postgres.NewTqmSampleSupplierRepository(db)),
+	)
+	if err != nil {
+		return fmt.Errorf("new tqm sample master handler: %w", err)
+	}
+
+	// TQM sample development requests (Q012). Approve/reject notify the requester via IAM (Q013).
+	tqmReqRepo := postgres.NewTqmSampleRequestRepository(db)
+	tqmAudit := auditapp.NewEmitter(costAuditLogRepo)
+	tqmValidator := apptqmreq.NewValidator(tqmReqRepo, customerRepo, tqmLookupRepo)
+	tqmTransition := apptqmreq.NewTransitionHandler(tqmReqRepo, tqmValidator, tqmAudit)
+	tqmTransition.Notifier = iamnotifier.NewTqmSampleNotifier(iamNotifClient)
+	tqmRequestHandler, err := grpcdelivery.NewTqmSampleRequestHandler(grpcdelivery.TqmSampleRequestDeps{
+		Create:     apptqmreq.NewCreateHandler(tqmReqRepo, tqmValidator, tqmAudit),
+		Update:     apptqmreq.NewUpdateHandler(tqmReqRepo, tqmValidator, tqmAudit),
+		Query:      apptqmreq.NewQueryHandler(tqmReqRepo),
+		Transition: tqmTransition,
+		Duplicate:  apptqmreq.NewDuplicateHandler(tqmReqRepo, tqmValidator, tqmAudit),
+		FromColor:  apptqmreq.NewCreateFromColorHandler(tqmReqRepo, tqmValidator, tqmAudit),
+	})
+	if err != nil {
+		return fmt.Errorf("new tqm sample request handler: %w", err)
+	}
+	// TQM sample lab trials (Q020). Complete notifies the requester (Decision 9).
+	tqmLab := apptqmreq.NewLabHandler(tqmReqRepo, postgres.NewTqmSampleSupplierRepository(db), tqmAudit)
+	tqmLab.Notifier = tqmTransition.Notifier
+	tqmLabHandler, err := grpcdelivery.NewTqmSampleLabHandler(tqmLab)
+	if err != nil {
+		return fmt.Errorf("new tqm sample lab handler: %w", err)
+	}
+
+	// TQM sample shipment and despatch (Q022). Despatch notifies the requester (Decision 9).
+	tqmShipment := apptqmreq.NewShipmentHandler(tqmReqRepo, tqmLookupRepo, tqmAudit)
+	tqmShipment.Notifier = tqmTransition.Notifier
+	// The recipient name snapshot comes from IAM. grpc.NewClient dials lazily, so the nop
+	// fallback below only covers a bad address; a runtime IAM outage or timeout is handled
+	// per call in ShipmentHandler.resolveRecipient (logged, name left empty, shipment still
+	// created; an unknown user is still rejected).
+	iamUserClient, iamUserErr := iamclient.NewUserClient(cfg.IAMClient.Host, cfg.IAMClient.Port, cfg.IAMClient.InternalServiceToken)
+	if iamUserErr != nil {
+		log.Warn().Err(iamUserErr).Msg("IAM user client init failed; TQM shipment recipient names stay empty")
+		iamUserClient = iamclient.NewNopUserClient()
+	} else {
+		defer func() {
+			if closeErr := iamUserClient.Close(); closeErr != nil {
+				log.Warn().Err(closeErr).Msg("IAM user client close error")
+			}
+		}()
+	}
+	tqmShipment.Users = iamnotifier.NewTqmUserNames(iamUserClient)
+	tqmShipmentHandler, err := grpcdelivery.NewTqmSampleShipmentHandler(tqmShipment)
+	if err != nil {
+		return fmt.Errorf("new tqm sample shipment handler: %w", err)
+	}
+	// TQM sample attachments (Q027); storageSvc may be nil (uploads then answer 503).
+	tqmAttachmentHandler, err := grpcdelivery.NewTqmSampleAttachmentHandler(
+		apptqmreq.NewAttachmentHandler(tqmReqRepo, postgres.NewTqmSampleAttachmentRepository(db), storageSvc))
+	if err != nil {
+		return fmt.Errorf("new tqm sample attachment handler: %w", err)
 	}
 
 	biMVRefresher := &biMVRefresherAdapter{db: db}
@@ -984,7 +1102,7 @@ func run() error { //nolint:gocognit,gocyclo // linear service wiring / DI setup
 		mbCrossSectionHandler, mbCrossSectionFactorHandler, mbDozingHandler,
 		mbBatchHandler,
 		machineHandler, interminglingHandler, spinFixedCostHandler, yarnTxWeightHandler, yarnTxWeightGroupHandler, productGradeHandler, lookupMasterHandler, yarnLookupFillHandler,
-		shadeHandler,
+		shadeHandler, customerHandler, tqmMasterHandler, tqmRequestHandler, tqmLabHandler, tqmShipmentHandler, tqmAttachmentHandler,
 		superbaCostSpHandler,
 		oracleSyncHandler, rmGroupHandler, rmCostHandler,
 		costProductTypeHandler, costRmTypeHandler, costErpHandler, costProductMasterHandler, costRouteHandler,
@@ -1123,6 +1241,12 @@ func startServers(ctx context.Context, cfg *config.Config,
 	lookupMasterHandler *grpcdelivery.LookupMasterHandler,
 	yarnLookupFillHandler *grpcdelivery.YarnLookupFillHandler,
 	shadeHandler *grpcdelivery.ShadeHandler,
+	customerHandler *grpcdelivery.CustomerHandler,
+	tqmMasterHandler *grpcdelivery.TqmSampleMasterHandler,
+	tqmRequestHandler *grpcdelivery.TqmSampleRequestHandler,
+	tqmLabHandler *grpcdelivery.TqmSampleLabHandler,
+	tqmShipmentHandler *grpcdelivery.TqmSampleShipmentHandler,
+	tqmAttachmentHandler *grpcdelivery.TqmSampleAttachmentHandler,
 	superbaCostSpHandler *grpcdelivery.SuperbaCostSpHandler,
 	oracleSyncHandler *grpcdelivery.OracleSyncHandler,
 	rmGroupHandler *grpcdelivery.RMGroupHandler,
@@ -1191,6 +1315,12 @@ func startServers(ctx context.Context, cfg *config.Config,
 	financev1.RegisterLookupMasterServiceServer(grpcServer.GRPCServer(), lookupMasterHandler)
 	financev1.RegisterYarnLookupFillServiceServer(grpcServer.GRPCServer(), yarnLookupFillHandler)
 	financev1.RegisterShadeServiceServer(grpcServer.GRPCServer(), shadeHandler)
+	financev1.RegisterCustomerServiceServer(grpcServer.GRPCServer(), customerHandler)
+	financev1.RegisterTqmSampleMasterServiceServer(grpcServer.GRPCServer(), tqmMasterHandler)
+	financev1.RegisterTqmSampleRequestServiceServer(grpcServer.GRPCServer(), tqmRequestHandler)
+	financev1.RegisterTqmSampleLabServiceServer(grpcServer.GRPCServer(), tqmLabHandler)
+	financev1.RegisterTqmSampleShipmentServiceServer(grpcServer.GRPCServer(), tqmShipmentHandler)
+	financev1.RegisterTqmSampleAttachmentServiceServer(grpcServer.GRPCServer(), tqmAttachmentHandler)
 	financev1.RegisterSuperbaCostSpServiceServer(grpcServer.GRPCServer(), superbaCostSpHandler)
 	financev1.RegisterOracleSyncServiceServer(grpcServer.GRPCServer(), oracleSyncHandler)
 	financev1.RegisterRMGroupServiceServer(grpcServer.GRPCServer(), rmGroupHandler)

@@ -50,6 +50,7 @@ type RecipeFullRow struct {
 	MBCosting    string
 	MgtName      *string
 	Code         *string
+	CMBCode      *string // head orion code, else oldest live spin's (empty when none)
 	DevCode      string
 	VSNumber     *string
 	NoOfProcess  *string
@@ -99,6 +100,9 @@ type RecipeFullRow struct {
 	CostProductSysID int64
 	CostProductCode  *string
 	CostGeneratedAt  *string
+
+	// IsActive is mbh_is_active. Inactive heads are skipped by MB batch, recompute and push.
+	IsActive bool
 }
 
 // RecipeFullReader is the single read-only port the full-recipe export depends on.

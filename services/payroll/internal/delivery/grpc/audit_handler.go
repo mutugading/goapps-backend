@@ -34,7 +34,7 @@ func (h *RunHandler) ListAuditLogs(ctx context.Context, r *payrollv1.ListAuditLo
 	if h.auditlog == nil {
 		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "audit log read is not configured", nil))
 	}
-	if !HasPermission(ctx, permAuditLogView) && !IsSuperAdmin(ctx) {
+	if !HasPermission(ctx, permAuditLogView) {
 		return nil, fail(ctx, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permAuditLogView, nil))
 	}
 	if err := validateListAuditLogs(r); err != nil {

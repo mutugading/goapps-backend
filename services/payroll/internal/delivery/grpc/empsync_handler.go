@@ -35,7 +35,7 @@ func (h *RunHandler) empSyncGuard(ctx context.Context) error {
 	if h.empsync == nil {
 		return fail(ctx, apperr.New(apperr.CodeInternal, "employee sync history read is not configured", nil))
 	}
-	if !HasPermission(ctx, permEmployeeSyncView) && !IsSuperAdmin(ctx) {
+	if !HasPermission(ctx, permEmployeeSyncView) {
 		return fail(ctx, apperr.New(apperr.CodePermissionDenied, "permission denied: requires "+permEmployeeSyncView, nil))
 	}
 	return nil

@@ -1,6 +1,9 @@
 package mbhead
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // CostCalcDetailFilter narrows the flat MB cost-calculation detail dump.
 //
@@ -127,8 +130,8 @@ type CostCalcDetailRow struct {
 	// RM line block, one element of the cpc_rm_cost_detail JSONB array.
 	RMType string
 	RMRef  string
-	// RMGroupName resolves RMRef against cst_rm_group_head.group_name. nil when the ref
-	// cannot be resolved — PRODUCT-type refs never resolve, they are nested MBs.
+	// RMGroupName resolves RMRef against cst_rm_group_head.group_name; for a nested-MB
+	// (PRODUCT) ref it is the referenced MB's mb_costing. nil when neither resolves.
 	RMGroupName *string
 	Komposisi   *float64
 	// RMRateActual is cpc_rm_cost_detail[].unit_cost — the IMMUTABLE rate recorded at
@@ -158,6 +161,29 @@ type CostCalcDetailRow struct {
 	RMRateTier string
 	// CostActual is cpc_rm_cost_detail[].contribution (== Komposisi * RMRateActual).
 	CostActual *float64
+
+	// Staleness block (appended columns). CalcPeriod is cst_product_cost.cpc_period;
+	// CompositionVersion is mst_mb_head.mbh_current_version; SnapshotCalculatedAt is
+	// cpc_calculated_at; CompositionValidatedAt is MAX(mbcv_validated_at) of the head's
+	// current composition version (nil when unknown). SnapshotStale is IsSnapshotStale
+	// of the two timestamps.
+	CalcPeriod             string
+	CompositionVersion     int32
+	SnapshotCalculatedAt   *time.Time
+	CompositionValidatedAt *time.Time
+	SnapshotStale          bool
+	// CMBCode / VSNumber: appended last columns; empty string when unknown (never "0").
+	CMBCode  string
+	VSNumber string
+	// IsActive is the MB head's mbh_is_active; inactive heads are never re-costed by batch.
+	IsActive bool
+}
+
+// IsSnapshotStale is true when the cost snapshot was calculated BEFORE the head's current
+// composition version was validated, i.e. the snapshot predates the recipe. Unknown
+// timestamps are never flagged.
+func IsSnapshotStale(calculatedAt, validatedAt *time.Time) bool {
+	return calculatedAt != nil && validatedAt != nil && calculatedAt.Before(*validatedAt)
 }
 
 // CostCalcDetailReader is the single read-only port the calc-detail dump depends on.

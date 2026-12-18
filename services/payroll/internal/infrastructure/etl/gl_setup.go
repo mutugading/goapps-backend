@@ -31,6 +31,46 @@ var glPayableJenis = map[string]bool{"SALARY PAYABLES": true, "THR PAYABLES": tr
 type GlSetupOptions struct {
 	CompanyID  int16
 	ExpectRows int
+	// AcceptExceptions decides whether a run with exceptions may commit (D-114 (3)). nil = any exception rolls the whole
+	// load back. The CLI only ever passes ExceptionGuard.Check; tests may pass their own.
+	AcceptExceptions func(exceptions []string) error
+}
+
+// ErrGlSetupExceptions is returned (with the report) when a load has exceptions that were not accepted; nothing is committed.
+var ErrGlSetupExceptions = errors.New("exception gl-setup tidak disetujui, tidak di-commit")
+
+// ExceptionGuard accepts a load only when it has exactly Count exceptions and every one has exactly Message as its text
+// (the part after "<table> baris N: "). D-114 (3a): 4 x "komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di
+// pyr_component_legacy_map". Exact text, not a substring, so an unrelated exception never slips through.
+type ExceptionGuard struct {
+	Count   int
+	Message string
+}
+
+// Check implements GlSetupOptions.AcceptExceptions.
+func (g ExceptionGuard) Check(exceptions []string) error {
+	if g.Count <= 0 || strings.TrimSpace(g.Message) == "" {
+		return errors.New("guard exception wajib punya jumlah > 0 dan pesan")
+	}
+	if len(exceptions) != g.Count {
+		return fmt.Errorf("%d exception, diharapkan tepat %d", len(exceptions), g.Count)
+	}
+	for _, e := range exceptions {
+		if msg := exceptionText(e); msg != g.Message {
+			return fmt.Errorf("exception di luar pola yang disetujui: %s", e)
+		}
+	}
+	return nil
+}
+
+// exceptionText strips the "<table> baris N: " prefix RunGlSetup puts on every exception.
+func exceptionText(e string) string {
+	if _, rest, ok := strings.Cut(e, " baris "); ok {
+		if _, msg, ok := strings.Cut(rest, ": "); ok {
+			return msg
+		}
+	}
+	return e
 }
 
 type glKey struct {
@@ -173,7 +213,8 @@ func glGroupMap() map[string]map[string]string {
 // Employee Balance rows are not lines: they set pgs_sub_from_employee on COMPONENT lines of the same journal type and
 // main account (legacy SALARY001 sub_nik; no NIK fallback, 11§4.2) and count as loaded. Rows that cannot be loaded (unknown division/type/dept/drcr, unparsable account, component without sysid map) and
 // duplicate keys with differing account/drcr (the legacy table has no PK) are reported as Exceptions and not loaded;
-// identical duplicates collapse into one row (Warnings). Idempotent: upsert on the unique index, pgs_legacy_row = source row.
+// identical duplicates collapse into one row (Warnings). Any exception rolls the whole load back (ErrGlSetupExceptions,
+// report still returned) unless o.AcceptExceptions approves them (T028i2c). Idempotent: upsert on the unique index, pgs_legacy_row = source row.
 //
 //nolint:gocognit,gocyclo // linear read -> classify -> upsert pipeline, same shape as RunThrLegacy
 func RunGlSetup(ctx context.Context, db *sql.DB, src Source, o GlSetupOptions) (TableReport, error) {
@@ -258,10 +299,28 @@ func RunGlSetup(ctx context.Context, db *sql.DB, src Source, o GlSetupOptions) (
 	if err := loadGlGroupMap(ctx, tx, o.CompanyID, &rep); err != nil {
 		return rep, err
 	}
+	if err := acceptGlExceptions(rep.Exceptions, o.AcceptExceptions); err != nil {
+		return rep, err // deferred Rollback: nothing of this load is kept
+	}
 	if err := tx.Commit(); err != nil {
 		return rep, err
 	}
 	return rep, nil
+}
+
+// acceptGlExceptions returns nil when there are no exceptions or accept approves them (D-114 (3), T028i2c).
+// With accept set it is called even for 0 exceptions, so a guard expecting 4 rejects a dump without them (wrong branch).
+func acceptGlExceptions(exceptions []string, accept func([]string) error) error {
+	if accept == nil {
+		if len(exceptions) == 0 {
+			return nil
+		}
+		return fmt.Errorf("%w: %d exception", ErrGlSetupExceptions, len(exceptions))
+	}
+	if err := accept(exceptions); err != nil {
+		return fmt.Errorf("%w: %w", ErrGlSetupExceptions, err)
+	}
+	return nil
 }
 
 // applyBalances marks COMPONENT lines whose (journal, main) has an Employee Balance row, warns about markers that match

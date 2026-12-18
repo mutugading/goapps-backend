@@ -65,9 +65,16 @@ const (
 	SubActSpin      = "ACT_SPIN"
 	SubActHead      = "ACT_HEAD"
 	SubSetHeadShade = "SET_HEAD_SHADE"
+	// SubKeepHeadShade: root spin of a head whose Excel rows carry several shades and
+	// the head shade is one of them; the spin shade is written, the head is left alone.
+	SubKeepHeadShade = "KEEP_HEAD_SHADE"
+	// SubForceHeadShade: Excel wins over a head shade that differs beyond format
+	// (single Excel shade, or the lowest-ln root row when the head shade is in none of
+	// several Excel shades); always paired with SET_HEAD_SHADE, still without cascade.
+	SubForceHeadShade = "FORCE_HEAD_SHADE"
 )
 
-var subActionOrder = []string{SubSetFG, SubSetLDR, SubSetShade, SubActSpin, SubActHead, SubSetHeadShade}
+var subActionOrder = []string{SubSetFG, SubSetLDR, SubSetShade, SubActSpin, SubActHead, SubSetHeadShade, SubKeepHeadShade, SubForceHeadShade}
 
 // Reasons. Blocking reasons turn an APPLY row into REVIEW.
 const (
@@ -114,7 +121,12 @@ type RowPlan struct {
 	SubActions []string
 
 	SourceSpin *SpinSnap // DUPLICATE_SPIN source (root spin of the head)
-	SourceLn   int       // GENERATE_SPIN role=DUP: ln of the ROOT row
+	rootRow    bool      // the row's spin is (or becomes) a root: rootHeadShade ran
+	// HeadShadeCode is the exact head shade a FORCE_HEAD_SHADE row writes ("" = the
+	// row's TargetShadeCode).
+	HeadShadeCode string
+	headForced    string // exact head shade the plan forces on this row's head ("" = none)
+	SourceLn      int    // GENERATE_SPIN role=DUP: ln of the ROOT row
 
 	TargetFG        *int64
 	TargetShadeCode string // exact POY shade code
@@ -260,18 +272,41 @@ func (c *classifier) matchPOY(r FileRow) (*POYSnap, bool) {
 	if fs == "" || r.POY == "" {
 		return nil, false
 	}
-	var best *POYSnap
-	n := 0
+	var cands []*POYSnap
 	for _, p := range c.poyByCode[r.POY] {
-		if !p.IsActive || NormShadeLoose(p.ShadeCode) != fs {
-			continue
+		if p.IsActive && NormShadeLoose(p.ShadeCode) == fs {
+			cands = append(cands, p)
 		}
-		n++
+	}
+	cands = narrowPOY(cands, func(p *POYSnap) bool {
+		return strings.EqualFold(strings.TrimSpace(p.ShadeName), strings.TrimSpace(r.ShadeName))
+	})
+	cands = narrowPOY(cands, func(p *POYSnap) bool { return NormShadeExact(p.ShadeCode) == NormShadeExact(r.Shade) })
+	var best *POYSnap
+	for _, p := range cands {
 		if best == nil || p.SysID < best.SysID {
 			best = p
 		}
 	}
-	return best, n > 1
+	return best, len(cands) > 1
+}
+
+// narrowPOY keeps the candidates satisfying keep when there are several and at
+// least one satisfies it; otherwise returns cands unchanged.
+func narrowPOY(cands []*POYSnap, keep func(*POYSnap) bool) []*POYSnap {
+	if len(cands) < 2 {
+		return cands
+	}
+	var out []*POYSnap
+	for _, p := range cands {
+		if keep(p) {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return cands
+	}
+	return out
 }
 
 // ClassifyRows applies rules 1–10 of design §3.5 to every file row, including
@@ -295,7 +330,7 @@ func ClassifyRows(rows []FileRow, snap *Snapshot) ([]*RowPlan, error) {
 		p := c.prepare(r, seen)
 		plans = append(plans, p)
 		if p.Action == "" {
-			allocIn = append(allocIn, AllocInput{Row: r, HeadID: p.Head.ID, TargetFG: p.TargetFG})
+			allocIn = append(allocIn, AllocInput{Row: p.Row, HeadID: p.Head.ID, TargetFG: p.TargetFG})
 			pending = append(pending, p)
 		}
 	}
@@ -305,6 +340,8 @@ func ClassifyRows(rows []FileRow, snap *Snapshot) ([]*RowPlan, error) {
 	}
 	c.assignGenerateRoles(plans)
 	finalizeHeadShade(plans)
+	resolveHeadShadeDiffers(plans)
+	reshadeDuplicatesOfReshadedSources(plans)
 	for _, p := range plans {
 		p.decide()
 	}
@@ -324,18 +361,24 @@ func (c *classifier) prepare(r FileRow, seen map[string]bool) *RowPlan {
 	if ambiguous {
 		p.addReason(ReasonPOYAmbiguous)
 	}
-	if poy == nil || r.Den == nil { // rule 2
+	if poy != nil && p.Row.Den == nil && poy.Den != nil { // spec fallback from the POY product
+		p.Row.Den, p.Row.Fil = poy.Den, poy.Fil
+		if poy.CS != "" { // the parsed CS of an unparsed name is a name segment, not a cross-section
+			p.Row.CS = poy.CS
+		}
+	}
+	if poy == nil || p.Row.Den == nil { // rule 2
 		p.Action = ActionReportOnly
 		if poy == nil {
 			p.addReason(ReasonPOYNotFound)
 		}
-		if r.Den == nil {
+		if p.Row.Den == nil {
 			p.addReason(ReasonSpecUnparsed)
 		}
 		return p
 	}
 	c.fillTargets(p)
-	key := r.SysID + "\x00" + NormShadeLoose(r.Shade) + "\x00" + r.POY
+	key := r.SysID + "\x00" + strconv.FormatInt(poy.SysID, 10)
 	if seen[key] { // rule 3
 		p.Action = ActionReportOnly
 		p.addReason(ReasonDupRow)
@@ -479,6 +522,7 @@ func (p *RowPlan) headSubs() {
 // really different → REVIEW head_shade_differs. Q14: an EMPTY head shade is
 // treated like a format-only difference (SET_HEAD_SHADE, stays APPLY).
 func (p *RowPlan) rootHeadShade() {
+	p.rootRow = true
 	h := p.Head
 	hl := NormShadeLoose(h.ShadeCode)
 	if hl != "" && hl != NormShadeLoose(p.TargetShadeCode) {
@@ -518,6 +562,93 @@ func finalizeHeadShade(plans []*RowPlan) {
 			p.addReason(ReasonHeadShadeDiffers)
 		}
 	}
+}
+
+// Only ROOT rows count as head shades: re-validate copies the head shade onto every
+// root spin (syncRootSpinShadeFromHead), so child/duplicate rows never conflict.
+//
+// resolveHeadShadeDiffers turns head_shade_differs on root rows (head shade different
+// beyond format, or EMPTY with disagreeing Excel shades, see finalizeHeadShade) into an
+// explicit decision, Excel wins:
+//   - head has several Excel shades and the head shade is one of them → KEEP_HEAD_SHADE
+//     on every such row (spin shade only, head untouched);
+//   - several Excel shades, head shade in none → the lowest-ln such row sets the head
+//     (SET_HEAD_SHADE+FORCE_HEAD_SHADE), rows with the same loose shade too, others KEEP;
+//   - one Excel shade → SET_HEAD_SHADE+FORCE_HEAD_SHADE (no cascade, revertible).
+//
+// An empty head shade is never one of the Excel shades, so it follows the second case.
+// plans is sorted by ln.
+func resolveHeadShadeDiffers(plans []*RowPlan) {
+	shades := map[*HeadSnap]map[string]bool{}
+	differs := map[*HeadSnap][]*RowPlan{}
+	for _, p := range plans {
+		if p.Head == nil {
+			continue
+		}
+		if shades[p.Head] == nil {
+			shades[p.Head] = map[string]bool{}
+		}
+		if s := NormShadeLoose(p.TargetShadeCode); s != "" && p.rootRow {
+			shades[p.Head][s] = true
+		}
+		if p.HasReason(ReasonHeadShadeDiffers) {
+			differs[p.Head] = append(differs[p.Head], p)
+		}
+	}
+	for h, g := range differs {
+		forced := ""
+		if len(shades[h]) <= 1 || !shades[h][NormShadeLoose(h.ShadeCode)] {
+			forced = g[0].TargetShadeCode
+		}
+		decideHeadShade(g, forced)
+	}
+}
+
+// decideHeadShade marks one head's rows: those matching forced (loose) FORCE the head to
+// forced, exactly (one exact code per head, so two winners never flip the head format;
+// each spin keeps its own exact POY shade); the rest KEEP. forced "" = KEEP all.
+func decideHeadShade(g []*RowPlan, forced string) {
+	winner := NormShadeLoose(forced)
+	for _, p := range g {
+		p.headForced = forced
+		p.Reasons = removeStr(p.Reasons, ReasonHeadShadeDiffers)
+		if winner != "" && NormShadeLoose(p.TargetShadeCode) == winner {
+			p.addSub(SubSetHeadShade)
+			p.addSub(SubForceHeadShade)
+			p.HeadShadeCode = forced
+			continue
+		}
+		p.addSub(SubKeepHeadShade)
+	}
+}
+
+// reshadeDuplicatesOfReshadedSources: phase A re-shades a source spin (another row's
+// SET_SHADE) before phase C clones it, so a DUPLICATE_SPIN row planned without
+// SET_SHADE (source shade == target at plan time) would get the new shade and fail
+// the FG shade check. Such rows always carry SET_SHADE (writer applies it only when
+// the live shade differs).
+func reshadeDuplicatesOfReshadedSources(plans []*RowPlan) {
+	reshaded := map[uuid.UUID]bool{}
+	for _, p := range plans {
+		if p.Spin != nil && p.HasSub(SubSetShade) {
+			reshaded[p.Spin.ID] = true
+		}
+	}
+	for _, p := range plans {
+		if p.Action == ActionDuplicateSpin && p.SourceSpin != nil && reshaded[p.SourceSpin.ID] {
+			p.addSub(SubSetShade)
+		}
+	}
+}
+
+func removeStr(list []string, v string) []string {
+	out := list[:0]
+	for _, x := range list {
+		if x != v {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 // shadeDiffers compares code exactly (UPPER(TRIM)) and the name trimmed; an empty

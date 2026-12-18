@@ -188,17 +188,15 @@ func HasPermission(ctx context.Context, permission string) bool {
 	return slices.Contains(GetPermissionsFromCtx(ctx), permission)
 }
 
-// IsSuperAdmin checks if the user has the SUPER_ADMIN role.
-func IsSuperAdmin(ctx context.Context) bool {
-	roles, ok := ctx.Value(AuthRolesKey).([]string)
-	return ok && slices.Contains(roles, "SUPER_ADMIN")
-}
-
 // PermissionInterceptor enforces RBAC permission checks per RPC. Permission
 // only gates the action; which rows are visible is decided by scope + RLS.
+// There is no role bypass (D-79 (4), T033q): SUPER_ADMIN needs the payroll.* permission like any other
+// role. Permissions come from the IAM Redis cache (IAM omits them from the JWT), so a revocation in IAM reaches
+// admins too, at the latest when the cached entry expires (one access-token TTL; IAM does not invalidate it on a
+// role change). Redis down = every caller, admin included, is denied. AuthRolesKey must never gate access.
 func PermissionInterceptor() grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		if isPublicMethod(info.FullMethod) || IsSuperAdmin(ctx) {
+		if isPublicMethod(info.FullMethod) {
 			return handler(ctx, req)
 		}
 

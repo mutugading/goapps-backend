@@ -334,6 +334,15 @@ func TestPIIEncryptedAtRestAndMaskedWithoutPermission(t *testing.T) {
 	if d.GetNpwp() != "***" || d.GetKtp() != "***" || d.GetBankAcnt() != "***" {
 		t.Fatalf("PII must be masked for view-only caller: %q %q %q", d.GetNpwp(), d.GetKtp(), d.GetBankAcnt())
 	}
+	// D-79 (4), T033q: SUPER_ADMIN without payroll.master.employee.update sees masked PII too.
+	admin := context.WithValue(ctxFor(t, userRO, permsRO...), grpcdelivery.AuthRolesKey, []string{"SUPER_ADMIN"})
+	got, err = handler.GetEmployee(admin, &payrollv1.GetEmployeeRequest{Nik: "E300"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := got.GetData(); d.GetNpwp() != "***" || d.GetKtp() != "***" || d.GetBankAcnt() != "***" {
+		t.Fatalf("PII must be masked for SUPER_ADMIN without employee.update: %q %q %q", d.GetNpwp(), d.GetKtp(), d.GetBankAcnt())
+	}
 
 	// Audit must never contain plaintext PII.
 	var after string

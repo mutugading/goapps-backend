@@ -217,6 +217,9 @@ func mbResolveRootSpinLDRPct(entity *mbhead.Entity) *float64 {
 //
 // Purely additive and non-duplicating: it UPDATEs the single existing root spin row identified by
 // mbs_mbh_id = headID AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL — it never INSERTs.
+// A root spin whose non-RECIPE FG POY has another shade is left alone (same rule as
+// checkCascadeFgShadeTx: never leave a spin whose shade differs from its FG POY). Legacy
+// heads carry several root spins with their own shade + FG (mb-active-sync KEEP_HEAD_SHADE).
 func syncRootSpinShadeFromHead(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity *mbhead.Entity, actorUserID string) error {
 	shadeCode := mbEmptyStringToPtr(entity.ShadeCode())
 	shadeName := mbEmptyStringToPtr(entity.ShadeName())
@@ -226,9 +229,14 @@ func syncRootSpinShadeFromHead(ctx context.Context, tx *sql.Tx, headID uuid.UUID
 	}
 	const q = `
 		UPDATE mst_mb_spin
-		SET mbs_shade_code = $1, mbs_shade_name = $2, mbs_cross_section = $3, mbs_cc = $1,
+		SET mbs_shade_code = CAST($1 AS text), mbs_shade_name = $2, mbs_cross_section = $3, mbs_cc = CAST($1 AS text),
 		    updated_at = NOW(), updated_by = $4
-		WHERE mbs_mbh_id = $5 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL`
+		WHERE mbs_mbh_id = $5 AND mbs_parent_spin_id IS NULL AND deleted_at IS NULL
+		  AND NOT EXISTS (
+		        SELECT 1 FROM cost_product_master p
+		         WHERE p.cpm_product_sys_id = mst_mb_spin.mbs_fg_product_id
+		           AND mst_mb_spin.mbs_fg_link_source IS DISTINCT FROM 'RECIPE'
+		           AND COALESCE(UPPER(TRIM(p.cpm_shade_code)), '') <> COALESCE(UPPER(TRIM(CAST($1 AS text))), ''))`
 	if _, err := tx.ExecContext(ctx, q, shadeCode, shadeName, crossSection, actorUserID, headID); err != nil {
 		return fmt.Errorf("mb_autogen: sync root spin shade from head: %w", err)
 	}
@@ -338,11 +346,9 @@ func (r *MBHeadRepository) autoGenCostProduct(ctx context.Context, tx *sql.Tx, i
 // same HydrateLineage/CostProductID path the repository already uses to read that column back
 // from storage (migration 000490).
 //
-// Supersede check (mb-spin-fg-poy-link P3,
-// design §2.3/§2.5): for a head with FG, live spins of OTHER heads with the same shade + FG
-// are locked FOR UPDATE; none → the old behavior exactly; some and !opts.ConfirmSupersede →
-// mbspin.ErrSupersedeConfirmationRequired; some and confirmed → supersedeOnAutoGenTx.
-func mbAutoGenSpinOpts(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity *mbhead.Entity, productSysID int64, actorUserID string, opts mbhead.AutoGenOptions) (*mbhead.SupersedeOutcome, error) {
+// Validate never supersedes (since 2026-12-14 the recipe no longer drives spin FG; supersede
+// happens via Replace-with). opts is accepted for API compatibility and ignored.
+func mbAutoGenSpinOpts(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity *mbhead.Entity, productSysID int64, actorUserID string, _ mbhead.AutoGenOptions) (*mbhead.SupersedeOutcome, error) {
 	orion, err := mbAutoGenSpinOrionCode(ctx, tx, entity)
 	if err != nil {
 		return nil, err
@@ -350,20 +356,6 @@ func mbAutoGenSpinOpts(ctx context.Context, tx *sql.Tx, headID uuid.UUID, entity
 	spin, err := mbBuildAutoGenSpin(headID, entity, mbEmptyStringToPtr(orion), productSysID, actorUserID)
 	if err != nil {
 		return nil, err
-	}
-	cands, err := mbAutoGenSupersedeCandidates(ctx, tx, headID, entity)
-	if err != nil {
-		return nil, err
-	}
-	if len(cands) > 0 {
-		if !opts.ConfirmSupersede {
-			codes := make([]string, 0, len(cands))
-			for _, c := range cands {
-				codes = append(codes, c.SpinCode)
-			}
-			return nil, fmt.Errorf("%w (old spin: %s)", mbspin.ErrSupersedeConfirmationRequired, strings.Join(codes, ", "))
-		}
-		return supersedeOnAutoGenTx(ctx, tx, headID, spin, cands, actorUserID)
 	}
 	if err := createSpinOn(ctx, tx, spin); err != nil {
 		return nil, fmt.Errorf("mb_autogen: insert auto-generated mb spin: %w", err)
@@ -435,14 +427,6 @@ func mbBuildAutoGenSpin(headID uuid.UUID, entity *mbhead.Entity, orionItemCode *
 	spin.HydrateLustureCode(mbEmptyStringToPtr(entity.LustureCode()))
 	spin.HydrateLineage(mbspin.Lineage{CostProductID: &productSysID})
 
-	// FG (POY) link: the root spin inherits the head's FG with link source RECIPE. A head
-	// without FG leaves the spin FG columns NULL (identical to pre-FG behavior).
-	if entity.FgProductID() != nil {
-		if err := spin.WithFg(entity.FgProductID(), entity.FgItemCode(), mbspin.FgLinkSourceRecipe); err != nil {
-			return nil, fmt.Errorf("mb_autogen: link auto-generated mb spin to FG: %w", err)
-		}
-	}
-
 	return spin, nil
 }
 
@@ -471,6 +455,19 @@ func mbEmptyStringToPtr(s string) *string {
 	return &s
 }
 
+// mbErpItemCode is the head's orion item code as an ERP link key (UPPER(TRIM)); nil unless it
+// starts with CMB (ERP coverage matches CMB items only). Same rule as migration 000626.
+func mbErpItemCode(entity *mbhead.Entity) *string {
+	if entity.OrionItemCode() == nil {
+		return nil
+	}
+	c := strings.ToUpper(strings.TrimSpace(*entity.OrionItemCode()))
+	if !strings.HasPrefix(c, "CMB") {
+		return nil
+	}
+	return &c
+}
+
 func mbResolveCostProductTypeID(ctx context.Context, tx *sql.Tx) (int32, error) {
 	const q = `SELECT cpt_type_id FROM cost_product_type WHERE cpt_type_code = $1 AND cpt_is_active = TRUE`
 	var typeID int32
@@ -497,12 +494,16 @@ func mbInsertCostProductMaster(ctx context.Context, tx *sql.Tx, typeID int32, en
 	const insertQ = `
 		INSERT INTO cost_product_master
 			(cpm_product_code, cpm_product_type_id, cpm_product_name, cpm_source, cpm_is_locked,
-			 cpm_shade_code, cpm_shade_name, cpm_grade_code, cpm_created_by, cpm_updated_by)
-		VALUES ($1, $2, $3, $4, TRUE, $5, $6, '', $7, $7)
+			 cpm_shade_code, cpm_shade_name, cpm_grade_code, cpm_created_by, cpm_updated_by, cpm_erp_item_code)
+		VALUES ($1, $2, $3, $4, TRUE, $5, $6, '', $7, $7,
+			(SELECT c FROM (SELECT CAST($8 AS VARCHAR) AS c) x
+			  WHERE c IS NOT NULL AND NOT EXISTS (
+			    SELECT 1 FROM cost_product_master o
+			    WHERE o.cpm_is_active AND UPPER(TRIM(o.cpm_erp_item_code)) = c)))
 		RETURNING cpm_product_sys_id`
 	var productSysID int64
 	err := tx.QueryRowContext(ctx, insertQ, code, typeID, entity.MBCosting(), mbCostProductSource,
-		mbEmptyStringToPtr(entity.ShadeCode()), mbEmptyStringToPtr(entity.ShadeName()), actorUserID).Scan(&productSysID)
+		mbEmptyStringToPtr(entity.ShadeCode()), mbEmptyStringToPtr(entity.ShadeName()), actorUserID, mbErpItemCode(entity)).Scan(&productSysID)
 	if err != nil {
 		return 0, fmt.Errorf("mb_autogen: insert cost_product_master: %w", err)
 	}

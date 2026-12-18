@@ -78,6 +78,14 @@ const (
 	// ScopeKeySpinConsSprsMonth is the shared monthly spin consumables and
 	// spares cost.
 	ScopeKeySpinConsSprsMonth = "SPIN_CONSSPRS_MONTH"
+	// ScopeKeyTotalFixedCostPerKg is the fixed cost per kg floored by
+	// applyFixCostFloor (000615).
+	ScopeKeyTotalFixedCostPerKg = "TOTAL_FIXEDCOST_PER_KG"
+	// ScopeKeyFixedCostShortfall is the engine-injected gap between the fixed
+	// cost floor and the computed TOTAL_FIXEDCOST_PER_KG (000615).
+	ScopeKeyFixedCostShortfall = "FIXEDCOST_SHORTFALL"
+	// fixCostFloorTraceCode names the synthetic trace entry of the floor step.
+	fixCostFloorTraceCode = "ENGINE_FIXCOST_FLOOR"
 )
 
 // ComputeInput aggregates everything ComputeProduct needs for one product.
@@ -151,6 +159,18 @@ type ComputeInput struct {
 	// own F_YARN_VBn_LOSS formulas, preserving pre-rule behavior for callers
 	// that do not supply it (e.g. mbbatch). See applyInheritedVBLoss.
 	VBLoss *VBLossInheritance
+	// MachineDefaults is paramCode -> machine default for this product's
+	// MC_NAME machine (mst_machine_param_default, 000614), loaded once per
+	// chunk via loader.LoadMachineParamDefaults. Each listed param skips its
+	// formula and takes the product's stored CAPP value, else the default.
+	// Nil leaves behavior unchanged (formulas evaluated, e.g. mbbatch).
+	MachineDefaults map[string]float64
+	// FixCostMinThreshold is the fixed cost floor per kg (000615): product
+	// cpm_fixcost_min_threshold, else its MC_NAME machine's threshold, loaded
+	// once per chunk via loader.LoadFixCostMinThresholds. Nil leaves behavior
+	// unchanged (no floor, no FIXEDCOST_SHORTFALL key; e.g. mbbatch, tests).
+	// See applyFixCostFloor.
+	FixCostMinThreshold *float64
 	// RMRatioMode is the product type's cpt_rm_ratio_mode (000570). "" or
 	// "INPUT" keeps every route RM ratio as entered (legacy behavior, e.g.
 	// mbbatch); "DENIER" derives the ratio of PRODUCT lines and denier GROUP
@@ -288,6 +308,11 @@ func ComputeProduct(ctx context.Context, in ComputeInput) (*ComputeOutput, error
 	// below must skip; nil means "compute as before".
 	inherited := applyInheritedVBLoss(in, scope, zeroFilled)
 
+	// 1-''. Machine-fixed params (000614): a product whose MC_NAME machine has a
+	// mst_machine_param_default row uses its stored value or the machine
+	// default instead of the param's formula. Nil MachineDefaults: no-op.
+	inherited = applyMachineDefaults(in, scope, zeroFilled, inherited)
+
 	// DENIER-mode products derive their RM line ratios from denier share;
 	// nil for INPUT-mode products, which keeps the legacy aggregation intact.
 	// Pure on in, so it is built here and shared by the upstream conversion
@@ -347,7 +372,7 @@ func ComputeProduct(ctx context.Context, in ComputeInput) (*ComputeOutput, error
 	}
 
 	// 3. Evaluate formulas in topo order (loader pre-sorted).
-	formulaTrace, err := evalFormulaChain(ctx, in.EvalCache, scope, totalRM, landedRM, in.Formulas, in.ProductSysID, in.MBCosts, in.CalcType, zeroFilled, inherited)
+	formulaTrace, err := evalFormulaChain(ctx, in.EvalCache, scope, totalRM, landedRM, in.Formulas, in.ProductSysID, in.MBCosts, in.CalcType, zeroFilled, inherited, in.FixCostMinThreshold)
 	if err != nil {
 		recordProductSpanError(span, err)
 		return nil, err
@@ -612,8 +637,8 @@ func injectMarketingResult(scope map[string]any, sellingSnap map[string]float64)
 // products is not yet wired, so mbCosts is nil for any product without one resolved.
 // CALCULATION formulas are evaluated by the expr-lang evaluator.
 // Formulas whose ResultParamCode is in inherited are NOT evaluated: their value
-// was injected by applyInheritedVBLoss and must survive, so only a trace entry
-// documenting the inheritance is recorded for them.
+// was injected by applyInheritedVBLoss / applyMachineDefaults and must survive,
+// so only a trace entry (expression = inherited[code]) is recorded for them.
 func evalFormulaChain(
 	ctx context.Context,
 	cache *evaluator.Cache,
@@ -625,12 +650,13 @@ func evalFormulaChain(
 	mbCosts map[string]float64,
 	calcType costcalcdom.CalculationType,
 	zeroFilled map[string]bool,
-	inherited map[string]bool,
+	inherited map[string]string,
+	fixCostMin *float64,
 ) ([]FormulaEvalTrace, error) {
 	trace := make([]FormulaEvalTrace, 0, len(formulas))
 	for _, f := range formulas {
-		if inherited[f.ResultParamCode] {
-			trace = append(trace, inheritedFormulaTrace(f, scope))
+		if expr, ok := inherited[f.ResultParamCode]; ok {
+			trace = append(trace, inheritedFormulaTrace(f, scope, expr))
 			continue
 		}
 		t, err := evalSingleFormulaStep(ctx, cache, scope, totalRM, landedRM, f, productSysID, mbCosts, calcType)
@@ -650,8 +676,40 @@ func evalFormulaChain(
 		// is NOT touched by this delete, so the evidence survives into
 		// cpc_formula_trace even though the snapshot cannot express it.
 		delete(zeroFilled, f.ResultParamCode)
+		if f.ResultParamCode == ScopeKeyTotalFixedCostPerKg {
+			trace = applyFixCostFloor(scope, zeroFilled, fixCostMin, trace)
+		}
 	}
 	return trace, nil
+}
+
+// applyFixCostFloor floors TOTAL_FIXEDCOST_PER_KG at threshold (000615) right
+// after its formula ran, so downstream formulas read the floored value, and
+// records the gap in FIXEDCOST_SHORTFALL (+ a trace entry when it applies).
+// Nil threshold: no-op, the shortfall key stays absent (legacy snapshot).
+// ponytail: only after a real evaluation; an inherited / machine-default
+// TOTAL_FIXEDCOST_PER_KG is not floored. Move the call if that case appears.
+func applyFixCostFloor(scope map[string]any, zeroFilled map[string]bool, threshold *float64, trace []FormulaEvalTrace) []FormulaEvalTrace {
+	if threshold == nil {
+		return trace
+	}
+	t := *threshold
+	fixed, _ := scopeFloat(scope, ScopeKeyTotalFixedCostPerKg)
+	delete(zeroFilled, ScopeKeyFixedCostShortfall)
+	if t <= 0 || fixed >= t {
+		scope[ScopeKeyFixedCostShortfall] = float64(0)
+		return trace
+	}
+	scope[ScopeKeyFixedCostShortfall] = t - fixed
+	scope[ScopeKeyTotalFixedCostPerKg] = t
+	delete(zeroFilled, ScopeKeyTotalFixedCostPerKg)
+	return append(trace, FormulaEvalTrace{
+		FormulaCode:     fixCostFloorTraceCode,
+		Expression:      "max(TOTAL_FIXEDCOST_PER_KG, threshold)",
+		Inputs:          map[string]float64{ScopeKeyTotalFixedCostPerKg: fixed, "threshold": t},
+		ResultParamCode: ScopeKeyTotalFixedCostPerKg,
+		Output:          t,
+	})
 }
 
 // evalSingleFormulaStep dispatches one formula by type and returns its trace entry.
@@ -884,15 +942,18 @@ func resolveRMUnitCost(in ComputeInput, rm *costroute.Rm) (float64, error) {
 		if !ok {
 			return 0, fmt.Errorf("%w: group %s", costcalcdom.ErrMissingRMCost, rm.RmGroupCode)
 		}
-		// GROUP-type RMs deliberately override the group's valuation_flag_v2
-		// selection (cost_val) with the first non-zero of cr_rate, sr_rate,
-		// and pr_rate, in the order F_YARN_RM_RATE's expression configures
-		// (migration 000518; in.RMRateOrder, loaded once per chunk -- see
-		// loader.LoadRMRateOrder). This cascade is independent of ACTUAL/
-		// FORECAST/SELLING calc type, unlike cost_val which is calc-type
-		// selected. All three zero (or missing) is a valid "no rate yet"
-		// state, not an error — only a missing row (!ok above) is.
+		// GROUP-type RMs use the first non-zero of cr_rate, sr_rate, pr_rate,
+		// in the order F_YARN_RM_RATE configures (migration 000518;
+		// in.RMRateOrder, see loader.LoadRMRateOrder). When all are zero, fall
+		// back to rates.CostVal, which is calc-type selected (cost_val /
+		// cost_mark / cost_sim): this is how manually priced groups
+		// (marketing_default_value -> FP, landed FL) reach MB/yarn. Zero is a
+		// valid "no rate yet" state, not an error -- only a missing row (!ok
+		// above) is.
 		cost, _ := rmcost.FirstNonZeroWithLabel(rmRateCandidates(in.RMRateOrder, rates))
+		if cost == 0 {
+			cost = rates.CostVal
+		}
 		return cost, nil
 	default:
 		return 0, fmt.Errorf("unknown RM type %q", rm.RmType)

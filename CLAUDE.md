@@ -93,7 +93,7 @@ goapps-backend/
 │   │   │       ├── config/          # Viper config loading
 │   │   │       ├── tracing/         # OTLP setup
 │   │   │       └── audit/           # Audit log recording
-│   │   ├── migrations/postgres/     # Sequential numbered SQL migrations
+│   │   ├── migrations/postgres/     # SQL migrations (legacy 000NNN + UTC timestamps, docs/migrations.md)
 │   │   ├── seeds/                   # Data seeders
 │   │   ├── tests/e2e/              # End-to-end tests
 │   │   ├── Makefile
@@ -202,7 +202,7 @@ make tidy               # go mod tidy
 ```bash
 make migrate-up                    # Apply all pending migrations
 make migrate-down                  # Rollback last migration
-make migrate-create NAME=create_x  # Create new migration pair
+make migrate-create NAME=create_x  # Create new migration pair (snake_case NAME, UTC timestamp; docs/migrations.md)
 make seed                          # Run data seeders
 ```
 
@@ -428,7 +428,7 @@ if err == nil {
 ### Migrations
 
 - Path: `migrations/postgres/`
-- Naming: `NNNNNN_description.up.sql` / `NNNNNN_description.down.sql`
+- Naming: `<UTC timestamp YYYYMMDDHHMMSS>_description.{up,down}.sql`, created only via `make migrate-create NAME=...` (legacy `000001`–`000NNN` files stay; timestamps sort after them). golang-migrate silently skips a version lower than the applied one, so lint **R8** (CI, `make migration-lint BASE=upstream/main` locally) requires every new migration to be newer than all of that service's migrations on the base branch — on conflict, rebase and rename the unmerged pair to a fresh timestamp. Full dev guide (where to run, naming, R8 conflict fix): **`docs/migrations.md`**.
 - Always idempotent: `IF NOT EXISTS` / `IF EXISTS`
 - Never modify a merged migration -- create a new one
 - Every up migration must have a corresponding down migration
@@ -443,9 +443,9 @@ Formula engine semantics, change policy (web edit -> guarded migration) and pend
 
 - A live MB spin is unique per **(shade, FG POY)**: partial unique index `uix_mbs_shade_fg_live` (live = not deleted, active, `mbs_superseded_by_spin_id IS NULL`). Map 23505 on it to `mbspin.ErrSpinShadeFgExists` (409).
 - FG columns `mbs_fg_product_id` / `mbs_fg_item_code` (snapshot of POY `cpm_erp_item_code`) / `mbs_fg_link_source` ∈ `RECIPE | DUPLICATE | MANUAL | BACKFILL`. The FG POY must be active, type POY, and have the **same shade** as the spin (`mbspin.CheckFgShade`). Writers never modify the product master.
-- "FG follows recipe" has one predicate: `mbspin.FgFollowsRecipe` (source RECIPE, or root spin of a head that has an FG). Manual edit (`UpdateMBSpinRequest.fg_product_id`) is rejected for those. `MBSpin.fg_follows_recipe` exposes the same flag to the FE. Do not duplicate the rule.
+- **Recipe never drives spin FG** (since 2026-12-14): spin FG is set only on the spin itself — MANUAL (`UpdateMBSpinRequest.fg_product_id`, no recipe gate), DUPLICATE, BACKFILL. Auto-gen spin and head-save cascade no longer copy the head FG; the head `mbh_fg_*` columns are legacy (FE no longer sets them). `MBSpin.fg_follows_recipe` stays in the proto but is always `false`.
 - A head shade change that cascades to spins is rejected when a live non-RECIPE spin's FG POY has another shade. Never leave a spin whose shade differs from its FG POY.
-- Supersede/un-supersede are only done through Validate(`confirm_supersede`) / `UnsupersedeMBSpin`, never by toggling `mbs_is_active` (Update rejects reactivating a superseded spin). Un-supersede needs a supersede batch (`mst_mb_spin_supersede_item`) or a SUPERSEDE workflow-log row, else `ErrUnsupersedeNoBatch`.
+- Validate no longer supersedes since 2026-12-14 (`confirm_supersede` accepted but ignored; `PreviewMBHeadSupersede` always empty): the recipe does not drive spin FG. Supersede happens via Replace-with; `UnsupersedeMBSpin` still reverses historical batches. Never toggle `mbs_is_active` (Update rejects reactivating a superseded spin). Un-supersede needs a supersede batch (`mst_mb_spin_supersede_item`) or a SUPERSEDE workflow-log row, else `ErrUnsupersedeNoBatch`.
 - Lookups: FG match first, then the **unchanged** legacy fallback. Do not change `SpinPickOrderSQL`, `MBSourceAutoFillStore.Apply` (fill-empty) or `lookupsync/resolver_mb_spin.go` without an explicit decision.
 - Legacy FG backfill: `cmd/backfill-mb-spin-fg` (dry-run default) — runbook `../docs/runbooks/backfill-mb-spin-fg.md` (workspace root).
 
@@ -478,7 +478,7 @@ Pick the next sequential number that is not already used. The `ON CONFLICT (menu
 
 If a migration gets stuck as dirty:
 ```sql
-UPDATE schema_migrations SET dirty = false WHERE version = <version>;
+UPDATE schema_migrations_<svc> SET dirty = false WHERE version = <version>;
 ```
 
 ---
@@ -525,8 +525,8 @@ The root `docker-compose.yaml` starts all shared infrastructure:
 | `redis` | redis:7-alpine | 6379 | Shared cache + token blacklist |
 | `mailpit` | axllent/mailpit | 1025 (SMTP), 8025 (UI) | Email testing |
 | `jaeger` | jaegertracing/all-in-one:1.55 | 16686 (UI), 4317 (OTLP gRPC) | Distributed tracing |
-| `minio` | minio/minio | 9000 (API), 9001 (Console) | S3-compatible storage |
-| `minio-init` | minio/mc | -- | Creates `goapps-staging` bucket on startup |
+| `minio` | pgsty/minio (fork; minio/minio left Docker Hub) | 9000 (API), 9001 (Console) | S3-compatible storage |
+| `minio-init` | pgsty/minio (ships `mc`) | -- | Creates `goapps-staging` bucket on startup (idempotent) |
 
 Start everything: `docker compose up -d` from repo root.
 

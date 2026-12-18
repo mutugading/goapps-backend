@@ -93,13 +93,12 @@ func otRate(ctx *EvalCtx, excBranch bool) (decimal.Decimal, bool) {
 	return b.RateOT, b.hasRateOT
 }
 
-// stsFullOrNull handles the STS branches shared by the OT/shift formulas: F gives A,
-// any STS other than F/D gives NULL; done is false only for STS D.
+// stsFullOrNull handles the STS branches shared by the OT/shift formulas: F gives A (NULL when
+// pec_amount IS NULL), any STS other than F/D gives NULL; done is false only for STS D.
 func stsFullOrNull(c EmpComponent) (*decimal.Decimal, bool) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, true
+		return fullAmount(c), true
 	case stsProrate:
 		return nil, false
 	}
@@ -239,7 +238,7 @@ func (otFixed) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, s
 	if a, done := stsFullOrNull(c); done {
 		return a, "", nil
 	}
-	if ctx.In.Workdays == nil {
+	if ctx.In.Workdays == nil || c.AmountNull { // NULL, or NULL / WD × days
 		return nil, "", nil
 	}
 	wd := decimal.NewFromInt(int64(*ctx.In.Workdays))
@@ -266,6 +265,9 @@ func (f shift) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, s
 	if a, done := stsFullOrNull(c); done {
 		return a, "", nil
 	}
+	if c.AmountNull { // NULL × days
+		return nil, "", nil
+	}
 	var days decimal.Decimal
 	var ok bool
 	if f.code == FormulaShiftAdd {
@@ -290,7 +292,7 @@ func (otOprAdd) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, 
 	if a, done := stsFullOrNull(c); done {
 		return a, "", nil
 	}
-	if ctx.In.AttAdd == nil || !ctx.Basis.hasOTOpr {
+	if ctx.In.AttAdd == nil || !ctx.Basis.hasOTOpr || c.AmountNull { // RATEOTOPR / DM × NULL × days
 		return nil, "", nil
 	}
 	perDay, err := money.Div(ctx.Basis.OTOpr, ctx.Basis.DaysMonth)

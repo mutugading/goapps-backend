@@ -141,6 +141,16 @@ func (c *EvalCtx) Line(k CompKey) (Line, bool) {
 	return l, ok
 }
 
+// fullAmount is the STS F branch V_OUTPUT := P_AMOUNT: A, or NULL when pec_amount IS NULL
+// (D-107 (b), T026c1b). The loader keeps Amount 0 for a NULL row, so the flag decides.
+func fullAmount(c EmpComponent) *decimal.Decimal {
+	if c.AmountNull {
+		return nil
+	}
+	a := c.Amount
+	return &a
+}
+
 // fixedOrProrate is PRO(A): A when STS='F', A/DM × pay_tot when STS='D' (06§3). Legacy has no
 // dirumahkan supplement on the component itself (that is T1xx, D-25); STS D without a recap
 // row and any other STS give NULL.
@@ -151,9 +161,11 @@ func (fixedOrProrate) Code() string { return FormulaFixedOrProrate }
 func (fixedOrProrate) Eval(ctx *EvalCtx, c EmpComponent, _ Params) (*decimal.Decimal, string, error) {
 	switch c.Sts {
 	case stsFull:
-		a := c.Amount
-		return &a, "", nil
+		return fullAmount(c), "", nil
 	case stsProrate:
+		if c.AmountNull { // NULL / DM × pay_tot
+			return nil, "", nil
+		}
 		return prorate(ctx, c.Amount)
 	}
 	return nil, "", nil

@@ -96,8 +96,9 @@ func lfDiff(before, after map[string]string) *lfImage {
 }
 
 // lfUniqueSQL maps a head column to its in-tx uniqueness probe (TRIM compared, non-empty values only).
+// mbh_mb_costing is not unique since migration 000619 (MB name follows the Finance Excel).
 var lfUniqueCols = map[string]bool{
-	"mbh_mb_costing": true, "mbh_orion_item_code": true, "mbh_vs_number": true, "mbh_dev_code": true,
+	"mbh_orion_item_code": true, "mbh_vs_number": true, "mbh_dev_code": true,
 }
 
 // lfSpinUniqueCols are spin columns unique among live spins.
@@ -107,6 +108,10 @@ var lfSpinUniqueCols = map[string]bool{"mbs_orion_item_code": true}
 // mb_active_sync_writer); entry_status/is_locked/version are never touched.
 func lfHandleD(ctx context.Context, tx *sql.Tx, g *lfGroup, r mblegacyfill.PlanRow, cur string) (lfOutcome, error) {
 	spec := r.Row.Spec
+	if r.Row.Entity == mblegacyfill.EntityHead && spec.Column == "mbh_mgt_name" {
+		// MB Name always equals MB Costing (mb-comparison-p2 item 3): never written independently.
+		return lfOutcome{rejectReason: mblegacyfill.ReasonNameFollowsCosting}, nil
+	}
 	if reject, err := lfCheckUnique(ctx, tx, r); err != nil {
 		return lfOutcome{}, err
 	} else if reject != "" {
@@ -126,7 +131,31 @@ func lfHandleD(ctx context.Context, tx *sql.Tx, g *lfGroup, r mblegacyfill.PlanR
 		return lfOutcome{}, err
 	}
 	out.after[spec.Column] = after
+	if r.Row.Entity == mblegacyfill.EntityHead && spec.Column == "mbh_mb_costing" {
+		// MB Name follows MB Costing: write it too; images carry it so revert restores it.
+		if err := lfFollowName(ctx, tx, g, r, spec, &out); err != nil {
+			return lfOutcome{}, err
+		}
+	}
 	return out, nil
+}
+
+// lfFollowName sets head mbh_mgt_name = the new costing and records before/after images.
+func lfFollowName(ctx context.Context, tx *sql.Tx, g *lfGroup, r mblegacyfill.PlanRow, spec mblegacyfill.FieldSpec, out *lfOutcome) error {
+	const nameCol = "mbh_mgt_name"
+	prev, _, err := lfReadColumn(ctx, tx, r.Row.Entity, r.Row.ID, nameCol, "")
+	if err != nil {
+		return err
+	}
+	if err := lfWriteColumn(ctx, tx, g, r.Row.Entity, r.Row.ID, spec, nameCol, r.Row.LegacyValue); err != nil {
+		return err
+	}
+	now, _, err := lfReadColumn(ctx, tx, r.Row.Entity, r.Row.ID, nameCol, "")
+	if err != nil {
+		return err
+	}
+	out.before[nameCol], out.after[nameCol] = mblegacyfill.Normalize(prev), now
+	return nil
 }
 
 // lfCheckUnique returns a reject reason when a unique head column would clash.

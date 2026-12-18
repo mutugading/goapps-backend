@@ -80,9 +80,9 @@ func fail(_ context.Context, err error) error {
 }
 
 // caller builds the per-request facts. PII is revealed only to holders of
-// payroll.master.employee.update (D-17); SUPER_ADMIN counts as a holder.
+// payroll.master.employee.update (D-17); SUPER_ADMIN only through that permission (D-79 (4)).
 func caller(ctx context.Context) app.Caller {
-	c := app.Caller{RevealPII: IsSuperAdmin(ctx) || HasPermission(ctx, permEmployeeUpdate)}
+	c := app.Caller{RevealPII: HasPermission(ctx, permEmployeeUpdate)}
 	if p, found := peer.FromContext(ctx); found && p.Addr != nil {
 		c.IP = hostOnly(p.Addr.String())
 	}

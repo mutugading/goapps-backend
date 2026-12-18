@@ -60,8 +60,8 @@ etl_allow(rel, privs) AS (VALUES
   ('pyr_company', 'S'), ('pyr_division_ref', 'S'), ('pyr_currency', 'S'),
   ('pyr_component', 'SIU'), ('pyr_component_legacy_map', 'SIU'), ('pyr_component_template', 'SIU'), ('pyr_component_template_owner', 'S'), ('pyr_level_rule', 'SIU'),
   ('pyr_migration_log', 'SI'), ('pyr_emp_sync_run', 'SI'), ('pyr_emp_sync_item', 'SI'),
-  ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIU'),
-  ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SIU'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
+  ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIUD'),
+  ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SI'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
   ('pyr_subsidi_pph', 'SIU'), ('pyr_tax_adj', 'SIU'), ('pyr_holiday', 'SIU'), ('pyr_addition', 'SIU'),
   ('pyr_abnormal_premi', 'SIU'), ('pyr_batal_premi', 'SIU'), ('pyr_subsidy_rule', 'SIU'),
   ('pyr_gl_setup', 'SIU'), ('pyr_gl_group_map', 'SIU'), ('pyr_fx_rate', 'SIU'),
@@ -147,7 +147,7 @@ fn_line AS (
 global_tables(rel) AS (VALUES
   ('payroll.pyr_batal_premi'), ('payroll.pyr_company'), ('payroll.pyr_component_master'), ('payroll.pyr_currency'),
   ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_gl_export_layout'), ('payroll.pyr_holiday'), ('payroll.pyr_level_rule'),
-  ('payroll.pyr_rule_set'), ('payroll.pyr_static_value'),
+  -- pyr_rule_set & pyr_static_value: global tapi ber-RLS sejak 000064 (ETL hanya rule set 1, D-105), jadi tidak di sini
   -- tabel versi golang-migrate (tanpa data karyawan; app hanya SELECT, lihat grants.sql)
   ('payroll.schema_migrations_payroll'), ('payroll.schema_migrations')
 ),

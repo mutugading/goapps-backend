@@ -27,7 +27,7 @@ func TestT033h3_GlPayableIgnoresDept(t *testing.T) {
 		glRow("T3H3-Diff", "", "Salary Payables", "MB", "205099", "205099", "", "C", "Salary Payables", "GAJI", "SOLO"),
 		glRow("T3H3-Odd", "", "Salary Payables", "XX", "205011", "205011", "", "C", "Dept aneh diabaikan", "GAJI", "SOLO"),
 	)
-	rep, err := etl.RunGlSetup(ctx, etlDB, dir, etl.GlSetupOptions{CompanyID: 1})
+	rep, err := etl.RunGlSetup(ctx, etlDB, dir, etl.GlSetupOptions{CompanyID: 1, AcceptExceptions: acceptAll})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestT033h3_GlPayableIgnoresDept(t *testing.T) {
 			t.Errorf("cleanup: %v", err)
 		}
 	})
-	rep, err = etl.RunGlSetup(ctx, etlDB, dir, etl.GlSetupOptions{CompanyID: 1})
+	rep, err = etl.RunGlSetup(ctx, etlDB, dir, etl.GlSetupOptions{CompanyID: 1, AcceptExceptions: acceptAll})
 	if err != nil {
 		t.Fatal(err)
 	}

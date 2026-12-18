@@ -74,7 +74,7 @@ func NewExportFullHandler(reader RecipeFullReader) *ExportFullHandler {
 // lists would make those columns look importable. ⛔ Do not unify them.
 var recipeFullHeaders = []string{
 	// Recipe block
-	"No", "MB Costing", "MB Name", "Code", "Dev No", "VS Number", "No of Process",
+	"No", "MB Costing", "MB Name", "Code", "CMB Code", "Dev No", "VS Number", "No of Process",
 	"Shade Code", "Shade Name", "Shade 2 Code", "Shade 2 Name", "Shade 3 Code", "Shade 3 Name",
 	"Denier", "Filament", "Cross Section", "Lusture", "LDR %", "Dozing",
 	"Status", "Check Status (Legacy)", "Check Status (Calc)", "Final Product",
@@ -85,6 +85,8 @@ var recipeFullHeaders = []string{
 	"Cost Period", "Cost Type", "Cost Value", "Cost Pushed At",
 	// Traceability block
 	"Cost Product Sys ID", "Cost Product Code", "Cost Generated At",
+	// Appended last so existing column positions never shift.
+	"Active",
 }
 
 // Handle executes the full-recipe export and returns the workbook bytes and file name.
@@ -215,6 +217,7 @@ func writeRecipeFullRow(w *excelWriter, row, idx int, r *RecipeFullRow) {
 		r.MBCosting,
 		optStr(r.MgtName),
 		optStr(r.Code),
+		optStr(r.CMBCode),
 		r.DevCode,
 		optStr(r.VSNumber),
 		optStr(r.NoOfProcess),
@@ -249,6 +252,7 @@ func writeRecipeFullRow(w *excelWriter, row, idx int, r *RecipeFullRow) {
 		optSysID(r.CostProductSysID),
 		optStr(r.CostProductCode),
 		optStr(r.CostGeneratedAt),
+		r.IsActive,
 	}
 	for col, v := range values {
 		cell, err := excelize.CoordinatesToCellName(col+1, row)
