@@ -53,6 +53,11 @@ var allowedKeys = toSet(
 	"journaltype", "glgroup", "componentsysid", "linekind", "accountmain", "accountsub", "subfromemployee", "drcr", "description",
 	// GL group map + FX rate mutation (T133, D-98/D-100): report.GLGroupMap and report.FxRate (codes, dates and the rate as text; no personal data)
 	"deptcode", "ratedate", "fromccy", "toccy", "ratetype", "rate",
+	// company holiday mutation (T207, D-116): calendar.Holiday (date, description, status, year; no personal data).
+	// WARNING: "date", "descr" and "year" are now allowed for EVERY audit entry (the allowlist is global, not per entity).
+	// An audit struct that adds a personal field with one of these names (e.g. a birth date) must NOT reuse them: pick a
+	// name that is not allowlisted so it is masked/dropped. Keep scripts/fix/t033g2_audit_scrub.sql in sync.
+	"date", "descr", "year",
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",

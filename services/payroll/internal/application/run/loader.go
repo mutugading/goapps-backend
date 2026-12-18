@@ -8,8 +8,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/engine"
 )
 
@@ -229,12 +229,11 @@ func subsidyBasisPeriod(rules Rules) (int, error) {
 
 // periodOf returns the period of yymm: the 26th of the previous month to the 25th (UTC dates).
 func periodOf(yymm int) (engine.Period, error) {
-	y, m := yymm/100, yymm%100
-	if y < 1900 || m < 1 || m > 12 {
+	from, to, ok := calendar.DefaultPeriod(yymm)
+	if !ok {
 		return engine.Period{}, fmt.Errorf("%w: yymm %d", ErrBadPeriod, yymm)
 	}
-	end := time.Date(y, time.Month(m), 25, 0, 0, 0, 0, time.UTC)
-	return engine.Period{YYMM: yymm, Start: end.AddDate(0, -1, 1), End: end}, nil
+	return engine.Period{YYMM: yymm, Start: from, End: to}, nil
 }
 
 // gapokSts is the STS of T1 ("" when the employee has none).

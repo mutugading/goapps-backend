@@ -383,6 +383,188 @@
         ]
       }
     },
+    "/api/v1/payroll/calendar/holidays": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nCompany holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write\npayroll.master.company.update\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListHolidays",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListHolidaysResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollService_CreateHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateHolidayRequest adds a holiday. status is empty or HOLIDAY (the only\nvalue the legacy calendar ever held); empty is stored as HOLIDAY.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateHolidayRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/calendar/holidays/{id}": {
+      "delete": {
+        "operationId": "PayrollService_DeleteHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpdateHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpdateHolidayBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/calendar/workdays": {
+      "get": {
+        "operationId": "PayrollService_GetWorkdays",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetWorkdaysResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/companies": {
       "get": {
         "operationId": "PayrollService_ListCompanies",
@@ -3136,6 +3318,21 @@
       },
       "description": "UpdateGLSetupRequest changes only the mutable fields (D-98 butir 3). Every\nfield is sent in full (PUT semantics); the key and validity are not here."
     },
+    "PayrollServiceUpdateHolidayBody": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "description": "UpdateHolidayRequest replaces date, descr and status of the holiday id. Any\nchange, including descr or status alone, is refused with PERIOD_CLOSED when\nthe old or the new date lies in a period of the company that is APPROVED or\nCLOSED. An identical request is a no-op."
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -3991,6 +4188,36 @@
         }
       }
     },
+    "v1CreateHolidayRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string"
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "description": "CreateHolidayRequest adds a holiday. status is empty or HOLIDAY (the only\nvalue the legacy calendar ever held); empty is stored as HOLIDAY."
+    },
+    "v1CreateHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
+    },
     "v1CreateRunRequest": {
       "type": "object",
       "properties": {
@@ -4092,6 +4319,17 @@
         }
       },
       "description": "DeleteGLGroupMapResponse returns the deleted row."
+    },
+    "v1DeleteHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
     },
     "v1DistributionBatch": {
       "type": "object",
@@ -5174,6 +5412,47 @@
         }
       }
     },
+    "v1GetWorkdaysResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Workdays"
+        }
+      }
+    },
+    "v1Holiday": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Always HOLIDAY."
+        },
+        "year": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Calendar year of date."
+        }
+      },
+      "description": "Holiday is one pyr_holiday row."
+    },
     "v1ListAdditionsResponse": {
       "type": "object",
       "properties": {
@@ -5495,6 +5774,21 @@
         "nextCursor": {
           "type": "string",
           "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListHolidaysResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Holiday"
+          }
         }
       }
     },
@@ -6651,6 +6945,17 @@
         }
       }
     },
+    "v1UpdateHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
+    },
     "v1UpsertFxRateRequest": {
       "type": "object",
       "properties": {
@@ -6700,6 +7005,58 @@
         }
       },
       "description": "ValidationError represents a single field validation error."
+    },
+    "v1Workdays": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "dateFrom": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "dateTo": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "systemWorkdays": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "workdays": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "hasWorkdays": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "description": "ATTD_DAYS | CALENDAR | NULL."
+        },
+        "attdDays": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Value of the pyr_attd_days row; 0 when there is none."
+        },
+        "holidayDates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Company holidays inside the period, ascending."
+        }
+      },
+      "description": "Workdays is the preview. The period is the pyr_period row when there is one,\notherwise the 26th of the previous month to the 25th. system_workdays is\nalways the system count of that period (days minus Sundays minus company\nholidays, a holiday on a Sunday counted once). workdays and source are what a\nrun uses today (D-116 (3)):\n  ATTD_DAYS = a pyr_attd_days row exists and wins (workdays = its value);\n  CALENDAR  = the system count (workdays = system_workdays);\n  NULL      = rule v1 outside JAKARTA without a row: the run gets no work\n              days (workdays = 0, has_workdays = false)."
     }
   }
 }

@@ -80,6 +80,8 @@ type RunHandler struct {
 	subsidy SubsidyReader // T156 (D-104)
 
 	addition AdditionReader // T157 (D-104)
+
+	cal CalendarService // T207 (D-116)
 }
 
 // NewRunHandler creates a RunHandler.

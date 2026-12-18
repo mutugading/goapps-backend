@@ -84,6 +84,11 @@ const (
 	PayrollService_ListAdditions_FullMethodName            = "/payroll.v1.PayrollService/ListAdditions"
 	PayrollService_ListEmployeeSyncRuns_FullMethodName     = "/payroll.v1.PayrollService/ListEmployeeSyncRuns"
 	PayrollService_GetEmployeeSyncRun_FullMethodName       = "/payroll.v1.PayrollService/GetEmployeeSyncRun"
+	PayrollService_ListHolidays_FullMethodName             = "/payroll.v1.PayrollService/ListHolidays"
+	PayrollService_CreateHoliday_FullMethodName            = "/payroll.v1.PayrollService/CreateHoliday"
+	PayrollService_UpdateHoliday_FullMethodName            = "/payroll.v1.PayrollService/UpdateHoliday"
+	PayrollService_DeleteHoliday_FullMethodName            = "/payroll.v1.PayrollService/DeleteHoliday"
+	PayrollService_GetWorkdays_FullMethodName              = "/payroll.v1.PayrollService/GetWorkdays"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -200,6 +205,15 @@ type PayrollServiceClient interface {
 	// ---------------------------------------------------------------------------
 	ListEmployeeSyncRuns(ctx context.Context, in *ListEmployeeSyncRunsRequest, opts ...grpc.CallOption) (*ListEmployeeSyncRunsResponse, error)
 	GetEmployeeSyncRun(ctx context.Context, in *GetEmployeeSyncRunRequest, opts ...grpc.CallOption) (*GetEmployeeSyncRunResponse, error)
+	// ---------------------------------------------------------------------------
+	// Company holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListHolidays(ctx context.Context, in *ListHolidaysRequest, opts ...grpc.CallOption) (*ListHolidaysResponse, error)
+	CreateHoliday(ctx context.Context, in *CreateHolidayRequest, opts ...grpc.CallOption) (*CreateHolidayResponse, error)
+	UpdateHoliday(ctx context.Context, in *UpdateHolidayRequest, opts ...grpc.CallOption) (*UpdateHolidayResponse, error)
+	DeleteHoliday(ctx context.Context, in *DeleteHolidayRequest, opts ...grpc.CallOption) (*DeleteHolidayResponse, error)
+	GetWorkdays(ctx context.Context, in *GetWorkdaysRequest, opts ...grpc.CallOption) (*GetWorkdaysResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -860,6 +874,56 @@ func (c *payrollServiceClient) GetEmployeeSyncRun(ctx context.Context, in *GetEm
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListHolidays(ctx context.Context, in *ListHolidaysRequest, opts ...grpc.CallOption) (*ListHolidaysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListHolidaysResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListHolidays_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CreateHoliday(ctx context.Context, in *CreateHolidayRequest, opts ...grpc.CallOption) (*CreateHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CreateHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateHoliday(ctx context.Context, in *UpdateHolidayRequest, opts ...grpc.CallOption) (*UpdateHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) DeleteHoliday(ctx context.Context, in *DeleteHolidayRequest, opts ...grpc.CallOption) (*DeleteHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_DeleteHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetWorkdays(ctx context.Context, in *GetWorkdaysRequest, opts ...grpc.CallOption) (*GetWorkdaysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetWorkdaysResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetWorkdays_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PayrollServiceServer is the server API for PayrollService service.
 // All implementations must embed UnimplementedPayrollServiceServer
 // for forward compatibility.
@@ -974,6 +1038,15 @@ type PayrollServiceServer interface {
 	// ---------------------------------------------------------------------------
 	ListEmployeeSyncRuns(context.Context, *ListEmployeeSyncRunsRequest) (*ListEmployeeSyncRunsResponse, error)
 	GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error)
+	// ---------------------------------------------------------------------------
+	// Company holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListHolidays(context.Context, *ListHolidaysRequest) (*ListHolidaysResponse, error)
+	CreateHoliday(context.Context, *CreateHolidayRequest) (*CreateHolidayResponse, error)
+	UpdateHoliday(context.Context, *UpdateHolidayRequest) (*UpdateHolidayResponse, error)
+	DeleteHoliday(context.Context, *DeleteHolidayRequest) (*DeleteHolidayResponse, error)
+	GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -1178,6 +1251,21 @@ func (UnimplementedPayrollServiceServer) ListEmployeeSyncRuns(context.Context, *
 }
 func (UnimplementedPayrollServiceServer) GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetEmployeeSyncRun not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListHolidays(context.Context, *ListHolidaysRequest) (*ListHolidaysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListHolidays not implemented")
+}
+func (UnimplementedPayrollServiceServer) CreateHoliday(context.Context, *CreateHolidayRequest) (*CreateHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateHoliday(context.Context, *UpdateHolidayRequest) (*UpdateHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) DeleteHoliday(context.Context, *DeleteHolidayRequest) (*DeleteHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWorkdays not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -2370,6 +2458,96 @@ func _PayrollService_GetEmployeeSyncRun_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListHolidays_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListHolidaysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListHolidays(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListHolidays_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListHolidays(ctx, req.(*ListHolidaysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CreateHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CreateHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CreateHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CreateHoliday(ctx, req.(*CreateHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateHoliday(ctx, req.(*UpdateHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_DeleteHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).DeleteHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_DeleteHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).DeleteHoliday(ctx, req.(*DeleteHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetWorkdays_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWorkdaysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetWorkdays(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetWorkdays_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetWorkdays(ctx, req.(*GetWorkdaysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PayrollService_ServiceDesc is the grpc.ServiceDesc for PayrollService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2636,6 +2814,26 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetEmployeeSyncRun",
 			Handler:    _PayrollService_GetEmployeeSyncRun_Handler,
+		},
+		{
+			MethodName: "ListHolidays",
+			Handler:    _PayrollService_ListHolidays_Handler,
+		},
+		{
+			MethodName: "CreateHoliday",
+			Handler:    _PayrollService_CreateHoliday_Handler,
+		},
+		{
+			MethodName: "UpdateHoliday",
+			Handler:    _PayrollService_UpdateHoliday_Handler,
+		},
+		{
+			MethodName: "DeleteHoliday",
+			Handler:    _PayrollService_DeleteHoliday_Handler,
+		},
+		{
+			MethodName: "GetWorkdays",
+			Handler:    _PayrollService_GetWorkdays_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

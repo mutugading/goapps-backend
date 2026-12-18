@@ -17,6 +17,7 @@ import (
 	additionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/addition"
 	attendanceapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/attendance"
 	auditlogapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/auditlog"
+	calendarapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
 	distributionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
 	empsyncreadapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/empsyncread"
 	masterapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/master"
@@ -184,7 +185,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithAuditLog(auditlogapp.NewService(db)).
 			WithEmpSync(empsyncreadapp.NewService(db)).
 			WithSubsidy(subsidyapp.NewService(db, auditWriter)).
-			WithAddition(additionapp.NewService(db, auditWriter))))
+			WithAddition(additionapp.NewService(db, auditWriter)).
+			WithCalendar(calendarapp.NewService(db, auditWriter).WithRules(runSvc))))
 
 	// Start gRPC server.
 	go func() {

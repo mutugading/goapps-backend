@@ -61,6 +61,9 @@ SELECT ARRAY[
   'csv_sha256',
   'journaltype', 'glgroup', 'componentsysid', 'linekind', 'accountmain', 'accountsub', 'subfromemployee', 'drcr', 'description',
   'deptcode', 'ratedate', 'fromccy', 'toccy', 'ratetype', 'rate',
+  -- T207 (D-116): holiday keys. WARNING: global allowlist (all entities); a new audit struct with a personal field named
+  -- date/descr/year must pick another name or it would be kept unmasked. Keep in sync with audit/mask.go.
+  'date', 'descr', 'year',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END
