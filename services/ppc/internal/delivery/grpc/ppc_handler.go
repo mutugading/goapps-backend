@@ -20,6 +20,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/ppc/internal/application/machinesync"
 	mlrmatchapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/mlrmatch"
 	planitemapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/planitem"
+	planprogressapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/planprogress"
 	productconfigapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productconfig"
 	pmpapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productmachineparameter"
 	shiftapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/shift"
@@ -62,6 +63,7 @@ type PPCHandler struct {
 	*lookupHandler
 	*shiftHandler
 	*mlrMatchHandler
+	*planProgressHandler
 }
 
 // Deps carries the application services required to build the PPC handler.
@@ -92,6 +94,7 @@ type Deps struct {
 	Lookup                  *lookupapp.Service
 	Shift                   *shiftapp.Service
 	MlrMatch                *mlrmatchapp.Service
+	PlanProgress            *planprogressapp.Service
 }
 
 // NewPPCHandler wires the composite PPC service handler from its dependencies.
@@ -118,6 +121,7 @@ func NewPPCHandler(deps Deps) *PPCHandler {
 		lookupHandler:                  newLookupHandler(deps.Lookup),
 		shiftHandler:                   newShiftHandler(deps.Shift),
 		mlrMatchHandler:                newMlrMatchHandler(deps.MlrMatch),
+		planProgressHandler:            newPlanProgressHandler(deps.PlanProgress),
 	}
 }
 

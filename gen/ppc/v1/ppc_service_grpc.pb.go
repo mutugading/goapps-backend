@@ -154,6 +154,9 @@ const (
 	PPCService_ListMlrEntries_FullMethodName                      = "/ppc.v1.PPCService/ListMlrEntries"
 	PPCService_PinMlrEntry_FullMethodName                         = "/ppc.v1.PPCService/PinMlrEntry"
 	PPCService_UnpinMlrEntry_FullMethodName                       = "/ppc.v1.PPCService/UnpinMlrEntry"
+	PPCService_GetPlanItemProgress_FullMethodName                 = "/ppc.v1.PPCService/GetPlanItemProgress"
+	PPCService_GetDemandProgress_FullMethodName                   = "/ppc.v1.PPCService/GetDemandProgress"
+	PPCService_GetUnallocatedActuals_FullMethodName               = "/ppc.v1.PPCService/GetUnallocatedActuals"
 )
 
 // PPCServiceClient is the client API for PPCService service.
@@ -457,6 +460,13 @@ type PPCServiceClient interface {
 	PinMlrEntry(ctx context.Context, in *PinMlrEntryRequest, opts ...grpc.CallOption) (*PinMlrEntryResponse, error)
 	// UnpinMlrEntry removes a manual link; the matcher evaluates the entry again.
 	UnpinMlrEntry(ctx context.Context, in *UnpinMlrEntryRequest, opts ...grpc.CallOption) (*UnpinMlrEntryResponse, error)
+	// ── Plan progress from MLR actuals (PL009) ─────────────────────────────────
+	// GetPlanItemProgress returns actual vs target for plan items.
+	GetPlanItemProgress(ctx context.Context, in *GetPlanItemProgressRequest, opts ...grpc.CallOption) (*GetPlanItemProgressResponse, error)
+	// GetDemandProgress returns actual vs original qty for demands.
+	GetDemandProgress(ctx context.Context, in *GetDemandProgressRequest, opts ...grpc.CallOption) (*GetDemandProgressResponse, error)
+	// GetUnallocatedActuals summarizes MLR actuals that reached no plan item.
+	GetUnallocatedActuals(ctx context.Context, in *GetUnallocatedActualsRequest, opts ...grpc.CallOption) (*GetUnallocatedActualsResponse, error)
 }
 
 type pPCServiceClient struct {
@@ -1817,6 +1827,36 @@ func (c *pPCServiceClient) UnpinMlrEntry(ctx context.Context, in *UnpinMlrEntryR
 	return out, nil
 }
 
+func (c *pPCServiceClient) GetPlanItemProgress(ctx context.Context, in *GetPlanItemProgressRequest, opts ...grpc.CallOption) (*GetPlanItemProgressResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlanItemProgressResponse)
+	err := c.cc.Invoke(ctx, PPCService_GetPlanItemProgress_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *pPCServiceClient) GetDemandProgress(ctx context.Context, in *GetDemandProgressRequest, opts ...grpc.CallOption) (*GetDemandProgressResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDemandProgressResponse)
+	err := c.cc.Invoke(ctx, PPCService_GetDemandProgress_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *pPCServiceClient) GetUnallocatedActuals(ctx context.Context, in *GetUnallocatedActualsRequest, opts ...grpc.CallOption) (*GetUnallocatedActualsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUnallocatedActualsResponse)
+	err := c.cc.Invoke(ctx, PPCService_GetUnallocatedActuals_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PPCServiceServer is the server API for PPCService service.
 // All implementations must embed UnimplementedPPCServiceServer
 // for forward compatibility.
@@ -2118,6 +2158,13 @@ type PPCServiceServer interface {
 	PinMlrEntry(context.Context, *PinMlrEntryRequest) (*PinMlrEntryResponse, error)
 	// UnpinMlrEntry removes a manual link; the matcher evaluates the entry again.
 	UnpinMlrEntry(context.Context, *UnpinMlrEntryRequest) (*UnpinMlrEntryResponse, error)
+	// ── Plan progress from MLR actuals (PL009) ─────────────────────────────────
+	// GetPlanItemProgress returns actual vs target for plan items.
+	GetPlanItemProgress(context.Context, *GetPlanItemProgressRequest) (*GetPlanItemProgressResponse, error)
+	// GetDemandProgress returns actual vs original qty for demands.
+	GetDemandProgress(context.Context, *GetDemandProgressRequest) (*GetDemandProgressResponse, error)
+	// GetUnallocatedActuals summarizes MLR actuals that reached no plan item.
+	GetUnallocatedActuals(context.Context, *GetUnallocatedActualsRequest) (*GetUnallocatedActualsResponse, error)
 	mustEmbedUnimplementedPPCServiceServer()
 }
 
@@ -2532,6 +2579,15 @@ func (UnimplementedPPCServiceServer) PinMlrEntry(context.Context, *PinMlrEntryRe
 }
 func (UnimplementedPPCServiceServer) UnpinMlrEntry(context.Context, *UnpinMlrEntryRequest) (*UnpinMlrEntryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnpinMlrEntry not implemented")
+}
+func (UnimplementedPPCServiceServer) GetPlanItemProgress(context.Context, *GetPlanItemProgressRequest) (*GetPlanItemProgressResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlanItemProgress not implemented")
+}
+func (UnimplementedPPCServiceServer) GetDemandProgress(context.Context, *GetDemandProgressRequest) (*GetDemandProgressResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDemandProgress not implemented")
+}
+func (UnimplementedPPCServiceServer) GetUnallocatedActuals(context.Context, *GetUnallocatedActualsRequest) (*GetUnallocatedActualsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUnallocatedActuals not implemented")
 }
 func (UnimplementedPPCServiceServer) mustEmbedUnimplementedPPCServiceServer() {}
 func (UnimplementedPPCServiceServer) testEmbeddedByValue()                    {}
@@ -4984,6 +5040,60 @@ func _PPCService_UnpinMlrEntry_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PPCService_GetPlanItemProgress_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlanItemProgressRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).GetPlanItemProgress(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_GetPlanItemProgress_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).GetPlanItemProgress(ctx, req.(*GetPlanItemProgressRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PPCService_GetDemandProgress_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDemandProgressRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).GetDemandProgress(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_GetDemandProgress_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).GetDemandProgress(ctx, req.(*GetDemandProgressRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PPCService_GetUnallocatedActuals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUnallocatedActualsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).GetUnallocatedActuals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_GetUnallocatedActuals_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).GetUnallocatedActuals(ctx, req.(*GetUnallocatedActualsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PPCService_ServiceDesc is the grpc.ServiceDesc for PPCService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -5530,6 +5640,18 @@ var PPCService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnpinMlrEntry",
 			Handler:    _PPCService_UnpinMlrEntry_Handler,
+		},
+		{
+			MethodName: "GetPlanItemProgress",
+			Handler:    _PPCService_GetPlanItemProgress_Handler,
+		},
+		{
+			MethodName: "GetDemandProgress",
+			Handler:    _PPCService_GetDemandProgress_Handler,
+		},
+		{
+			MethodName: "GetUnallocatedActuals",
+			Handler:    _PPCService_GetUnallocatedActuals_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

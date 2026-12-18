@@ -3802,6 +3802,117 @@
         ]
       }
     },
+    "/api/v1/ppc/plan-progress/demands": {
+      "get": {
+        "summary": "GetDemandProgress returns actual vs original qty for demands.",
+        "operationId": "PPCService_GetDemandProgress",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDemandProgressResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "demandIds",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "int64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "PPCService"
+        ]
+      }
+    },
+    "/api/v1/ppc/plan-progress/plan-items": {
+      "get": {
+        "summary": "── Plan progress from MLR actuals (PL009) ─────────────────────────────────\nGetPlanItemProgress returns actual vs target for plan items.",
+        "operationId": "PPCService_GetPlanItemProgress",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPlanItemProgressResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "planItemIds",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "int64"
+            },
+            "collectionFormat": "multi"
+          }
+        ],
+        "tags": [
+          "PPCService"
+        ]
+      }
+    },
+    "/api/v1/ppc/plan-progress/unallocated": {
+      "get": {
+        "summary": "GetUnallocatedActuals summarizes MLR actuals that reached no plan item.",
+        "operationId": "PPCService_GetUnallocatedActuals",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetUnallocatedActualsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "fromDate",
+            "description": "YYYY-MM-DD",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "toDate",
+            "description": "YYYY-MM-DD",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PPCService"
+        ]
+      }
+    },
     "/api/v1/ppc/product-configs": {
       "get": {
         "summary": "ListProductPPCConfigs lists product PPC configs.",
@@ -8016,6 +8127,29 @@
       },
       "description": "Demand is a Layer-1 production commitment."
     },
+    "v1DemandProgress": {
+      "type": "object",
+      "properties": {
+        "demandId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "qtyTarget": {
+          "type": "string"
+        },
+        "qtyActual": {
+          "type": "string"
+        },
+        "qtyRemaining": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "title": "NOT_STARTED / PARTIAL / FULFILLED"
+        }
+      },
+      "description": "DemandProgress is the actual-vs-original position of one demand, summed over\nits FG_DELIVERY plan items."
+    },
     "v1DemandSource": {
       "type": "string",
       "enum": [
@@ -8454,6 +8588,21 @@
         }
       }
     },
+    "v1GetDemandProgressResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DemandProgress"
+          }
+        }
+      }
+    },
     "v1GetDemandResponse": {
       "type": "object",
       "properties": {
@@ -8580,6 +8729,21 @@
         }
       }
     },
+    "v1GetPlanItemProgressResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PlanItemProgress"
+          }
+        }
+      }
+    },
     "v1GetPlanItemResponse": {
       "type": "object",
       "properties": {
@@ -8654,6 +8818,21 @@
         },
         "data": {
           "$ref": "#/definitions/v1ShiftLogNote"
+        }
+      }
+    },
+    "v1GetUnallocatedActualsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1UnallocatedActual"
+          }
         }
       }
     },
@@ -9986,6 +10165,37 @@
       },
       "description": "PlanItem is one Layer-2 planning row."
     },
+    "v1PlanItemProgress": {
+      "type": "object",
+      "properties": {
+        "planItemId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "qtyTarget": {
+          "type": "string"
+        },
+        "qtyActual": {
+          "type": "string"
+        },
+        "qtyRemaining": {
+          "type": "string",
+          "title": "target - actual, clamped at zero"
+        },
+        "status": {
+          "type": "string",
+          "description": "NOT_STARTED / PARTIAL / FULFILLED (derived, not stored)."
+        },
+        "runningMachineNo": {
+          "type": "string",
+          "description": "Machine and lot of the latest running (status 5) MLR linked to the item;\nempty when none is running."
+        },
+        "runningLotNo": {
+          "type": "string"
+        }
+      },
+      "description": "PlanItemProgress is the actual-vs-target position of one plan item plus the\nMLR currently feeding it."
+    },
     "v1PlanItemStatus": {
       "type": "string",
       "enum": [
@@ -10932,6 +11142,23 @@
       ],
       "default": "THRESHOLD_UNIT_UNSPECIFIED",
       "description": "ThresholdUnit is the unit an over-production threshold is expressed in.\n\n - THRESHOLD_UNIT_UNSPECIFIED: Default / none.\n - THRESHOLD_UNIT_PCT: Percentage over target.\n - THRESHOLD_UNIT_DOFF: Absolute doff (kg) over target."
+    },
+    "v1UnallocatedActual": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "title": "NO_MLR / MLR_UNMATCHED / MLR_AMBIGUOUS / MLR_PENDING"
+        },
+        "rows": {
+          "type": "string",
+          "format": "int64"
+        },
+        "qtyBobbin": {
+          "type": "string"
+        }
+      },
+      "description": "UnallocatedActual counts MLR actuals that reached no plan item, per reason."
     },
     "v1UnpinMlrEntryResponse": {
       "type": "object",

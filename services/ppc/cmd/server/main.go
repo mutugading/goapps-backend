@@ -29,6 +29,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/ppc/internal/application/machinesync"
 	mlrmatchapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/mlrmatch"
 	planitemapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/planitem"
+	planprogressapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/planprogress"
 	productconfigapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productconfig"
 	pmpapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/productmachineparameter"
 	shiftapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/shift"
@@ -396,6 +397,7 @@ func buildPPCHandler(d ppcDeps) *grpcdelivery.PPCHandler {
 		Lookup:            lookupapp.NewService(postgres.NewLookupRepository(db)),
 		Shift:             shiftapp.NewService(postgres.NewShiftRepository(db)),
 		MlrMatch:          d.mlrMatch,
+		PlanProgress:      planprogressapp.NewService(postgres.NewPlanProgressRepository(db)),
 	})
 }
 
