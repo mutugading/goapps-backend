@@ -1,4 +1,4 @@
-// Migration round-trip test for 20261218015542 (KYP tables, K002). Local PostgreSQL
+// Migration round-trip test for 20261218072607 (KYP tables, K002). Local PostgreSQL
 // only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -13,7 +13,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/testutil/pgcontainer"
 )
 
-const kypTablesVer uint64 = 20261218015542
+const kypTablesVer uint64 = 20261218072607
 
 func TestKypTablesMigration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
@@ -119,7 +119,7 @@ func TestKypTablesMigration(t *testing.T) {
 		"deleting the source keeps the duplicate")
 	assert.Equal(t, 0, count(ctx, t, db, `SELECT count(*) FROM kyp_revision WHERE kyp_id = `+itoa(head)))
 
-	up, err := os.ReadFile("20261218015542_create_kyp_tables.up.sql")
+	up, err := os.ReadFile("20261218072607_create_kyp_tables.up.sql")
 	require.NoError(t, err)
 	_, err = db.ExecContext(ctx, string(up))
 	require.NoError(t, err, "up is idempotent")
