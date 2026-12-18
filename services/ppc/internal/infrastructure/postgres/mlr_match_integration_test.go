@@ -17,6 +17,7 @@ import (
 
 	mlrmatchapp "github.com/mutugading/goapps-backend/services/ppc/internal/application/mlrmatch"
 	demanddomain "github.com/mutugading/goapps-backend/services/ppc/internal/domain/demand"
+	mlrdomain "github.com/mutugading/goapps-backend/services/ppc/internal/domain/mlrmatch"
 	"github.com/mutugading/goapps-backend/services/ppc/internal/infrastructure/postgres"
 )
 
@@ -156,6 +157,26 @@ func TestMlrMatch_EndToEnd_Integration(t *testing.T) {
 	head = readMlrMatch(ctx, t, db, fx.sysID)
 	assert.Equal(t, "AMBIGUOUS", head.status)
 	assert.Nil(t, head.plan)
+
+	// PL008 list: filters, status counts and the joined plan item.
+	pinID := fx.sysID
+	require.NoError(t, svc.Pin(ctx, pinID, fx.planID, 7))
+	list, err := svc.List(ctx, mlrdomain.ListFilter{Page: 1, PageSize: 20, Search: "ITEST-ITEM", MatchStatus: "PINNED"})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), list.TotalItems)
+	assert.Equal(t, pinID, list.Items[0].SysID)
+	assert.Equal(t, "FG_DELIVERY", list.Items[0].PlanItemType)
+	assert.Equal(t, int64(7), list.Items[0].PinnedBy)
+	assert.GreaterOrEqual(t, list.Counts.Pinned, int64(1))
+	all, err := svc.List(ctx, mlrdomain.ListFilter{Page: 1, PageSize: 20, Search: "ITEST-ITEM", PlanItemID: &fx.planID})
+	require.NoError(t, err)
+	assert.Equal(t, int64(1), all.TotalItems)
+	got, err := svc.Get(ctx, fx.contSysID)
+	require.NoError(t, err)
+	assert.Equal(t, fx.contSysID, got.SysID)
+	_, err = svc.Get(ctx, "NO-SUCH-ENTRY")
+	assert.ErrorIs(t, err, postgres.ErrMlrEntryNotFound)
+	require.NoError(t, svc.Unpin(ctx, pinID))
 
 	assert.ErrorIs(t, svc.Pin(ctx, fx.sysID, 999_999_999, 7), postgres.ErrMlrPlanItemNotFound)
 	assert.ErrorIs(t, svc.Pin(ctx, "NO-SUCH-ENTRY", fx.planID, 7), postgres.ErrMlrEntryNotFound)

@@ -27,6 +27,8 @@ type Repo interface {
 	SaveResults(ctx context.Context, results []domain.Result) error
 	Pin(ctx context.Context, sysID string, planItemID, userID int64) error
 	Unpin(ctx context.Context, sysID string) error
+	ListEntries(ctx context.Context, f domain.ListFilter) (*domain.ListResult, error)
+	GetEntry(ctx context.Context, sysID string) (*domain.EntryView, error)
 }
 
 // Summary counts one matcher pass by outcome.
@@ -199,6 +201,26 @@ func (s *Service) Unpin(ctx context.Context, sysID string) error {
 	}
 	_, err := s.Run(ctx)
 	return err
+}
+
+// List returns one page of MLR entries with their match result (PL008).
+func (s *Service) List(ctx context.Context, f domain.ListFilter) (*domain.ListResult, error) {
+	if f.Page < 1 {
+		f.Page = 1
+	}
+	if f.PageSize < 1 {
+		f.PageSize = 20
+	}
+	f.Search = strings.TrimSpace(f.Search)
+	return s.repo.ListEntries(ctx, f)
+}
+
+// Get returns one MLR entry with its match result.
+func (s *Service) Get(ctx context.Context, sysID string) (*domain.EntryView, error) {
+	if strings.TrimSpace(sysID) == "" {
+		return nil, ErrInvalidPin
+	}
+	return s.repo.GetEntry(ctx, strings.TrimSpace(sysID))
 }
 
 // ErrInvalidPin is returned for an empty entry id or a non-positive plan item id.

@@ -151,6 +151,9 @@ const (
 	PPCService_UpdatePpcShift_FullMethodName                      = "/ppc.v1.PPCService/UpdatePpcShift"
 	PPCService_DeletePpcShift_FullMethodName                      = "/ppc.v1.PPCService/DeletePpcShift"
 	PPCService_ListPpcShifts_FullMethodName                       = "/ppc.v1.PPCService/ListPpcShifts"
+	PPCService_ListMlrEntries_FullMethodName                      = "/ppc.v1.PPCService/ListMlrEntries"
+	PPCService_PinMlrEntry_FullMethodName                         = "/ppc.v1.PPCService/PinMlrEntry"
+	PPCService_UnpinMlrEntry_FullMethodName                       = "/ppc.v1.PPCService/UnpinMlrEntry"
 )
 
 // PPCServiceClient is the client API for PPCService service.
@@ -447,6 +450,13 @@ type PPCServiceClient interface {
 	DeletePpcShift(ctx context.Context, in *DeletePpcShiftRequest, opts ...grpc.CallOption) (*DeletePpcShiftResponse, error)
 	// ListPpcShifts lists shifts.
 	ListPpcShifts(ctx context.Context, in *ListPpcShiftsRequest, opts ...grpc.CallOption) (*ListPpcShiftsResponse, error)
+	// ── MLR match (PL008) ──────────────────────────────────────────────────────
+	// ListMlrEntries lists MLR entries with their plan item match result.
+	ListMlrEntries(ctx context.Context, in *ListMlrEntriesRequest, opts ...grpc.CallOption) (*ListMlrEntriesResponse, error)
+	// PinMlrEntry links an MLR entry to a plan item by hand.
+	PinMlrEntry(ctx context.Context, in *PinMlrEntryRequest, opts ...grpc.CallOption) (*PinMlrEntryResponse, error)
+	// UnpinMlrEntry removes a manual link; the matcher evaluates the entry again.
+	UnpinMlrEntry(ctx context.Context, in *UnpinMlrEntryRequest, opts ...grpc.CallOption) (*UnpinMlrEntryResponse, error)
 }
 
 type pPCServiceClient struct {
@@ -1777,6 +1787,36 @@ func (c *pPCServiceClient) ListPpcShifts(ctx context.Context, in *ListPpcShiftsR
 	return out, nil
 }
 
+func (c *pPCServiceClient) ListMlrEntries(ctx context.Context, in *ListMlrEntriesRequest, opts ...grpc.CallOption) (*ListMlrEntriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMlrEntriesResponse)
+	err := c.cc.Invoke(ctx, PPCService_ListMlrEntries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *pPCServiceClient) PinMlrEntry(ctx context.Context, in *PinMlrEntryRequest, opts ...grpc.CallOption) (*PinMlrEntryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinMlrEntryResponse)
+	err := c.cc.Invoke(ctx, PPCService_PinMlrEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *pPCServiceClient) UnpinMlrEntry(ctx context.Context, in *UnpinMlrEntryRequest, opts ...grpc.CallOption) (*UnpinMlrEntryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnpinMlrEntryResponse)
+	err := c.cc.Invoke(ctx, PPCService_UnpinMlrEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PPCServiceServer is the server API for PPCService service.
 // All implementations must embed UnimplementedPPCServiceServer
 // for forward compatibility.
@@ -2071,6 +2111,13 @@ type PPCServiceServer interface {
 	DeletePpcShift(context.Context, *DeletePpcShiftRequest) (*DeletePpcShiftResponse, error)
 	// ListPpcShifts lists shifts.
 	ListPpcShifts(context.Context, *ListPpcShiftsRequest) (*ListPpcShiftsResponse, error)
+	// ── MLR match (PL008) ──────────────────────────────────────────────────────
+	// ListMlrEntries lists MLR entries with their plan item match result.
+	ListMlrEntries(context.Context, *ListMlrEntriesRequest) (*ListMlrEntriesResponse, error)
+	// PinMlrEntry links an MLR entry to a plan item by hand.
+	PinMlrEntry(context.Context, *PinMlrEntryRequest) (*PinMlrEntryResponse, error)
+	// UnpinMlrEntry removes a manual link; the matcher evaluates the entry again.
+	UnpinMlrEntry(context.Context, *UnpinMlrEntryRequest) (*UnpinMlrEntryResponse, error)
 	mustEmbedUnimplementedPPCServiceServer()
 }
 
@@ -2476,6 +2523,15 @@ func (UnimplementedPPCServiceServer) DeletePpcShift(context.Context, *DeletePpcS
 }
 func (UnimplementedPPCServiceServer) ListPpcShifts(context.Context, *ListPpcShiftsRequest) (*ListPpcShiftsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPpcShifts not implemented")
+}
+func (UnimplementedPPCServiceServer) ListMlrEntries(context.Context, *ListMlrEntriesRequest) (*ListMlrEntriesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMlrEntries not implemented")
+}
+func (UnimplementedPPCServiceServer) PinMlrEntry(context.Context, *PinMlrEntryRequest) (*PinMlrEntryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinMlrEntry not implemented")
+}
+func (UnimplementedPPCServiceServer) UnpinMlrEntry(context.Context, *UnpinMlrEntryRequest) (*UnpinMlrEntryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnpinMlrEntry not implemented")
 }
 func (UnimplementedPPCServiceServer) mustEmbedUnimplementedPPCServiceServer() {}
 func (UnimplementedPPCServiceServer) testEmbeddedByValue()                    {}
@@ -4874,6 +4930,60 @@ func _PPCService_ListPpcShifts_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PPCService_ListMlrEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMlrEntriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).ListMlrEntries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_ListMlrEntries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).ListMlrEntries(ctx, req.(*ListMlrEntriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PPCService_PinMlrEntry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinMlrEntryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).PinMlrEntry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_PinMlrEntry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).PinMlrEntry(ctx, req.(*PinMlrEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PPCService_UnpinMlrEntry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnpinMlrEntryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PPCServiceServer).UnpinMlrEntry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PPCService_UnpinMlrEntry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PPCServiceServer).UnpinMlrEntry(ctx, req.(*UnpinMlrEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PPCService_ServiceDesc is the grpc.ServiceDesc for PPCService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -5408,6 +5518,18 @@ var PPCService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListPpcShifts",
 			Handler:    _PPCService_ListPpcShifts_Handler,
+		},
+		{
+			MethodName: "ListMlrEntries",
+			Handler:    _PPCService_ListMlrEntries_Handler,
+		},
+		{
+			MethodName: "PinMlrEntry",
+			Handler:    _PPCService_PinMlrEntry_Handler,
+		},
+		{
+			MethodName: "UnpinMlrEntry",
+			Handler:    _PPCService_UnpinMlrEntry_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

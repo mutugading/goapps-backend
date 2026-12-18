@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
+	"strings"
 	"time"
 
 	"github.com/rs/zerolog/log"
@@ -251,4 +253,183 @@ func (r *MlrMatchRepository) Unpin(ctx context.Context, sysID string) error {
 		return fmt.Errorf("unpin mlr entry %s: %w", sysID, err)
 	}
 	return checkAffected(res, ErrMlrEntryNotFound)
+}
+
+// mlrScopeWhere limits the match screen to what the matcher works on (status 5
+// TXT/SPG entries) plus manually pinned ones, which stay visible after the MLR
+// leaves status 5.
+const mlrScopeWhere = `((e.mes_status = '5' AND e.mes_area IN ('TXT', 'SPG')) OR e.mes_match_status = 'PINNED')`
+
+const mlrEntryFrom = `
+	FROM mlr_entry_staging e
+	LEFT JOIN production_plan_item ppi ON ppi.ppi_id = e.mes_plan_item_id`
+
+// mlrFilterClauses builds the WHERE clauses and args of a list filter. The
+// match-status filter is added by the caller so the status counts can omit it.
+func mlrFilterClauses(f *mlrmatch.ListFilter) (clauses []string, args []interface{}) {
+	clauses = []string{mlrScopeWhere}
+	add := func(clause string, v interface{}) {
+		args = append(args, v)
+		clauses = append(clauses, fmt.Sprintf(clause, len(args)))
+	}
+	if f.MatchReason != "" {
+		add("e.mes_match_reason = $%d", f.MatchReason)
+	}
+	if f.Area != "" {
+		add("e.mes_area = $%d", f.Area)
+	}
+	if f.Month != "" {
+		add("to_char(e.mes_date, 'YYYY-MM') = $%d", f.Month)
+	}
+	if f.PlanItemID != nil {
+		add("e.mes_plan_item_id = $%d", *f.PlanItemID)
+	}
+	if f.Search != "" {
+		args = append(args, "%"+escapeLike(f.Search)+"%")
+		n := len(args)
+		clauses = append(clauses, fmt.Sprintf(`(e.mes_trans_no ILIKE $%[1]d OR e.mes_so_no ILIKE $%[1]d
+			OR e.mes_item_code ILIKE $%[1]d OR e.mes_lot_no ILIKE $%[1]d OR e.mes_machine_no ILIKE $%[1]d)`, n))
+	}
+	return clauses, args
+}
+
+// escapeLike escapes LIKE wildcards in user input.
+func escapeLike(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
+
+const mlrEntrySelect = `
+	SELECT e.mes_sys_id, e.mes_trans_no, e.mes_area, e.mes_date, e.mes_machine_no,
+	       COALESCE(e.mes_lot_no, ''), COALESCE(e.mes_so_no, ''), COALESCE(e.mes_item_code, ''),
+	       COALESCE(e.mes_shade_code, ''), COALESCE(e.mes_item_desc, ''), COALESCE(e.mes_qty::TEXT, ''),
+	       e.mes_status, COALESCE(e.mes_sys_id_ref, ''),
+	       COALESCE(e.mes_match_status, ''), COALESCE(e.mes_match_rule, ''), COALESCE(e.mes_match_reason, ''),
+	       e.mes_plan_item_id, COALESCE(ppi.ppi_type, ''), COALESCE(ppi.ppi_status, ''), COALESCE(ppi.ppi_month, ''),
+	       e.mes_matched_at, e.mes_pinned_at, e.mes_pinned_by`
+
+func scanMlrEntryView(rows interface{ Scan(dest ...any) error }) (mlrmatch.EntryView, error) {
+	var v mlrmatch.EntryView
+	var planID, pinnedBy sql.NullInt64
+	var matchedAt, pinnedAt sql.NullTime
+	if err := rows.Scan(&v.SysID, &v.TransNo, &v.Area, &v.Date, &v.MachineNo, &v.LotNo, &v.SoNo, &v.ItemCode,
+		&v.ShadeCode, &v.ItemDesc, &v.Qty, &v.MlrStatus, &v.SysIDRef, &v.MatchStatus, &v.MatchRule, &v.MatchReason,
+		&planID, &v.PlanItemType, &v.PlanItemStatus, &v.PlanItemMonth, &matchedAt, &pinnedAt, &pinnedBy); err != nil {
+		return v, err
+	}
+	v.PlanItemID = nullInt64Ptr(planID)
+	if matchedAt.Valid {
+		t := matchedAt.Time
+		v.MatchedAt = &t
+	}
+	if pinnedAt.Valid {
+		t := pinnedAt.Time
+		v.PinnedAt = &t
+	}
+	v.PinnedBy = pinnedBy.Int64
+	return v, nil
+}
+
+// mlrStatusCounts counts the filtered entries by match status. The caller's
+// match-status filter is not part of clauses, so tab counts stay stable.
+func (r *MlrMatchRepository) mlrStatusCounts(ctx context.Context, clauses []string, args []interface{}) (mlrmatch.StatusCounts, error) {
+	var c mlrmatch.StatusCounts
+	q := `SELECT COALESCE(e.mes_match_status, ''), COUNT(*)` + mlrEntryFrom +
+		` WHERE ` + strings.Join(clauses, " AND ") + ` GROUP BY 1`
+	rows, err := r.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return c, fmt.Errorf("count mlr entries by status: %w", err)
+	}
+	defer closeRows(rows)
+	for rows.Next() {
+		var st string
+		var n int64
+		if err := rows.Scan(&st, &n); err != nil {
+			return c, fmt.Errorf("scan mlr status count: %w", err)
+		}
+		switch st {
+		case mlrmatch.StatusMatched:
+			c.Matched = n
+		case mlrmatch.StatusUnmatched:
+			c.Unmatched = n
+		case mlrmatch.StatusAmbiguous:
+			c.Ambiguous = n
+		case mlrmatch.StatusPinned:
+			c.Pinned = n
+		default:
+			c.NotEvaluated += n
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return c, fmt.Errorf("iterate mlr status counts: %w", err)
+	}
+	return c, nil
+}
+
+// mlrCountsTotal returns the entry count for a match-status filter ("" = all).
+func mlrCountsTotal(c mlrmatch.StatusCounts, matchStatus string) int64 {
+	switch matchStatus {
+	case "":
+		return c.Matched + c.Unmatched + c.Ambiguous + c.Pinned + c.NotEvaluated
+	case mlrmatch.StatusMatched:
+		return c.Matched
+	case mlrmatch.StatusUnmatched:
+		return c.Unmatched
+	case mlrmatch.StatusAmbiguous:
+		return c.Ambiguous
+	case mlrmatch.StatusPinned:
+		return c.Pinned
+	}
+	return 0
+}
+
+// ListEntries returns one page of MLR entries in scope (newest first) with the
+// total for the filter and per-status counts that ignore the status filter.
+func (r *MlrMatchRepository) ListEntries(ctx context.Context, f mlrmatch.ListFilter) (*mlrmatch.ListResult, error) {
+	clauses, args := mlrFilterClauses(&f)
+	counts, err := r.mlrStatusCounts(ctx, clauses, args)
+	if err != nil {
+		return nil, err
+	}
+	res := &mlrmatch.ListResult{CurrentPage: f.Page, PageSize: f.PageSize, Counts: counts}
+	res.TotalItems = mlrCountsTotal(counts, f.MatchStatus)
+	if f.PageSize > 0 {
+		pages := (res.TotalItems + int64(f.PageSize) - 1) / int64(f.PageSize)
+		res.TotalPages = int32(min(pages, math.MaxInt32)) //nolint:gosec // clamped to int32 range
+	}
+
+	if f.MatchStatus != "" {
+		args = append(args, f.MatchStatus)
+		clauses = append(clauses, fmt.Sprintf("e.mes_match_status = $%d", len(args)))
+	}
+	args = append(args, f.PageSize, f.Offset())
+	q := mlrEntrySelect + mlrEntryFrom + ` WHERE ` + strings.Join(clauses, " AND ") +
+		fmt.Sprintf(` ORDER BY e.mes_date DESC, e.mes_sys_id DESC LIMIT $%d OFFSET $%d`, len(args)-1, len(args))
+	rows, err := r.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query mlr entries: %w", err)
+	}
+	defer closeRows(rows)
+	for rows.Next() {
+		v, err := scanMlrEntryView(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan mlr entry: %w", err)
+		}
+		res.Items = append(res.Items, v)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate mlr entries: %w", err)
+	}
+	return res, nil
+}
+
+// GetEntry returns one MLR entry (any status) with its match result.
+func (r *MlrMatchRepository) GetEntry(ctx context.Context, sysID string) (*mlrmatch.EntryView, error) {
+	v, err := scanMlrEntryView(r.db.QueryRowContext(ctx, mlrEntrySelect+mlrEntryFrom+` WHERE e.mes_sys_id = $1`, sysID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrMlrEntryNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get mlr entry %s: %w", sysID, err)
+	}
+	return &v, nil
 }

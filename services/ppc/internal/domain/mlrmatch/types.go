@@ -102,3 +102,67 @@ type Result struct {
 	Reason     string
 	ProductID  *int64
 }
+
+// EntryView is one MLR entry with its stored match result and the linked plan
+// item, as shown on the MLR match screen (PL008).
+type EntryView struct {
+	SysID          string
+	TransNo        string
+	Area           string
+	Date           time.Time
+	MachineNo      string
+	LotNo          string
+	SoNo           string
+	ItemCode       string
+	ShadeCode      string
+	ItemDesc       string
+	Qty            string // decimal text, as stored
+	MlrStatus      string
+	SysIDRef       string
+	MatchStatus    string
+	MatchRule      string
+	MatchReason    string
+	PlanItemID     *int64
+	PlanItemType   string
+	PlanItemStatus string
+	PlanItemMonth  string
+	MatchedAt      *time.Time
+	PinnedAt       *time.Time
+	PinnedBy       int64
+}
+
+// ListFilter selects the entries of the MLR match screen. Empty fields do not
+// filter. Entries in scope are the status-5 TXT/SPG ones plus PINNED ones.
+type ListFilter struct {
+	Page        int32
+	PageSize    int32
+	MatchStatus string
+	MatchReason string
+	Area        string
+	Month       string // YYYY-MM of mes_date
+	Search      string
+	PlanItemID  *int64
+}
+
+// Offset is the SQL offset of the requested page.
+func (f *ListFilter) Offset() int32 { return (f.Page - 1) * f.PageSize }
+
+// StatusCounts counts entries by match status for the same filter, ignoring
+// the MatchStatus filter itself so tab counts stay stable.
+type StatusCounts struct {
+	Matched      int64
+	Unmatched    int64
+	Ambiguous    int64
+	Pinned       int64
+	NotEvaluated int64
+}
+
+// ListResult is one page of entries plus paging and status counts.
+type ListResult struct {
+	Items       []EntryView
+	TotalItems  int64
+	TotalPages  int32
+	CurrentPage int32
+	PageSize    int32
+	Counts      StatusCounts
+}

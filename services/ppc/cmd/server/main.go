@@ -237,6 +237,7 @@ func run() error {
 		customer:       customerService,
 		lot:            lotService,
 		planChange:     mlrMatchTrigger,
+		mlrMatch:       mlrMatchService,
 	})
 
 	return startServers(ctx, cfg, ppcHandler)
@@ -356,6 +357,7 @@ type ppcDeps struct {
 	customer       *customerapp.Service
 	lot            *lotapp.Service
 	planChange     *mlrmatchapp.Trigger
+	mlrMatch       *mlrmatchapp.Service
 }
 
 // buildPPCHandler wires repositories and application services into the composite
@@ -393,6 +395,7 @@ func buildPPCHandler(d ppcDeps) *grpcdelivery.PPCHandler {
 		DailyPerfExporter: dpapp.NewExporter(postgres.NewDailyPerfRepository(db)),
 		Lookup:            lookupapp.NewService(postgres.NewLookupRepository(db)),
 		Shift:             shiftapp.NewService(postgres.NewShiftRepository(db)),
+		MlrMatch:          d.mlrMatch,
 	})
 }
 

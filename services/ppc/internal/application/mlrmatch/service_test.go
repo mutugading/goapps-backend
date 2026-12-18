@@ -19,6 +19,7 @@ type stubRepo struct {
 	soNos    []string
 	cleared  int64
 	unpinned string
+	listed   domain.ListFilter
 }
 
 func (r *stubRepo) ListEntriesToMatch(_ context.Context, since time.Time) ([]domain.Entry, error) {
@@ -51,6 +52,15 @@ func (r *stubRepo) Pin(_ context.Context, _ string, _, _ int64) error { return n
 func (r *stubRepo) Unpin(_ context.Context, sysID string) error {
 	r.unpinned = sysID
 	return nil
+}
+
+func (r *stubRepo) ListEntries(_ context.Context, f domain.ListFilter) (*domain.ListResult, error) {
+	r.listed = f
+	return &domain.ListResult{}, nil
+}
+
+func (r *stubRepo) GetEntry(_ context.Context, sysID string) (*domain.EntryView, error) {
+	return &domain.EntryView{SysID: sysID}, nil
 }
 
 type stubResolver struct {
@@ -159,6 +169,20 @@ func TestPinUnpin_Validation(t *testing.T) {
 	}
 	if err := s.Unpin(context.Background(), " A "); err != nil || repo.unpinned != "A" {
 		t.Errorf("unpin: err=%v id=%q", err, repo.unpinned)
+	}
+}
+
+func TestList_DefaultsPagingAndTrimsSearch(t *testing.T) {
+	repo := &stubRepo{}
+	s := newTestService(repo, &stubResolver{})
+	if _, err := s.List(context.Background(), domain.ListFilter{Search: "  abc "}); err != nil {
+		t.Fatal(err)
+	}
+	if repo.listed.Page != 1 || repo.listed.PageSize != 20 || repo.listed.Search != "abc" {
+		t.Errorf("filter not normalised: %+v", repo.listed)
+	}
+	if _, err := s.Get(context.Background(), " "); !errors.Is(err, ErrInvalidPin) {
+		t.Errorf("empty id: %v", err)
 	}
 }
 
