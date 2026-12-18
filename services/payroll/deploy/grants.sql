@@ -94,7 +94,9 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_h
   payroll.pyr_employee_component TO payroll_etl;
 -- attachment ETL yang hilang dari spool COMPNT_EMP dihapus; policy p_etl_del hanya baris milik ETL (000055, T067a)
 GRANT DELETE ON payroll.pyr_employee_component TO payroll_etl;
--- rule & input (000028, 000034, 000042, 000043). static_value/rule_set/rule_constant: RLS p_etl_ins/upd hanya rule set
+-- rule & input (000028, 000034, 000042, 000043). pyr_holiday per company sejak 20261218044949 (D-116 (1)): ETL tetap
+-- SIU (policy p_etl_sel/ins/upd, tanpa DELETE); payroll_app DML penuh dari bagian 3 (RLS p_scope company, RPC kalender T207).
+-- static_value/rule_set/rule_constant: RLS p_etl_ins/upd hanya rule set
 -- legacy id 1 (000049, 000064; D-105), tanpa DELETE. pyr_rule_set: ETL hanya INSERT ... ON CONFLICT DO NOTHING
 -- (etl/input.go), jadi tanpa UPDATE (D-105 (4), T178): login ETL tidak bisa mengubah status/nama rule set v1.
 GRANT SELECT, INSERT ON payroll.pyr_rule_set TO payroll_etl;
@@ -125,12 +127,12 @@ GRANT SELECT (ptr_id, ptr_event_id, ptr_kind, ptr_scheme_id, ptr_rule_set_id, pt
 GRANT UPDATE (ptr_status, ptr_input_hash, ptr_emp_count, ptr_tot_tunjangan, ptr_tot_potongan, ptr_finished_at)
   ON payroll.pyr_thr_run TO payroll_etl;
 
--- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261218011151, 20261218011154).
+-- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261218011151, 20261218011154, 20261218044949).
 REVOKE ALL ON FUNCTION payroll.fn_guard_closed(), payroll.fn_guard_thr_closed(),
   payroll.fn_in_scope(smallint, varchar), payroll.fn_purge_idempotency(interval),
   payroll.fn_component_in_use(bigint), payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int),
   payroll.fn_employee_tax_hist(), payroll.fn_correct_employee_tax(bigint, varchar, date, varchar),
-  payroll.fn_gl_final_exists(int), payroll.fn_purge_emp_sync_run(interval)
+  payroll.fn_gl_final_exists(int), payroll.fn_purge_emp_sync_run(interval), payroll.fn_guard_holiday()
   FROM PUBLIC, payroll_app, payroll_etl, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_in_scope(smallint, varchar) TO payroll_app, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int) TO payroll_app, payroll_ro;

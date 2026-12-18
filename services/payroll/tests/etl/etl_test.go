@@ -201,7 +201,7 @@ func TestETL_InputsIdempotentAndCounts(t *testing.T) {
 		  (SELECT coalesce(string_agg(psr_name, ',' ORDER BY 1),'-') FROM payroll.pyr_subsidy_rule WHERE created_by='etl') ||
 		  (SELECT string_agg(pa_nik||pa_type||pa_id||pa_amount||pa_source, ',' ORDER BY 1) FROM payroll.pyr_addition) ||
 		  (SELECT string_agg(pta_nik||pta_amount, ',' ORDER BY 1) FROM payroll.pyr_tax_adj) ||
-		  (SELECT string_agg(phd_date::text, ',' ORDER BY 1) FROM payroll.pyr_holiday) ||
+		  (SELECT string_agg(phd_company_id || ':' || phd_date::text, ',' ORDER BY 1) FROM payroll.pyr_holiday) ||
 		  (SELECT string_agg(pap_date::text, ',' ORDER BY 1) FROM payroll.pyr_abnormal_premi))`)
 	}
 	if _, err := etl.RunInputs(ctx, etlDB, src, o); err != nil {
@@ -242,7 +242,7 @@ func TestETL_InputsIdempotentAndCounts(t *testing.T) {
 		`SELECT count(*) FROM payroll.pyr_attd_days`:                                                   "2",
 		`SELECT count(*) FROM payroll.pyr_subsidi_pph`:                                                 "3",
 		`SELECT count(*) FROM payroll.pyr_subsidy_rule WHERE created_by='etl' AND psr_status='ACTIVE'`: "1",
-		`SELECT count(*) FROM payroll.pyr_holiday`:                                                     "2",
+		`SELECT count(*) FROM payroll.pyr_holiday WHERE phd_company_id = 1`:                            "2",
 		`SELECT count(*) FROM payroll.pyr_addition WHERE pa_source='LEGACY'`:                           "3",
 		`SELECT sum(pa_amount)::text FROM payroll.pyr_addition`:                                        "1750000.75",
 		`SELECT pta_amount::text FROM payroll.pyr_tax_adj`:                                             "1250000.50",
