@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	tqmApprMasterUpFile   = "20261218072555_grant_tqm_sample_master_view_to_approver.up.sql"
-	tqmApprMasterDownFile = "20261218072555_grant_tqm_sample_master_view_to_approver.down.sql"
+	tqmApprMasterUpFile   = "20261219011043_grant_tqm_sample_master_view_to_approver.up.sql"
+	tqmApprMasterDownFile = "20261219011043_grant_tqm_sample_master_view_to_approver.down.sql"
 	tqmApprRole           = "TQM_SAMPLE_APPROVER"
 )
 
