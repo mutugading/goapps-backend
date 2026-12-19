@@ -3,5 +3,5 @@
     "services/iam": "0.17.0",
     "services/hr": "0.1.0",
     "services/ppc": "0.4.0",
-    "services/payroll": "0.0.0"
+    "services/payroll": "1.0.0"
 }
