@@ -153,7 +153,8 @@ const (
 
 // ytdSQL aggregates January up to the previous period per target NIK over every placement of the
 // same tax subject in the company (13§3.3, D-N4): the pe_prev_employee_id chain plus every placement
-// sharing an effective key of that chain. The effective key is COALESCE(pe_npwp_hash, pe_ktp_hash) (D-108 (2)(b)):
+// sharing an effective key of that chain. The members come from payroll.fn_ytd_members (migration 20261219065438, D-125
+// (2)), the one source of the YTD key shared with fn_ytd_out_of_scope and the 1721-A1 report (D-124 (2)). The effective key is COALESCE(pe_npwp_hash, pe_ktp_hash) (D-108 (2)(b)):
 // a 16-digit NPWP equal to the KTP gives the same hash, so a placement without NPWP joins through its KTP. A chain may
 // carry several effective keys (old NIK with a 15-digit NPWP, new NIK with only its KTP): all of them merge. The conflict
 // counts real pe_npwp_hash values only: two different non-null NPWPs in one chain; a KTP never conflicts. A placement
@@ -171,28 +172,15 @@ const (
 //	               · ThrBonus Σ THR/Bonus Tunjangan Jan..run month (December included)
 //
 // td_tax is not filtered on the THR/Bonus lines: the legacy PL/SQL December branch does not either (D-56).
-const ytdSQL = `WITH RECURSIVE tgt AS (
+const ytdSQL = `WITH tgt AS (
   SELECT pe_nik nik, pe_id id, pe_npwp_hash IS NULL no_npwp FROM payroll.pyr_employee
   WHERE pe_company_id = $1 AND pe_division = $2 AND pe_sts_payroll = 2 AND ($5::text[] = '{}' OR pe_nik = ANY($5::text[]))
     AND payroll.fn_in_scope(pe_company_id, pe_division)
-), chain AS (
-  SELECT t.nik, t.id, e.pe_prev_employee_id prev, 1 depth
-  FROM tgt t JOIN payroll.pyr_employee e ON e.pe_id = t.id
-  UNION ALL
-  SELECT c.nik, e.pe_id, e.pe_prev_employee_id, c.depth + 1
-  FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.prev AND e.pe_company_id = $1
-   AND payroll.fn_in_scope(e.pe_company_id, e.pe_division)
-  WHERE c.depth < $6
-), hashes AS (
-  SELECT DISTINCT c.nik, ` + TaxKeyE + ` h FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
-  WHERE ` + TaxKeyE + ` IS NOT NULL
 ), mem AS (
-  SELECT c.nik, e.pe_id m_id, e.pe_nik m_nik, e.pe_division m_div FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
-  UNION
-  SELECT x.nik, e.pe_id, e.pe_nik, e.pe_division
-  FROM hashes x JOIN payroll.pyr_employee e ON e.pe_company_id = $1
-   AND (e.pe_npwp_hash = x.h OR (e.pe_npwp_hash IS NULL AND e.pe_ktp_hash = x.h))
-   AND payroll.fn_in_scope(e.pe_company_id, e.pe_division)
+  SELECT t.nik, e.pe_id m_id, e.pe_nik m_nik, e.pe_division m_div, k.in_chain
+  FROM tgt t
+  JOIN payroll.fn_ytd_members($1::smallint, ARRAY(SELECT id FROM tgt), $6::int, true) k ON k.root_id = t.id
+  JOIN payroll.pyr_employee e ON e.pe_id = k.m_id
 ), split AS (
   SELECT k.nik, string_agg(DISTINCT o.pe_nik, ', ') niks
   FROM (SELECT DISTINCT m.nik, e.pe_ktp_hash k FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id
@@ -243,9 +231,10 @@ const ytdSQL = `WITH RECURSIVE tgt AS (
   GROUP BY m.nik
 )
 SELECT t.nik, t.no_npwp,
-  (SELECT count(DISTINCT e.pe_npwp_hash) FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id WHERE c.nik = t.nik) > 1,
-  (SELECT count(DISTINCT c.id) FROM chain c WHERE c.nik = t.nik) > 1,
-  (SELECT count(*) FROM mem m WHERE m.nik = t.nik) > (SELECT count(DISTINCT c.id) FROM chain c WHERE c.nik = t.nik),
+  (SELECT count(DISTINCT e.pe_npwp_hash) FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id
+   WHERE m.nik = t.nik AND m.in_chain) > 1,
+  (SELECT count(*) FROM mem m WHERE m.nik = t.nik AND m.in_chain) > 1,
+  (SELECT count(*) FROM mem m WHERE m.nik = t.nik AND NOT m.in_chain) > 0,
   COALESCE(sp.niks, ''),
   (COALESCE(a.gross, 0) + COALESCE(thr.gross, 0))::text, COALESCE(a.deduct, 0)::text,
   (COALESCE(a.p1, 0) + COALESCE(p7.amt, 0) + COALESCE(thr.paid, 0))::text,

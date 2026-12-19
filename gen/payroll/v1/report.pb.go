@@ -65,6 +65,12 @@ const (
 	// one header row, the same journal and rows as GL. Always a PREVIEW export.
 	// Needs payroll.gl.export.execute. nik is ignored.
 	ReportKind_REPORT_KIND_GL_CSV ReportKind = 10
+	// 1721-A1 recap workbook (D-124 (4a), D-125): one row per tax subject (YTD key
+	// of the run: NIK chain + NPWP/KTP) per company for the year of yymm; the
+	// company is the one of the division. Only when December is CLOSED in every
+	// division with runs. Labelled DRAFT until Tax signs off the line map. NPWP is
+	// masked unless the caller holds payroll.slip.file.export. nik is ignored.
+	ReportKind_REPORT_KIND_A1 ReportKind = 11
 )
 
 // Enum value maps for ReportKind.
@@ -81,6 +87,7 @@ var (
 		8:  "REPORT_KIND_PPH_DEC_SETTLE",
 		9:  "REPORT_KIND_GL",
 		10: "REPORT_KIND_GL_CSV",
+		11: "REPORT_KIND_A1",
 	}
 	ReportKind_value = map[string]int32{
 		"REPORT_KIND_UNSPECIFIED":    0,
@@ -94,6 +101,7 @@ var (
 		"REPORT_KIND_PPH_DEC_SETTLE": 8,
 		"REPORT_KIND_GL":             9,
 		"REPORT_KIND_GL_CSV":         10,
+		"REPORT_KIND_A1":             11,
 	}
 )
 
@@ -418,7 +426,7 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x14BankRejectedEmployee\x12\x10\n" +
 	"\x03nik\x18\x01 \x01(\tR\x03nik\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason*\xab\x02\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason*\xbf\x02\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -432,7 +440,8 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x1aREPORT_KIND_PPH_DEC_SETTLE\x10\b\x12\x12\n" +
 	"\x0eREPORT_KIND_GL\x10\t\x12\x16\n" +
 	"\x12REPORT_KIND_GL_CSV\x10\n" +
-	"B\xa5\x01\n" +
+	"\x12\x12\n" +
+	"\x0eREPORT_KIND_A1\x10\vB\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"

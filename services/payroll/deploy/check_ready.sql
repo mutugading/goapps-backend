@@ -52,7 +52,7 @@ app_deny(rel, privs) AS (VALUES
   ('pyr_doc_template', 'IUD'), ('pyr_slip_password_policy', 'IUD'), ('pyr_mail_account', 'IUD'), ('pyr_mail_template', 'IUD'),
   ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'),
   ('pyr_formula_version', 'IUD'), ('pyr_formula_dependency', 'IUD'), ('pyr_formula_test_case', 'IUD'), ('pyr_subsidy_rule', 'IUD'), ('pyr_subsidy_override', 'IUD'),
-  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'), ('pyr_report_division', 'D'),
+  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'), ('pyr_report_division', 'D'), ('pyr_a1_line_map', 'IUD'),
   ('schema_migrations_payroll', 'IUD'), ('schema_migrations', 'IUD')
 ),
 -- payroll_etl di schema payroll: hanya daftar ini, hak tingkat tabel (grants.sql bagian 4); payroll_stg: DML penuh
@@ -129,7 +129,7 @@ fexp(fname, allowed) AS (VALUES
   ('fn_in_scope', 'payroll_app,payroll_ro'), ('fn_ytd_out_of_scope', 'payroll_app,payroll_ro'),
   ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app'),
   ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app'),
-  ('fn_purge_slip_pdf', 'payroll_etl')
+  ('fn_purge_slip_pdf', 'payroll_etl'), ('fn_ytd_members', 'payroll_app,payroll_ro'), ('fn_ytd_ids_out_of_scope', 'payroll_app,payroll_ro')
 ),
 fn AS (
   SELECT f.fname, r.role, p.oid AS poid,
@@ -169,7 +169,8 @@ secdef AS (
          (SELECT count(*) FROM unnest(ARRAY['fn_guard_closed', 'fn_guard_thr_closed', 'fn_ytd_out_of_scope',
                                            'fn_purge_idempotency', 'fn_component_in_use', 'fn_employee_tax_hist',
                                            'fn_correct_employee_tax', 'fn_gl_final_exists', 'fn_purge_emp_sync_run',
-                                           'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf']) w(name)
+                                           'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf',
+                                           'fn_ytd_ids_out_of_scope']) w(name)
            WHERE NOT EXISTS (SELECT 1 FROM pg_proc q WHERE q.proname = w.name AND q.pronamespace = 'payroll'::regnamespace AND q.prosecdef)) AS missing
   FROM pg_proc p WHERE p.pronamespace IN ('payroll'::regnamespace, 'payroll_stg'::regnamespace) AND p.prosecdef
 ),

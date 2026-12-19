@@ -1,0 +1,384 @@
+package report
+
+import (
+	"errors"
+	"sort"
+	"strings"
+
+	"github.com/shopspring/decimal"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/pdf"
+)
+
+// 1721-A1 data per tax subject per company per year (T228, D-124 (2)(3)(4a), D-125). A tax subject is the group of placements
+// that payroll.fn_ytd_members links (pe_prev_employee_id chain + effective key COALESCE(pe_npwp_hash, pe_ktp_hash), D-108
+// (2)(b)): the same function as the YTD of the run, no copy of its logic (D-125 (2)). The pairs (root, member) are closed
+// transitively here (union-find), so an old and a new NIK end up in one subject whichever side the link starts from. Another
+// company is never a member: moving company = a separate bukti potong. A subject with two different NPWP hashes, or with a
+// placement outside the caller scope that has income in the year (fn_ytd_ids_out_of_scope, counts only), is rejected and
+// listed, never merged silently. Only a year whose December is CLOSED in every in-scope division with runs that year is
+// exported; months count only when CLOSED with an ACTIVE top-level run (ENGINE or LEGACY), like PPHSLIP01. Every amount is
+// ROUND'ed to rupiah (half away from zero = Oracle ROUND, D-07) before it is summed (D-87 (6c)).
+//
+// Lines come from pyr_a1_line_map (seed, A1-MAP.md): the bruto contribution of a salary line (tax=2, not paid by the company,
+// not id 75, minus P4/P8; the composition of run ytdSQL) goes to its mapped form line 1..7, else to "belum dipetakan"; a
+// Potongan mapped to line 10/11 is summed as is (like YTD.Deduct). THR/Bonus bruto of CLOSED events goes to line 7 (A1-MAP §2
+// usulan). Lines 9 and 12..23 (job cost, PTKP, PKP, tariff) are not computed here (T229, sign-off Tax). The export is labeled
+// DRAFT until every map row of the company+year carries a Tax sign-off (D-125 (3)).
+
+// A1Lines are the form lines that carry a sum, in column order.
+var A1Lines = [...]string{"1", "2", "3", "4", "5", "6", "7", "10", "11"}
+
+// a1BrutoLines is the number of A1Lines that make up the bruto (line 8 = Σ 1..7).
+const a1BrutoLines = 7
+
+// a1ThrLine is the index in A1Lines of line 7 (tantiem, bonus, THR).
+const a1ThrLine = 6
+
+// Rejection reasons (codes as in the run loader, D-124 (2)).
+const (
+	A1RejectConflict   = "YTD_NPWP_CONFLICT"
+	A1RejectOutOfScope = run.CodeYTDOutOfScope
+)
+
+// ErrA1NotClosed refuses a year whose December period is not CLOSED in an in-scope division with runs that year.
+var ErrA1NotClosed = errors.New("report: 1721-A1 hanya untuk tahun dengan periode Desember CLOSED")
+
+// ErrA1NoMap refuses a company+year without rows in pyr_a1_line_map.
+var ErrA1NoMap = errors.New("report: peta baris 1721-A1 (pyr_a1_line_map) belum ada untuk company dan tahun ini")
+
+// A1Config is the server side input of the A1 export: PIIKey decrypts NPWP/KTP (in memory only); Unmasked shows them in full
+// (only for payroll.slip.file.export, D-125 (1)), otherwise they are masked with pdf.MaskNPWP.
+type A1Config struct {
+	PIIKey   string
+	Unmasked bool
+}
+
+// A1Row is one accepted tax subject.
+type A1Row struct {
+	NIKs        []string // "NIK (DIVISI)" of every member, sorted
+	Nama        string
+	TaxID       string // NPWP, else KTP; masked unless A1Data.Unmasked
+	TaxIDSource string // NPWP | KTP | ""
+	FirstYYMM   int    // first CLOSED month with a salary line
+	LastYYMM    int
+	Lines       [len(A1Lines)]decimal.Decimal
+	Unmapped    decimal.Decimal // bruto of lines without a 1..7 mapping
+	AdjEarn     decimal.Decimal // pyr_tax_adj Tunjangan of CLOSED months (not mapped, TANYA TAX)
+	AdjDeduct   decimal.Decimal // pyr_tax_adj Potongan of CLOSED months (not mapped, TANYA TAX)
+	BrutoTotal  decimal.Decimal // PPHSLIP01 bruto: Σ bruto lines − P4 − P8 + THR/Bonus + adj Tunjangan
+	PPhPaid     decimal.Decimal // Σ P1 + PPh THR (Potongan no 1) + PPh Bonus (no 1, 3); P7 not included (as PPHSLIP01)
+}
+
+// Bruto is line 8 = Σ lines 1..7.
+func (r A1Row) Bruto() decimal.Decimal {
+	t := decimal.Zero
+	for _, v := range r.Lines[:a1BrutoLines] {
+		t = t.Add(v)
+	}
+	return t
+}
+
+// Gap is BrutoTotal − line 8: unmapped bruto plus adj Tunjangan. Zero once the map covers everything.
+func (r A1Row) Gap() decimal.Decimal { return r.BrutoTotal.Sub(r.Bruto()) }
+
+// A1Rejected is a subject left out of the export, with its reasons (codes, no amount).
+type A1Rejected struct {
+	NIKs    []string
+	Reasons []string
+}
+
+// A1Data is the loaded and grouped year.
+type A1Data struct {
+	CompanyID     int16
+	Year          int
+	Draft         bool // no complete Tax sign-off for company+year
+	Unmasked      bool
+	Divisions     []string // in-scope divisions with runs in the year
+	Rows          []A1Row
+	Rejected      []A1Rejected
+	SkippedNoHead int
+}
+
+type a1Key struct {
+	Type string // Tunjangan | Potongan
+	ID   int
+}
+
+type a1Emp struct {
+	ID             int64
+	NIK, Div, Nama string
+	NPWPHash       string // hex, "" = none
+	NPWP, KTP      string // decrypted, "" = none
+	HasData        bool
+	First, Last    int
+}
+
+type a1Salary struct {
+	EmpID     int64
+	YYMM      int
+	Type      string
+	ID        int
+	Tax2, TPC bool
+	Amount    decimal.Decimal
+}
+
+type a1Thr struct {
+	EmpID  int64
+	Kind   string // Thr | Bonus
+	Type   string // Tunjangan | Potongan
+	No     int
+	Amount decimal.Decimal
+}
+
+type a1Adj struct {
+	EmpID  int64
+	Type   string
+	Amount decimal.Decimal
+}
+
+type a1Input struct {
+	CompanyID  int16
+	Year       int
+	Map        map[a1Key]string // component → form line
+	Signed     bool
+	Unmasked   bool
+	Divisions  []string
+	Emps       map[int64]*a1Emp
+	Edges      [][2]int64 // (root, member) of fn_ytd_members
+	OutOfScope map[int64]bool
+	Salary     []a1Salary
+	Thr        []a1Thr
+	Adj        []a1Adj
+	NoHead     int
+}
+
+func a1LineIndex(line string) int {
+	for i, l := range A1Lines {
+		if l == line {
+			return i
+		}
+	}
+	return -1
+}
+
+// unionFind groups pe_ids.
+type unionFind map[int64]int64
+
+func (u unionFind) find(x int64) int64 {
+	p, ok := u[x]
+	if !ok {
+		u[x] = x
+		return x
+	}
+	if p == x {
+		return x
+	}
+	r := u.find(p)
+	u[x] = r
+	return r
+}
+
+func (u unionFind) union(a, b int64) {
+	ra, rb := u.find(a), u.find(b)
+	if ra == rb {
+		return
+	}
+	if ra < rb {
+		u[rb] = ra
+	} else {
+		u[ra] = rb
+	}
+}
+
+// a1Acc accumulates one subject.
+type a1Acc struct {
+	row A1Row
+}
+
+// salary adds one salary line (ROUND'ed): its bruto contribution to the mapped line 1..7 or to Unmapped, a Potongan mapped to
+// line 10/11 as is, and P1 to PPhPaid.
+func (a *a1Acc) salary(m map[a1Key]string, s a1Salary) {
+	v := roundRupiah(s.Amount)
+	pot := isTypeP(s.Type)
+	if pot && s.ID == 1 {
+		a.row.PPhPaid = a.row.PPhPaid.Add(v)
+	}
+	typ := typeTunjangan
+	if pot {
+		typ = typePotongan
+	}
+	idx := -1
+	if line, ok := m[a1Key{Type: typ, ID: s.ID}]; ok {
+		idx = a1LineIndex(line)
+	}
+	a.bruto(idx, a1BrutoContrib(s, pot, v))
+	if pot && idx >= a1BrutoLines {
+		a.row.Lines[idx] = a.row.Lines[idx].Add(v)
+	}
+}
+
+// a1BrutoContrib is the bruto part of a salary line, as run ytdSQL: tax=2 not paid by the company and not id 75, minus P4/P8.
+func a1BrutoContrib(s a1Salary, pot bool, v decimal.Decimal) decimal.Decimal {
+	c := decimal.Zero
+	if s.Tax2 && !s.TPC && s.ID != pphExcludedID {
+		c = c.Add(v)
+	}
+	if pot && (s.ID == 4 || s.ID == 8) {
+		c = c.Sub(v)
+	}
+	return c
+}
+
+// bruto books a bruto contribution on line idx (1..7) or, without such a mapping, on Unmapped.
+func (a *a1Acc) bruto(idx int, c decimal.Decimal) {
+	if c.IsZero() {
+		return
+	}
+	a.row.BrutoTotal = a.row.BrutoTotal.Add(c)
+	if idx >= 0 && idx < a1BrutoLines {
+		a.row.Lines[idx] = a.row.Lines[idx].Add(c)
+		return
+	}
+	a.row.Unmapped = a.row.Unmapped.Add(c)
+}
+
+// thr adds one THR/Bonus line: Tunjangan ≠ 0 is bruto on line 7, Potongan no 1 (THR) or no 1, 3 (Bonus) is PPh withheld.
+func (a *a1Acc) thr(t a1Thr) {
+	v := roundRupiah(t.Amount)
+	bonus := strings.EqualFold(t.Kind, "Bonus")
+	if isTypeP(t.Type) {
+		if t.No == 1 || (bonus && t.No == 3) {
+			a.row.PPhPaid = a.row.PPhPaid.Add(v)
+		}
+		return
+	}
+	if v.IsZero() {
+		return
+	}
+	a.row.Lines[a1ThrLine] = a.row.Lines[a1ThrLine].Add(v)
+	a.row.BrutoTotal = a.row.BrutoTotal.Add(v)
+}
+
+func (a *a1Acc) adj(x a1Adj) {
+	v := roundRupiah(x.Amount)
+	switch x.Type {
+	case typeTunjangan:
+		a.row.AdjEarn = a.row.AdjEarn.Add(v)
+		a.row.BrutoTotal = a.row.BrutoTotal.Add(v)
+	case typePotongan:
+		a.row.AdjDeduct = a.row.AdjDeduct.Add(v)
+	}
+}
+
+// buildA1 groups and sums the year (pure, no I/O).
+func buildA1(in a1Input) A1Data {
+	d := A1Data{CompanyID: in.CompanyID, Year: in.Year, Draft: !in.Signed, Unmasked: in.Unmasked, Divisions: in.Divisions,
+		SkippedNoHead: in.NoHead}
+	uf := unionFind{}
+	for id := range in.Emps {
+		uf.find(id)
+	}
+	for _, e := range in.Edges {
+		if in.Emps[e[0]] != nil && in.Emps[e[1]] != nil {
+			uf.union(e[0], e[1])
+		}
+	}
+	acc := map[int64]*a1Acc{}
+	get := func(empID int64) *a1Acc {
+		g := uf.find(empID)
+		a, ok := acc[g]
+		if !ok {
+			a = &a1Acc{}
+			acc[g] = a
+		}
+		return a
+	}
+	for _, s := range in.Salary {
+		get(s.EmpID).salary(in.Map, s)
+	}
+	for _, t := range in.Thr {
+		get(t.EmpID).thr(t)
+	}
+	for _, x := range in.Adj {
+		get(x.EmpID).adj(x)
+	}
+	members := map[int64][]*a1Emp{}
+	for id, e := range in.Emps {
+		g := uf.find(id)
+		members[g] = append(members[g], e)
+	}
+	for g, a := range acc {
+		ms := members[g]
+		sort.Slice(ms, func(i, j int) bool { return ms[i].ID < ms[j].ID })
+		niks, reasons := a1Members(ms, in.OutOfScope)
+		if len(reasons) > 0 {
+			d.Rejected = append(d.Rejected, A1Rejected{NIKs: niks, Reasons: reasons})
+			continue
+		}
+		r := a.row
+		r.NIKs = niks
+		a1Identity(&r, ms, in.Unmasked)
+		d.Rows = append(d.Rows, r)
+	}
+	sort.Slice(d.Rows, func(i, j int) bool { return d.Rows[i].NIKs[0] < d.Rows[j].NIKs[0] })
+	sort.Slice(d.Rejected, func(i, j int) bool { return d.Rejected[i].NIKs[0] < d.Rejected[j].NIKs[0] })
+	return d
+}
+
+// a1Members lists the members ("NIK (DIV)", sorted) and the rejection reasons of a subject.
+func a1Members(ms []*a1Emp, out map[int64]bool) ([]string, []string) {
+	niks := make([]string, 0, len(ms))
+	hashes := map[string]struct{}{}
+	outside := false
+	for _, e := range ms {
+		niks = append(niks, e.NIK+" ("+e.Div+")")
+		if e.NPWPHash != "" {
+			hashes[e.NPWPHash] = struct{}{}
+		}
+		outside = outside || out[e.ID]
+	}
+	sort.Strings(niks)
+	var reasons []string
+	if len(hashes) > 1 {
+		reasons = append(reasons, A1RejectConflict)
+	}
+	if outside {
+		reasons = append(reasons, A1RejectOutOfScope)
+	}
+	return niks, reasons
+}
+
+// a1Identity fills name, tax id and months from the members: the name of the member with the latest month, the NPWP of the
+// newest member that has one, else its KTP.
+func a1Identity(r *A1Row, ms []*a1Emp, unmasked bool) {
+	latest := -1
+	for _, e := range ms {
+		if !e.HasData {
+			continue
+		}
+		if r.FirstYYMM == 0 || (e.First != 0 && e.First < r.FirstYYMM) {
+			r.FirstYYMM = e.First
+		}
+		if e.Last > r.LastYYMM {
+			r.LastYYMM = e.Last
+		}
+		if e.Last >= latest {
+			latest, r.Nama = e.Last, e.Nama
+		}
+	}
+	for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
+		if ms[i].NPWP != "" {
+			r.TaxID, r.TaxIDSource = ms[i].NPWP, "NPWP"
+		}
+	}
+	for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
+		if ms[i].KTP != "" {
+			r.TaxID, r.TaxIDSource = ms[i].KTP, "KTP"
+		}
+	}
+	if !unmasked {
+		r.TaxID = pdf.MaskNPWP(r.TaxID)
+	}
+}

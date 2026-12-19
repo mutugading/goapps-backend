@@ -21,6 +21,7 @@ import (
 )
 
 type fakeExporter struct {
+	a1Cfg   report.A1Config
 	slipCfg report.SlipConfig
 	pphCfg  report.PPHDocConfig
 	calls   int
@@ -81,6 +82,13 @@ func (f *fakeExporter) GLCSVFile(_ context.Context, q report.Query) (report.File
 	f.calls++
 	f.q = q
 	return report.File{Name: "gl_SOLO_202701.csv", Content: []byte("x"), Rows: 3}, f.err
+}
+
+func (f *fakeExporter) A1File(_ context.Context, q report.Query, cfg report.A1Config) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.a1Cfg = cfg
+	return report.File{Name: "a1_1_2027.xlsx", Content: []byte("x"), Rows: 8, Skipped: 2}, f.err
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
@@ -153,6 +161,8 @@ func TestReportErr(t *testing.T) {
 		{&report.GLError{Problems: []report.GLProblem{{Code: "GL_UNMAPPED", NIK: "ZNIK0001"}}}, apperr.CodeBusinessRule},
 		{fmt.Errorf("%w (periode 202701: 0 baris)", report.ErrNoBookRate), apperr.CodeBusinessRule},
 		{report.ErrNoActor, apperr.CodeUnauthenticated},
+		{fmt.Errorf("%w (tahun 2027, divisi SOLO)", report.ErrA1NotClosed), apperr.CodeBusinessRule},
+		{fmt.Errorf("%w (tahun 2027)", report.ErrA1NoMap), apperr.CodeBusinessRule},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
@@ -536,5 +546,45 @@ func TestExportReport_GL(t *testing.T) {
 	resp, err = h.ExportReport(all, req)
 	if code(err) != apperr.CodeBusinessRule || resp != nil || !strings.Contains(err.Error(), "GL_UNMAPPED=1") || strings.Contains(err.Error(), "ZNIK0001") {
 		t.Fatalf("gl error: resp=%v err=%v", resp, err)
+	}
+}
+
+// A1 (T228, D-125 (1)): the PII key comes from the server, NPWP is unmasked only with payroll.slip.file.export,
+// salary.amount.view stays required, rejected subjects are the skipped count, nik is ignored.
+func TestExportReport_A1(t *testing.T) {
+	sc, err := scope.New(1, "SOLO")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
+	req := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1, Nik: "1001"}
+	for _, c := range []struct {
+		perms    []string
+		unmasked bool
+	}{
+		{[]string{permReportView, permSalaryAmount}, false},
+		{[]string{permReportView, permSalaryAmount, permSlipExport}, true},
+	} {
+		ex := &fakeExporter{}
+		h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+		resp, err := h.ExportReport(context.WithValue(base, AuthPermissionsKey, c.perms), req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ex.a1Cfg.PIIKey != "k" || ex.a1Cfg.Unmasked != c.unmasked || ex.q.CompanyID != 1 || ex.q.YYMM != 202712 ||
+			resp.GetFileName() != "a1_1_2027.xlsx" || resp.GetRowCount() != 8 || resp.GetSkippedCount() != 2 {
+			t.Fatalf("perms %v: cfg=%+v q=%+v resp=%v", c.perms, ex.a1Cfg, ex.q, resp)
+		}
+	}
+	ex := &fakeExporter{}
+	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	slipOnly := context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSlipExport})
+	if _, err = h.ExportReport(slipOnly, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
+		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
+	h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: report.ErrA1NotClosed}, "k", nil)
+	ctx := context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
+	if resp, err := h.ExportReport(ctx, req); status.Code(err) != codes.FailedPrecondition || resp != nil {
+		t.Fatalf("December not CLOSED: resp=%v err=%v", resp, err)
 	}
 }
