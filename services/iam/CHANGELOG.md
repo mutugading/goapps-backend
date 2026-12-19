@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.18.0](https://github.com/mutugading/goapps-backend/compare/iam-service/v0.17.0...iam-service/v0.18.0) (2026-12-19)
+
+
+### Features
+
+* **finance,iam:** TQM sample phase 2 (lab trial, shipment, attachment) ([#368](https://github.com/mutugading/goapps-backend/issues/368)) ([ea5992a](https://github.com/mutugading/goapps-backend/commit/ea5992aafca3872a306b91b4f6b96c578bed4ca1))
+* **finance:** add bulk MB Head force-unvalidate and regenerate lifecycle pipeline ([96f568f](https://github.com/mutugading/goapps-backend/commit/96f568f522770d3c8c3fb9f5f2b24626e82b7e89))
+* **finance:** add MB Head unrevoke workflow and guard MB Spin delete/duplicate lineage ([93ef561](https://github.com/mutugading/goapps-backend/commit/93ef561770d0d11781dc9a28bfe5ace48281da98))
+* **finance:** add Superba Cost SP master and MB cost formula integration ([9579930](https://github.com/mutugading/goapps-backend/commit/9579930fcb048851bf742cde6af07e3bb4cf5711))
+* **finance:** add Yarn TX Weight master, cost engine integration, and RM Group carry-forward/freeze ([5de512c](https://github.com/mutugading/goapps-backend/commit/5de512c83caa081f05fe8761c47df4e1dd5b4d45))
+* **finance:** implement ERP cost integration, Oracle connectors, and PgBouncer support ([6447f78](https://github.com/mutugading/goapps-backend/commit/6447f787e3d2efa1dd9482f799fb5d0c1045d028))
+* **finance:** MB spin FG (POY) link, recipe supersede, product ETL ([#275](https://github.com/mutugading/goapps-backend/issues/275)) ([5362556](https://github.com/mutugading/goapps-backend/commit/53625568164450c3247d2711663f1f8d95d8e858))
+* **finance:** TQM sample request, master data and customer master ([#350](https://github.com/mutugading/goapps-backend/issues/350)) ([f1d7768](https://github.com/mutugading/goapps-backend/commit/f1d7768ddb938772314a22fb5e282f8fd5c9aaf3))
+* **iam:** restructure MB roles, add MB_ADMIN, DRAFT-only MB recipe delete ([#253](https://github.com/mutugading/goapps-backend/issues/253)) ([c17dd37](https://github.com/mutugading/goapps-backend/commit/c17dd379f9581abfc31508157906e8d71c5c352b))
+* **iam:** seed bulk MB Head permissions granted to super admin ([3803b36](https://github.com/mutugading/goapps-backend/commit/3803b365b675b4a9ed59d9b8cd02f4bd91764fae))
+* **iam:** seed ERP integration permissions, roles and menus (000094) ([827697a](https://github.com/mutugading/goapps-backend/commit/827697a8c2eb77afcae3d121d1792681131a25be))
+* **iam:** seed finance.mb.head.unrevoke permission for Super Admin ([86396b4](https://github.com/mutugading/goapps-backend/commit/86396b42ec35209e13c35217e2bdc46636bc3bf2))
+* **iam:** seed yarn TX weight menu and permissions ([4156a26](https://github.com/mutugading/goapps-backend/commit/4156a269fd563ee49fea1148e8daa8872e928722))
+* **iam:** superba cost sp menu and permissions ([d2075ff](https://github.com/mutugading/goapps-backend/commit/d2075ff14a856980a84e7842af25f4cc1c3f7041))
+* **payroll:** payroll service fase 0–1 + go-live hibrida ([#283](https://github.com/mutugading/goapps-backend/issues/283)) ([6cb5077](https://github.com/mutugading/goapps-backend/commit/6cb5077ab2d3c0a60fba03c535a3a02ee410fff9))
+* **ppc:** fase 1 jembatan MLR — ETL, matching, aktual TXT/TWT/SPG, progres, RPC MLR match ([#378](https://github.com/mutugading/goapps-backend/issues/378)) ([a81a0c9](https://github.com/mutugading/goapps-backend/commit/a81a0c9ff3a101a3bfd5823d902ecc9dbdc4d21f))
+
+
+### Bug Fixes
+
+* **deps:** bump Go toolchain to 1.26 and patch vulnerable Go dependencies ([#265](https://github.com/mutugading/goapps-backend/issues/265)) ([263d9b6](https://github.com/mutugading/goapps-backend/commit/263d9b61a9e7ffd0be9248593eec0fa55b44760e))
+* **iam:** audit username + GetCurrentSession; reliable e2e runner ([#385](https://github.com/mutugading/goapps-backend/issues/385)) ([72eb416](https://github.com/mutugading/goapps-backend/commit/72eb416fb59526aedff9bc402b5fd1c776ab3aeb))
+* **iam:** auth audit entries store the user's full name ([#390](https://github.com/mutugading/goapps-backend/issues/390)) ([833e07d](https://github.com/mutugading/goapps-backend/commit/833e07dfeb5178c22c57f1ace0cdec15f09dd3d4))
+* **iam:** auth audit events rejected by chk_event_type ([#391](https://github.com/mutugading/goapps-backend/issues/391)) ([6243f34](https://github.com/mutugading/goapps-backend/commit/6243f34c7199b66f41289bb87a41ffd19ba6f1a8))
+* **iam:** grant TQM sample master view to the approver role ([#379](https://github.com/mutugading/goapps-backend/issues/379)) ([ae098fc](https://github.com/mutugading/goapps-backend/commit/ae098fc48fc99c5c03f947407b7840c03f0ed568))
+* **iam:** keep 'revise' in payroll seed action whitelist ([#376](https://github.com/mutugading/goapps-backend/issues/376)) ([7cb6c34](https://github.com/mutugading/goapps-backend/commit/7cb6c343e81cea87198edeca144370214f0eb2fe))
+* **iam:** stop printing generated seed admin password to stdout ([#264](https://github.com/mutugading/goapps-backend/issues/264)) ([85da365](https://github.com/mutugading/goapps-backend/commit/85da36557b0de4a27bdb38a8869811f7ecd547c5))
+
 ## [0.17.0](https://github.com/mutugading/goapps-backend/compare/iam-service/v0.16.0...iam-service/v0.17.0) (2026-08-29)
 
 
