@@ -22,6 +22,7 @@ import (
 
 type fakeExporter struct {
 	a1Cfg   report.A1Config
+	a1Doc   report.A1DocConfig
 	slipCfg report.SlipConfig
 	pphCfg  report.PPHDocConfig
 	calls   int
@@ -89,6 +90,13 @@ func (f *fakeExporter) A1File(_ context.Context, q report.Query, cfg report.A1Co
 	f.q = q
 	f.a1Cfg = cfg
 	return report.File{Name: "a1_1_2027.xlsx", Content: []byte("x"), Rows: 8, Skipped: 2}, f.err
+}
+
+func (f *fakeExporter) A1PDFFile(_ context.Context, q report.Query, cfg report.A1DocConfig) (report.File, error) {
+	f.calls++
+	f.q = q
+	f.a1Doc = cfg
+	return report.File{Name: "2027A1001.pdf", Content: []byte("x"), Rows: 1}, f.err
 }
 
 func (f *fakeExporter) RecoFile(_ context.Context, q report.Query, _ string) (report.File, error) {
@@ -550,14 +558,15 @@ func TestExportReport_GL(t *testing.T) {
 }
 
 // A1 (T228, D-125 (1)): the PII key comes from the server, NPWP is unmasked only with payroll.slip.file.export,
-// salary.amount.view stays required, rejected subjects are the skipped count, nik is ignored.
+// salary.amount.view stays required, rejected subjects are the skipped count. Without nik the recap workbook, with nik the
+// PDF of that NIK's subject (T229, D-124 (4b)).
 func TestExportReport_A1(t *testing.T) {
 	sc, err := scope.New(1, "SOLO")
 	if err != nil {
 		t.Fatal(err)
 	}
 	base := scope.WithIdentity(context.Background(), scope.Identity{UserID: "u", Scopes: []scope.Scope{sc}})
-	req := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1, Nik: "1001"}
+	req := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1}
 	for _, c := range []struct {
 		perms    []string
 		unmasked bool
@@ -575,6 +584,18 @@ func TestExportReport_A1(t *testing.T) {
 			resp.GetFileName() != "a1_1_2027.xlsx" || resp.GetRowCount() != 8 || resp.GetSkippedCount() != 2 {
 			t.Fatalf("perms %v: cfg=%+v q=%+v resp=%v", c.perms, ex.a1Cfg, ex.q, resp)
 		}
+		// with a NIK: the PDF path, same key and mask rule, NIK passed on
+		ex = &fakeExporter{}
+		h = (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+		pdfReq := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1, Nik: "1001"}
+		resp, err = h.ExportReport(context.WithValue(base, AuthPermissionsKey, c.perms), pdfReq)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ex.a1Doc.PIIKey != "k" || ex.a1Doc.Unmasked != c.unmasked || ex.a1Doc.OnlyNIK != "1001" || ex.a1Cfg.PIIKey != "" ||
+			resp.GetFileName() != "2027A1001.pdf" || resp.GetRowCount() != 1 {
+			t.Fatalf("perms %v pdf: doc=%+v resp=%v", c.perms, ex.a1Doc, resp)
+		}
 	}
 	ex := &fakeExporter{}
 	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
@@ -582,9 +603,15 @@ func TestExportReport_A1(t *testing.T) {
 	if _, err = h.ExportReport(slipOnly, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
 	}
-	h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: report.ErrA1NotClosed}, "k", nil)
+	bad := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1, Nik: "../x"}
+	if _, err = h.ExportReport(context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSalaryAmount}), bad); status.Code(err) != codes.InvalidArgument || ex.calls != 0 {
+		t.Fatalf("bad nik: %v calls=%d", err, ex.calls)
+	}
 	ctx := context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
-	if resp, err := h.ExportReport(ctx, req); status.Code(err) != codes.FailedPrecondition || resp != nil {
-		t.Fatalf("December not CLOSED: resp=%v err=%v", resp, err)
+	for _, e := range []error{report.ErrA1NotClosed, report.ErrA1Rejected, report.ErrNoBirthDate} {
+		h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: e}, "k", nil)
+		if resp, err := h.ExportReport(ctx, req); status.Code(err) != codes.FailedPrecondition || resp != nil {
+			t.Fatalf("%v: resp=%v err=%v", e, resp, err)
+		}
 	}
 }

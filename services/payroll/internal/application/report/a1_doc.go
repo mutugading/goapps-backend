@@ -1,0 +1,211 @@
+package report
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/pdf"
+)
+
+// 1721-A1 bukti potong PDF per tax subject (T229, D-124 (4b), 16§2.3-2.4). Same data and rules as A1Annual (a1.go), so the PDF
+// and the recap workbook always agree. One PDF per subject (not per NIK), AES-256 encrypted with the DOB password of the
+// subject's identity member (the same slip password policy of the company), watermark name + NIK, and DRAFT while the line map
+// has no complete Tax sign-off (D-125 (3)). A single download (OnlyNIK) is the PDF itself; otherwise a zip of the subjects that
+// have a placement in the requested division, stored in NIK order with mtime = approval time and capped at maxSlipZip. The file
+// name uses the NIK of the subject in that division (`<year>A<nik>.pdf`). Form lines 9 and 12..23 are not computed (T228): the
+// PDF prints "belum dihitung" for them. The audit row (jenis a1_pdf) holds counts and flags only: no NIK, amount, NPWP or
+// password. Distribution by e-mail (doc_type BUKTI_POTONG) is not part of this file.
+
+// ErrA1Rejected is returned for a single download whose subject is left out of the A1 data (NPWP conflict or a placement
+// outside the caller scope, see the Ditolak sheet of the recap); the message names no NIK.
+var ErrA1Rejected = errors.New("report: NIK ini termasuk subjek 1721-A1 yang ditolak (konflik NPWP atau penempatan di luar scope); lihat rekap A1")
+
+// A1DocConfig is the server side input of the A1 PDF download. PIIKey decrypts NPWP/KTP, Unmasked prints the tax id in full
+// (only payroll.slip.file.export, D-125 (1)); OnlyNIK limits the download to the subject that has that NIK in the division.
+type A1DocConfig struct {
+	PIIKey   string
+	Unmasked bool
+	OnlyNIK  string
+}
+
+const (
+	jenisA1PDF = "a1_pdf"
+	letterA1   = "A"
+	keyNoDOB   = "tanpa_password"
+)
+
+// A1PDFFile builds the PDF (OnlyNIK set) or the zip of the division (empty). Rows = documents, Skipped = subjects without a
+// birth date plus the rejected subjects of the division (zip only).
+func (s *Service) A1PDFFile(ctx context.Context, q Query, cfg A1DocConfig) (File, error) {
+	var f File
+	div := q.Division
+	acfg := A1Config{PIIKey: strings.TrimSpace(cfg.PIIKey), Unmasked: cfg.Unmasked}
+	if acfg.PIIKey == "" {
+		return File{}, ErrNoPIIKey
+	}
+	err := s.a1Tx(ctx, q, acfg, jenisA1PDF, func(tx *sql.Tx, d A1Data) (int, map[string]any, error) {
+		company, policy, approvedAt, err := a1DocHeader(ctx, tx, d)
+		if err != nil {
+			return 0, nil, err
+		}
+		subjects, err := a1Select(d, div, cfg.OnlyNIK)
+		if err != nil {
+			return 0, nil, err
+		}
+		out, noDOB, err := a1Pack(subjects, d, div, cfg.OnlyNIK, company, policy, approvedAt)
+		if err != nil {
+			return 0, nil, err
+		}
+		f = out // set last: the tx may be retried
+		return f.Rows, map[string]any{keyNIKFilter: cfg.OnlyNIK != "", keyNoDOB: noDOB}, nil
+	})
+	if err != nil {
+		return File{}, err
+	}
+	return f, nil
+}
+
+// a1Pack encrypts the documents of the subjects and packs them: single (only != "") = the PDF itself, ErrNoBirthDate without a
+// birth date; otherwise a zip, subjects without a birth date are counted (noDOB).
+func a1Pack(subjects []A1Row, d A1Data, div, only, company, policy string, approvedAt time.Time) (f File, noDOB int, err error) {
+	single := only != ""
+	zf := newZipFiles(approvedAt, maxSlipZip)
+	for _, sub := range subjects {
+		nik := only
+		if !single {
+			nik, _ = sub.NIKIn(div)
+		}
+		content, name, err := a1Encrypted(sub, d, company, policy, nik, div, approvedAt)
+		if errors.Is(err, pdf.ErrNoBirthDate) {
+			if single {
+				return File{}, 0, ErrNoBirthDate
+			}
+			noDOB++
+			continue
+		}
+		if err != nil {
+			return File{}, 0, err
+		}
+		if single {
+			return File{Name: name, Content: content, Rows: 1, SkippedNoHead: d.SkippedNoHead}, 0, nil
+		}
+		if err := zf.add(name, content); err != nil {
+			return File{}, 0, err
+		}
+		f.Rows++
+	}
+	f.Name = fileNameExt("a1", Query{Division: div, YYMM: d.Year}, "zip")
+	f.Skipped = noDOB + a1RejectedIn(d, div)
+	f.SkippedNoHead = d.SkippedNoHead
+	if f.Rows == 0 {
+		return File{}, noDOB, fmt.Errorf("%w: tidak ada bukti potong 1721-A1 untuk divisi/tahun ini (tanpa tanggal lahir: %d)", ErrNoRows, noDOB)
+	}
+	if f.Content, err = zf.finish(); err != nil {
+		return File{}, noDOB, err
+	}
+	return f, noDOB, nil
+}
+
+// a1Select picks the subjects of the download: the one with NIK only in div, or every subject with a placement in div.
+func a1Select(d A1Data, div, only string) ([]A1Row, error) {
+	var out []A1Row
+	for _, r := range d.Rows {
+		if only != "" {
+			if r.Has(only, div) {
+				return []A1Row{r}, nil
+			}
+			continue
+		}
+		if _, ok := r.NIKIn(div); ok {
+			out = append(out, r)
+		}
+	}
+	if only == "" {
+		return out, nil
+	}
+	for _, rj := range d.Rejected {
+		for _, n := range rj.NIKs {
+			if n == only+" ("+div+")" {
+				return nil, ErrA1Rejected
+			}
+		}
+	}
+	return nil, fmt.Errorf("%w: NIK tidak punya data 1721-A1 tahun %d", ErrNoRows, d.Year)
+}
+
+// a1RejectedIn counts the rejected subjects with a placement in div.
+func a1RejectedIn(d A1Data, div string) int {
+	n := 0
+	suffix := " (" + div + ")"
+	for _, rj := range d.Rejected {
+		for _, m := range rj.NIKs {
+			if strings.HasSuffix(m, suffix) {
+				n++
+				break
+			}
+		}
+	}
+	return n
+}
+
+// a1Encrypted renders and encrypts the document of one subject as seen from (nik, division); it returns the bytes and the file name.
+func a1Encrypted(r A1Row, d A1Data, company, policy, nik, division string, approvedAt time.Time) ([]byte, string, error) {
+	pw, err := pdf.Password(policy, r.DOB)
+	if err != nil {
+		return nil, "", err
+	}
+	plain, err := pdf.RenderA1(a1PDFDoc(r, d, company, nik, division, approvedAt))
+	if err != nil {
+		return nil, "", err
+	}
+	enc, err := pdf.Encrypt(plain, pw)
+	if err != nil {
+		return nil, "", err
+	}
+	name, err := docFileName(d.Year, letterA1, nik)
+	return enc, name, err
+}
+
+// a1PDFDoc maps the A1 row to the document: the lines are already ROUND'ed rupiah sums (a1.go).
+func a1PDFDoc(r A1Row, d A1Data, company, nik, division string, approvedAt time.Time) pdf.A1Doc {
+	doc := pdf.A1Doc{PPHPerson: pdf.PPHPerson{Company: company, NIK: nik, Nama: r.Nama, Division: division, NPWP: r.TaxID},
+		Year: d.Year, TaxIDKTP: r.TaxIDSource == "KTP", FullTaxID: d.Unmasked, Lines: r.Lines, Unmapped: r.Unmapped, Gap: r.Gap(),
+		PPhPaid: r.PPhPaid, Draft: d.Draft, ApprovedAt: approvedAt}
+	if r.FirstYYMM != 0 {
+		doc.Masa = PeriodName(r.FirstYYMM) + " s.d. " + PeriodName(r.LastYYMM)
+	}
+	if len(r.Members) > 1 {
+		doc.Notes = append(doc.Notes, "Penghasilan digabung dari beberapa penempatan (NIK) dengan NPWP/NIK yang sama.")
+	}
+	return doc
+}
+
+// a1DocHeader reads the company name, the approval time of the year (latest December approval of the divisions with runs;
+// a fixed date when none is recorded, never the wall clock) and the ACTIVE slip password policy at that time.
+func a1DocHeader(ctx context.Context, tx *sql.Tx, d A1Data) (company, policy string, approvedAt time.Time, err error) {
+	var ap sql.NullTime
+	err = tx.QueryRowContext(ctx, `SELECT c.pco_name, (SELECT max(p.approved_at) FROM payroll.pyr_period p
+  WHERE p.pp_company_id = c.pco_company_id AND p.pp_yymm = $2 AND p.pp_division = ANY($3::text[]))
+FROM payroll.pyr_company c WHERE c.pco_company_id = $1`, d.CompanyID, d.Year*100+12, textArray(d.Divisions)).Scan(&company, &ap)
+	if err != nil {
+		return "", "", time.Time{}, fmt.Errorf("read company/period: %w", err)
+	}
+	approvedAt = time.Date(d.Year, 12, 31, 0, 0, 0, 0, time.UTC)
+	if ap.Valid {
+		approvedAt = ap.Time.UTC()
+	}
+	err = tx.QueryRowContext(ctx, `SELECT pspp_policy_code FROM payroll.pyr_slip_password_policy
+WHERE pspp_company_id = $1 AND pspp_status = 'ACTIVE' AND pspp_valid_from <= $2::date
+ORDER BY pspp_valid_from DESC LIMIT 1`, d.CompanyID, approvedAt).Scan(&policy)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", "", time.Time{}, errors.New("tidak ada kebijakan password slip ACTIVE")
+	}
+	if err != nil {
+		return "", "", time.Time{}, fmt.Errorf("read policy: %w", err)
+	}
+	return company, policy, approvedAt, nil
+}

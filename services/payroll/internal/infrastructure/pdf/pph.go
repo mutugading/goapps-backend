@@ -137,6 +137,9 @@ type pphDoc struct {
 	rows                []pphRow
 	notes               []string
 	approvedAt          time.Time
+	draft               bool   // DRAFT watermark (1721-A1 before Tax sign-off, T229)
+	idLabel             string // label of the tax id cell, "" = NPWP
+	fullID              bool   // print the tax id unmasked (A1, only for payroll.slip.file.export, D-125 (1))
 }
 
 func pphDec(label string, v decimal.Decimal) pphRow { return pphRow{cells: []string{label, Money(v)}} }
@@ -268,6 +271,9 @@ func renderPPH(d pphDoc) ([]byte, error) {
 	p.AddPage()
 
 	pphWatermark(p, tr, d.person.Nama+" / "+d.person.NIK)
+	if d.draft {
+		pphDraftMark(p)
+	}
 	pphHeader(p, tr, d)
 	y := pphTable(p, tr, d)
 	if err := pphNotes(p, tr, d, y); err != nil {
@@ -297,6 +303,20 @@ func pphWatermark(p *fpdf.Fpdf, tr func(string) string, text string) {
 	p.SetTextColor(0, 0, 0)
 }
 
+// pphDraftMark prints a large DRAFT across the page (below the name watermark), red and see-through.
+func pphDraftMark(p *fpdf.Fpdf) {
+	p.SetFont("Helvetica", "B", 70)
+	p.SetTextColor(220, 60, 60)
+	p.SetAlpha(0.18, "Normal")
+	const t = "DRAFT"
+	p.TransformBegin()
+	p.TransformRotate(45, pphPageW/2, pphPageH/2)
+	p.Text(pphPageW/2-p.GetStringWidth(t)/2, pphPageH/2+40, t)
+	p.TransformEnd()
+	p.SetAlpha(1, "Normal")
+	p.SetTextColor(0, 0, 0)
+}
+
 func pphHeader(p *fpdf.Fpdf, tr func(string) string, d pphDoc) {
 	w := pphPageW - 2*pphMargin
 	p.SetFont("Helvetica", "B", 13)
@@ -307,9 +327,16 @@ func pphHeader(p *fpdf.Fpdf, tr func(string) string, d pphDoc) {
 	p.CellFormat(w, 7, tr(d.subtitle), "", 1, "C", false, 0, "")
 
 	pr := d.person
+	idLabel, id := labelNPWP, MaskNPWP(pr.NPWP)
+	if d.idLabel != "" {
+		idLabel = d.idLabel
+	}
+	if d.fullID {
+		id = pr.NPWP
+	}
 	pairs := [3][2][2]string{
 		{{"Nama", pr.Nama}, {"NIK", pr.NIK}},
-		{{"Divisi", pr.Division}, {labelNPWP, MaskNPWP(pr.NPWP)}},
+		{{"Divisi", pr.Division}, {idLabel, id}},
 		{{"Status PTKP", pr.PTKP}, {d.periodLabel, d.period}},
 	}
 	p.SetDrawColor(120, 120, 120)
@@ -322,7 +349,7 @@ func pphHeader(p *fpdf.Fpdf, tr func(string) string, d pphDoc) {
 			p.SetFont("Helvetica", "B", 8)
 			p.SetXY(x, y)
 			p.CellFormat(24, 5, tr(kv[0]), "", 0, "L", false, 0, "")
-			fitCell(p, tr, kv[0], ": "+orDash(kv[1]), kv[0] == labelNPWP, cw-27, x+24, y)
+			fitCell(p, tr, kv[0], ": "+orDash(kv[1]), kv[0] == idLabel, cw-27, x+24, y)
 		}
 	}
 }

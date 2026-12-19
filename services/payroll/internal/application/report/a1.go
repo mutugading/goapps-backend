@@ -4,6 +4,7 @@ import (
 	"errors"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/shopspring/decimal"
 
@@ -57,7 +58,10 @@ type A1Config struct {
 
 // A1Row is one accepted tax subject.
 type A1Row struct {
-	NIKs        []string // "NIK (DIVISI)" of every member, sorted
+	NIKs        []string   // "NIK (DIVISI)" of every member, sorted
+	Members     []A1Member // every placement of the subject, sorted by division then NIK (T229)
+	PrimaryNIK  string     // NIK of the member with the latest month (names the PDF, T229)
+	DOB         *time.Time // birth date of the identity member (PDF password, T229); in memory only, never audited
 	Nama        string
 	TaxID       string // NPWP, else KTP; masked unless A1Data.Unmasked
 	TaxIDSource string // NPWP | KTP | ""
@@ -82,6 +86,36 @@ func (r A1Row) Bruto() decimal.Decimal {
 
 // Gap is BrutoTotal − line 8: unmapped bruto plus adj Tunjangan. Zero once the map covers everything.
 func (r A1Row) Gap() decimal.Decimal { return r.BrutoTotal.Sub(r.Bruto()) }
+
+// A1Member is one placement of a subject.
+type A1Member struct{ NIK, Div string }
+
+// NIKIn returns the NIK of the subject in division div: the primary NIK when it is in div, else the first one that is.
+func (r A1Row) NIKIn(div string) (string, bool) {
+	first := ""
+	for _, m := range r.Members {
+		if m.Div != div {
+			continue
+		}
+		if m.NIK == r.PrimaryNIK {
+			return m.NIK, true
+		}
+		if first == "" {
+			first = m.NIK
+		}
+	}
+	return first, first != ""
+}
+
+// Has reports whether (nik, div) is a placement of the subject.
+func (r A1Row) Has(nik, div string) bool {
+	for _, m := range r.Members {
+		if m.NIK == nik && m.Div == div {
+			return true
+		}
+	}
+	return false
+}
 
 // A1Rejected is a subject left out of the export, with its reasons (codes, no amount).
 type A1Rejected struct {
@@ -111,6 +145,7 @@ type a1Emp struct {
 	NIK, Div, Nama string
 	NPWPHash       string // hex, "" = none
 	NPWP, KTP      string // decrypted, "" = none
+	DOB            *time.Time
 	HasData        bool
 	First, Last    int
 }
@@ -319,6 +354,15 @@ func buildA1(in a1Input) A1Data {
 		}
 		r := a.row
 		r.NIKs = niks
+		for _, e := range ms {
+			r.Members = append(r.Members, A1Member{NIK: e.NIK, Div: e.Div})
+		}
+		sort.Slice(r.Members, func(i, j int) bool {
+			if r.Members[i].Div != r.Members[j].Div {
+				return r.Members[i].Div < r.Members[j].Div
+			}
+			return r.Members[i].NIK < r.Members[j].NIK
+		})
 		a1Identity(&r, ms, in.Unmasked)
 		d.Rows = append(d.Rows, r)
 	}
@@ -350,10 +394,25 @@ func a1Members(ms []*a1Emp, out map[int64]bool) ([]string, []string) {
 	return niks, reasons
 }
 
+// a1Primary sets the primary NIK (the identity member, else the newest one) and the birth date for the PDF password: the one of
+// the primary member, else of the newest member that has one.
+func a1Primary(r *A1Row, ms []*a1Emp, idm *a1Emp) {
+	if idm == nil && len(ms) > 0 {
+		idm = ms[len(ms)-1]
+	}
+	if idm != nil {
+		r.PrimaryNIK, r.DOB = idm.NIK, idm.DOB
+	}
+	for i := len(ms) - 1; i >= 0 && r.DOB == nil; i-- {
+		r.DOB = ms[i].DOB
+	}
+}
+
 // a1Identity fills name, tax id and months from the members: the name of the member with the latest month, the NPWP of the
 // newest member that has one, else its KTP.
 func a1Identity(r *A1Row, ms []*a1Emp, unmasked bool) {
 	latest := -1
+	var idm *a1Emp
 	for _, e := range ms {
 		if !e.HasData {
 			continue
@@ -365,9 +424,10 @@ func a1Identity(r *A1Row, ms []*a1Emp, unmasked bool) {
 			r.LastYYMM = e.Last
 		}
 		if e.Last >= latest {
-			latest, r.Nama = e.Last, e.Nama
+			latest, r.Nama, idm = e.Last, e.Nama, e
 		}
 	}
+	a1Primary(r, ms, idm)
 	for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
 		if ms[i].NPWP != "" {
 			r.TaxID, r.TaxIDSource = ms[i].NPWP, "NPWP"

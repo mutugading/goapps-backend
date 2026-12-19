@@ -290,7 +290,7 @@ func loadA1People(ctx context.Context, tx *sql.Tx, company int16, key string, id
 		return err
 	}
 	rows, err := tx.QueryContext(ctx, `WITH k AS (SELECT COALESCE(current_setting('app.pii_key', true), '') AS v)
-SELECT e.pe_id, e.pe_nik, e.pe_division, COALESCE(e.pe_nama, ''), COALESCE(e.pe_npwp_hash, ''::bytea),
+SELECT e.pe_id, e.pe_nik, e.pe_division, COALESCE(e.pe_nama, ''), COALESCE(e.pe_npwp_hash, ''::bytea), e.pe_birth_date,
   CASE WHEN k.v = '' OR e.pe_npwp_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_npwp_enc, k.v) END,
   CASE WHEN k.v = '' OR e.pe_ktp_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_ktp_enc, k.v) END
 FROM k, payroll.pyr_employee e
@@ -303,11 +303,16 @@ WHERE e.pe_company_id = $1 AND e.pe_id = ANY($2::bigint[])`, company, int64Array
 		var id int64
 		var nik, div, nama, npwp, ktp string
 		var hash []byte
-		if err := rows.Scan(&id, &nik, &div, &nama, &hash, &npwp, &ktp); err != nil {
+		var dob sql.NullTime
+		if err := rows.Scan(&id, &nik, &div, &nama, &hash, &dob, &npwp, &ktp); err != nil {
 			return redact("scan A1 PII", err, key)
 		}
 		e := in.emp(id, nik, div)
 		e.Nama, e.NPWP, e.KTP = nama, strings.TrimSpace(npwp), strings.TrimSpace(ktp)
+		if dob.Valid {
+			t := dob.Time
+			e.DOB = &t
+		}
 		if len(hash) > 0 {
 			e.NPWPHash = hex.EncodeToString(hash)
 		}
@@ -322,6 +327,16 @@ WHERE e.pe_company_id = $1 AND e.pe_id = ANY($2::bigint[])`, company, int64Array
 // (jenis=a1_annual, rows, rejected count, DRAFT/FINAL, masked or full NPWP; no NIK, no amount, no NPWP) is written in the
 // same transaction.
 func (s *Service) A1Annual(ctx context.Context, q Query, cfg A1Config, build func(A1Data) (rows int, err error)) error {
+	return s.a1Tx(ctx, q, cfg, jenisA1, func(_ *sql.Tx, d A1Data) (int, map[string]any, error) {
+		n, err := build(d)
+		return n, nil, err
+	})
+}
+
+// a1Tx loads the year in one snapshot transaction, lets build produce the output (rows + extra audit fields) and writes the
+// audit row of kind jenis in the same transaction.
+func (s *Service) a1Tx(ctx context.Context, q Query, cfg A1Config, jenis string,
+	build func(tx *sql.Tx, d A1Data) (rows int, extra map[string]any, err error)) error {
 	year := q.YYMM / 100
 	q.YYMM = year*100 + 12
 	return s.DB.ScopedTxOpts(ctx, run.SnapshotTx, func(tx *sql.Tx) error {
@@ -329,7 +344,7 @@ func (s *Service) A1Annual(ctx context.Context, q Query, cfg A1Config, build fun
 		if err != nil {
 			return err
 		}
-		rows, err := build(d)
+		rows, extra, err := build(tx, d)
 		if err != nil {
 			return err
 		}
@@ -340,8 +355,11 @@ func (s *Service) A1Annual(ctx context.Context, q Query, cfg A1Config, build fun
 		if d.Unmasked {
 			format = "npwp_full"
 		}
-		return s.writeAudit(ctx, tx, q, jenisA1, rows, map[string]any{"status": status, keyFormat: format,
-			keySkipped: len(d.Rejected), keySkippedNoHead: d.SkippedNoHead})
+		audit := map[string]any{"status": status, keyFormat: format, keySkipped: len(d.Rejected), keySkippedNoHead: d.SkippedNoHead}
+		for k, v := range extra {
+			audit[k] = v
+		}
+		return s.writeAudit(ctx, tx, q, jenis, rows, audit)
 	})
 }
 
