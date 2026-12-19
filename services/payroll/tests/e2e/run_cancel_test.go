@@ -62,7 +62,9 @@ func newGatedHandler(t *testing.T) *gatedHandler {
 		return engine.Result{NIK: in.Emp.NIK, Lines: []engine.Line{{Key: engine.CompKey{Type: engine.CompT, ID: 1}, Amount: &a, Tax: true}},
 			Header: &engine.Header{TotTunjangan: a}}, nil
 	}
-	rules := func(context.Context, *sql.Tx, run.Query, int) (run.Rules, error) { return run.Rules{Set: stubRules{}}, nil }
+	rules := func(context.Context, *sql.Tx, run.Query, int) (run.Rules, error) {
+		return run.Rules{Set: stubRules{}}, nil
+	}
 	w := auditinfra.NewWriter()
 	svc := run.NewServiceWith(appDB, rules, w, run.Runner{Calc: stub, Workers: 1})
 	g.h = grpcdelivery.NewRunHandler(svc, period.NewService(appDB, w, svc), postgres.NewRunQuery(appDB)).WithProgress(g.reg, nil)

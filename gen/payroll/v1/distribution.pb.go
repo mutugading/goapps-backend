@@ -1001,6 +1001,549 @@ func (x *ExportDistributionReportResponse) GetRowCount() int32 {
 	return 0
 }
 
+// CreateDistributionRequest builds a batch for the ACTIVE run of an APPROVED or
+// CLOSED period (same pre-check as PrecheckDistribution). Idempotency-Key
+// header required.
+type CreateDistributionRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	CompanyId int32                  `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	Division  string                 `protobuf:"bytes,2,opt,name=division,proto3" json:"division,omitempty"`
+	Yymm      int32                  `protobuf:"varint,3,opt,name=yymm,proto3" json:"yymm,omitempty"`
+	// Queue addresses shared by several NIKs too (explicit confirmation).
+	AllowDuplicateEmail bool `protobuf:"varint,4,opt,name=allow_duplicate_email,json=allowDuplicateEmail,proto3" json:"allow_duplicate_email,omitempty"`
+	// RFC 3339; empty = due now. The mailer sends the batch from this time on.
+	ScheduledAt   string `protobuf:"bytes,5,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateDistributionRequest) Reset() {
+	*x = CreateDistributionRequest{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateDistributionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateDistributionRequest) ProtoMessage() {}
+
+func (x *CreateDistributionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateDistributionRequest.ProtoReflect.Descriptor instead.
+func (*CreateDistributionRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CreateDistributionRequest) GetCompanyId() int32 {
+	if x != nil {
+		return x.CompanyId
+	}
+	return 0
+}
+
+func (x *CreateDistributionRequest) GetDivision() string {
+	if x != nil {
+		return x.Division
+	}
+	return ""
+}
+
+func (x *CreateDistributionRequest) GetYymm() int32 {
+	if x != nil {
+		return x.Yymm
+	}
+	return 0
+}
+
+func (x *CreateDistributionRequest) GetAllowDuplicateEmail() bool {
+	if x != nil {
+		return x.AllowDuplicateEmail
+	}
+	return false
+}
+
+func (x *CreateDistributionRequest) GetScheduledAt() string {
+	if x != nil {
+		return x.ScheduledAt
+	}
+	return ""
+}
+
+// CreateDistributionResponse is the new batch with its pre-check counts.
+type CreateDistributionResponse struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Base               *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data               *DistributionBatch     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	Total              int32                  `protobuf:"varint,3,opt,name=total,proto3" json:"total,omitempty"`
+	Queued             int32                  `protobuf:"varint,4,opt,name=queued,proto3" json:"queued,omitempty"`
+	NoEmail            int32                  `protobuf:"varint,5,opt,name=no_email,json=noEmail,proto3" json:"no_email,omitempty"`
+	NoBirthDate        int32                  `protobuf:"varint,6,opt,name=no_birth_date,json=noBirthDate,proto3" json:"no_birth_date,omitempty"`
+	DuplicateEmail     int32                  `protobuf:"varint,7,opt,name=duplicate_email,json=duplicateEmail,proto3" json:"duplicate_email,omitempty"`
+	NoEmailNiks        []string               `protobuf:"bytes,8,rep,name=no_email_niks,json=noEmailNiks,proto3" json:"no_email_niks,omitempty"`
+	NoBirthDateNiks    []string               `protobuf:"bytes,9,rep,name=no_birth_date_niks,json=noBirthDateNiks,proto3" json:"no_birth_date_niks,omitempty"`
+	DuplicateEmailNiks []string               `protobuf:"bytes,10,rep,name=duplicate_email_niks,json=duplicateEmailNiks,proto3" json:"duplicate_email_niks,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CreateDistributionResponse) Reset() {
+	*x = CreateDistributionResponse{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateDistributionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateDistributionResponse) ProtoMessage() {}
+
+func (x *CreateDistributionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateDistributionResponse.ProtoReflect.Descriptor instead.
+func (*CreateDistributionResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreateDistributionResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *CreateDistributionResponse) GetData() *DistributionBatch {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *CreateDistributionResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *CreateDistributionResponse) GetQueued() int32 {
+	if x != nil {
+		return x.Queued
+	}
+	return 0
+}
+
+func (x *CreateDistributionResponse) GetNoEmail() int32 {
+	if x != nil {
+		return x.NoEmail
+	}
+	return 0
+}
+
+func (x *CreateDistributionResponse) GetNoBirthDate() int32 {
+	if x != nil {
+		return x.NoBirthDate
+	}
+	return 0
+}
+
+func (x *CreateDistributionResponse) GetDuplicateEmail() int32 {
+	if x != nil {
+		return x.DuplicateEmail
+	}
+	return 0
+}
+
+func (x *CreateDistributionResponse) GetNoEmailNiks() []string {
+	if x != nil {
+		return x.NoEmailNiks
+	}
+	return nil
+}
+
+func (x *CreateDistributionResponse) GetNoBirthDateNiks() []string {
+	if x != nil {
+		return x.NoBirthDateNiks
+	}
+	return nil
+}
+
+func (x *CreateDistributionResponse) GetDuplicateEmailNiks() []string {
+	if x != nil {
+		return x.DuplicateEmailNiks
+	}
+	return nil
+}
+
+// CancelDistributionRequest ends a batch (status CANCELLED); items already SENT
+// keep their history.
+type CancelDistributionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelDistributionRequest) Reset() {
+	*x = CancelDistributionRequest{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelDistributionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelDistributionRequest) ProtoMessage() {}
+
+func (x *CancelDistributionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelDistributionRequest.ProtoReflect.Descriptor instead.
+func (*CancelDistributionRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CancelDistributionRequest) GetBatchId() int64 {
+	if x != nil {
+		return x.BatchId
+	}
+	return 0
+}
+
+func (x *CancelDistributionRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type CancelDistributionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *DistributionBatch     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelDistributionResponse) Reset() {
+	*x = CancelDistributionResponse{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelDistributionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelDistributionResponse) ProtoMessage() {}
+
+func (x *CancelDistributionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelDistributionResponse.ProtoReflect.Descriptor instead.
+func (*CancelDistributionResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *CancelDistributionResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *CancelDistributionResponse) GetData() *DistributionBatch {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// RetryFailedDistributionRequest queues every FAILED / FAILED_FINAL item of a
+// batch again (due now); attempts stay recorded.
+type RetryFailedDistributionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       int64                  `protobuf:"varint,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RetryFailedDistributionRequest) Reset() {
+	*x = RetryFailedDistributionRequest{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetryFailedDistributionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetryFailedDistributionRequest) ProtoMessage() {}
+
+func (x *RetryFailedDistributionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RetryFailedDistributionRequest.ProtoReflect.Descriptor instead.
+func (*RetryFailedDistributionRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RetryFailedDistributionRequest) GetBatchId() int64 {
+	if x != nil {
+		return x.BatchId
+	}
+	return 0
+}
+
+func (x *RetryFailedDistributionRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type RetryFailedDistributionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data  *DistributionBatch     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	// Items moved back to QUEUED.
+	Retried       int32 `protobuf:"varint,3,opt,name=retried,proto3" json:"retried,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RetryFailedDistributionResponse) Reset() {
+	*x = RetryFailedDistributionResponse{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RetryFailedDistributionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RetryFailedDistributionResponse) ProtoMessage() {}
+
+func (x *RetryFailedDistributionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RetryFailedDistributionResponse.ProtoReflect.Descriptor instead.
+func (*RetryFailedDistributionResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RetryFailedDistributionResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *RetryFailedDistributionResponse) GetData() *DistributionBatch {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *RetryFailedDistributionResponse) GetRetried() int32 {
+	if x != nil {
+		return x.Retried
+	}
+	return 0
+}
+
+// ResendDistributionItemRequest queues a new item for the NIK of item_id with
+// the employee's current address; the original item keeps its history.
+type ResendDistributionItemRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	ItemId int64                  `protobuf:"varint,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Reason string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Required to resend an item EXCLUDED for a shared address.
+	AllowDuplicateEmail bool `protobuf:"varint,3,opt,name=allow_duplicate_email,json=allowDuplicateEmail,proto3" json:"allow_duplicate_email,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ResendDistributionItemRequest) Reset() {
+	*x = ResendDistributionItemRequest{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResendDistributionItemRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResendDistributionItemRequest) ProtoMessage() {}
+
+func (x *ResendDistributionItemRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResendDistributionItemRequest.ProtoReflect.Descriptor instead.
+func (*ResendDistributionItemRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ResendDistributionItemRequest) GetItemId() int64 {
+	if x != nil {
+		return x.ItemId
+	}
+	return 0
+}
+
+func (x *ResendDistributionItemRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *ResendDistributionItemRequest) GetAllowDuplicateEmail() bool {
+	if x != nil {
+		return x.AllowDuplicateEmail
+	}
+	return false
+}
+
+type ResendDistributionItemResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Base  *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data  *DistributionBatch     `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	// The new QUEUED item.
+	NewItemId     int64 `protobuf:"varint,3,opt,name=new_item_id,json=newItemId,proto3" json:"new_item_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResendDistributionItemResponse) Reset() {
+	*x = ResendDistributionItemResponse{}
+	mi := &file_payroll_v1_distribution_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResendDistributionItemResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResendDistributionItemResponse) ProtoMessage() {}
+
+func (x *ResendDistributionItemResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_distribution_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResendDistributionItemResponse.ProtoReflect.Descriptor instead.
+func (*ResendDistributionItemResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_distribution_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ResendDistributionItemResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *ResendDistributionItemResponse) GetData() *DistributionBatch {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *ResendDistributionItemResponse) GetNewItemId() int64 {
+	if x != nil {
+		return x.NewItemId
+	}
+	return 0
+}
+
 var File_payroll_v1_distribution_proto protoreflect.FileDescriptor
 
 const file_payroll_v1_distribution_proto_rawDesc = "" +
@@ -1104,7 +1647,51 @@ const file_payroll_v1_distribution_proto_rawDesc = "" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12!\n" +
 	"\ffile_content\x18\x02 \x01(\fR\vfileContent\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
-	"\trow_count\x18\x04 \x01(\x05R\browCountB\xab\x01\n" +
+	"\trow_count\x18\x04 \x01(\x05R\browCount\"\xf1\x01\n" +
+	"\x19CreateDistributionRequest\x12*\n" +
+	"\n" +
+	"company_id\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x01 \x00R\tcompanyId\x12%\n" +
+	"\bdivision\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x1eR\bdivision\x12!\n" +
+	"\x04yymm\x18\x03 \x01(\x05B\r\xbaH\n" +
+	"\x1a\b\x18\xe8\x83=(\xb1\xcc\vR\x04yymm\x122\n" +
+	"\x15allow_duplicate_email\x18\x04 \x01(\bR\x13allowDuplicateEmail\x12*\n" +
+	"\fscheduled_at\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18(R\vscheduledAt\"\x95\x03\n" +
+	"\x1aCreateDistributionResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.payroll.v1.DistributionBatchR\x04data\x12\x14\n" +
+	"\x05total\x18\x03 \x01(\x05R\x05total\x12\x16\n" +
+	"\x06queued\x18\x04 \x01(\x05R\x06queued\x12\x19\n" +
+	"\bno_email\x18\x05 \x01(\x05R\anoEmail\x12\"\n" +
+	"\rno_birth_date\x18\x06 \x01(\x05R\vnoBirthDate\x12'\n" +
+	"\x0fduplicate_email\x18\a \x01(\x05R\x0eduplicateEmail\x12\"\n" +
+	"\rno_email_niks\x18\b \x03(\tR\vnoEmailNiks\x12+\n" +
+	"\x12no_birth_date_niks\x18\t \x03(\tR\x0fnoBirthDateNiks\x120\n" +
+	"\x14duplicate_email_niks\x18\n" +
+	" \x03(\tR\x12duplicateEmailNiks\"c\n" +
+	"\x19CancelDistributionRequest\x12\"\n" +
+	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\x12\"\n" +
+	"\x06reason\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x05\x18\xf4\x03R\x06reason\"|\n" +
+	"\x1aCancelDistributionResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.payroll.v1.DistributionBatchR\x04data\"h\n" +
+	"\x1eRetryFailedDistributionRequest\x12\"\n" +
+	"\bbatch_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\abatchId\x12\"\n" +
+	"\x06reason\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x05\x18\xf4\x03R\x06reason\"\x9b\x01\n" +
+	"\x1fRetryFailedDistributionResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.payroll.v1.DistributionBatchR\x04data\x12\x18\n" +
+	"\aretried\x18\x03 \x01(\x05R\aretried\"\x99\x01\n" +
+	"\x1dResendDistributionItemRequest\x12 \n" +
+	"\aitem_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x06itemId\x12\"\n" +
+	"\x06reason\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x05\x18\xf4\x03R\x06reason\x122\n" +
+	"\x15allow_duplicate_email\x18\x03 \x01(\bR\x13allowDuplicateEmail\"\xa0\x01\n" +
+	"\x1eResendDistributionItemResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x121\n" +
+	"\x04data\x18\x02 \x01(\v2\x1d.payroll.v1.DistributionBatchR\x04data\x12\x1e\n" +
+	"\vnew_item_id\x18\x03 \x01(\x03R\tnewItemIdB\xab\x01\n" +
 	"\x0ecom.payroll.v1B\x11DistributionProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
@@ -1121,7 +1708,7 @@ func file_payroll_v1_distribution_proto_rawDescGZIP() []byte {
 	return file_payroll_v1_distribution_proto_rawDescData
 }
 
-var file_payroll_v1_distribution_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_payroll_v1_distribution_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_payroll_v1_distribution_proto_goTypes = []any{
 	(*DistributionBatch)(nil),                // 0: payroll.v1.DistributionBatch
 	(*DistributionItem)(nil),                 // 1: payroll.v1.DistributionItem
@@ -1135,24 +1722,40 @@ var file_payroll_v1_distribution_proto_goTypes = []any{
 	(*PrecheckDistributionResponse)(nil),     // 9: payroll.v1.PrecheckDistributionResponse
 	(*ExportDistributionReportRequest)(nil),  // 10: payroll.v1.ExportDistributionReportRequest
 	(*ExportDistributionReportResponse)(nil), // 11: payroll.v1.ExportDistributionReportResponse
-	nil,                                      // 12: payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
-	(*v1.BaseResponse)(nil),                  // 13: common.v1.BaseResponse
+	(*CreateDistributionRequest)(nil),        // 12: payroll.v1.CreateDistributionRequest
+	(*CreateDistributionResponse)(nil),       // 13: payroll.v1.CreateDistributionResponse
+	(*CancelDistributionRequest)(nil),        // 14: payroll.v1.CancelDistributionRequest
+	(*CancelDistributionResponse)(nil),       // 15: payroll.v1.CancelDistributionResponse
+	(*RetryFailedDistributionRequest)(nil),   // 16: payroll.v1.RetryFailedDistributionRequest
+	(*RetryFailedDistributionResponse)(nil),  // 17: payroll.v1.RetryFailedDistributionResponse
+	(*ResendDistributionItemRequest)(nil),    // 18: payroll.v1.ResendDistributionItemRequest
+	(*ResendDistributionItemResponse)(nil),   // 19: payroll.v1.ResendDistributionItemResponse
+	nil,                                      // 20: payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
+	(*v1.BaseResponse)(nil),                  // 21: common.v1.BaseResponse
 }
 var file_payroll_v1_distribution_proto_depIdxs = []int32{
-	13, // 0: payroll.v1.ListDistributionBatchesResponse.base:type_name -> common.v1.BaseResponse
+	21, // 0: payroll.v1.ListDistributionBatchesResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 1: payroll.v1.ListDistributionBatchesResponse.data:type_name -> payroll.v1.DistributionBatch
-	13, // 2: payroll.v1.GetDistributionBatchResponse.base:type_name -> common.v1.BaseResponse
+	21, // 2: payroll.v1.GetDistributionBatchResponse.base:type_name -> common.v1.BaseResponse
 	0,  // 3: payroll.v1.GetDistributionBatchResponse.data:type_name -> payroll.v1.DistributionBatch
-	12, // 4: payroll.v1.GetDistributionBatchResponse.status_counts:type_name -> payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
-	13, // 5: payroll.v1.ListDistributionItemsResponse.base:type_name -> common.v1.BaseResponse
+	20, // 4: payroll.v1.GetDistributionBatchResponse.status_counts:type_name -> payroll.v1.GetDistributionBatchResponse.StatusCountsEntry
+	21, // 5: payroll.v1.ListDistributionItemsResponse.base:type_name -> common.v1.BaseResponse
 	1,  // 6: payroll.v1.ListDistributionItemsResponse.data:type_name -> payroll.v1.DistributionItem
-	13, // 7: payroll.v1.PrecheckDistributionResponse.base:type_name -> common.v1.BaseResponse
-	13, // 8: payroll.v1.ExportDistributionReportResponse.base:type_name -> common.v1.BaseResponse
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	21, // 7: payroll.v1.PrecheckDistributionResponse.base:type_name -> common.v1.BaseResponse
+	21, // 8: payroll.v1.ExportDistributionReportResponse.base:type_name -> common.v1.BaseResponse
+	21, // 9: payroll.v1.CreateDistributionResponse.base:type_name -> common.v1.BaseResponse
+	0,  // 10: payroll.v1.CreateDistributionResponse.data:type_name -> payroll.v1.DistributionBatch
+	21, // 11: payroll.v1.CancelDistributionResponse.base:type_name -> common.v1.BaseResponse
+	0,  // 12: payroll.v1.CancelDistributionResponse.data:type_name -> payroll.v1.DistributionBatch
+	21, // 13: payroll.v1.RetryFailedDistributionResponse.base:type_name -> common.v1.BaseResponse
+	0,  // 14: payroll.v1.RetryFailedDistributionResponse.data:type_name -> payroll.v1.DistributionBatch
+	21, // 15: payroll.v1.ResendDistributionItemResponse.base:type_name -> common.v1.BaseResponse
+	0,  // 16: payroll.v1.ResendDistributionItemResponse.data:type_name -> payroll.v1.DistributionBatch
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_distribution_proto_init() }
@@ -1166,7 +1769,7 @@ func file_payroll_v1_distribution_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_distribution_proto_rawDesc), len(file_payroll_v1_distribution_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

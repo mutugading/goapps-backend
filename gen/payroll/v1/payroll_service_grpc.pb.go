@@ -76,6 +76,10 @@ const (
 	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
 	PayrollService_PrecheckDistribution_FullMethodName     = "/payroll.v1.PayrollService/PrecheckDistribution"
 	PayrollService_ExportDistributionReport_FullMethodName = "/payroll.v1.PayrollService/ExportDistributionReport"
+	PayrollService_CreateDistribution_FullMethodName       = "/payroll.v1.PayrollService/CreateDistribution"
+	PayrollService_CancelDistribution_FullMethodName       = "/payroll.v1.PayrollService/CancelDistribution"
+	PayrollService_RetryFailedDistribution_FullMethodName  = "/payroll.v1.PayrollService/RetryFailedDistribution"
+	PayrollService_ResendDistributionItem_FullMethodName   = "/payroll.v1.PayrollService/ResendDistributionItem"
 	PayrollService_ListRuleSets_FullMethodName             = "/payroll.v1.PayrollService/ListRuleSets"
 	PayrollService_GetRuleSet_FullMethodName               = "/payroll.v1.PayrollService/GetRuleSet"
 	PayrollService_ListAttSnapshots_FullMethodName         = "/payroll.v1.PayrollService/ListAttSnapshots"
@@ -192,7 +196,7 @@ type PayrollServiceClient interface {
 	GetGLExportLayout(ctx context.Context, in *GetGLExportLayoutRequest, opts ...grpc.CallOption) (*GetGLExportLayoutResponse, error)
 	UpdateGLExportLayout(ctx context.Context, in *UpdateGLExportLayoutRequest, opts ...grpc.CallOption) (*UpdateGLExportLayoutResponse, error)
 	// ---------------------------------------------------------------------------
-	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// Distribution read + pre-check (D-99, T138); write = queue only (D-123), sending stays in the mailer
 	// ---------------------------------------------------------------------------
 	ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error)
 	GetDistributionBatch(ctx context.Context, in *GetDistributionBatchRequest, opts ...grpc.CallOption) (*GetDistributionBatchResponse, error)
@@ -201,6 +205,11 @@ type PayrollServiceClient interface {
 	PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error)
 	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
 	ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error)
+	// Distribution write (D-123, T222): queue only, the mailer CronJob sends.
+	CreateDistribution(ctx context.Context, in *CreateDistributionRequest, opts ...grpc.CallOption) (*CreateDistributionResponse, error)
+	CancelDistribution(ctx context.Context, in *CancelDistributionRequest, opts ...grpc.CallOption) (*CancelDistributionResponse, error)
+	RetryFailedDistribution(ctx context.Context, in *RetryFailedDistributionRequest, opts ...grpc.CallOption) (*RetryFailedDistributionResponse, error)
+	ResendDistributionItem(ctx context.Context, in *ResendDistributionItemRequest, opts ...grpc.CallOption) (*ResendDistributionItemResponse, error)
 	// ---------------------------------------------------------------------------
 	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
 	// ---------------------------------------------------------------------------
@@ -827,6 +836,46 @@ func (c *payrollServiceClient) ExportDistributionReport(ctx context.Context, in 
 	return out, nil
 }
 
+func (c *payrollServiceClient) CreateDistribution(ctx context.Context, in *CreateDistributionRequest, opts ...grpc.CallOption) (*CreateDistributionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateDistributionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CreateDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CancelDistribution(ctx context.Context, in *CancelDistributionRequest, opts ...grpc.CallOption) (*CancelDistributionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelDistributionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CancelDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) RetryFailedDistribution(ctx context.Context, in *RetryFailedDistributionRequest, opts ...grpc.CallOption) (*RetryFailedDistributionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RetryFailedDistributionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_RetryFailedDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ResendDistributionItem(ctx context.Context, in *ResendDistributionItemRequest, opts ...grpc.CallOption) (*ResendDistributionItemResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResendDistributionItemResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ResendDistributionItem_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *payrollServiceClient) ListRuleSets(ctx context.Context, in *ListRuleSetsRequest, opts ...grpc.CallOption) (*ListRuleSetsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListRuleSetsResponse)
@@ -1112,7 +1161,7 @@ type PayrollServiceServer interface {
 	GetGLExportLayout(context.Context, *GetGLExportLayoutRequest) (*GetGLExportLayoutResponse, error)
 	UpdateGLExportLayout(context.Context, *UpdateGLExportLayoutRequest) (*UpdateGLExportLayoutResponse, error)
 	// ---------------------------------------------------------------------------
-	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// Distribution read + pre-check (D-99, T138); write = queue only (D-123), sending stays in the mailer
 	// ---------------------------------------------------------------------------
 	ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error)
 	GetDistributionBatch(context.Context, *GetDistributionBatchRequest) (*GetDistributionBatchResponse, error)
@@ -1121,6 +1170,11 @@ type PayrollServiceServer interface {
 	PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error)
 	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
 	ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error)
+	// Distribution write (D-123, T222): queue only, the mailer CronJob sends.
+	CreateDistribution(context.Context, *CreateDistributionRequest) (*CreateDistributionResponse, error)
+	CancelDistribution(context.Context, *CancelDistributionRequest) (*CancelDistributionResponse, error)
+	RetryFailedDistribution(context.Context, *RetryFailedDistributionRequest) (*RetryFailedDistributionResponse, error)
+	ResendDistributionItem(context.Context, *ResendDistributionItemRequest) (*ResendDistributionItemResponse, error)
 	// ---------------------------------------------------------------------------
 	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
 	// ---------------------------------------------------------------------------
@@ -1338,6 +1392,18 @@ func (UnimplementedPayrollServiceServer) PrecheckDistribution(context.Context, *
 }
 func (UnimplementedPayrollServiceServer) ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExportDistributionReport not implemented")
+}
+func (UnimplementedPayrollServiceServer) CreateDistribution(context.Context, *CreateDistributionRequest) (*CreateDistributionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateDistribution not implemented")
+}
+func (UnimplementedPayrollServiceServer) CancelDistribution(context.Context, *CancelDistributionRequest) (*CancelDistributionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelDistribution not implemented")
+}
+func (UnimplementedPayrollServiceServer) RetryFailedDistribution(context.Context, *RetryFailedDistributionRequest) (*RetryFailedDistributionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetryFailedDistribution not implemented")
+}
+func (UnimplementedPayrollServiceServer) ResendDistributionItem(context.Context, *ResendDistributionItemRequest) (*ResendDistributionItemResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResendDistributionItem not implemented")
 }
 func (UnimplementedPayrollServiceServer) ListRuleSets(context.Context, *ListRuleSetsRequest) (*ListRuleSetsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRuleSets not implemented")
@@ -2436,6 +2502,78 @@ func _PayrollService_ExportDistributionReport_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_CreateDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateDistributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CreateDistribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CreateDistribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CreateDistribution(ctx, req.(*CreateDistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CancelDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelDistributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CancelDistribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CancelDistribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CancelDistribution(ctx, req.(*CancelDistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_RetryFailedDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RetryFailedDistributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).RetryFailedDistribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_RetryFailedDistribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).RetryFailedDistribution(ctx, req.(*RetryFailedDistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ResendDistributionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResendDistributionItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ResendDistributionItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ResendDistributionItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ResendDistributionItem(ctx, req.(*ResendDistributionItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PayrollService_ListRuleSets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListRuleSetsRequest)
 	if err := dec(in); err != nil {
@@ -3008,6 +3146,22 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExportDistributionReport",
 			Handler:    _PayrollService_ExportDistributionReport_Handler,
+		},
+		{
+			MethodName: "CreateDistribution",
+			Handler:    _PayrollService_CreateDistribution_Handler,
+		},
+		{
+			MethodName: "CancelDistribution",
+			Handler:    _PayrollService_CancelDistribution_Handler,
+		},
+		{
+			MethodName: "RetryFailedDistribution",
+			Handler:    _PayrollService_RetryFailedDistribution_Handler,
+		},
+		{
+			MethodName: "ResendDistributionItem",
+			Handler:    _PayrollService_ResendDistributionItem_Handler,
 		},
 		{
 			MethodName: "ListRuleSets",
