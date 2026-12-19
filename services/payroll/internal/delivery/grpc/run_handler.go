@@ -11,6 +11,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/period"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/runprogress"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/scope"
 )
@@ -85,6 +86,9 @@ type RunHandler struct {
 
 	glLayout  GLLayoutService       // T209 (D-116 (5))
 	reportDiv ReportDivisionService // T216 (D-121)
+
+	progress   *runprogress.Registry // T220 (D-122): nil = request_id ignored, cancel/watch UNIMPLEMENTED
+	streamAuth StreamAuthFunc        // T220: auth + permission + validation of WatchRunProgress
 }
 
 // NewRunHandler creates a RunHandler.
@@ -213,16 +217,27 @@ func (h *RunHandler) CreateRun(ctx context.Context, r *payrollv1.CreateRunReques
 		return nil, fail(ctx, err)
 	}
 	see := canSeeAmounts(ctx)
+	rctx, tr, err := h.register(ctx, r, company, commit)
+	if err != nil {
+		return nil, fail(ctx, err)
+	}
 	if !commit {
-		out, err := h.runs.Dry(ctx, run.DryCommand{CompanyID: company, Division: division, YYMM: yymm, RuleSetID: ruleSet, NIKs: r.GetNik()})
+		out, err := h.runs.Dry(rctx, run.DryCommand{CompanyID: company, Division: division, YYMM: yymm, RuleSetID: ruleSet, NIKs: r.GetNik(),
+			Progress: progressOf(tr)})
+		if finishRun(tr, err) {
+			return &payrollv1.CreateRunResponse{Base: cancelledBase()}, nil
+		}
 		if err != nil {
 			return nil, fail(ctx, err)
 		}
 		return &payrollv1.CreateRunResponse{Base: ok("Dry run completed"), Data: dryRunPB(ctx, r, company, ruleSet, out, see),
 			Employees: employeesPB(out.Employees, see)}, nil
 	}
-	cm, err := h.runs.Commit(ctx, run.CommitCommand{CompanyID: company, Division: division, YYMM: yymm, RuleSetID: ruleSet,
-		PayDate: payDate, IP: caller(ctx).IP})
+	cm, err := h.runs.Commit(rctx, run.CommitCommand{CompanyID: company, Division: division, YYMM: yymm, RuleSetID: ruleSet,
+		PayDate: payDate, IP: caller(ctx).IP, Progress: progressOf(tr)})
+	if finishRun(tr, err) {
+		return &payrollv1.CreateRunResponse{Base: cancelledBase()}, nil
+	}
 	if err != nil {
 		return nil, fail(ctx, err)
 	}

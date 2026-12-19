@@ -73,6 +73,67 @@ func (RunMode) EnumDescriptor() ([]byte, []int) {
 	return file_payroll_v1_run_proto_rawDescGZIP(), []int{0}
 }
 
+// RunProgressState is the lifecycle state of an in-flight run (D-122 (4)).
+type RunProgressState int32
+
+const (
+	// Default, never sent.
+	RunProgressState_RUN_PROGRESS_STATE_UNSPECIFIED RunProgressState = 0
+	// The run is loading, calculating or persisting.
+	RunProgressState_RUN_PROGRESS_STATE_RUNNING RunProgressState = 1
+	// The run finished successfully.
+	RunProgressState_RUN_PROGRESS_STATE_DONE RunProgressState = 2
+	// The run was cancelled (CancelRun); nothing was persisted.
+	RunProgressState_RUN_PROGRESS_STATE_CANCELLED RunProgressState = 3
+	// The run ended with an error.
+	RunProgressState_RUN_PROGRESS_STATE_FAILED RunProgressState = 4
+)
+
+// Enum value maps for RunProgressState.
+var (
+	RunProgressState_name = map[int32]string{
+		0: "RUN_PROGRESS_STATE_UNSPECIFIED",
+		1: "RUN_PROGRESS_STATE_RUNNING",
+		2: "RUN_PROGRESS_STATE_DONE",
+		3: "RUN_PROGRESS_STATE_CANCELLED",
+		4: "RUN_PROGRESS_STATE_FAILED",
+	}
+	RunProgressState_value = map[string]int32{
+		"RUN_PROGRESS_STATE_UNSPECIFIED": 0,
+		"RUN_PROGRESS_STATE_RUNNING":     1,
+		"RUN_PROGRESS_STATE_DONE":        2,
+		"RUN_PROGRESS_STATE_CANCELLED":   3,
+		"RUN_PROGRESS_STATE_FAILED":      4,
+	}
+)
+
+func (x RunProgressState) Enum() *RunProgressState {
+	p := new(RunProgressState)
+	*p = x
+	return p
+}
+
+func (x RunProgressState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RunProgressState) Descriptor() protoreflect.EnumDescriptor {
+	return file_payroll_v1_run_proto_enumTypes[1].Descriptor()
+}
+
+func (RunProgressState) Type() protoreflect.EnumType {
+	return &file_payroll_v1_run_proto_enumTypes[1]
+}
+
+func (x RunProgressState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RunProgressState.Descriptor instead.
+func (RunProgressState) EnumDescriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{1}
+}
+
 // Run is the summary of one payroll run (≈ pyr_run).
 type Run struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -595,7 +656,10 @@ type CreateRunRequest struct {
 	ProcessDate string                 `protobuf:"bytes,4,opt,name=process_date,json=processDate,proto3" json:"process_date,omitempty"` // YYYY-MM-DD
 	Mode        RunMode                `protobuf:"varint,5,opt,name=mode,proto3,enum=payroll.v1.RunMode" json:"mode,omitempty"`
 	// Optional: limit the run to these NIKs (single-employee reprocess).
-	Nik           []string `protobuf:"bytes,6,rep,name=nik,proto3" json:"nik,omitempty"`
+	Nik []string `protobuf:"bytes,6,rep,name=nik,proto3" json:"nik,omitempty"`
+	// Optional client UUID (D-122 (2)): registers the run so CancelRun and
+	// WatchRunProgress can address it. Empty = previous behavior (no registry).
+	RequestId     string `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -670,6 +734,13 @@ func (x *CreateRunRequest) GetNik() []string {
 		return x.Nik
 	}
 	return nil
+}
+
+func (x *CreateRunRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
 }
 
 type CreateRunResponse struct {
@@ -1061,6 +1132,271 @@ func (x *ListRunLinesResponse) GetPagination() *v1.PaginationResponse {
 	return nil
 }
 
+// RunProgress is a progress snapshot of one run addressed by request_id.
+type RunProgress struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// LOAD | CALC | PERSIST (PERSIST = commit transaction, cannot be cancelled).
+	Phase string `protobuf:"bytes,2,opt,name=phase,proto3" json:"phase,omitempty"`
+	// Employees calculated so far (CALC).
+	Done int32 `protobuf:"varint,3,opt,name=done,proto3" json:"done,omitempty"`
+	// Employees to calculate (known from CALC on; 0 before).
+	Total         int32            `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
+	State         RunProgressState `protobuf:"varint,5,opt,name=state,proto3,enum=payroll.v1.RunProgressState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RunProgress) Reset() {
+	*x = RunProgress{}
+	mi := &file_payroll_v1_run_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RunProgress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RunProgress) ProtoMessage() {}
+
+func (x *RunProgress) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_run_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RunProgress.ProtoReflect.Descriptor instead.
+func (*RunProgress) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *RunProgress) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *RunProgress) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *RunProgress) GetDone() int32 {
+	if x != nil {
+		return x.Done
+	}
+	return 0
+}
+
+func (x *RunProgress) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *RunProgress) GetState() RunProgressState {
+	if x != nil {
+		return x.State
+	}
+	return RunProgressState_RUN_PROGRESS_STATE_UNSPECIFIED
+}
+
+type CancelRunRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelRunRequest) Reset() {
+	*x = CancelRunRequest{}
+	mi := &file_payroll_v1_run_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelRunRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelRunRequest) ProtoMessage() {}
+
+func (x *CancelRunRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_run_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelRunRequest.ProtoReflect.Descriptor instead.
+func (*CancelRunRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CancelRunRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type CancelRunResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Base          *v1.BaseResponse       `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	Data          *RunProgress           `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelRunResponse) Reset() {
+	*x = CancelRunResponse{}
+	mi := &file_payroll_v1_run_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelRunResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelRunResponse) ProtoMessage() {}
+
+func (x *CancelRunResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_run_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelRunResponse.ProtoReflect.Descriptor instead.
+func (*CancelRunResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CancelRunResponse) GetBase() *v1.BaseResponse {
+	if x != nil {
+		return x.Base
+	}
+	return nil
+}
+
+func (x *CancelRunResponse) GetData() *RunProgress {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type WatchRunProgressRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchRunProgressRequest) Reset() {
+	*x = WatchRunProgressRequest{}
+	mi := &file_payroll_v1_run_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchRunProgressRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchRunProgressRequest) ProtoMessage() {}
+
+func (x *WatchRunProgressRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_run_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchRunProgressRequest.ProtoReflect.Descriptor instead.
+func (*WatchRunProgressRequest) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *WatchRunProgressRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// WatchRunProgressResponse is one stream event: at most 4 per second plus the final event.
+type WatchRunProgressResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Data          *RunProgress           `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchRunProgressResponse) Reset() {
+	*x = WatchRunProgressResponse{}
+	mi := &file_payroll_v1_run_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchRunProgressResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchRunProgressResponse) ProtoMessage() {}
+
+func (x *WatchRunProgressResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payroll_v1_run_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchRunProgressResponse.ProtoReflect.Descriptor instead.
+func (*WatchRunProgressResponse) Descriptor() ([]byte, []int) {
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *WatchRunProgressResponse) GetData() *RunProgress {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 type GetRunDiffRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	RunId int64                  `protobuf:"varint,1,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
@@ -1078,7 +1414,7 @@ type GetRunDiffRequest struct {
 
 func (x *GetRunDiffRequest) Reset() {
 	*x = GetRunDiffRequest{}
-	mi := &file_payroll_v1_run_proto_msgTypes[12]
+	mi := &file_payroll_v1_run_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1090,7 +1426,7 @@ func (x *GetRunDiffRequest) String() string {
 func (*GetRunDiffRequest) ProtoMessage() {}
 
 func (x *GetRunDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[12]
+	mi := &file_payroll_v1_run_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1103,7 +1439,7 @@ func (x *GetRunDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunDiffRequest.ProtoReflect.Descriptor instead.
 func (*GetRunDiffRequest) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{12}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetRunDiffRequest) GetRunId() int64 {
@@ -1168,7 +1504,7 @@ type RunDiffLine struct {
 
 func (x *RunDiffLine) Reset() {
 	*x = RunDiffLine{}
-	mi := &file_payroll_v1_run_proto_msgTypes[13]
+	mi := &file_payroll_v1_run_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1180,7 +1516,7 @@ func (x *RunDiffLine) String() string {
 func (*RunDiffLine) ProtoMessage() {}
 
 func (x *RunDiffLine) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[13]
+	mi := &file_payroll_v1_run_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1193,7 +1529,7 @@ func (x *RunDiffLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunDiffLine.ProtoReflect.Descriptor instead.
 func (*RunDiffLine) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{13}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RunDiffLine) GetNik() string {
@@ -1260,7 +1596,7 @@ type RunDiffHead struct {
 
 func (x *RunDiffHead) Reset() {
 	*x = RunDiffHead{}
-	mi := &file_payroll_v1_run_proto_msgTypes[14]
+	mi := &file_payroll_v1_run_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1272,7 +1608,7 @@ func (x *RunDiffHead) String() string {
 func (*RunDiffHead) ProtoMessage() {}
 
 func (x *RunDiffHead) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[14]
+	mi := &file_payroll_v1_run_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1285,7 +1621,7 @@ func (x *RunDiffHead) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunDiffHead.ProtoReflect.Descriptor instead.
 func (*RunDiffHead) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{14}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RunDiffHead) GetNik() string {
@@ -1376,7 +1712,7 @@ type RunDiffExclusion struct {
 
 func (x *RunDiffExclusion) Reset() {
 	*x = RunDiffExclusion{}
-	mi := &file_payroll_v1_run_proto_msgTypes[15]
+	mi := &file_payroll_v1_run_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1388,7 +1724,7 @@ func (x *RunDiffExclusion) String() string {
 func (*RunDiffExclusion) ProtoMessage() {}
 
 func (x *RunDiffExclusion) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[15]
+	mi := &file_payroll_v1_run_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1401,7 +1737,7 @@ func (x *RunDiffExclusion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunDiffExclusion.ProtoReflect.Descriptor instead.
 func (*RunDiffExclusion) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{15}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RunDiffExclusion) GetReason() string {
@@ -1480,7 +1816,7 @@ type RunDiffSummary struct {
 
 func (x *RunDiffSummary) Reset() {
 	*x = RunDiffSummary{}
-	mi := &file_payroll_v1_run_proto_msgTypes[16]
+	mi := &file_payroll_v1_run_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1492,7 +1828,7 @@ func (x *RunDiffSummary) String() string {
 func (*RunDiffSummary) ProtoMessage() {}
 
 func (x *RunDiffSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[16]
+	mi := &file_payroll_v1_run_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1505,7 +1841,7 @@ func (x *RunDiffSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunDiffSummary.ProtoReflect.Descriptor instead.
 func (*RunDiffSummary) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{16}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RunDiffSummary) GetCategories() map[string]int32 {
@@ -1592,7 +1928,7 @@ type RunDiff struct {
 
 func (x *RunDiff) Reset() {
 	*x = RunDiff{}
-	mi := &file_payroll_v1_run_proto_msgTypes[17]
+	mi := &file_payroll_v1_run_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1604,7 +1940,7 @@ func (x *RunDiff) String() string {
 func (*RunDiff) ProtoMessage() {}
 
 func (x *RunDiff) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[17]
+	mi := &file_payroll_v1_run_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1617,7 +1953,7 @@ func (x *RunDiff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunDiff.ProtoReflect.Descriptor instead.
 func (*RunDiff) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{17}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RunDiff) GetRunId() int64 {
@@ -1695,7 +2031,7 @@ type GetRunDiffResponse struct {
 
 func (x *GetRunDiffResponse) Reset() {
 	*x = GetRunDiffResponse{}
-	mi := &file_payroll_v1_run_proto_msgTypes[18]
+	mi := &file_payroll_v1_run_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1707,7 +2043,7 @@ func (x *GetRunDiffResponse) String() string {
 func (*GetRunDiffResponse) ProtoMessage() {}
 
 func (x *GetRunDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[18]
+	mi := &file_payroll_v1_run_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1720,7 +2056,7 @@ func (x *GetRunDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunDiffResponse.ProtoReflect.Descriptor instead.
 func (*GetRunDiffResponse) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{18}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetRunDiffResponse) GetBase() *v1.BaseResponse {
@@ -1753,7 +2089,7 @@ type ListPeriodsRequest struct {
 
 func (x *ListPeriodsRequest) Reset() {
 	*x = ListPeriodsRequest{}
-	mi := &file_payroll_v1_run_proto_msgTypes[19]
+	mi := &file_payroll_v1_run_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1765,7 +2101,7 @@ func (x *ListPeriodsRequest) String() string {
 func (*ListPeriodsRequest) ProtoMessage() {}
 
 func (x *ListPeriodsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[19]
+	mi := &file_payroll_v1_run_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1778,7 +2114,7 @@ func (x *ListPeriodsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeriodsRequest.ProtoReflect.Descriptor instead.
 func (*ListPeriodsRequest) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{19}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListPeriodsRequest) GetDivision() string {
@@ -1798,7 +2134,7 @@ type ListPeriodsResponse struct {
 
 func (x *ListPeriodsResponse) Reset() {
 	*x = ListPeriodsResponse{}
-	mi := &file_payroll_v1_run_proto_msgTypes[20]
+	mi := &file_payroll_v1_run_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1810,7 +2146,7 @@ func (x *ListPeriodsResponse) String() string {
 func (*ListPeriodsResponse) ProtoMessage() {}
 
 func (x *ListPeriodsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[20]
+	mi := &file_payroll_v1_run_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1823,7 +2159,7 @@ func (x *ListPeriodsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeriodsResponse.ProtoReflect.Descriptor instead.
 func (*ListPeriodsResponse) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{20}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListPeriodsResponse) GetBase() *v1.BaseResponse {
@@ -1850,7 +2186,7 @@ type ApprovePeriodRequest struct {
 
 func (x *ApprovePeriodRequest) Reset() {
 	*x = ApprovePeriodRequest{}
-	mi := &file_payroll_v1_run_proto_msgTypes[21]
+	mi := &file_payroll_v1_run_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1862,7 +2198,7 @@ func (x *ApprovePeriodRequest) String() string {
 func (*ApprovePeriodRequest) ProtoMessage() {}
 
 func (x *ApprovePeriodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[21]
+	mi := &file_payroll_v1_run_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1875,7 +2211,7 @@ func (x *ApprovePeriodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApprovePeriodRequest.ProtoReflect.Descriptor instead.
 func (*ApprovePeriodRequest) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{21}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ApprovePeriodRequest) GetYymm() int32 {
@@ -1902,7 +2238,7 @@ type ApprovePeriodResponse struct {
 
 func (x *ApprovePeriodResponse) Reset() {
 	*x = ApprovePeriodResponse{}
-	mi := &file_payroll_v1_run_proto_msgTypes[22]
+	mi := &file_payroll_v1_run_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1914,7 +2250,7 @@ func (x *ApprovePeriodResponse) String() string {
 func (*ApprovePeriodResponse) ProtoMessage() {}
 
 func (x *ApprovePeriodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[22]
+	mi := &file_payroll_v1_run_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1927,7 +2263,7 @@ func (x *ApprovePeriodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApprovePeriodResponse.ProtoReflect.Descriptor instead.
 func (*ApprovePeriodResponse) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{22}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ApprovePeriodResponse) GetBase() *v1.BaseResponse {
@@ -1954,7 +2290,7 @@ type ClosePeriodRequest struct {
 
 func (x *ClosePeriodRequest) Reset() {
 	*x = ClosePeriodRequest{}
-	mi := &file_payroll_v1_run_proto_msgTypes[23]
+	mi := &file_payroll_v1_run_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1966,7 +2302,7 @@ func (x *ClosePeriodRequest) String() string {
 func (*ClosePeriodRequest) ProtoMessage() {}
 
 func (x *ClosePeriodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[23]
+	mi := &file_payroll_v1_run_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1979,7 +2315,7 @@ func (x *ClosePeriodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClosePeriodRequest.ProtoReflect.Descriptor instead.
 func (*ClosePeriodRequest) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{23}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ClosePeriodRequest) GetYymm() int32 {
@@ -2006,7 +2342,7 @@ type ClosePeriodResponse struct {
 
 func (x *ClosePeriodResponse) Reset() {
 	*x = ClosePeriodResponse{}
-	mi := &file_payroll_v1_run_proto_msgTypes[24]
+	mi := &file_payroll_v1_run_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2018,7 +2354,7 @@ func (x *ClosePeriodResponse) String() string {
 func (*ClosePeriodResponse) ProtoMessage() {}
 
 func (x *ClosePeriodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[24]
+	mi := &file_payroll_v1_run_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2031,7 +2367,7 @@ func (x *ClosePeriodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClosePeriodResponse.ProtoReflect.Descriptor instead.
 func (*ClosePeriodResponse) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{24}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ClosePeriodResponse) GetBase() *v1.BaseResponse {
@@ -2060,7 +2396,7 @@ type ReopenPeriodRequest struct {
 
 func (x *ReopenPeriodRequest) Reset() {
 	*x = ReopenPeriodRequest{}
-	mi := &file_payroll_v1_run_proto_msgTypes[25]
+	mi := &file_payroll_v1_run_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2072,7 +2408,7 @@ func (x *ReopenPeriodRequest) String() string {
 func (*ReopenPeriodRequest) ProtoMessage() {}
 
 func (x *ReopenPeriodRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[25]
+	mi := &file_payroll_v1_run_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2085,7 +2421,7 @@ func (x *ReopenPeriodRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenPeriodRequest.ProtoReflect.Descriptor instead.
 func (*ReopenPeriodRequest) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{25}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ReopenPeriodRequest) GetYymm() int32 {
@@ -2119,7 +2455,7 @@ type ReopenPeriodResponse struct {
 
 func (x *ReopenPeriodResponse) Reset() {
 	*x = ReopenPeriodResponse{}
-	mi := &file_payroll_v1_run_proto_msgTypes[26]
+	mi := &file_payroll_v1_run_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2131,7 +2467,7 @@ func (x *ReopenPeriodResponse) String() string {
 func (*ReopenPeriodResponse) ProtoMessage() {}
 
 func (x *ReopenPeriodResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payroll_v1_run_proto_msgTypes[26]
+	mi := &file_payroll_v1_run_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2144,7 +2480,7 @@ func (x *ReopenPeriodResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenPeriodResponse.ProtoReflect.Descriptor instead.
 func (*ReopenPeriodResponse) Descriptor() ([]byte, []int) {
-	return file_payroll_v1_run_proto_rawDescGZIP(), []int{26}
+	return file_payroll_v1_run_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ReopenPeriodResponse) GetBase() *v1.BaseResponse {
@@ -2227,7 +2563,7 @@ const file_payroll_v1_run_proto_rawDesc = "" +
 	"\tclosed_by\x18\t \x01(\tR\bclosedBy\x12\x1b\n" +
 	"\tclosed_at\x18\n" +
 	" \x01(\tR\bclosedAt\x12#\n" +
-	"\rreopen_reason\x18\v \x01(\tR\freopenReason\"\xa1\x02\n" +
+	"\rreopen_reason\x18\v \x01(\tR\freopenReason\"\xcd\x02\n" +
 	"\x10CreateRunRequest\x12!\n" +
 	"\x04yymm\x18\x01 \x01(\x05B\r\xbaH\n" +
 	"\x1a\b\x18\xe8\x83=(\xb1\xcc\vR\x04yymm\x12%\n" +
@@ -2237,7 +2573,9 @@ const file_payroll_v1_run_proto_rawDesc = "" +
 	"\fprocess_date\x18\x04 \x01(\tB\x1a\xbaH\x17r\x152\x13^\\d{4}-\\d{2}-\\d{2}$R\vprocessDate\x123\n" +
 	"\x04mode\x18\x05 \x01(\x0e2\x13.payroll.v1.RunModeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04mode\x12#\n" +
-	"\x03nik\x18\x06 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\xf4\x03\"\x06r\x04\x10\x01\x18\x0fR\x03nik\"\xa1\x01\n" +
+	"\x03nik\x18\x06 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\xf4\x03\"\x06r\x04\x10\x01\x18\x0fR\x03nik\x12*\n" +
+	"\n" +
+	"request_id\x18\a \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\trequestId\"\xa1\x01\n" +
 	"\x11CreateRunResponse\x12+\n" +
 	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12#\n" +
 	"\x04data\x18\x02 \x01(\v2\x0f.payroll.v1.RunR\x04data\x12:\n" +
@@ -2264,7 +2602,25 @@ const file_payroll_v1_run_proto_rawDesc = "" +
 	"\x04data\x18\x02 \x03(\v2\x13.payroll.v1.RunLineR\x04data\x12=\n" +
 	"\n" +
 	"pagination\x18\x03 \x01(\v2\x1d.common.v1.PaginationResponseR\n" +
-	"pagination\"\x8e\x02\n" +
+	"pagination\"\xa0\x01\n" +
+	"\vRunProgress\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12\x14\n" +
+	"\x05phase\x18\x02 \x01(\tR\x05phase\x12\x12\n" +
+	"\x04done\x18\x03 \x01(\x05R\x04done\x12\x14\n" +
+	"\x05total\x18\x04 \x01(\x05R\x05total\x122\n" +
+	"\x05state\x18\x05 \x01(\x0e2\x1c.payroll.v1.RunProgressStateR\x05state\";\n" +
+	"\x10CancelRunRequest\x12'\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\"m\n" +
+	"\x11CancelRunResponse\x12+\n" +
+	"\x04base\x18\x01 \x01(\v2\x17.common.v1.BaseResponseR\x04base\x12+\n" +
+	"\x04data\x18\x02 \x01(\v2\x17.payroll.v1.RunProgressR\x04data\"B\n" +
+	"\x17WatchRunProgressRequest\x12'\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\"G\n" +
+	"\x18WatchRunProgressResponse\x12+\n" +
+	"\x04data\x18\x01 \x01(\v2\x17.payroll.v1.RunProgressR\x04data\"\x8e\x02\n" +
 	"\x11GetRunDiffRequest\x12\x1e\n" +
 	"\x06run_id\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x05runId\x12H\n" +
 	"\aagainst\x18\x02 \x01(\tB.\xbaH+r)2'^(|active|legacy|run:[1-9][0-9]{0,18})$R\aagainst\x12\x19\n" +
@@ -2369,7 +2725,13 @@ const file_payroll_v1_run_proto_rawDesc = "" +
 	"\aRunMode\x12\x18\n" +
 	"\x14RUN_MODE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fRUN_MODE_DRY\x10\x01\x12\x13\n" +
-	"\x0fRUN_MODE_COMMIT\x10\x02B\xa2\x01\n" +
+	"\x0fRUN_MODE_COMMIT\x10\x02*\xb4\x01\n" +
+	"\x10RunProgressState\x12\"\n" +
+	"\x1eRUN_PROGRESS_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aRUN_PROGRESS_STATE_RUNNING\x10\x01\x12\x1b\n" +
+	"\x17RUN_PROGRESS_STATE_DONE\x10\x02\x12 \n" +
+	"\x1cRUN_PROGRESS_STATE_CANCELLED\x10\x03\x12\x1d\n" +
+	"\x19RUN_PROGRESS_STATE_FAILED\x10\x04B\xa2\x01\n" +
 	"\x0ecom.payroll.v1B\bRunProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"
@@ -2386,74 +2748,84 @@ func file_payroll_v1_run_proto_rawDescGZIP() []byte {
 	return file_payroll_v1_run_proto_rawDescData
 }
 
-var file_payroll_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_payroll_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_payroll_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_payroll_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_payroll_v1_run_proto_goTypes = []any{
-	(RunMode)(0),                  // 0: payroll.v1.RunMode
-	(*Run)(nil),                   // 1: payroll.v1.Run
-	(*RunLine)(nil),               // 2: payroll.v1.RunLine
-	(*RunEmployeeTotal)(nil),      // 3: payroll.v1.RunEmployeeTotal
-	(*Period)(nil),                // 4: payroll.v1.Period
-	(*CreateRunRequest)(nil),      // 5: payroll.v1.CreateRunRequest
-	(*CreateRunResponse)(nil),     // 6: payroll.v1.CreateRunResponse
-	(*GetRunRequest)(nil),         // 7: payroll.v1.GetRunRequest
-	(*GetRunResponse)(nil),        // 8: payroll.v1.GetRunResponse
-	(*ListRunsRequest)(nil),       // 9: payroll.v1.ListRunsRequest
-	(*ListRunsResponse)(nil),      // 10: payroll.v1.ListRunsResponse
-	(*ListRunLinesRequest)(nil),   // 11: payroll.v1.ListRunLinesRequest
-	(*ListRunLinesResponse)(nil),  // 12: payroll.v1.ListRunLinesResponse
-	(*GetRunDiffRequest)(nil),     // 13: payroll.v1.GetRunDiffRequest
-	(*RunDiffLine)(nil),           // 14: payroll.v1.RunDiffLine
-	(*RunDiffHead)(nil),           // 15: payroll.v1.RunDiffHead
-	(*RunDiffExclusion)(nil),      // 16: payroll.v1.RunDiffExclusion
-	(*RunDiffSummary)(nil),        // 17: payroll.v1.RunDiffSummary
-	(*RunDiff)(nil),               // 18: payroll.v1.RunDiff
-	(*GetRunDiffResponse)(nil),    // 19: payroll.v1.GetRunDiffResponse
-	(*ListPeriodsRequest)(nil),    // 20: payroll.v1.ListPeriodsRequest
-	(*ListPeriodsResponse)(nil),   // 21: payroll.v1.ListPeriodsResponse
-	(*ApprovePeriodRequest)(nil),  // 22: payroll.v1.ApprovePeriodRequest
-	(*ApprovePeriodResponse)(nil), // 23: payroll.v1.ApprovePeriodResponse
-	(*ClosePeriodRequest)(nil),    // 24: payroll.v1.ClosePeriodRequest
-	(*ClosePeriodResponse)(nil),   // 25: payroll.v1.ClosePeriodResponse
-	(*ReopenPeriodRequest)(nil),   // 26: payroll.v1.ReopenPeriodRequest
-	(*ReopenPeriodResponse)(nil),  // 27: payroll.v1.ReopenPeriodResponse
-	nil,                           // 28: payroll.v1.RunDiffSummary.CategoriesEntry
-	(*v1.BaseResponse)(nil),       // 29: common.v1.BaseResponse
-	(*v1.PaginationResponse)(nil), // 30: common.v1.PaginationResponse
+	(RunMode)(0),                     // 0: payroll.v1.RunMode
+	(RunProgressState)(0),            // 1: payroll.v1.RunProgressState
+	(*Run)(nil),                      // 2: payroll.v1.Run
+	(*RunLine)(nil),                  // 3: payroll.v1.RunLine
+	(*RunEmployeeTotal)(nil),         // 4: payroll.v1.RunEmployeeTotal
+	(*Period)(nil),                   // 5: payroll.v1.Period
+	(*CreateRunRequest)(nil),         // 6: payroll.v1.CreateRunRequest
+	(*CreateRunResponse)(nil),        // 7: payroll.v1.CreateRunResponse
+	(*GetRunRequest)(nil),            // 8: payroll.v1.GetRunRequest
+	(*GetRunResponse)(nil),           // 9: payroll.v1.GetRunResponse
+	(*ListRunsRequest)(nil),          // 10: payroll.v1.ListRunsRequest
+	(*ListRunsResponse)(nil),         // 11: payroll.v1.ListRunsResponse
+	(*ListRunLinesRequest)(nil),      // 12: payroll.v1.ListRunLinesRequest
+	(*ListRunLinesResponse)(nil),     // 13: payroll.v1.ListRunLinesResponse
+	(*RunProgress)(nil),              // 14: payroll.v1.RunProgress
+	(*CancelRunRequest)(nil),         // 15: payroll.v1.CancelRunRequest
+	(*CancelRunResponse)(nil),        // 16: payroll.v1.CancelRunResponse
+	(*WatchRunProgressRequest)(nil),  // 17: payroll.v1.WatchRunProgressRequest
+	(*WatchRunProgressResponse)(nil), // 18: payroll.v1.WatchRunProgressResponse
+	(*GetRunDiffRequest)(nil),        // 19: payroll.v1.GetRunDiffRequest
+	(*RunDiffLine)(nil),              // 20: payroll.v1.RunDiffLine
+	(*RunDiffHead)(nil),              // 21: payroll.v1.RunDiffHead
+	(*RunDiffExclusion)(nil),         // 22: payroll.v1.RunDiffExclusion
+	(*RunDiffSummary)(nil),           // 23: payroll.v1.RunDiffSummary
+	(*RunDiff)(nil),                  // 24: payroll.v1.RunDiff
+	(*GetRunDiffResponse)(nil),       // 25: payroll.v1.GetRunDiffResponse
+	(*ListPeriodsRequest)(nil),       // 26: payroll.v1.ListPeriodsRequest
+	(*ListPeriodsResponse)(nil),      // 27: payroll.v1.ListPeriodsResponse
+	(*ApprovePeriodRequest)(nil),     // 28: payroll.v1.ApprovePeriodRequest
+	(*ApprovePeriodResponse)(nil),    // 29: payroll.v1.ApprovePeriodResponse
+	(*ClosePeriodRequest)(nil),       // 30: payroll.v1.ClosePeriodRequest
+	(*ClosePeriodResponse)(nil),      // 31: payroll.v1.ClosePeriodResponse
+	(*ReopenPeriodRequest)(nil),      // 32: payroll.v1.ReopenPeriodRequest
+	(*ReopenPeriodResponse)(nil),     // 33: payroll.v1.ReopenPeriodResponse
+	nil,                              // 34: payroll.v1.RunDiffSummary.CategoriesEntry
+	(*v1.BaseResponse)(nil),          // 35: common.v1.BaseResponse
+	(*v1.PaginationResponse)(nil),    // 36: common.v1.PaginationResponse
 }
 var file_payroll_v1_run_proto_depIdxs = []int32{
 	0,  // 0: payroll.v1.CreateRunRequest.mode:type_name -> payroll.v1.RunMode
-	29, // 1: payroll.v1.CreateRunResponse.base:type_name -> common.v1.BaseResponse
-	1,  // 2: payroll.v1.CreateRunResponse.data:type_name -> payroll.v1.Run
-	3,  // 3: payroll.v1.CreateRunResponse.employees:type_name -> payroll.v1.RunEmployeeTotal
-	29, // 4: payroll.v1.GetRunResponse.base:type_name -> common.v1.BaseResponse
-	1,  // 5: payroll.v1.GetRunResponse.data:type_name -> payroll.v1.Run
-	29, // 6: payroll.v1.ListRunsResponse.base:type_name -> common.v1.BaseResponse
-	1,  // 7: payroll.v1.ListRunsResponse.data:type_name -> payroll.v1.Run
-	29, // 8: payroll.v1.ListRunLinesResponse.base:type_name -> common.v1.BaseResponse
-	2,  // 9: payroll.v1.ListRunLinesResponse.data:type_name -> payroll.v1.RunLine
-	30, // 10: payroll.v1.ListRunLinesResponse.pagination:type_name -> common.v1.PaginationResponse
-	28, // 11: payroll.v1.RunDiffSummary.categories:type_name -> payroll.v1.RunDiffSummary.CategoriesEntry
-	16, // 12: payroll.v1.RunDiffSummary.excluded:type_name -> payroll.v1.RunDiffExclusion
-	17, // 13: payroll.v1.RunDiff.summary:type_name -> payroll.v1.RunDiffSummary
-	14, // 14: payroll.v1.RunDiff.lines:type_name -> payroll.v1.RunDiffLine
-	15, // 15: payroll.v1.RunDiff.heads:type_name -> payroll.v1.RunDiffHead
-	29, // 16: payroll.v1.GetRunDiffResponse.base:type_name -> common.v1.BaseResponse
-	18, // 17: payroll.v1.GetRunDiffResponse.data:type_name -> payroll.v1.RunDiff
-	30, // 18: payroll.v1.GetRunDiffResponse.pagination:type_name -> common.v1.PaginationResponse
-	29, // 19: payroll.v1.ListPeriodsResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 20: payroll.v1.ListPeriodsResponse.data:type_name -> payroll.v1.Period
-	29, // 21: payroll.v1.ApprovePeriodResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 22: payroll.v1.ApprovePeriodResponse.data:type_name -> payroll.v1.Period
-	29, // 23: payroll.v1.ClosePeriodResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 24: payroll.v1.ClosePeriodResponse.data:type_name -> payroll.v1.Period
-	29, // 25: payroll.v1.ReopenPeriodResponse.base:type_name -> common.v1.BaseResponse
-	4,  // 26: payroll.v1.ReopenPeriodResponse.data:type_name -> payroll.v1.Period
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	35, // 1: payroll.v1.CreateRunResponse.base:type_name -> common.v1.BaseResponse
+	2,  // 2: payroll.v1.CreateRunResponse.data:type_name -> payroll.v1.Run
+	4,  // 3: payroll.v1.CreateRunResponse.employees:type_name -> payroll.v1.RunEmployeeTotal
+	35, // 4: payroll.v1.GetRunResponse.base:type_name -> common.v1.BaseResponse
+	2,  // 5: payroll.v1.GetRunResponse.data:type_name -> payroll.v1.Run
+	35, // 6: payroll.v1.ListRunsResponse.base:type_name -> common.v1.BaseResponse
+	2,  // 7: payroll.v1.ListRunsResponse.data:type_name -> payroll.v1.Run
+	35, // 8: payroll.v1.ListRunLinesResponse.base:type_name -> common.v1.BaseResponse
+	3,  // 9: payroll.v1.ListRunLinesResponse.data:type_name -> payroll.v1.RunLine
+	36, // 10: payroll.v1.ListRunLinesResponse.pagination:type_name -> common.v1.PaginationResponse
+	1,  // 11: payroll.v1.RunProgress.state:type_name -> payroll.v1.RunProgressState
+	35, // 12: payroll.v1.CancelRunResponse.base:type_name -> common.v1.BaseResponse
+	14, // 13: payroll.v1.CancelRunResponse.data:type_name -> payroll.v1.RunProgress
+	14, // 14: payroll.v1.WatchRunProgressResponse.data:type_name -> payroll.v1.RunProgress
+	34, // 15: payroll.v1.RunDiffSummary.categories:type_name -> payroll.v1.RunDiffSummary.CategoriesEntry
+	22, // 16: payroll.v1.RunDiffSummary.excluded:type_name -> payroll.v1.RunDiffExclusion
+	23, // 17: payroll.v1.RunDiff.summary:type_name -> payroll.v1.RunDiffSummary
+	20, // 18: payroll.v1.RunDiff.lines:type_name -> payroll.v1.RunDiffLine
+	21, // 19: payroll.v1.RunDiff.heads:type_name -> payroll.v1.RunDiffHead
+	35, // 20: payroll.v1.GetRunDiffResponse.base:type_name -> common.v1.BaseResponse
+	24, // 21: payroll.v1.GetRunDiffResponse.data:type_name -> payroll.v1.RunDiff
+	36, // 22: payroll.v1.GetRunDiffResponse.pagination:type_name -> common.v1.PaginationResponse
+	35, // 23: payroll.v1.ListPeriodsResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 24: payroll.v1.ListPeriodsResponse.data:type_name -> payroll.v1.Period
+	35, // 25: payroll.v1.ApprovePeriodResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 26: payroll.v1.ApprovePeriodResponse.data:type_name -> payroll.v1.Period
+	35, // 27: payroll.v1.ClosePeriodResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 28: payroll.v1.ClosePeriodResponse.data:type_name -> payroll.v1.Period
+	35, // 29: payroll.v1.ReopenPeriodResponse.base:type_name -> common.v1.BaseResponse
+	5,  // 30: payroll.v1.ReopenPeriodResponse.data:type_name -> payroll.v1.Period
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_payroll_v1_run_proto_init() }
@@ -2466,8 +2838,8 @@ func file_payroll_v1_run_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payroll_v1_run_proto_rawDesc), len(file_payroll_v1_run_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   28,
+			NumEnums:      2,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

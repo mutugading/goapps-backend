@@ -26,6 +26,8 @@ const (
 	PeriodClosed   = "CLOSED"
 
 	auditActionCommit = "RUN_COMMIT"
+	auditActionCancel = "RUN_CANCEL" // D-122 (3): commit canceled before PERSIST
+	auditKeyYYMM      = "yymm"
 	auditEntityRun    = "pyr_run"
 )
 
@@ -72,6 +74,7 @@ type CommitCommand struct {
 	RuleSetID int
 	PayDate   time.Time // zero = end of the period (the 25th)
 	IP        string
+	Progress  Progress // optional (D-122): progress + cancel; Persist() is asked before anything is written
 }
 
 // CommitResult is the persisted run.
@@ -119,11 +122,14 @@ func (s *Service) Commit(ctx context.Context, cmd CommitCommand) (out CommitResu
 		if e != nil {
 			return loadErr(e)
 		}
-		res, e := s.runner.DryRun(ctx, loaded)
+		res, e := s.runner.DryRunWith(ctx, loaded, cmd.Progress)
 		if e != nil {
 			return e
 		}
 		if e := checkDry(ctx, tx, q, &res); e != nil {
+			return e
+		}
+		if e := persistGate(cmd.Progress); e != nil { // accepted cancel: roll back before any write (D-122 (3))
 			return e
 		}
 		actor, _ := scope.FromContext(ctx) //nolint:errcheck // checked by InScope
@@ -137,7 +143,7 @@ func (s *Service) Commit(ctx context.Context, cmd CommitCommand) (out CommitResu
 			InputHash: res.InputHash, Warnings: res.Warnings}
 		return s.audit.Write(ctx, tx, audit.Entry{CompanyID: cmd.CompanyID, Division: cmd.Division,
 			Action: auditActionCommit, Entity: auditEntityRun, EntityKey: strconv.FormatInt(ids.run, 10),
-			After: map[string]any{"run_id": ids.run, "superseded_run_id": ids.superseded, "yymm": cmd.YYMM,
+			After: map[string]any{"run_id": ids.run, "superseded_run_id": ids.superseded, auditKeyYYMM: cmd.YYMM,
 				"rule_set_id": cmd.RuleSetID, "snapshot_id": loaded.SnapshotID, "input_hash": res.InputHash,
 				"emp_count": res.Summary.EmpCount, "line_count": res.Summary.LineCount,
 				"tot_tunjangan": res.Summary.TotalT.StringFixed(2), "tot_potongan": res.Summary.TotalP.StringFixed(2),
@@ -149,6 +155,39 @@ func (s *Service) Commit(ctx context.Context, cmd CommitCommand) (out CommitResu
 	}
 	out.Duration = time.Since(start)
 	return out, nil
+}
+
+// persistGate asks the progress (if any) whether the commit may start writing.
+func persistGate(p Progress) error {
+	if p == nil {
+		return nil
+	}
+	return p.Persist()
+}
+
+// CancelAudit is the RUN_CANCEL audit of a cancelled commit (D-122 (3)); a dry run is not audited.
+type CancelAudit struct {
+	CompanyID int16
+	Division  string
+	YYMM      int
+	RequestID string
+	Done      int
+	Total     int
+	IP        string
+}
+
+// AuditCancel writes one RUN_CANCEL row in its own transaction (the cancelled commit rolls back, so the row cannot
+// live in that transaction). The caller identity is the actor; company:division must be in its scope.
+func (s *Service) AuditCancel(ctx context.Context, a CancelAudit) error {
+	if err := InScope(ctx, a.CompanyID, a.Division); err != nil {
+		return err
+	}
+	return s.db.ScopedTx(ctx, func(tx *sql.Tx) error {
+		return s.audit.Write(ctx, tx, audit.Entry{CompanyID: a.CompanyID, Division: a.Division, Action: auditActionCancel,
+			Entity: auditEntityRun, EntityKey: a.RequestID,
+			After: map[string]any{auditKeyYYMM: a.YYMM, "division": a.Division, "status": "CANCELLED", "jumlah": a.Done, "total": a.Total},
+			IP:    a.IP})
+	})
 }
 
 // SnapshotTx makes Load read one consistent snapshot (REPEATABLE READ): changes committed after the
@@ -169,7 +208,7 @@ func Lock(ctx context.Context, tx *sql.Tx, q Query) error {
 	}
 	if !ok {
 		return apperr.New(apperr.CodeRunInProgress, "run periode ini sedang berjalan",
-			map[string]string{"yymm": strconv.Itoa(q.YYMM), "division": q.Division})
+			map[string]string{auditKeyYYMM: strconv.Itoa(q.YYMM), "division": q.Division})
 	}
 	return nil
 }

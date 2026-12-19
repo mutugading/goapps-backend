@@ -26,6 +26,7 @@ import (
 	reportapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	rulesetapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/ruleset"
 	runapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/runprogress"
 	subsidyapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/subsidy"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/grpc"
 	httpdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/httpdelivery"
@@ -168,6 +169,16 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 		return err
 	}
 
+	// T220 (D-122): WatchRunProgress is server-streaming, so the unary chain does not run; the stream gets the same
+	// auth → permission → buf.validate checks (fail closed).
+	validation, err := grpcdelivery.ValidationInterceptor()
+	if err != nil {
+		return err
+	}
+	streamAuth := grpcdelivery.UnaryAsStreamAuth(
+		grpcdelivery.AuthInterceptor(&cfg.JWT, postgres.NewScopeResolver(db), blacklist, permsReader),
+		grpcdelivery.PermissionInterceptor(), validation)
+
 	masterSvc := masterapp.NewService(db, postgres.NewMasterRepository(), auditinfra.NewWriter(), cfg.PII.EncKey, cfg.PII.HMACKey).WithComponents(postgres.NewComponentRepository()).WithAttachments(postgres.NewAttachmentRepository())
 	auditWriter := auditinfra.NewWriter()
 	runSvc := runapp.NewService(db, rulesFunc, auditWriter)
@@ -189,7 +200,8 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 			WithEmpSync(empsyncreadapp.NewService(db)).
 			WithSubsidy(subsidyapp.NewService(db, auditWriter)).
 			WithAddition(additionapp.NewService(db, auditWriter)).
-			WithCalendar(calendarapp.NewService(db, auditWriter).WithRules(runSvc))))
+			WithCalendar(calendarapp.NewService(db, auditWriter).WithRules(runSvc)).
+			WithProgress(runprogress.New(), streamAuth)))
 
 	// Start gRPC server.
 	go func() {

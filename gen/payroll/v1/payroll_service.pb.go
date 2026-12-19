@@ -26,7 +26,7 @@ var File_payroll_v1_payroll_service_proto protoreflect.FileDescriptor
 const file_payroll_v1_payroll_service_proto_rawDesc = "" +
 	"\n" +
 	" payroll/v1/payroll_service.proto\x12\n" +
-	"payroll.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19payroll/v1/addition.proto\x1a\x1bpayroll/v1/attendance.proto\x1a\x16payroll/v1/audit.proto\x1a\x19payroll/v1/calendar.proto\x1a\x1apayroll/v1/component.proto\x1a\x1dpayroll/v1/distribution.proto\x1a#payroll/v1/employee_component.proto\x1a\x18payroll/v1/empsync.proto\x1a\x13payroll/v1/gl.proto\x1a\x17payroll/v1/master.proto\x1a\x17payroll/v1/report.proto\x1a payroll/v1/report_division.proto\x1a\x18payroll/v1/ruleset.proto\x1a\x14payroll/v1/run.proto\x1a\x18payroll/v1/subsidy.proto2\x9cP\n" +
+	"payroll.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x19payroll/v1/addition.proto\x1a\x1bpayroll/v1/attendance.proto\x1a\x16payroll/v1/audit.proto\x1a\x19payroll/v1/calendar.proto\x1a\x1apayroll/v1/component.proto\x1a\x1dpayroll/v1/distribution.proto\x1a#payroll/v1/employee_component.proto\x1a\x18payroll/v1/empsync.proto\x1a\x13payroll/v1/gl.proto\x1a\x17payroll/v1/master.proto\x1a\x17payroll/v1/report.proto\x1a payroll/v1/report_division.proto\x1a\x18payroll/v1/ruleset.proto\x1a\x14payroll/v1/run.proto\x1a\x18payroll/v1/subsidy.proto2\xefQ\n" +
 	"\x0ePayrollService\x12~\n" +
 	"\x0eCreateCurrency\x12!.payroll.v1.CreateCurrencyRequest\x1a\".payroll.v1.CreateCurrencyResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/payroll/currencies\x12{\n" +
 	"\x0eListCurrencies\x12!.payroll.v1.ListCurrenciesRequest\x1a\".payroll.v1.ListCurrenciesResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/payroll/currencies\x12\x85\x01\n" +
@@ -61,7 +61,9 @@ const file_payroll_v1_payroll_service_proto_rawDesc = "" +
 	"\bListRuns\x12\x1b.payroll.v1.ListRunsRequest\x1a\x1c.payroll.v1.ListRunsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/payroll/runs\x12~\n" +
 	"\fListRunLines\x12\x1f.payroll.v1.ListRunLinesRequest\x1a .payroll.v1.ListRunLinesResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/payroll/runs/{run_id}/lines\x12w\n" +
 	"\n" +
-	"GetRunDiff\x12\x1d.payroll.v1.GetRunDiffRequest\x1a\x1e.payroll.v1.GetRunDiffResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/payroll/runs/{run_id}/diff\x12o\n" +
+	"GetRunDiff\x12\x1d.payroll.v1.GetRunDiffRequest\x1a\x1e.payroll.v1.GetRunDiffResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/payroll/runs/{run_id}/diff\x12p\n" +
+	"\tCancelRun\x12\x1c.payroll.v1.CancelRunRequest\x1a\x1d.payroll.v1.CancelRunResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/payroll/runs:cancel\x12_\n" +
+	"\x10WatchRunProgress\x12#.payroll.v1.WatchRunProgressRequest\x1a$.payroll.v1.WatchRunProgressResponse0\x01\x12o\n" +
 	"\vListPeriods\x12\x1e.payroll.v1.ListPeriodsRequest\x1a\x1f.payroll.v1.ListPeriodsResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/payroll/periods\x12\x92\x01\n" +
 	"\rApprovePeriod\x12 .payroll.v1.ApprovePeriodRequest\x1a!.payroll.v1.ApprovePeriodResponse\"<\x82\xd3\xe4\x93\x026:\x01*\"1/api/v1/payroll/periods/{yymm}/{division}:approve\x12\x8a\x01\n" +
 	"\vClosePeriod\x12\x1e.payroll.v1.ClosePeriodRequest\x1a\x1f.payroll.v1.ClosePeriodResponse\":\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/payroll/periods/{yymm}/{division}:close\x12\x8e\x01\n" +
@@ -142,122 +144,126 @@ var file_payroll_v1_payroll_service_proto_goTypes = []any{
 	(*ListRunsRequest)(nil),                  // 29: payroll.v1.ListRunsRequest
 	(*ListRunLinesRequest)(nil),              // 30: payroll.v1.ListRunLinesRequest
 	(*GetRunDiffRequest)(nil),                // 31: payroll.v1.GetRunDiffRequest
-	(*ListPeriodsRequest)(nil),               // 32: payroll.v1.ListPeriodsRequest
-	(*ApprovePeriodRequest)(nil),             // 33: payroll.v1.ApprovePeriodRequest
-	(*ClosePeriodRequest)(nil),               // 34: payroll.v1.ClosePeriodRequest
-	(*ReopenPeriodRequest)(nil),              // 35: payroll.v1.ReopenPeriodRequest
-	(*ExportReportRequest)(nil),              // 36: payroll.v1.ExportReportRequest
-	(*PreviewGLJournalRequest)(nil),          // 37: payroll.v1.PreviewGLJournalRequest
-	(*ListGLSetupsRequest)(nil),              // 38: payroll.v1.ListGLSetupsRequest
-	(*ListGLGroupMapsRequest)(nil),           // 39: payroll.v1.ListGLGroupMapsRequest
-	(*ListFxRatesRequest)(nil),               // 40: payroll.v1.ListFxRatesRequest
-	(*ListGLExportsRequest)(nil),             // 41: payroll.v1.ListGLExportsRequest
-	(*CreateGLSetupRequest)(nil),             // 42: payroll.v1.CreateGLSetupRequest
-	(*UpdateGLSetupRequest)(nil),             // 43: payroll.v1.UpdateGLSetupRequest
-	(*CloseGLSetupRequest)(nil),              // 44: payroll.v1.CloseGLSetupRequest
-	(*PutGLGroupMapRequest)(nil),             // 45: payroll.v1.PutGLGroupMapRequest
-	(*DeleteGLGroupMapRequest)(nil),          // 46: payroll.v1.DeleteGLGroupMapRequest
-	(*UpsertFxRateRequest)(nil),              // 47: payroll.v1.UpsertFxRateRequest
-	(*GetGLExportLayoutRequest)(nil),         // 48: payroll.v1.GetGLExportLayoutRequest
-	(*UpdateGLExportLayoutRequest)(nil),      // 49: payroll.v1.UpdateGLExportLayoutRequest
-	(*ListDistributionBatchesRequest)(nil),   // 50: payroll.v1.ListDistributionBatchesRequest
-	(*GetDistributionBatchRequest)(nil),      // 51: payroll.v1.GetDistributionBatchRequest
-	(*ListDistributionItemsRequest)(nil),     // 52: payroll.v1.ListDistributionItemsRequest
-	(*PrecheckDistributionRequest)(nil),      // 53: payroll.v1.PrecheckDistributionRequest
-	(*ExportDistributionReportRequest)(nil),  // 54: payroll.v1.ExportDistributionReportRequest
-	(*ListRuleSetsRequest)(nil),              // 55: payroll.v1.ListRuleSetsRequest
-	(*GetRuleSetRequest)(nil),                // 56: payroll.v1.GetRuleSetRequest
-	(*ListAttSnapshotsRequest)(nil),          // 57: payroll.v1.ListAttSnapshotsRequest
-	(*GetAttSnapshotRequest)(nil),            // 58: payroll.v1.GetAttSnapshotRequest
-	(*ListAttSnapshotRowsRequest)(nil),       // 59: payroll.v1.ListAttSnapshotRowsRequest
-	(*CompareAttendanceRequest)(nil),         // 60: payroll.v1.CompareAttendanceRequest
-	(*ListAuditLogsRequest)(nil),             // 61: payroll.v1.ListAuditLogsRequest
-	(*ListSubsidyRulesRequest)(nil),          // 62: payroll.v1.ListSubsidyRulesRequest
-	(*ListSubsidyOverridesRequest)(nil),      // 63: payroll.v1.ListSubsidyOverridesRequest
-	(*ListAdditionsRequest)(nil),             // 64: payroll.v1.ListAdditionsRequest
-	(*ListEmployeeSyncRunsRequest)(nil),      // 65: payroll.v1.ListEmployeeSyncRunsRequest
-	(*GetEmployeeSyncRunRequest)(nil),        // 66: payroll.v1.GetEmployeeSyncRunRequest
-	(*ListHolidaysRequest)(nil),              // 67: payroll.v1.ListHolidaysRequest
-	(*CreateHolidayRequest)(nil),             // 68: payroll.v1.CreateHolidayRequest
-	(*UpdateHolidayRequest)(nil),             // 69: payroll.v1.UpdateHolidayRequest
-	(*DeleteHolidayRequest)(nil),             // 70: payroll.v1.DeleteHolidayRequest
-	(*GetWorkdaysRequest)(nil),               // 71: payroll.v1.GetWorkdaysRequest
-	(*ListReportDivisionsRequest)(nil),       // 72: payroll.v1.ListReportDivisionsRequest
-	(*UpsertReportDivisionRequest)(nil),      // 73: payroll.v1.UpsertReportDivisionRequest
-	(*CreateCurrencyResponse)(nil),           // 74: payroll.v1.CreateCurrencyResponse
-	(*ListCurrenciesResponse)(nil),           // 75: payroll.v1.ListCurrenciesResponse
-	(*UpdateCurrencyResponse)(nil),           // 76: payroll.v1.UpdateCurrencyResponse
-	(*CreateCompanyResponse)(nil),            // 77: payroll.v1.CreateCompanyResponse
-	(*GetCompanyResponse)(nil),               // 78: payroll.v1.GetCompanyResponse
-	(*ListCompaniesResponse)(nil),            // 79: payroll.v1.ListCompaniesResponse
-	(*UpdateCompanyResponse)(nil),            // 80: payroll.v1.UpdateCompanyResponse
-	(*CreateDivisionResponse)(nil),           // 81: payroll.v1.CreateDivisionResponse
-	(*ListDivisionsResponse)(nil),            // 82: payroll.v1.ListDivisionsResponse
-	(*UpdateDivisionResponse)(nil),           // 83: payroll.v1.UpdateDivisionResponse
-	(*CreateEmployeeResponse)(nil),           // 84: payroll.v1.CreateEmployeeResponse
-	(*GetEmployeeResponse)(nil),              // 85: payroll.v1.GetEmployeeResponse
-	(*ListEmployeesResponse)(nil),            // 86: payroll.v1.ListEmployeesResponse
-	(*UpdateEmployeeResponse)(nil),           // 87: payroll.v1.UpdateEmployeeResponse
-	(*CorrectEmployeeTaxStatusResponse)(nil), // 88: payroll.v1.CorrectEmployeeTaxStatusResponse
-	(*ListEmployeeTaxHistoryResponse)(nil),   // 89: payroll.v1.ListEmployeeTaxHistoryResponse
-	(*CreateComponentResponse)(nil),          // 90: payroll.v1.CreateComponentResponse
-	(*GetComponentResponse)(nil),             // 91: payroll.v1.GetComponentResponse
-	(*ListComponentsResponse)(nil),           // 92: payroll.v1.ListComponentsResponse
-	(*UpdateComponentResponse)(nil),          // 93: payroll.v1.UpdateComponentResponse
-	(*RetireComponentResponse)(nil),          // 94: payroll.v1.RetireComponentResponse
-	(*GetComponentTemplateResponse)(nil),     // 95: payroll.v1.GetComponentTemplateResponse
-	(*PutComponentTemplateResponse)(nil),     // 96: payroll.v1.PutComponentTemplateResponse
-	(*GetEmployeeComponentsResponse)(nil),    // 97: payroll.v1.GetEmployeeComponentsResponse
-	(*PutEmployeeComponentsResponse)(nil),    // 98: payroll.v1.PutEmployeeComponentsResponse
-	(*PreviewLevelChangeResponse)(nil),       // 99: payroll.v1.PreviewLevelChangeResponse
-	(*ApplyLevelChangeResponse)(nil),         // 100: payroll.v1.ApplyLevelChangeResponse
-	(*CreateRunResponse)(nil),                // 101: payroll.v1.CreateRunResponse
-	(*GetRunResponse)(nil),                   // 102: payroll.v1.GetRunResponse
-	(*ListRunsResponse)(nil),                 // 103: payroll.v1.ListRunsResponse
-	(*ListRunLinesResponse)(nil),             // 104: payroll.v1.ListRunLinesResponse
-	(*GetRunDiffResponse)(nil),               // 105: payroll.v1.GetRunDiffResponse
-	(*ListPeriodsResponse)(nil),              // 106: payroll.v1.ListPeriodsResponse
-	(*ApprovePeriodResponse)(nil),            // 107: payroll.v1.ApprovePeriodResponse
-	(*ClosePeriodResponse)(nil),              // 108: payroll.v1.ClosePeriodResponse
-	(*ReopenPeriodResponse)(nil),             // 109: payroll.v1.ReopenPeriodResponse
-	(*ExportReportResponse)(nil),             // 110: payroll.v1.ExportReportResponse
-	(*PreviewGLJournalResponse)(nil),         // 111: payroll.v1.PreviewGLJournalResponse
-	(*ListGLSetupsResponse)(nil),             // 112: payroll.v1.ListGLSetupsResponse
-	(*ListGLGroupMapsResponse)(nil),          // 113: payroll.v1.ListGLGroupMapsResponse
-	(*ListFxRatesResponse)(nil),              // 114: payroll.v1.ListFxRatesResponse
-	(*ListGLExportsResponse)(nil),            // 115: payroll.v1.ListGLExportsResponse
-	(*CreateGLSetupResponse)(nil),            // 116: payroll.v1.CreateGLSetupResponse
-	(*UpdateGLSetupResponse)(nil),            // 117: payroll.v1.UpdateGLSetupResponse
-	(*CloseGLSetupResponse)(nil),             // 118: payroll.v1.CloseGLSetupResponse
-	(*PutGLGroupMapResponse)(nil),            // 119: payroll.v1.PutGLGroupMapResponse
-	(*DeleteGLGroupMapResponse)(nil),         // 120: payroll.v1.DeleteGLGroupMapResponse
-	(*UpsertFxRateResponse)(nil),             // 121: payroll.v1.UpsertFxRateResponse
-	(*GetGLExportLayoutResponse)(nil),        // 122: payroll.v1.GetGLExportLayoutResponse
-	(*UpdateGLExportLayoutResponse)(nil),     // 123: payroll.v1.UpdateGLExportLayoutResponse
-	(*ListDistributionBatchesResponse)(nil),  // 124: payroll.v1.ListDistributionBatchesResponse
-	(*GetDistributionBatchResponse)(nil),     // 125: payroll.v1.GetDistributionBatchResponse
-	(*ListDistributionItemsResponse)(nil),    // 126: payroll.v1.ListDistributionItemsResponse
-	(*PrecheckDistributionResponse)(nil),     // 127: payroll.v1.PrecheckDistributionResponse
-	(*ExportDistributionReportResponse)(nil), // 128: payroll.v1.ExportDistributionReportResponse
-	(*ListRuleSetsResponse)(nil),             // 129: payroll.v1.ListRuleSetsResponse
-	(*GetRuleSetResponse)(nil),               // 130: payroll.v1.GetRuleSetResponse
-	(*ListAttSnapshotsResponse)(nil),         // 131: payroll.v1.ListAttSnapshotsResponse
-	(*GetAttSnapshotResponse)(nil),           // 132: payroll.v1.GetAttSnapshotResponse
-	(*ListAttSnapshotRowsResponse)(nil),      // 133: payroll.v1.ListAttSnapshotRowsResponse
-	(*CompareAttendanceResponse)(nil),        // 134: payroll.v1.CompareAttendanceResponse
-	(*ListAuditLogsResponse)(nil),            // 135: payroll.v1.ListAuditLogsResponse
-	(*ListSubsidyRulesResponse)(nil),         // 136: payroll.v1.ListSubsidyRulesResponse
-	(*ListSubsidyOverridesResponse)(nil),     // 137: payroll.v1.ListSubsidyOverridesResponse
-	(*ListAdditionsResponse)(nil),            // 138: payroll.v1.ListAdditionsResponse
-	(*ListEmployeeSyncRunsResponse)(nil),     // 139: payroll.v1.ListEmployeeSyncRunsResponse
-	(*GetEmployeeSyncRunResponse)(nil),       // 140: payroll.v1.GetEmployeeSyncRunResponse
-	(*ListHolidaysResponse)(nil),             // 141: payroll.v1.ListHolidaysResponse
-	(*CreateHolidayResponse)(nil),            // 142: payroll.v1.CreateHolidayResponse
-	(*UpdateHolidayResponse)(nil),            // 143: payroll.v1.UpdateHolidayResponse
-	(*DeleteHolidayResponse)(nil),            // 144: payroll.v1.DeleteHolidayResponse
-	(*GetWorkdaysResponse)(nil),              // 145: payroll.v1.GetWorkdaysResponse
-	(*ListReportDivisionsResponse)(nil),      // 146: payroll.v1.ListReportDivisionsResponse
-	(*UpsertReportDivisionResponse)(nil),     // 147: payroll.v1.UpsertReportDivisionResponse
+	(*CancelRunRequest)(nil),                 // 32: payroll.v1.CancelRunRequest
+	(*WatchRunProgressRequest)(nil),          // 33: payroll.v1.WatchRunProgressRequest
+	(*ListPeriodsRequest)(nil),               // 34: payroll.v1.ListPeriodsRequest
+	(*ApprovePeriodRequest)(nil),             // 35: payroll.v1.ApprovePeriodRequest
+	(*ClosePeriodRequest)(nil),               // 36: payroll.v1.ClosePeriodRequest
+	(*ReopenPeriodRequest)(nil),              // 37: payroll.v1.ReopenPeriodRequest
+	(*ExportReportRequest)(nil),              // 38: payroll.v1.ExportReportRequest
+	(*PreviewGLJournalRequest)(nil),          // 39: payroll.v1.PreviewGLJournalRequest
+	(*ListGLSetupsRequest)(nil),              // 40: payroll.v1.ListGLSetupsRequest
+	(*ListGLGroupMapsRequest)(nil),           // 41: payroll.v1.ListGLGroupMapsRequest
+	(*ListFxRatesRequest)(nil),               // 42: payroll.v1.ListFxRatesRequest
+	(*ListGLExportsRequest)(nil),             // 43: payroll.v1.ListGLExportsRequest
+	(*CreateGLSetupRequest)(nil),             // 44: payroll.v1.CreateGLSetupRequest
+	(*UpdateGLSetupRequest)(nil),             // 45: payroll.v1.UpdateGLSetupRequest
+	(*CloseGLSetupRequest)(nil),              // 46: payroll.v1.CloseGLSetupRequest
+	(*PutGLGroupMapRequest)(nil),             // 47: payroll.v1.PutGLGroupMapRequest
+	(*DeleteGLGroupMapRequest)(nil),          // 48: payroll.v1.DeleteGLGroupMapRequest
+	(*UpsertFxRateRequest)(nil),              // 49: payroll.v1.UpsertFxRateRequest
+	(*GetGLExportLayoutRequest)(nil),         // 50: payroll.v1.GetGLExportLayoutRequest
+	(*UpdateGLExportLayoutRequest)(nil),      // 51: payroll.v1.UpdateGLExportLayoutRequest
+	(*ListDistributionBatchesRequest)(nil),   // 52: payroll.v1.ListDistributionBatchesRequest
+	(*GetDistributionBatchRequest)(nil),      // 53: payroll.v1.GetDistributionBatchRequest
+	(*ListDistributionItemsRequest)(nil),     // 54: payroll.v1.ListDistributionItemsRequest
+	(*PrecheckDistributionRequest)(nil),      // 55: payroll.v1.PrecheckDistributionRequest
+	(*ExportDistributionReportRequest)(nil),  // 56: payroll.v1.ExportDistributionReportRequest
+	(*ListRuleSetsRequest)(nil),              // 57: payroll.v1.ListRuleSetsRequest
+	(*GetRuleSetRequest)(nil),                // 58: payroll.v1.GetRuleSetRequest
+	(*ListAttSnapshotsRequest)(nil),          // 59: payroll.v1.ListAttSnapshotsRequest
+	(*GetAttSnapshotRequest)(nil),            // 60: payroll.v1.GetAttSnapshotRequest
+	(*ListAttSnapshotRowsRequest)(nil),       // 61: payroll.v1.ListAttSnapshotRowsRequest
+	(*CompareAttendanceRequest)(nil),         // 62: payroll.v1.CompareAttendanceRequest
+	(*ListAuditLogsRequest)(nil),             // 63: payroll.v1.ListAuditLogsRequest
+	(*ListSubsidyRulesRequest)(nil),          // 64: payroll.v1.ListSubsidyRulesRequest
+	(*ListSubsidyOverridesRequest)(nil),      // 65: payroll.v1.ListSubsidyOverridesRequest
+	(*ListAdditionsRequest)(nil),             // 66: payroll.v1.ListAdditionsRequest
+	(*ListEmployeeSyncRunsRequest)(nil),      // 67: payroll.v1.ListEmployeeSyncRunsRequest
+	(*GetEmployeeSyncRunRequest)(nil),        // 68: payroll.v1.GetEmployeeSyncRunRequest
+	(*ListHolidaysRequest)(nil),              // 69: payroll.v1.ListHolidaysRequest
+	(*CreateHolidayRequest)(nil),             // 70: payroll.v1.CreateHolidayRequest
+	(*UpdateHolidayRequest)(nil),             // 71: payroll.v1.UpdateHolidayRequest
+	(*DeleteHolidayRequest)(nil),             // 72: payroll.v1.DeleteHolidayRequest
+	(*GetWorkdaysRequest)(nil),               // 73: payroll.v1.GetWorkdaysRequest
+	(*ListReportDivisionsRequest)(nil),       // 74: payroll.v1.ListReportDivisionsRequest
+	(*UpsertReportDivisionRequest)(nil),      // 75: payroll.v1.UpsertReportDivisionRequest
+	(*CreateCurrencyResponse)(nil),           // 76: payroll.v1.CreateCurrencyResponse
+	(*ListCurrenciesResponse)(nil),           // 77: payroll.v1.ListCurrenciesResponse
+	(*UpdateCurrencyResponse)(nil),           // 78: payroll.v1.UpdateCurrencyResponse
+	(*CreateCompanyResponse)(nil),            // 79: payroll.v1.CreateCompanyResponse
+	(*GetCompanyResponse)(nil),               // 80: payroll.v1.GetCompanyResponse
+	(*ListCompaniesResponse)(nil),            // 81: payroll.v1.ListCompaniesResponse
+	(*UpdateCompanyResponse)(nil),            // 82: payroll.v1.UpdateCompanyResponse
+	(*CreateDivisionResponse)(nil),           // 83: payroll.v1.CreateDivisionResponse
+	(*ListDivisionsResponse)(nil),            // 84: payroll.v1.ListDivisionsResponse
+	(*UpdateDivisionResponse)(nil),           // 85: payroll.v1.UpdateDivisionResponse
+	(*CreateEmployeeResponse)(nil),           // 86: payroll.v1.CreateEmployeeResponse
+	(*GetEmployeeResponse)(nil),              // 87: payroll.v1.GetEmployeeResponse
+	(*ListEmployeesResponse)(nil),            // 88: payroll.v1.ListEmployeesResponse
+	(*UpdateEmployeeResponse)(nil),           // 89: payroll.v1.UpdateEmployeeResponse
+	(*CorrectEmployeeTaxStatusResponse)(nil), // 90: payroll.v1.CorrectEmployeeTaxStatusResponse
+	(*ListEmployeeTaxHistoryResponse)(nil),   // 91: payroll.v1.ListEmployeeTaxHistoryResponse
+	(*CreateComponentResponse)(nil),          // 92: payroll.v1.CreateComponentResponse
+	(*GetComponentResponse)(nil),             // 93: payroll.v1.GetComponentResponse
+	(*ListComponentsResponse)(nil),           // 94: payroll.v1.ListComponentsResponse
+	(*UpdateComponentResponse)(nil),          // 95: payroll.v1.UpdateComponentResponse
+	(*RetireComponentResponse)(nil),          // 96: payroll.v1.RetireComponentResponse
+	(*GetComponentTemplateResponse)(nil),     // 97: payroll.v1.GetComponentTemplateResponse
+	(*PutComponentTemplateResponse)(nil),     // 98: payroll.v1.PutComponentTemplateResponse
+	(*GetEmployeeComponentsResponse)(nil),    // 99: payroll.v1.GetEmployeeComponentsResponse
+	(*PutEmployeeComponentsResponse)(nil),    // 100: payroll.v1.PutEmployeeComponentsResponse
+	(*PreviewLevelChangeResponse)(nil),       // 101: payroll.v1.PreviewLevelChangeResponse
+	(*ApplyLevelChangeResponse)(nil),         // 102: payroll.v1.ApplyLevelChangeResponse
+	(*CreateRunResponse)(nil),                // 103: payroll.v1.CreateRunResponse
+	(*GetRunResponse)(nil),                   // 104: payroll.v1.GetRunResponse
+	(*ListRunsResponse)(nil),                 // 105: payroll.v1.ListRunsResponse
+	(*ListRunLinesResponse)(nil),             // 106: payroll.v1.ListRunLinesResponse
+	(*GetRunDiffResponse)(nil),               // 107: payroll.v1.GetRunDiffResponse
+	(*CancelRunResponse)(nil),                // 108: payroll.v1.CancelRunResponse
+	(*WatchRunProgressResponse)(nil),         // 109: payroll.v1.WatchRunProgressResponse
+	(*ListPeriodsResponse)(nil),              // 110: payroll.v1.ListPeriodsResponse
+	(*ApprovePeriodResponse)(nil),            // 111: payroll.v1.ApprovePeriodResponse
+	(*ClosePeriodResponse)(nil),              // 112: payroll.v1.ClosePeriodResponse
+	(*ReopenPeriodResponse)(nil),             // 113: payroll.v1.ReopenPeriodResponse
+	(*ExportReportResponse)(nil),             // 114: payroll.v1.ExportReportResponse
+	(*PreviewGLJournalResponse)(nil),         // 115: payroll.v1.PreviewGLJournalResponse
+	(*ListGLSetupsResponse)(nil),             // 116: payroll.v1.ListGLSetupsResponse
+	(*ListGLGroupMapsResponse)(nil),          // 117: payroll.v1.ListGLGroupMapsResponse
+	(*ListFxRatesResponse)(nil),              // 118: payroll.v1.ListFxRatesResponse
+	(*ListGLExportsResponse)(nil),            // 119: payroll.v1.ListGLExportsResponse
+	(*CreateGLSetupResponse)(nil),            // 120: payroll.v1.CreateGLSetupResponse
+	(*UpdateGLSetupResponse)(nil),            // 121: payroll.v1.UpdateGLSetupResponse
+	(*CloseGLSetupResponse)(nil),             // 122: payroll.v1.CloseGLSetupResponse
+	(*PutGLGroupMapResponse)(nil),            // 123: payroll.v1.PutGLGroupMapResponse
+	(*DeleteGLGroupMapResponse)(nil),         // 124: payroll.v1.DeleteGLGroupMapResponse
+	(*UpsertFxRateResponse)(nil),             // 125: payroll.v1.UpsertFxRateResponse
+	(*GetGLExportLayoutResponse)(nil),        // 126: payroll.v1.GetGLExportLayoutResponse
+	(*UpdateGLExportLayoutResponse)(nil),     // 127: payroll.v1.UpdateGLExportLayoutResponse
+	(*ListDistributionBatchesResponse)(nil),  // 128: payroll.v1.ListDistributionBatchesResponse
+	(*GetDistributionBatchResponse)(nil),     // 129: payroll.v1.GetDistributionBatchResponse
+	(*ListDistributionItemsResponse)(nil),    // 130: payroll.v1.ListDistributionItemsResponse
+	(*PrecheckDistributionResponse)(nil),     // 131: payroll.v1.PrecheckDistributionResponse
+	(*ExportDistributionReportResponse)(nil), // 132: payroll.v1.ExportDistributionReportResponse
+	(*ListRuleSetsResponse)(nil),             // 133: payroll.v1.ListRuleSetsResponse
+	(*GetRuleSetResponse)(nil),               // 134: payroll.v1.GetRuleSetResponse
+	(*ListAttSnapshotsResponse)(nil),         // 135: payroll.v1.ListAttSnapshotsResponse
+	(*GetAttSnapshotResponse)(nil),           // 136: payroll.v1.GetAttSnapshotResponse
+	(*ListAttSnapshotRowsResponse)(nil),      // 137: payroll.v1.ListAttSnapshotRowsResponse
+	(*CompareAttendanceResponse)(nil),        // 138: payroll.v1.CompareAttendanceResponse
+	(*ListAuditLogsResponse)(nil),            // 139: payroll.v1.ListAuditLogsResponse
+	(*ListSubsidyRulesResponse)(nil),         // 140: payroll.v1.ListSubsidyRulesResponse
+	(*ListSubsidyOverridesResponse)(nil),     // 141: payroll.v1.ListSubsidyOverridesResponse
+	(*ListAdditionsResponse)(nil),            // 142: payroll.v1.ListAdditionsResponse
+	(*ListEmployeeSyncRunsResponse)(nil),     // 143: payroll.v1.ListEmployeeSyncRunsResponse
+	(*GetEmployeeSyncRunResponse)(nil),       // 144: payroll.v1.GetEmployeeSyncRunResponse
+	(*ListHolidaysResponse)(nil),             // 145: payroll.v1.ListHolidaysResponse
+	(*CreateHolidayResponse)(nil),            // 146: payroll.v1.CreateHolidayResponse
+	(*UpdateHolidayResponse)(nil),            // 147: payroll.v1.UpdateHolidayResponse
+	(*DeleteHolidayResponse)(nil),            // 148: payroll.v1.DeleteHolidayResponse
+	(*GetWorkdaysResponse)(nil),              // 149: payroll.v1.GetWorkdaysResponse
+	(*ListReportDivisionsResponse)(nil),      // 150: payroll.v1.ListReportDivisionsResponse
+	(*UpsertReportDivisionResponse)(nil),     // 151: payroll.v1.UpsertReportDivisionResponse
 }
 var file_payroll_v1_payroll_service_proto_depIdxs = []int32{
 	0,   // 0: payroll.v1.PayrollService.CreateCurrency:input_type -> payroll.v1.CreateCurrencyRequest
@@ -292,124 +298,128 @@ var file_payroll_v1_payroll_service_proto_depIdxs = []int32{
 	29,  // 29: payroll.v1.PayrollService.ListRuns:input_type -> payroll.v1.ListRunsRequest
 	30,  // 30: payroll.v1.PayrollService.ListRunLines:input_type -> payroll.v1.ListRunLinesRequest
 	31,  // 31: payroll.v1.PayrollService.GetRunDiff:input_type -> payroll.v1.GetRunDiffRequest
-	32,  // 32: payroll.v1.PayrollService.ListPeriods:input_type -> payroll.v1.ListPeriodsRequest
-	33,  // 33: payroll.v1.PayrollService.ApprovePeriod:input_type -> payroll.v1.ApprovePeriodRequest
-	34,  // 34: payroll.v1.PayrollService.ClosePeriod:input_type -> payroll.v1.ClosePeriodRequest
-	35,  // 35: payroll.v1.PayrollService.ReopenPeriod:input_type -> payroll.v1.ReopenPeriodRequest
-	36,  // 36: payroll.v1.PayrollService.ExportReport:input_type -> payroll.v1.ExportReportRequest
-	37,  // 37: payroll.v1.PayrollService.PreviewGLJournal:input_type -> payroll.v1.PreviewGLJournalRequest
-	38,  // 38: payroll.v1.PayrollService.ListGLSetups:input_type -> payroll.v1.ListGLSetupsRequest
-	39,  // 39: payroll.v1.PayrollService.ListGLGroupMaps:input_type -> payroll.v1.ListGLGroupMapsRequest
-	40,  // 40: payroll.v1.PayrollService.ListFxRates:input_type -> payroll.v1.ListFxRatesRequest
-	41,  // 41: payroll.v1.PayrollService.ListGLExports:input_type -> payroll.v1.ListGLExportsRequest
-	42,  // 42: payroll.v1.PayrollService.CreateGLSetup:input_type -> payroll.v1.CreateGLSetupRequest
-	43,  // 43: payroll.v1.PayrollService.UpdateGLSetup:input_type -> payroll.v1.UpdateGLSetupRequest
-	44,  // 44: payroll.v1.PayrollService.CloseGLSetup:input_type -> payroll.v1.CloseGLSetupRequest
-	45,  // 45: payroll.v1.PayrollService.PutGLGroupMap:input_type -> payroll.v1.PutGLGroupMapRequest
-	46,  // 46: payroll.v1.PayrollService.DeleteGLGroupMap:input_type -> payroll.v1.DeleteGLGroupMapRequest
-	47,  // 47: payroll.v1.PayrollService.UpsertFxRate:input_type -> payroll.v1.UpsertFxRateRequest
-	48,  // 48: payroll.v1.PayrollService.GetGLExportLayout:input_type -> payroll.v1.GetGLExportLayoutRequest
-	49,  // 49: payroll.v1.PayrollService.UpdateGLExportLayout:input_type -> payroll.v1.UpdateGLExportLayoutRequest
-	50,  // 50: payroll.v1.PayrollService.ListDistributionBatches:input_type -> payroll.v1.ListDistributionBatchesRequest
-	51,  // 51: payroll.v1.PayrollService.GetDistributionBatch:input_type -> payroll.v1.GetDistributionBatchRequest
-	52,  // 52: payroll.v1.PayrollService.ListDistributionItems:input_type -> payroll.v1.ListDistributionItemsRequest
-	53,  // 53: payroll.v1.PayrollService.PrecheckDistribution:input_type -> payroll.v1.PrecheckDistributionRequest
-	54,  // 54: payroll.v1.PayrollService.ExportDistributionReport:input_type -> payroll.v1.ExportDistributionReportRequest
-	55,  // 55: payroll.v1.PayrollService.ListRuleSets:input_type -> payroll.v1.ListRuleSetsRequest
-	56,  // 56: payroll.v1.PayrollService.GetRuleSet:input_type -> payroll.v1.GetRuleSetRequest
-	57,  // 57: payroll.v1.PayrollService.ListAttSnapshots:input_type -> payroll.v1.ListAttSnapshotsRequest
-	58,  // 58: payroll.v1.PayrollService.GetAttSnapshot:input_type -> payroll.v1.GetAttSnapshotRequest
-	59,  // 59: payroll.v1.PayrollService.ListAttSnapshotRows:input_type -> payroll.v1.ListAttSnapshotRowsRequest
-	60,  // 60: payroll.v1.PayrollService.CompareAttendance:input_type -> payroll.v1.CompareAttendanceRequest
-	61,  // 61: payroll.v1.PayrollService.ListAuditLogs:input_type -> payroll.v1.ListAuditLogsRequest
-	62,  // 62: payroll.v1.PayrollService.ListSubsidyRules:input_type -> payroll.v1.ListSubsidyRulesRequest
-	63,  // 63: payroll.v1.PayrollService.ListSubsidyOverrides:input_type -> payroll.v1.ListSubsidyOverridesRequest
-	64,  // 64: payroll.v1.PayrollService.ListAdditions:input_type -> payroll.v1.ListAdditionsRequest
-	65,  // 65: payroll.v1.PayrollService.ListEmployeeSyncRuns:input_type -> payroll.v1.ListEmployeeSyncRunsRequest
-	66,  // 66: payroll.v1.PayrollService.GetEmployeeSyncRun:input_type -> payroll.v1.GetEmployeeSyncRunRequest
-	67,  // 67: payroll.v1.PayrollService.ListHolidays:input_type -> payroll.v1.ListHolidaysRequest
-	68,  // 68: payroll.v1.PayrollService.CreateHoliday:input_type -> payroll.v1.CreateHolidayRequest
-	69,  // 69: payroll.v1.PayrollService.UpdateHoliday:input_type -> payroll.v1.UpdateHolidayRequest
-	70,  // 70: payroll.v1.PayrollService.DeleteHoliday:input_type -> payroll.v1.DeleteHolidayRequest
-	71,  // 71: payroll.v1.PayrollService.GetWorkdays:input_type -> payroll.v1.GetWorkdaysRequest
-	72,  // 72: payroll.v1.PayrollService.ListReportDivisions:input_type -> payroll.v1.ListReportDivisionsRequest
-	73,  // 73: payroll.v1.PayrollService.UpsertReportDivision:input_type -> payroll.v1.UpsertReportDivisionRequest
-	74,  // 74: payroll.v1.PayrollService.CreateCurrency:output_type -> payroll.v1.CreateCurrencyResponse
-	75,  // 75: payroll.v1.PayrollService.ListCurrencies:output_type -> payroll.v1.ListCurrenciesResponse
-	76,  // 76: payroll.v1.PayrollService.UpdateCurrency:output_type -> payroll.v1.UpdateCurrencyResponse
-	77,  // 77: payroll.v1.PayrollService.CreateCompany:output_type -> payroll.v1.CreateCompanyResponse
-	78,  // 78: payroll.v1.PayrollService.GetCompany:output_type -> payroll.v1.GetCompanyResponse
-	79,  // 79: payroll.v1.PayrollService.ListCompanies:output_type -> payroll.v1.ListCompaniesResponse
-	80,  // 80: payroll.v1.PayrollService.UpdateCompany:output_type -> payroll.v1.UpdateCompanyResponse
-	81,  // 81: payroll.v1.PayrollService.CreateDivision:output_type -> payroll.v1.CreateDivisionResponse
-	82,  // 82: payroll.v1.PayrollService.ListDivisions:output_type -> payroll.v1.ListDivisionsResponse
-	83,  // 83: payroll.v1.PayrollService.UpdateDivision:output_type -> payroll.v1.UpdateDivisionResponse
-	84,  // 84: payroll.v1.PayrollService.CreateEmployee:output_type -> payroll.v1.CreateEmployeeResponse
-	85,  // 85: payroll.v1.PayrollService.GetEmployee:output_type -> payroll.v1.GetEmployeeResponse
-	86,  // 86: payroll.v1.PayrollService.ListEmployees:output_type -> payroll.v1.ListEmployeesResponse
-	87,  // 87: payroll.v1.PayrollService.UpdateEmployee:output_type -> payroll.v1.UpdateEmployeeResponse
-	88,  // 88: payroll.v1.PayrollService.CorrectEmployeeTaxStatus:output_type -> payroll.v1.CorrectEmployeeTaxStatusResponse
-	89,  // 89: payroll.v1.PayrollService.ListEmployeeTaxHistory:output_type -> payroll.v1.ListEmployeeTaxHistoryResponse
-	90,  // 90: payroll.v1.PayrollService.CreateComponent:output_type -> payroll.v1.CreateComponentResponse
-	91,  // 91: payroll.v1.PayrollService.GetComponent:output_type -> payroll.v1.GetComponentResponse
-	92,  // 92: payroll.v1.PayrollService.ListComponents:output_type -> payroll.v1.ListComponentsResponse
-	93,  // 93: payroll.v1.PayrollService.UpdateComponent:output_type -> payroll.v1.UpdateComponentResponse
-	94,  // 94: payroll.v1.PayrollService.RetireComponent:output_type -> payroll.v1.RetireComponentResponse
-	95,  // 95: payroll.v1.PayrollService.GetComponentTemplate:output_type -> payroll.v1.GetComponentTemplateResponse
-	96,  // 96: payroll.v1.PayrollService.PutComponentTemplate:output_type -> payroll.v1.PutComponentTemplateResponse
-	97,  // 97: payroll.v1.PayrollService.GetEmployeeComponents:output_type -> payroll.v1.GetEmployeeComponentsResponse
-	98,  // 98: payroll.v1.PayrollService.PutEmployeeComponents:output_type -> payroll.v1.PutEmployeeComponentsResponse
-	99,  // 99: payroll.v1.PayrollService.PreviewLevelChange:output_type -> payroll.v1.PreviewLevelChangeResponse
-	100, // 100: payroll.v1.PayrollService.ApplyLevelChange:output_type -> payroll.v1.ApplyLevelChangeResponse
-	101, // 101: payroll.v1.PayrollService.CreateRun:output_type -> payroll.v1.CreateRunResponse
-	102, // 102: payroll.v1.PayrollService.GetRun:output_type -> payroll.v1.GetRunResponse
-	103, // 103: payroll.v1.PayrollService.ListRuns:output_type -> payroll.v1.ListRunsResponse
-	104, // 104: payroll.v1.PayrollService.ListRunLines:output_type -> payroll.v1.ListRunLinesResponse
-	105, // 105: payroll.v1.PayrollService.GetRunDiff:output_type -> payroll.v1.GetRunDiffResponse
-	106, // 106: payroll.v1.PayrollService.ListPeriods:output_type -> payroll.v1.ListPeriodsResponse
-	107, // 107: payroll.v1.PayrollService.ApprovePeriod:output_type -> payroll.v1.ApprovePeriodResponse
-	108, // 108: payroll.v1.PayrollService.ClosePeriod:output_type -> payroll.v1.ClosePeriodResponse
-	109, // 109: payroll.v1.PayrollService.ReopenPeriod:output_type -> payroll.v1.ReopenPeriodResponse
-	110, // 110: payroll.v1.PayrollService.ExportReport:output_type -> payroll.v1.ExportReportResponse
-	111, // 111: payroll.v1.PayrollService.PreviewGLJournal:output_type -> payroll.v1.PreviewGLJournalResponse
-	112, // 112: payroll.v1.PayrollService.ListGLSetups:output_type -> payroll.v1.ListGLSetupsResponse
-	113, // 113: payroll.v1.PayrollService.ListGLGroupMaps:output_type -> payroll.v1.ListGLGroupMapsResponse
-	114, // 114: payroll.v1.PayrollService.ListFxRates:output_type -> payroll.v1.ListFxRatesResponse
-	115, // 115: payroll.v1.PayrollService.ListGLExports:output_type -> payroll.v1.ListGLExportsResponse
-	116, // 116: payroll.v1.PayrollService.CreateGLSetup:output_type -> payroll.v1.CreateGLSetupResponse
-	117, // 117: payroll.v1.PayrollService.UpdateGLSetup:output_type -> payroll.v1.UpdateGLSetupResponse
-	118, // 118: payroll.v1.PayrollService.CloseGLSetup:output_type -> payroll.v1.CloseGLSetupResponse
-	119, // 119: payroll.v1.PayrollService.PutGLGroupMap:output_type -> payroll.v1.PutGLGroupMapResponse
-	120, // 120: payroll.v1.PayrollService.DeleteGLGroupMap:output_type -> payroll.v1.DeleteGLGroupMapResponse
-	121, // 121: payroll.v1.PayrollService.UpsertFxRate:output_type -> payroll.v1.UpsertFxRateResponse
-	122, // 122: payroll.v1.PayrollService.GetGLExportLayout:output_type -> payroll.v1.GetGLExportLayoutResponse
-	123, // 123: payroll.v1.PayrollService.UpdateGLExportLayout:output_type -> payroll.v1.UpdateGLExportLayoutResponse
-	124, // 124: payroll.v1.PayrollService.ListDistributionBatches:output_type -> payroll.v1.ListDistributionBatchesResponse
-	125, // 125: payroll.v1.PayrollService.GetDistributionBatch:output_type -> payroll.v1.GetDistributionBatchResponse
-	126, // 126: payroll.v1.PayrollService.ListDistributionItems:output_type -> payroll.v1.ListDistributionItemsResponse
-	127, // 127: payroll.v1.PayrollService.PrecheckDistribution:output_type -> payroll.v1.PrecheckDistributionResponse
-	128, // 128: payroll.v1.PayrollService.ExportDistributionReport:output_type -> payroll.v1.ExportDistributionReportResponse
-	129, // 129: payroll.v1.PayrollService.ListRuleSets:output_type -> payroll.v1.ListRuleSetsResponse
-	130, // 130: payroll.v1.PayrollService.GetRuleSet:output_type -> payroll.v1.GetRuleSetResponse
-	131, // 131: payroll.v1.PayrollService.ListAttSnapshots:output_type -> payroll.v1.ListAttSnapshotsResponse
-	132, // 132: payroll.v1.PayrollService.GetAttSnapshot:output_type -> payroll.v1.GetAttSnapshotResponse
-	133, // 133: payroll.v1.PayrollService.ListAttSnapshotRows:output_type -> payroll.v1.ListAttSnapshotRowsResponse
-	134, // 134: payroll.v1.PayrollService.CompareAttendance:output_type -> payroll.v1.CompareAttendanceResponse
-	135, // 135: payroll.v1.PayrollService.ListAuditLogs:output_type -> payroll.v1.ListAuditLogsResponse
-	136, // 136: payroll.v1.PayrollService.ListSubsidyRules:output_type -> payroll.v1.ListSubsidyRulesResponse
-	137, // 137: payroll.v1.PayrollService.ListSubsidyOverrides:output_type -> payroll.v1.ListSubsidyOverridesResponse
-	138, // 138: payroll.v1.PayrollService.ListAdditions:output_type -> payroll.v1.ListAdditionsResponse
-	139, // 139: payroll.v1.PayrollService.ListEmployeeSyncRuns:output_type -> payroll.v1.ListEmployeeSyncRunsResponse
-	140, // 140: payroll.v1.PayrollService.GetEmployeeSyncRun:output_type -> payroll.v1.GetEmployeeSyncRunResponse
-	141, // 141: payroll.v1.PayrollService.ListHolidays:output_type -> payroll.v1.ListHolidaysResponse
-	142, // 142: payroll.v1.PayrollService.CreateHoliday:output_type -> payroll.v1.CreateHolidayResponse
-	143, // 143: payroll.v1.PayrollService.UpdateHoliday:output_type -> payroll.v1.UpdateHolidayResponse
-	144, // 144: payroll.v1.PayrollService.DeleteHoliday:output_type -> payroll.v1.DeleteHolidayResponse
-	145, // 145: payroll.v1.PayrollService.GetWorkdays:output_type -> payroll.v1.GetWorkdaysResponse
-	146, // 146: payroll.v1.PayrollService.ListReportDivisions:output_type -> payroll.v1.ListReportDivisionsResponse
-	147, // 147: payroll.v1.PayrollService.UpsertReportDivision:output_type -> payroll.v1.UpsertReportDivisionResponse
-	74,  // [74:148] is the sub-list for method output_type
-	0,   // [0:74] is the sub-list for method input_type
+	32,  // 32: payroll.v1.PayrollService.CancelRun:input_type -> payroll.v1.CancelRunRequest
+	33,  // 33: payroll.v1.PayrollService.WatchRunProgress:input_type -> payroll.v1.WatchRunProgressRequest
+	34,  // 34: payroll.v1.PayrollService.ListPeriods:input_type -> payroll.v1.ListPeriodsRequest
+	35,  // 35: payroll.v1.PayrollService.ApprovePeriod:input_type -> payroll.v1.ApprovePeriodRequest
+	36,  // 36: payroll.v1.PayrollService.ClosePeriod:input_type -> payroll.v1.ClosePeriodRequest
+	37,  // 37: payroll.v1.PayrollService.ReopenPeriod:input_type -> payroll.v1.ReopenPeriodRequest
+	38,  // 38: payroll.v1.PayrollService.ExportReport:input_type -> payroll.v1.ExportReportRequest
+	39,  // 39: payroll.v1.PayrollService.PreviewGLJournal:input_type -> payroll.v1.PreviewGLJournalRequest
+	40,  // 40: payroll.v1.PayrollService.ListGLSetups:input_type -> payroll.v1.ListGLSetupsRequest
+	41,  // 41: payroll.v1.PayrollService.ListGLGroupMaps:input_type -> payroll.v1.ListGLGroupMapsRequest
+	42,  // 42: payroll.v1.PayrollService.ListFxRates:input_type -> payroll.v1.ListFxRatesRequest
+	43,  // 43: payroll.v1.PayrollService.ListGLExports:input_type -> payroll.v1.ListGLExportsRequest
+	44,  // 44: payroll.v1.PayrollService.CreateGLSetup:input_type -> payroll.v1.CreateGLSetupRequest
+	45,  // 45: payroll.v1.PayrollService.UpdateGLSetup:input_type -> payroll.v1.UpdateGLSetupRequest
+	46,  // 46: payroll.v1.PayrollService.CloseGLSetup:input_type -> payroll.v1.CloseGLSetupRequest
+	47,  // 47: payroll.v1.PayrollService.PutGLGroupMap:input_type -> payroll.v1.PutGLGroupMapRequest
+	48,  // 48: payroll.v1.PayrollService.DeleteGLGroupMap:input_type -> payroll.v1.DeleteGLGroupMapRequest
+	49,  // 49: payroll.v1.PayrollService.UpsertFxRate:input_type -> payroll.v1.UpsertFxRateRequest
+	50,  // 50: payroll.v1.PayrollService.GetGLExportLayout:input_type -> payroll.v1.GetGLExportLayoutRequest
+	51,  // 51: payroll.v1.PayrollService.UpdateGLExportLayout:input_type -> payroll.v1.UpdateGLExportLayoutRequest
+	52,  // 52: payroll.v1.PayrollService.ListDistributionBatches:input_type -> payroll.v1.ListDistributionBatchesRequest
+	53,  // 53: payroll.v1.PayrollService.GetDistributionBatch:input_type -> payroll.v1.GetDistributionBatchRequest
+	54,  // 54: payroll.v1.PayrollService.ListDistributionItems:input_type -> payroll.v1.ListDistributionItemsRequest
+	55,  // 55: payroll.v1.PayrollService.PrecheckDistribution:input_type -> payroll.v1.PrecheckDistributionRequest
+	56,  // 56: payroll.v1.PayrollService.ExportDistributionReport:input_type -> payroll.v1.ExportDistributionReportRequest
+	57,  // 57: payroll.v1.PayrollService.ListRuleSets:input_type -> payroll.v1.ListRuleSetsRequest
+	58,  // 58: payroll.v1.PayrollService.GetRuleSet:input_type -> payroll.v1.GetRuleSetRequest
+	59,  // 59: payroll.v1.PayrollService.ListAttSnapshots:input_type -> payroll.v1.ListAttSnapshotsRequest
+	60,  // 60: payroll.v1.PayrollService.GetAttSnapshot:input_type -> payroll.v1.GetAttSnapshotRequest
+	61,  // 61: payroll.v1.PayrollService.ListAttSnapshotRows:input_type -> payroll.v1.ListAttSnapshotRowsRequest
+	62,  // 62: payroll.v1.PayrollService.CompareAttendance:input_type -> payroll.v1.CompareAttendanceRequest
+	63,  // 63: payroll.v1.PayrollService.ListAuditLogs:input_type -> payroll.v1.ListAuditLogsRequest
+	64,  // 64: payroll.v1.PayrollService.ListSubsidyRules:input_type -> payroll.v1.ListSubsidyRulesRequest
+	65,  // 65: payroll.v1.PayrollService.ListSubsidyOverrides:input_type -> payroll.v1.ListSubsidyOverridesRequest
+	66,  // 66: payroll.v1.PayrollService.ListAdditions:input_type -> payroll.v1.ListAdditionsRequest
+	67,  // 67: payroll.v1.PayrollService.ListEmployeeSyncRuns:input_type -> payroll.v1.ListEmployeeSyncRunsRequest
+	68,  // 68: payroll.v1.PayrollService.GetEmployeeSyncRun:input_type -> payroll.v1.GetEmployeeSyncRunRequest
+	69,  // 69: payroll.v1.PayrollService.ListHolidays:input_type -> payroll.v1.ListHolidaysRequest
+	70,  // 70: payroll.v1.PayrollService.CreateHoliday:input_type -> payroll.v1.CreateHolidayRequest
+	71,  // 71: payroll.v1.PayrollService.UpdateHoliday:input_type -> payroll.v1.UpdateHolidayRequest
+	72,  // 72: payroll.v1.PayrollService.DeleteHoliday:input_type -> payroll.v1.DeleteHolidayRequest
+	73,  // 73: payroll.v1.PayrollService.GetWorkdays:input_type -> payroll.v1.GetWorkdaysRequest
+	74,  // 74: payroll.v1.PayrollService.ListReportDivisions:input_type -> payroll.v1.ListReportDivisionsRequest
+	75,  // 75: payroll.v1.PayrollService.UpsertReportDivision:input_type -> payroll.v1.UpsertReportDivisionRequest
+	76,  // 76: payroll.v1.PayrollService.CreateCurrency:output_type -> payroll.v1.CreateCurrencyResponse
+	77,  // 77: payroll.v1.PayrollService.ListCurrencies:output_type -> payroll.v1.ListCurrenciesResponse
+	78,  // 78: payroll.v1.PayrollService.UpdateCurrency:output_type -> payroll.v1.UpdateCurrencyResponse
+	79,  // 79: payroll.v1.PayrollService.CreateCompany:output_type -> payroll.v1.CreateCompanyResponse
+	80,  // 80: payroll.v1.PayrollService.GetCompany:output_type -> payroll.v1.GetCompanyResponse
+	81,  // 81: payroll.v1.PayrollService.ListCompanies:output_type -> payroll.v1.ListCompaniesResponse
+	82,  // 82: payroll.v1.PayrollService.UpdateCompany:output_type -> payroll.v1.UpdateCompanyResponse
+	83,  // 83: payroll.v1.PayrollService.CreateDivision:output_type -> payroll.v1.CreateDivisionResponse
+	84,  // 84: payroll.v1.PayrollService.ListDivisions:output_type -> payroll.v1.ListDivisionsResponse
+	85,  // 85: payroll.v1.PayrollService.UpdateDivision:output_type -> payroll.v1.UpdateDivisionResponse
+	86,  // 86: payroll.v1.PayrollService.CreateEmployee:output_type -> payroll.v1.CreateEmployeeResponse
+	87,  // 87: payroll.v1.PayrollService.GetEmployee:output_type -> payroll.v1.GetEmployeeResponse
+	88,  // 88: payroll.v1.PayrollService.ListEmployees:output_type -> payroll.v1.ListEmployeesResponse
+	89,  // 89: payroll.v1.PayrollService.UpdateEmployee:output_type -> payroll.v1.UpdateEmployeeResponse
+	90,  // 90: payroll.v1.PayrollService.CorrectEmployeeTaxStatus:output_type -> payroll.v1.CorrectEmployeeTaxStatusResponse
+	91,  // 91: payroll.v1.PayrollService.ListEmployeeTaxHistory:output_type -> payroll.v1.ListEmployeeTaxHistoryResponse
+	92,  // 92: payroll.v1.PayrollService.CreateComponent:output_type -> payroll.v1.CreateComponentResponse
+	93,  // 93: payroll.v1.PayrollService.GetComponent:output_type -> payroll.v1.GetComponentResponse
+	94,  // 94: payroll.v1.PayrollService.ListComponents:output_type -> payroll.v1.ListComponentsResponse
+	95,  // 95: payroll.v1.PayrollService.UpdateComponent:output_type -> payroll.v1.UpdateComponentResponse
+	96,  // 96: payroll.v1.PayrollService.RetireComponent:output_type -> payroll.v1.RetireComponentResponse
+	97,  // 97: payroll.v1.PayrollService.GetComponentTemplate:output_type -> payroll.v1.GetComponentTemplateResponse
+	98,  // 98: payroll.v1.PayrollService.PutComponentTemplate:output_type -> payroll.v1.PutComponentTemplateResponse
+	99,  // 99: payroll.v1.PayrollService.GetEmployeeComponents:output_type -> payroll.v1.GetEmployeeComponentsResponse
+	100, // 100: payroll.v1.PayrollService.PutEmployeeComponents:output_type -> payroll.v1.PutEmployeeComponentsResponse
+	101, // 101: payroll.v1.PayrollService.PreviewLevelChange:output_type -> payroll.v1.PreviewLevelChangeResponse
+	102, // 102: payroll.v1.PayrollService.ApplyLevelChange:output_type -> payroll.v1.ApplyLevelChangeResponse
+	103, // 103: payroll.v1.PayrollService.CreateRun:output_type -> payroll.v1.CreateRunResponse
+	104, // 104: payroll.v1.PayrollService.GetRun:output_type -> payroll.v1.GetRunResponse
+	105, // 105: payroll.v1.PayrollService.ListRuns:output_type -> payroll.v1.ListRunsResponse
+	106, // 106: payroll.v1.PayrollService.ListRunLines:output_type -> payroll.v1.ListRunLinesResponse
+	107, // 107: payroll.v1.PayrollService.GetRunDiff:output_type -> payroll.v1.GetRunDiffResponse
+	108, // 108: payroll.v1.PayrollService.CancelRun:output_type -> payroll.v1.CancelRunResponse
+	109, // 109: payroll.v1.PayrollService.WatchRunProgress:output_type -> payroll.v1.WatchRunProgressResponse
+	110, // 110: payroll.v1.PayrollService.ListPeriods:output_type -> payroll.v1.ListPeriodsResponse
+	111, // 111: payroll.v1.PayrollService.ApprovePeriod:output_type -> payroll.v1.ApprovePeriodResponse
+	112, // 112: payroll.v1.PayrollService.ClosePeriod:output_type -> payroll.v1.ClosePeriodResponse
+	113, // 113: payroll.v1.PayrollService.ReopenPeriod:output_type -> payroll.v1.ReopenPeriodResponse
+	114, // 114: payroll.v1.PayrollService.ExportReport:output_type -> payroll.v1.ExportReportResponse
+	115, // 115: payroll.v1.PayrollService.PreviewGLJournal:output_type -> payroll.v1.PreviewGLJournalResponse
+	116, // 116: payroll.v1.PayrollService.ListGLSetups:output_type -> payroll.v1.ListGLSetupsResponse
+	117, // 117: payroll.v1.PayrollService.ListGLGroupMaps:output_type -> payroll.v1.ListGLGroupMapsResponse
+	118, // 118: payroll.v1.PayrollService.ListFxRates:output_type -> payroll.v1.ListFxRatesResponse
+	119, // 119: payroll.v1.PayrollService.ListGLExports:output_type -> payroll.v1.ListGLExportsResponse
+	120, // 120: payroll.v1.PayrollService.CreateGLSetup:output_type -> payroll.v1.CreateGLSetupResponse
+	121, // 121: payroll.v1.PayrollService.UpdateGLSetup:output_type -> payroll.v1.UpdateGLSetupResponse
+	122, // 122: payroll.v1.PayrollService.CloseGLSetup:output_type -> payroll.v1.CloseGLSetupResponse
+	123, // 123: payroll.v1.PayrollService.PutGLGroupMap:output_type -> payroll.v1.PutGLGroupMapResponse
+	124, // 124: payroll.v1.PayrollService.DeleteGLGroupMap:output_type -> payroll.v1.DeleteGLGroupMapResponse
+	125, // 125: payroll.v1.PayrollService.UpsertFxRate:output_type -> payroll.v1.UpsertFxRateResponse
+	126, // 126: payroll.v1.PayrollService.GetGLExportLayout:output_type -> payroll.v1.GetGLExportLayoutResponse
+	127, // 127: payroll.v1.PayrollService.UpdateGLExportLayout:output_type -> payroll.v1.UpdateGLExportLayoutResponse
+	128, // 128: payroll.v1.PayrollService.ListDistributionBatches:output_type -> payroll.v1.ListDistributionBatchesResponse
+	129, // 129: payroll.v1.PayrollService.GetDistributionBatch:output_type -> payroll.v1.GetDistributionBatchResponse
+	130, // 130: payroll.v1.PayrollService.ListDistributionItems:output_type -> payroll.v1.ListDistributionItemsResponse
+	131, // 131: payroll.v1.PayrollService.PrecheckDistribution:output_type -> payroll.v1.PrecheckDistributionResponse
+	132, // 132: payroll.v1.PayrollService.ExportDistributionReport:output_type -> payroll.v1.ExportDistributionReportResponse
+	133, // 133: payroll.v1.PayrollService.ListRuleSets:output_type -> payroll.v1.ListRuleSetsResponse
+	134, // 134: payroll.v1.PayrollService.GetRuleSet:output_type -> payroll.v1.GetRuleSetResponse
+	135, // 135: payroll.v1.PayrollService.ListAttSnapshots:output_type -> payroll.v1.ListAttSnapshotsResponse
+	136, // 136: payroll.v1.PayrollService.GetAttSnapshot:output_type -> payroll.v1.GetAttSnapshotResponse
+	137, // 137: payroll.v1.PayrollService.ListAttSnapshotRows:output_type -> payroll.v1.ListAttSnapshotRowsResponse
+	138, // 138: payroll.v1.PayrollService.CompareAttendance:output_type -> payroll.v1.CompareAttendanceResponse
+	139, // 139: payroll.v1.PayrollService.ListAuditLogs:output_type -> payroll.v1.ListAuditLogsResponse
+	140, // 140: payroll.v1.PayrollService.ListSubsidyRules:output_type -> payroll.v1.ListSubsidyRulesResponse
+	141, // 141: payroll.v1.PayrollService.ListSubsidyOverrides:output_type -> payroll.v1.ListSubsidyOverridesResponse
+	142, // 142: payroll.v1.PayrollService.ListAdditions:output_type -> payroll.v1.ListAdditionsResponse
+	143, // 143: payroll.v1.PayrollService.ListEmployeeSyncRuns:output_type -> payroll.v1.ListEmployeeSyncRunsResponse
+	144, // 144: payroll.v1.PayrollService.GetEmployeeSyncRun:output_type -> payroll.v1.GetEmployeeSyncRunResponse
+	145, // 145: payroll.v1.PayrollService.ListHolidays:output_type -> payroll.v1.ListHolidaysResponse
+	146, // 146: payroll.v1.PayrollService.CreateHoliday:output_type -> payroll.v1.CreateHolidayResponse
+	147, // 147: payroll.v1.PayrollService.UpdateHoliday:output_type -> payroll.v1.UpdateHolidayResponse
+	148, // 148: payroll.v1.PayrollService.DeleteHoliday:output_type -> payroll.v1.DeleteHolidayResponse
+	149, // 149: payroll.v1.PayrollService.GetWorkdays:output_type -> payroll.v1.GetWorkdaysResponse
+	150, // 150: payroll.v1.PayrollService.ListReportDivisions:output_type -> payroll.v1.ListReportDivisionsResponse
+	151, // 151: payroll.v1.PayrollService.UpsertReportDivision:output_type -> payroll.v1.UpsertReportDivisionResponse
+	76,  // [76:152] is the sub-list for method output_type
+	0,   // [0:76] is the sub-list for method input_type
 	0,   // [0:0] is the sub-list for extension type_name
 	0,   // [0:0] is the sub-list for extension extendee
 	0,   // [0:0] is the sub-list for field type_name

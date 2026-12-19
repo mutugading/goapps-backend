@@ -3112,6 +3112,39 @@
         ]
       }
     },
+    "/api/v1/payroll/runs:cancel": {
+      "post": {
+        "summary": "Cancel an in-flight run by its client request_id (D-122 (3)): owner or payroll.run.salary.commit;\nthe PERSIST phase of a commit is refused (FAILED_PRECONDITION).",
+        "operationId": "PayrollService_CancelRun",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CancelRunResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CancelRunRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/subsidy-overrides": {
       "get": {
         "operationId": "PayrollService_ListSubsidyOverrides",
@@ -3906,6 +3939,25 @@
       },
       "description": "BaseResponse is the standard response wrapper for all API responses."
     },
+    "v1CancelRunRequest": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "v1CancelRunResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1RunProgress"
+        }
+      }
+    },
     "v1CloseGLSetupResponse": {
       "type": "object",
       "properties": {
@@ -4409,6 +4461,10 @@
             "type": "string"
           },
           "description": "Optional: limit the run to these NIKs (single-employee reprocess)."
+        },
+        "requestId": {
+          "type": "string",
+          "description": "Optional client UUID (D-122 (2)): registers the run so CancelRun and\nWatchRunProgress can address it. Empty = previous behavior (no registry)."
         }
       }
     },
@@ -6928,6 +6984,44 @@
       "default": "RUN_MODE_UNSPECIFIED",
       "description": "RunMode selects dry-run (nothing persisted as ACTIVE) or commit."
     },
+    "v1RunProgress": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string",
+          "description": "LOAD | CALC | PERSIST (PERSIST = commit transaction, cannot be cancelled)."
+        },
+        "done": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Employees calculated so far (CALC)."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Employees to calculate (known from CALC on; 0 before)."
+        },
+        "state": {
+          "$ref": "#/definitions/v1RunProgressState"
+        }
+      },
+      "description": "RunProgress is a progress snapshot of one run addressed by request_id."
+    },
+    "v1RunProgressState": {
+      "type": "string",
+      "enum": [
+        "RUN_PROGRESS_STATE_UNSPECIFIED",
+        "RUN_PROGRESS_STATE_RUNNING",
+        "RUN_PROGRESS_STATE_DONE",
+        "RUN_PROGRESS_STATE_CANCELLED",
+        "RUN_PROGRESS_STATE_FAILED"
+      ],
+      "default": "RUN_PROGRESS_STATE_UNSPECIFIED",
+      "description": "RunProgressState is the lifecycle state of an in-flight run (D-122 (4)).\n\n - RUN_PROGRESS_STATE_UNSPECIFIED: Default, never sent.\n - RUN_PROGRESS_STATE_RUNNING: The run is loading, calculating or persisting.\n - RUN_PROGRESS_STATE_DONE: The run finished successfully.\n - RUN_PROGRESS_STATE_CANCELLED: The run was cancelled (CancelRun); nothing was persisted.\n - RUN_PROGRESS_STATE_FAILED: The run ended with an error."
+    },
     "v1SubsidyOverride": {
       "type": "object",
       "properties": {
@@ -7299,6 +7393,15 @@
         }
       },
       "description": "ValidationError represents a single field validation error."
+    },
+    "v1WatchRunProgressResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/v1RunProgress"
+        }
+      },
+      "description": "WatchRunProgressResponse is one stream event: at most 4 per second plus the final event."
     },
     "v1Workdays": {
       "type": "object",

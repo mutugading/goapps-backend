@@ -51,6 +51,8 @@ const (
 	PayrollService_ListRuns_FullMethodName                 = "/payroll.v1.PayrollService/ListRuns"
 	PayrollService_ListRunLines_FullMethodName             = "/payroll.v1.PayrollService/ListRunLines"
 	PayrollService_GetRunDiff_FullMethodName               = "/payroll.v1.PayrollService/GetRunDiff"
+	PayrollService_CancelRun_FullMethodName                = "/payroll.v1.PayrollService/CancelRun"
+	PayrollService_WatchRunProgress_FullMethodName         = "/payroll.v1.PayrollService/WatchRunProgress"
 	PayrollService_ListPeriods_FullMethodName              = "/payroll.v1.PayrollService/ListPeriods"
 	PayrollService_ApprovePeriod_FullMethodName            = "/payroll.v1.PayrollService/ApprovePeriod"
 	PayrollService_ClosePeriod_FullMethodName              = "/payroll.v1.PayrollService/ClosePeriod"
@@ -152,6 +154,12 @@ type PayrollServiceClient interface {
 	ListRunLines(ctx context.Context, in *ListRunLinesRequest, opts ...grpc.CallOption) (*ListRunLinesResponse, error)
 	// Diff of a run against the ACTIVE run, another run of the period, or the LEGACY run (07§4, T030c, D-67).
 	GetRunDiff(ctx context.Context, in *GetRunDiffRequest, opts ...grpc.CallOption) (*GetRunDiffResponse, error)
+	// Cancel an in-flight run by its client request_id (D-122 (3)): owner or payroll.run.salary.commit;
+	// the PERSIST phase of a commit is refused (FAILED_PRECONDITION).
+	CancelRun(ctx context.Context, in *CancelRunRequest, opts ...grpc.CallOption) (*CancelRunResponse, error)
+	// Server-streaming progress of an in-flight run (D-122 (4)); the BFF bridges it to SSE (no HTTP mapping,
+	// same as IAM StreamNotifications). Unknown request_id = NOT_FOUND.
+	WatchRunProgress(ctx context.Context, in *WatchRunProgressRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchRunProgressResponse], error)
 	ListPeriods(ctx context.Context, in *ListPeriodsRequest, opts ...grpc.CallOption) (*ListPeriodsResponse, error)
 	ApprovePeriod(ctx context.Context, in *ApprovePeriodRequest, opts ...grpc.CallOption) (*ApprovePeriodResponse, error)
 	ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error)
@@ -559,6 +567,35 @@ func (c *payrollServiceClient) GetRunDiff(ctx context.Context, in *GetRunDiffReq
 	}
 	return out, nil
 }
+
+func (c *payrollServiceClient) CancelRun(ctx context.Context, in *CancelRunRequest, opts ...grpc.CallOption) (*CancelRunResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelRunResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CancelRun_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) WatchRunProgress(ctx context.Context, in *WatchRunProgressRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchRunProgressResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &PayrollService_ServiceDesc.Streams[0], PayrollService_WatchRunProgress_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchRunProgressRequest, WatchRunProgressResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type PayrollService_WatchRunProgressClient = grpc.ServerStreamingClient[WatchRunProgressResponse]
 
 func (c *payrollServiceClient) ListPeriods(ctx context.Context, in *ListPeriodsRequest, opts ...grpc.CallOption) (*ListPeriodsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
@@ -1037,6 +1074,12 @@ type PayrollServiceServer interface {
 	ListRunLines(context.Context, *ListRunLinesRequest) (*ListRunLinesResponse, error)
 	// Diff of a run against the ACTIVE run, another run of the period, or the LEGACY run (07§4, T030c, D-67).
 	GetRunDiff(context.Context, *GetRunDiffRequest) (*GetRunDiffResponse, error)
+	// Cancel an in-flight run by its client request_id (D-122 (3)): owner or payroll.run.salary.commit;
+	// the PERSIST phase of a commit is refused (FAILED_PRECONDITION).
+	CancelRun(context.Context, *CancelRunRequest) (*CancelRunResponse, error)
+	// Server-streaming progress of an in-flight run (D-122 (4)); the BFF bridges it to SSE (no HTTP mapping,
+	// same as IAM StreamNotifications). Unknown request_id = NOT_FOUND.
+	WatchRunProgress(*WatchRunProgressRequest, grpc.ServerStreamingServer[WatchRunProgressResponse]) error
 	ListPeriods(context.Context, *ListPeriodsRequest) (*ListPeriodsResponse, error)
 	ApprovePeriod(context.Context, *ApprovePeriodRequest) (*ApprovePeriodResponse, error)
 	ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error)
@@ -1220,6 +1263,12 @@ func (UnimplementedPayrollServiceServer) ListRunLines(context.Context, *ListRunL
 }
 func (UnimplementedPayrollServiceServer) GetRunDiff(context.Context, *GetRunDiffRequest) (*GetRunDiffResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRunDiff not implemented")
+}
+func (UnimplementedPayrollServiceServer) CancelRun(context.Context, *CancelRunRequest) (*CancelRunResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelRun not implemented")
+}
+func (UnimplementedPayrollServiceServer) WatchRunProgress(*WatchRunProgressRequest, grpc.ServerStreamingServer[WatchRunProgressResponse]) error {
+	return status.Error(codes.Unimplemented, "method WatchRunProgress not implemented")
 }
 func (UnimplementedPayrollServiceServer) ListPeriods(context.Context, *ListPeriodsRequest) (*ListPeriodsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPeriods not implemented")
@@ -1943,6 +1992,35 @@ func _PayrollService_GetRunDiff_Handler(srv interface{}, ctx context.Context, de
 	}
 	return interceptor(ctx, in, info, handler)
 }
+
+func _PayrollService_CancelRun_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelRunRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CancelRun(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CancelRun_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CancelRun(ctx, req.(*CancelRunRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_WatchRunProgress_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchRunProgressRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(PayrollServiceServer).WatchRunProgress(m, &grpc.GenericServerStream[WatchRunProgressRequest, WatchRunProgressResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type PayrollService_WatchRunProgressServer = grpc.ServerStreamingServer[WatchRunProgressResponse]
 
 func _PayrollService_ListPeriods_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListPeriodsRequest)
@@ -2836,6 +2914,10 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PayrollService_GetRunDiff_Handler,
 		},
 		{
+			MethodName: "CancelRun",
+			Handler:    _PayrollService_CancelRun_Handler,
+		},
+		{
 			MethodName: "ListPeriods",
 			Handler:    _PayrollService_ListPeriods_Handler,
 		},
@@ -3004,6 +3086,12 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PayrollService_UpsertReportDivision_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchRunProgress",
+			Handler:       _PayrollService_WatchRunProgress_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "payroll/v1/payroll_service.proto",
 }
