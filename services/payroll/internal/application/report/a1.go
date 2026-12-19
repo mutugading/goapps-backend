@@ -18,15 +18,22 @@ import (
 // transitively here (union-find), so an old and a new NIK end up in one subject whichever side the link starts from. Another
 // company is never a member: moving company = a separate bukti potong. A subject with two different NPWP hashes, or with a
 // placement outside the caller scope that has income in the year (fn_ytd_ids_out_of_scope, counts only), is rejected and
-// listed, never merged silently. Only a year whose December is CLOSED in every in-scope division with runs that year is
-// exported; months count only when CLOSED with an ACTIVE top-level run (ENGINE or LEGACY), like PPHSLIP01. Every amount is
-// ROUND'ed to rupiah (half away from zero = Oracle ROUND, D-07) before it is summed (D-87 (6c)).
+// listed, never merged silently. A year is exported only when the last month with runs of every in-scope division is CLOSED
+// (December, or the last month of a division that stopped mid-year, D-127 (4)); months count only when CLOSED with an ACTIVE
+// top-level run (ENGINE or LEGACY), like PPHSLIP01. Earlier months that are not CLOSED are not summed but listed (OpenMonths)
+// and keep the output DRAFT (D-127 (3)). Every amount is ROUND'ed to rupiah (half away from zero = Oracle ROUND, D-07) before
+// it is summed (D-87 (6c)).
 //
 // Lines come from pyr_a1_line_map (seed, A1-MAP.md): the bruto contribution of a salary line (tax=2, not paid by the company,
 // not id 75, minus P4/P8; the composition of run ytdSQL) goes to its mapped form line 1..7, else to "belum dipetakan"; a
-// Potongan mapped to line 10/11 is summed as is (like YTD.Deduct). THR/Bonus bruto of CLOSED events goes to line 7 (A1-MAP §2
-// usulan). Lines 9 and 12..23 (job cost, PTKP, PKP, tariff) are not computed here (T229, sign-off Tax). The export is labeled
-// DRAFT until every map row of the company+year carries a Tax sign-off (D-125 (3)).
+// Potongan mapped to line 1..7 with pam_sign -1 is subtracted from that line (T231 (a)), and whatever its bruto contribution
+// differs from the booked amount stays in "belum dipetakan" so the gap to PPHSLIP01 remains visible; a Potongan mapped to line
+// 10/11 is summed as is (like YTD.Deduct). THR/Bonus bruto of CLOSED events goes to line 7 (A1-MAP §2 usulan). Lines 9, 11 and
+// 12..23 (job cost, zakat, PTKP, PKP, tariff) are not computed (T229, sign-off Tax). The export stays DRAFT until every map row
+// of the company+year carries a Tax sign-off, no month of the year is left open, and those lines are computed (D-127 (5)).
+//
+// A subject is closed transitively (one NPWP = one bukti potong, D-127 (6)); a subject wider than the YTD group of every one of
+// its placements (the group run uses, fn_ytd_members of one root) is flagged WiderThanYTD for Tax to check. Run is unchanged.
 
 // A1Lines are the form lines that carry a sum, in column order.
 var A1Lines = [...]string{"1", "2", "3", "4", "5", "6", "7", "10", "11"}
@@ -37,14 +44,29 @@ const a1BrutoLines = 7
 // a1ThrLine is the index in A1Lines of line 7 (tantiem, bonus, THR).
 const a1ThrLine = 6
 
+// a1Line10 is the index in A1Lines of line 10 (iuran pensiun/JHT).
+const a1Line10 = 7
+
 // Rejection reasons (codes as in the run loader, D-124 (2)).
 const (
 	A1RejectConflict   = "YTD_NPWP_CONFLICT"
 	A1RejectOutOfScope = run.CodeYTDOutOfScope
 )
 
-// ErrA1NotClosed refuses a year whose December period is not CLOSED in an in-scope division with runs that year.
-var ErrA1NotClosed = errors.New("report: 1721-A1 hanya untuk tahun dengan periode Desember CLOSED")
+// ErrA1NotClosed refuses a year whose last month with runs (December, or the last month of a division that stopped mid-year)
+// is not CLOSED in an in-scope division (D-127 (4)).
+var ErrA1NotClosed = errors.New("report: 1721-A1 hanya untuk tahun dengan periode Desember (atau bulan terakhir divisi) CLOSED")
+
+// A1LinesComputed reports whether form lines 9, 11 and 12..23 are computed. They are not yet (sign-off Tax, A1-MAP §2), so every
+// A1 output stays DRAFT (D-127 (5)).
+const A1LinesComputed = false
+
+// Reasons of a DRAFT A1 output (D-127 (3)(5)), printed in the xlsx header and the PDF note.
+const (
+	A1DraftNotSigned   = "peta baris belum disetujui Tax"
+	A1DraftOpenMonths  = "ada bulan belum CLOSED yang tidak dijumlah"
+	A1DraftNotComputed = "baris 9, 11, 12-23 belum dihitung"
+)
 
 // ErrA1NoMap refuses a company+year without rows in pyr_a1_line_map.
 var ErrA1NoMap = errors.New("report: peta baris 1721-A1 (pyr_a1_line_map) belum ada untuk company dan tahun ini")
@@ -73,6 +95,20 @@ type A1Row struct {
 	AdjDeduct   decimal.Decimal // pyr_tax_adj Potongan of CLOSED months (not mapped, TANYA TAX)
 	BrutoTotal  decimal.Decimal // PPHSLIP01 bruto: Σ bruto lines − P4 − P8 + THR/Bonus + adj Tunjangan
 	PPhPaid     decimal.Decimal // Σ P1 + PPh THR (Potongan no 1) + PPh Bonus (no 1, 3); P7 not included (as PPHSLIP01)
+	// WiderThanYTD: no placement's YTD group (fn_ytd_members of that root, used by run) holds every placement with data of the
+	// subject; the A1 sum is wider than any run YTD (D-127 (6)), Tax checks it.
+	WiderThanYTD bool
+}
+
+// Divs returns the distinct divisions of the subject's placements, sorted.
+func (r A1Row) Divs() []string {
+	var out []string
+	for _, m := range r.Members {
+		if len(out) == 0 || out[len(out)-1] != m.Div {
+			out = append(out, m.Div)
+		}
+	}
+	return out
 }
 
 // Bruto is line 8 = Σ lines 1..7.
@@ -123,16 +159,66 @@ type A1Rejected struct {
 	Reasons []string
 }
 
+// A1OpenMonth is a month with an ACTIVE run that is not CLOSED (not summed, D-127 (3)).
+type A1OpenMonth struct {
+	YYMM   int
+	Div    string
+	Status string
+}
+
 // A1Data is the loaded and grouped year.
 type A1Data struct {
 	CompanyID     int16
 	Year          int
-	Draft         bool // no complete Tax sign-off for company+year
+	Draft         bool // see DraftReasons (D-127 (5))
+	Signed        bool // every map row of company+year carries a Tax sign-off
+	Computed      bool // lines 9, 11, 12..23 computed (A1LinesComputed)
+	OpenMonths    []A1OpenMonth
 	Unmasked      bool
 	Divisions     []string // in-scope divisions with runs in the year
 	Rows          []A1Row
 	Rejected      []A1Rejected
 	SkippedNoHead int
+}
+
+// DraftReasons lists why the output is DRAFT (empty = final).
+func (d A1Data) DraftReasons() []string {
+	var out []string
+	if !d.Signed {
+		out = append(out, A1DraftNotSigned)
+	}
+	if len(d.OpenMonths) > 0 {
+		out = append(out, A1DraftOpenMonths)
+	}
+	if !d.Computed {
+		out = append(out, A1DraftNotComputed)
+	}
+	return out
+}
+
+// OpenMonthsIn returns the open months of the given divisions.
+func (d A1Data) OpenMonthsIn(divs []string) []A1OpenMonth {
+	var out []A1OpenMonth
+	for _, m := range d.OpenMonths {
+		for _, v := range divs {
+			if m.Div == v {
+				out = append(out, m)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// Wider counts the accepted subjects flagged WiderThanYTD.
+func (d A1Data) Wider() int {
+	n := 0
+	for _, r := range d.Rows {
+		if r.WiderThanYTD {
+			n++
+		}
+	}
+	return n
 }
 
 type a1Key struct {
@@ -177,7 +263,9 @@ type a1Input struct {
 	CompanyID  int16
 	Year       int
 	Map        map[a1Key]string // component → form line
+	Neg        map[a1Key]bool   // pam_sign = -1: subtracted from its line (T231 (a))
 	Signed     bool
+	OpenMonths []A1OpenMonth
 	Unmasked   bool
 	Divisions  []string
 	Emps       map[int64]*a1Emp
@@ -232,9 +320,10 @@ type a1Acc struct {
 	row A1Row
 }
 
-// salary adds one salary line (ROUND'ed): its bruto contribution to the mapped line 1..7 or to Unmapped, a Potongan mapped to
-// line 10/11 as is, and P1 to PPhPaid.
-func (a *a1Acc) salary(m map[a1Key]string, s a1Salary) {
+// salary adds one salary line (ROUND'ed): its bruto contribution to BrutoTotal; on the mapped line 1..7 a Tunjangan books that
+// contribution and a Potongan (pam_sign -1) books −amount, the rest of the contribution goes to Unmapped; a Potongan mapped to
+// line 10/11 is booked with its sign; P1 adds to PPhPaid.
+func (a *a1Acc) salary(m map[a1Key]string, neg map[a1Key]bool, s a1Salary) {
 	v := roundRupiah(s.Amount)
 	pot := isTypeP(s.Type)
 	if pot && s.ID == 1 {
@@ -244,14 +333,30 @@ func (a *a1Acc) salary(m map[a1Key]string, s a1Salary) {
 	if pot {
 		typ = typePotongan
 	}
+	k := a1Key{Type: typ, ID: s.ID}
 	idx := -1
-	if line, ok := m[a1Key{Type: typ, ID: s.ID}]; ok {
+	if line, ok := m[k]; ok {
 		idx = a1LineIndex(line)
 	}
-	a.bruto(idx, a1BrutoContrib(s, pot, v))
-	if pot && idx >= a1BrutoLines {
-		a.row.Lines[idx] = a.row.Lines[idx].Add(v)
+	signed := v
+	if neg[k] {
+		signed = v.Neg()
 	}
+	c := a1BrutoContrib(s, pot, v)
+	a.row.BrutoTotal = a.row.BrutoTotal.Add(c)
+	book := decimal.Zero
+	switch {
+	case idx >= 0 && idx < a1BrutoLines && pot:
+		book = signed
+	case idx >= 0 && idx < a1BrutoLines:
+		book = c
+	case idx >= a1BrutoLines && pot:
+		a.row.Lines[idx] = a.row.Lines[idx].Add(signed)
+	}
+	if idx >= 0 && idx < a1BrutoLines {
+		a.row.Lines[idx] = a.row.Lines[idx].Add(book)
+	}
+	a.row.Unmapped = a.row.Unmapped.Add(c.Sub(book))
 }
 
 // a1BrutoContrib is the bruto part of a salary line, as run ytdSQL: tax=2 not paid by the company and not id 75, minus P4/P8.
@@ -264,19 +369,6 @@ func a1BrutoContrib(s a1Salary, pot bool, v decimal.Decimal) decimal.Decimal {
 		c = c.Sub(v)
 	}
 	return c
-}
-
-// bruto books a bruto contribution on line idx (1..7) or, without such a mapping, on Unmapped.
-func (a *a1Acc) bruto(idx int, c decimal.Decimal) {
-	if c.IsZero() {
-		return
-	}
-	a.row.BrutoTotal = a.row.BrutoTotal.Add(c)
-	if idx >= 0 && idx < a1BrutoLines {
-		a.row.Lines[idx] = a.row.Lines[idx].Add(c)
-		return
-	}
-	a.row.Unmapped = a.row.Unmapped.Add(c)
 }
 
 // thr adds one THR/Bonus line: Tunjangan ≠ 0 is bruto on line 7, Potongan no 1 (THR) or no 1, 3 (Bonus) is PPh withheld.
@@ -309,17 +401,14 @@ func (a *a1Acc) adj(x a1Adj) {
 
 // buildA1 groups and sums the year (pure, no I/O).
 func buildA1(in a1Input) A1Data {
-	d := A1Data{CompanyID: in.CompanyID, Year: in.Year, Draft: !in.Signed, Unmasked: in.Unmasked, Divisions: in.Divisions,
-		SkippedNoHead: in.NoHead}
+	d := A1Data{CompanyID: in.CompanyID, Year: in.Year, Signed: in.Signed, Computed: A1LinesComputed, OpenMonths: in.OpenMonths,
+		Unmasked: in.Unmasked, Divisions: in.Divisions, SkippedNoHead: in.NoHead}
+	d.Draft = len(d.DraftReasons()) > 0
 	uf := unionFind{}
 	for id := range in.Emps {
 		uf.find(id)
 	}
-	for _, e := range in.Edges {
-		if in.Emps[e[0]] != nil && in.Emps[e[1]] != nil {
-			uf.union(e[0], e[1])
-		}
-	}
+	groups := a1Groups(in, uf)
 	acc := map[int64]*a1Acc{}
 	get := func(empID int64) *a1Acc {
 		g := uf.find(empID)
@@ -331,7 +420,7 @@ func buildA1(in a1Input) A1Data {
 		return a
 	}
 	for _, s := range in.Salary {
-		get(s.EmpID).salary(in.Map, s)
+		get(s.EmpID).salary(in.Map, in.Neg, s)
 	}
 	for _, t := range in.Thr {
 		get(t.EmpID).thr(t)
@@ -364,11 +453,50 @@ func buildA1(in a1Input) A1Data {
 			return r.Members[i].NIK < r.Members[j].NIK
 		})
 		a1Identity(&r, ms, in.Unmasked)
+		r.WiderThanYTD = a1Wider(ms, groups)
 		d.Rows = append(d.Rows, r)
 	}
 	sort.Slice(d.Rows, func(i, j int) bool { return d.Rows[i].NIKs[0] < d.Rows[j].NIKs[0] })
 	sort.Slice(d.Rejected, func(i, j int) bool { return d.Rejected[i].NIKs[0] < d.Rejected[j].NIKs[0] })
 	return d
+}
+
+// a1Groups unions the subject links and returns the YTD group of run per root (fn_ytd_members pairs).
+func a1Groups(in a1Input, uf unionFind) map[int64]map[int64]bool {
+	groups := map[int64]map[int64]bool{}
+	for _, e := range in.Edges {
+		if in.Emps[e[0]] == nil || in.Emps[e[1]] == nil {
+			continue
+		}
+		uf.union(e[0], e[1])
+		if groups[e[0]] == nil {
+			groups[e[0]] = map[int64]bool{}
+		}
+		groups[e[0]][e[1]] = true
+	}
+	return groups
+}
+
+// a1Wider reports whether no placement's YTD group (the set run sums for that root) covers every placement with data of the
+// subject (D-127 (6)).
+func a1Wider(ms []*a1Emp, groups map[int64]map[int64]bool) bool {
+	for _, root := range ms {
+		g := groups[root.ID]
+		if g == nil {
+			continue
+		}
+		covered := true
+		for _, e := range ms {
+			if e.HasData && !g[e.ID] {
+				covered = false
+				break
+			}
+		}
+		if covered {
+			return false
+		}
+	}
+	return true
 }
 
 // a1Members lists the members ("NIK (DIV)", sorted) and the rejection reasons of a subject.

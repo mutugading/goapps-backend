@@ -303,7 +303,9 @@ func pphWatermark(p *fpdf.Fpdf, tr func(string) string, text string) {
 	p.SetTextColor(0, 0, 0)
 }
 
-// pphDraftMark prints a large DRAFT across the page (below the name watermark), red and see-through.
+// pphDraftMark prints a large red, see-through DRAFT diagonally across the page, 40 mm lower than the name watermark. It is
+// drawn before the header and the table, so they stay readable on top of it. Only A1 sets pphDoc.draft (T229); the PPh
+// documents leave it false and render exactly as before (TestPPHRenderUnchanged).
 func pphDraftMark(p *fpdf.Fpdf) {
 	p.SetFont("Helvetica", "B", 70)
 	p.SetTextColor(220, 60, 60)

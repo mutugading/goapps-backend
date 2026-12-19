@@ -2,6 +2,7 @@ package pdf
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/shopspring/decimal"
@@ -9,7 +10,8 @@ import (
 
 // 1721-A1 bukti potong per tax subject (T229, D-124 (4b), 16§2.3-2.4): same engine as the PPh documents (renderPPH: pure Go,
 // PDF dates = approval time so the bytes are deterministic before encryption, watermark name + NIK). The struct carries plain
-// decimals and strings only. Rows the report does not compute yet (9, 12..23, T228) print "belum dihitung", never a guess.
+// decimals and strings only. Rows the report does not compute yet (9, 11, 12..23; T228, D-127 (5)) print "belum dihitung", never
+// a guess.
 
 const (
 	labelKTP = "NIK (KTP)"
@@ -17,8 +19,8 @@ const (
 	// A1NotComputed is printed instead of an amount for the form lines that are not computed yet.
 	A1NotComputed = "belum dihitung"
 
-	// A1DraftNote is the first note of a document whose line map has no complete Tax sign-off (D-125 (3)).
-	A1DraftNote = "DRAFT: peta baris belum disetujui Tax. Dokumen ini bukan bukti potong resmi dan tidak untuk dilaporkan atau diserahkan."
+	// A1DraftNote is the first note of a DRAFT document (D-125 (3), D-127 (5)); A1Doc.DraftReasons follow it.
+	A1DraftNote = "DRAFT: dokumen ini bukan bukti potong resmi dan tidak untuk dilaporkan atau diserahkan."
 )
 
 // A1Lines is the number of summed lines: form lines 1..7 (index 0..6), 10 (7) and 11 (8).
@@ -27,17 +29,19 @@ const A1Lines = 9
 // A1Doc is one 1721-A1 document.
 type A1Doc struct {
 	PPHPerson
-	Year       int
-	TaxIDKTP   bool // the tax id is a KTP number, not an NPWP (label)
-	FullTaxID  bool // print NPWP/KTP unmasked
-	Masa       string
-	Lines      [A1Lines]decimal.Decimal
-	Unmapped   decimal.Decimal // bruto without a mapping to lines 1..7 (info)
-	Gap        decimal.Decimal // PPHSLIP01 bruto minus line 8 (info)
-	PPhPaid    decimal.Decimal // Σ P1 + PPh THR/Bonus (info; not split into lines 22A/23A yet)
-	Draft      bool
-	Notes      []string
-	ApprovedAt time.Time
+	Year      int
+	TaxIDKTP  bool // the tax id is a KTP number, not an NPWP (label)
+	FullTaxID bool // print NPWP/KTP unmasked
+	Masa      string
+	Lines     [A1Lines]decimal.Decimal
+	Unmapped  decimal.Decimal // bruto without a mapping to lines 1..7 (info)
+	Gap       decimal.Decimal // PPHSLIP01 bruto minus line 8 (info)
+	PPhPaid   decimal.Decimal // Σ P1 + PPh THR/Bonus (info; not split into lines 22A/23A yet)
+	Draft     bool
+	// DraftReasons are printed after A1DraftNote (e.g. map not signed off, open months, lines not computed).
+	DraftReasons []string
+	Notes        []string
+	ApprovedAt   time.Time
 }
 
 var a1LineLabels = [A1Lines]string{
@@ -64,7 +68,7 @@ func RenderA1(a A1Doc) ([]byte, error) {
 	rows = append(rows, a1Row("8", "Jumlah penghasilan bruto (1 s.d. 7)", Money(a.Bruto()), true),
 		a1Row("9", "Biaya jabatan/biaya pensiun", A1NotComputed, false),
 		a1Row("10", a1LineLabels[7], Money(a.Lines[7]), false),
-		a1Row("11", a1LineLabels[8], Money(a.Lines[8]), false),
+		a1Row("11", a1LineLabels[8], A1NotComputed, false), // D-127 (5): not 0,00 until computed
 		a1Row("12-23", "Pengurang, neto, PTKP, PKP, PPh terutang dan dipotong", A1NotComputed, false))
 	rows = append(rows, pphRow{cells: []string{"Informasi (bukan baris formulir)"}, heading: true})
 	if !a.Unmapped.IsZero() {
@@ -80,7 +84,11 @@ func RenderA1(a A1Doc) ([]byte, error) {
 	}
 	notes := make([]string, 0, len(a.Notes)+2)
 	if a.Draft {
-		notes = append(notes, A1DraftNote)
+		n := A1DraftNote
+		if len(a.DraftReasons) > 0 {
+			n += " Alasan: " + strings.Join(a.DraftReasons, "; ") + "."
+		}
+		notes = append(notes, n)
 	}
 	if a.Masa != "" {
 		notes = append(notes, "Masa perolehan: "+a.Masa)

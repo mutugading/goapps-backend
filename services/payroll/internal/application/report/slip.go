@@ -297,7 +297,7 @@ func (s *SlipSource) Render(nik, periodName string) (plain, enc []byte, err erro
 	if err != nil {
 		return nil, nil, err
 	}
-	pw, err := pdf.Password(s.policy, x.DOB)
+	pw, err := docPassword(s.policy, x.DOB)
 	if err != nil {
 		return nil, nil, err
 	}

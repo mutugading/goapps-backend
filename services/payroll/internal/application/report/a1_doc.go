@@ -14,7 +14,7 @@ import (
 // 1721-A1 bukti potong PDF per tax subject (T229, D-124 (4b), 16§2.3-2.4). Same data and rules as A1Annual (a1.go), so the PDF
 // and the recap workbook always agree. One PDF per subject (not per NIK), AES-256 encrypted with the DOB password of the
 // subject's identity member (the same slip password policy of the company), watermark name + NIK, and DRAFT while the line map
-// has no complete Tax sign-off (D-125 (3)). A single download (OnlyNIK) is the PDF itself; otherwise a zip of the subjects that
+// has no complete Tax sign-off, a month is left open, or lines 9, 11, 12..23 are not computed (D-125 (3), D-127 (5)). A single download (OnlyNIK) is the PDF itself; otherwise a zip of the subjects that
 // have a placement in the requested division, stored in NIK order with mtime = approval time and capped at maxSlipZip. The file
 // name uses the NIK of the subject in that division (`<year>A<nik>.pdf`). Form lines 9 and 12..23 are not computed (T228): the
 // PDF prints "belum dihitung" for them. The audit row (jenis a1_pdf) holds counts and flags only: no NIK, amount, NPWP or
@@ -154,7 +154,7 @@ func a1RejectedIn(d A1Data, div string) int {
 
 // a1Encrypted renders and encrypts the document of one subject as seen from (nik, division); it returns the bytes and the file name.
 func a1Encrypted(r A1Row, d A1Data, company, policy, nik, division string, approvedAt time.Time) ([]byte, string, error) {
-	pw, err := pdf.Password(policy, r.DOB)
+	pw, err := docPassword(policy, r.DOB)
 	if err != nil {
 		return nil, "", err
 	}
@@ -174,14 +174,34 @@ func a1Encrypted(r A1Row, d A1Data, company, policy, nik, division string, appro
 func a1PDFDoc(r A1Row, d A1Data, company, nik, division string, approvedAt time.Time) pdf.A1Doc {
 	doc := pdf.A1Doc{PPHPerson: pdf.PPHPerson{Company: company, NIK: nik, Nama: r.Nama, Division: division, NPWP: r.TaxID},
 		Year: d.Year, TaxIDKTP: r.TaxIDSource == "KTP", FullTaxID: d.Unmasked, Lines: r.Lines, Unmapped: r.Unmapped, Gap: r.Gap(),
-		PPhPaid: r.PPhPaid, Draft: d.Draft, ApprovedAt: approvedAt}
+		PPhPaid: r.PPhPaid, Draft: d.Draft, DraftReasons: d.DraftReasons(), ApprovedAt: approvedAt}
 	if r.FirstYYMM != 0 {
 		doc.Masa = PeriodName(r.FirstYYMM) + " s.d. " + PeriodName(r.LastYYMM)
 	}
 	if len(r.Members) > 1 {
 		doc.Notes = append(doc.Notes, "Penghasilan digabung dari beberapa penempatan (NIK) dengan NPWP/NIK yang sama.")
 	}
+	if r.WiderThanYTD {
+		doc.Notes = append(doc.Notes, "Subjek ini lebih luas dari kelompok YTD yang dipakai perhitungan PPh bulanan; perlu dicek Tax (D-127 (6)).")
+	}
+	if open := d.OpenMonthsIn(r.Divs()); len(open) > 0 {
+		doc.Notes = append(doc.Notes, "Bulan belum CLOSED, tidak dijumlah: "+a1OpenText(open)+".")
+	}
 	return doc
+}
+
+// a1OpenText lists open months as "Juni 2027 (SOLO)", at most 6, then "dan N lainnya".
+func a1OpenText(open []A1OpenMonth) string {
+	const maxShown = 6
+	parts := make([]string, 0, maxShown+1)
+	for i, m := range open {
+		if i == maxShown {
+			parts = append(parts, fmt.Sprintf("dan %d lainnya", len(open)-maxShown))
+			break
+		}
+		parts = append(parts, PeriodName(m.YYMM)+" ("+m.Div+")")
+	}
+	return strings.Join(parts, ", ")
 }
 
 // a1DocHeader reads the company name, the approval time of the year (latest December approval of the divisions with runs;

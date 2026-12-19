@@ -10,6 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/period"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 )
@@ -78,7 +79,7 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 	if err := checkGLRequest(ctx, r); err != nil {
 		return nil, fail(ctx, err)
 	}
-	cmd, err := h.periodCommand(ctx, r.GetYymm(), r.GetDivision(), "")
+	cmd, err := h.exportCommand(ctx, r)
 	if err != nil {
 		return nil, fail(ctx, err)
 	}
@@ -117,6 +118,40 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		BankRejected:       bankRejectedProto(f.Rejected)}, nil
 }
 
+// exportCommand resolves company and period of the request; A1 falls back to an earlier month of the year (a1Command).
+func (h *RunHandler) exportCommand(ctx context.Context, r *payrollv1.ExportReportRequest) (period.Command, error) {
+	cmd, err := h.periodCommand(ctx, r.GetYymm(), r.GetDivision(), "")
+	if isA1Kind(r.GetKind()) {
+		return h.a1Command(ctx, r.GetYymm(), r.GetDivision(), cmd, err)
+	}
+	return cmd, err
+}
+
+func isA1Kind(k payrollv1.ReportKind) bool {
+	return k == payrollv1.ReportKind_REPORT_KIND_A1 || k == payrollv1.ReportKind_REPORT_KIND_A1_PDF
+}
+
+// a1Command resolves the company of an A1 request whose division has no period in the month asked (a division that stopped
+// mid-year has no December, D-127 (4)): it tries the earlier months of the same year. The query keeps the December yymm (the
+// report reads the whole year). Other errors, and a found period, pass through unchanged.
+func (h *RunHandler) a1Command(ctx context.Context, yymm int32, division string, cmd period.Command, err error) (period.Command, error) {
+	if ae := new(apperr.Error); !errors.As(err, &ae) || ae.Code != apperr.CodeNotFound {
+		return cmd, err
+	}
+	for m := yymm - 1; m > yymm/100*100; m-- {
+		c, e := h.periodCommand(ctx, m, division, "")
+		if ae := new(apperr.Error); errors.As(e, &ae) && ae.Code == apperr.CodeNotFound {
+			continue
+		}
+		if e != nil {
+			return c, e
+		}
+		c.YYMM = int(yymm)
+		return c, nil
+	}
+	return cmd, err
+}
+
 // bankRejectedProto maps the BANK pre-check rejections (NIK order) to the response (D-117): NIK, name and reason only.
 func bankRejectedProto(issues []report.BankIssue) []*payrollv1.BankRejectedEmployee {
 	if len(issues) == 0 {
@@ -150,7 +185,7 @@ func checkGLRequest(ctx context.Context, r *payrollv1.ExportReportRequest) error
 // the xlsx recap of T228 (D-124 (4a)). A1_PDF is the PDF kind (D-126 (6), T229a): with a NIK the same single PDF as A1 + nik,
 // without it the zip of the division (report.A1PDFFile without OnlyNIK). Gates, NPWP mask, and audit are the same for both.
 func (h *RunHandler) companyFile(ctx context.Context, q report.Query, kind payrollv1.ReportKind, nik string) (report.File, error) {
-	if kind == payrollv1.ReportKind_REPORT_KIND_A1 || kind == payrollv1.ReportKind_REPORT_KIND_A1_PDF {
+	if isA1Kind(kind) {
 		unmasked := HasPermission(ctx, permSlipExport)
 		if nik != "" || kind == payrollv1.ReportKind_REPORT_KIND_A1_PDF {
 			return h.reports.A1PDFFile(ctx, q, report.A1DocConfig{PIIKey: h.piiKey, Unmasked: unmasked, OnlyNIK: nik})
@@ -235,7 +270,8 @@ func reportErr(err error) error {
 		return apperr.New(apperr.CodeNotFound, err.Error(), nil)
 	case errors.Is(err, report.ErrNoPayableRows), errors.Is(err, report.ErrBankConfig), errors.Is(err, report.ErrNoPIIKey),
 		errors.Is(err, report.ErrNoBirthDate), errors.Is(err, report.ErrPPHMismatch),
-		errors.Is(err, report.ErrA1NotClosed), errors.Is(err, report.ErrA1NoMap), errors.Is(err, report.ErrA1Rejected):
+		errors.Is(err, report.ErrA1NotClosed), errors.Is(err, report.ErrA1NoMap), errors.Is(err, report.ErrA1Rejected),
+		errors.Is(err, report.ErrPasswordPolicy):
 		return apperr.New(apperr.CodeBusinessRule, err.Error(), nil)
 	case errors.Is(err, report.ErrGL), errors.Is(err, report.ErrNoBookRate):
 		// D-95 (5b): Error() only counts problems per code; GLError.Details() (with NIKs) is never read here

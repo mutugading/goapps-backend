@@ -171,6 +171,8 @@ func TestReportErr(t *testing.T) {
 		{report.ErrNoActor, apperr.CodeUnauthenticated},
 		{fmt.Errorf("%w (tahun 2027, divisi SOLO)", report.ErrA1NotClosed), apperr.CodeBusinessRule},
 		{fmt.Errorf("%w (tahun 2027)", report.ErrA1NoMap), apperr.CodeBusinessRule},
+		{report.ErrPasswordPolicy, apperr.CodeBusinessRule},
+		{report.ErrA1Rejected, apperr.CodeBusinessRule},
 		{fmt.Errorf("%w: %w", report.ErrBankConfig, errors.New("config: wajib diisi: X")), apperr.CodeBusinessRule},
 	} {
 		var ae *apperr.Error
@@ -633,7 +635,7 @@ func TestExportReport_A1(t *testing.T) {
 		t.Fatalf("bad nik: %v calls=%d", err, ex.calls)
 	}
 	ctx := context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSalaryAmount})
-	for _, e := range []error{report.ErrA1NotClosed, report.ErrA1Rejected, report.ErrNoBirthDate} {
+	for _, e := range []error{report.ErrA1NotClosed, report.ErrA1Rejected, report.ErrNoBirthDate, report.ErrPasswordPolicy} {
 		h = (&RunHandler{reader: stubReader{}}).WithReports(&fakeExporter{err: e}, "k", nil)
 		if resp, err := h.ExportReport(ctx, req); status.Code(err) != codes.FailedPrecondition || resp != nil {
 			t.Fatalf("%v: resp=%v err=%v", e, resp, err)

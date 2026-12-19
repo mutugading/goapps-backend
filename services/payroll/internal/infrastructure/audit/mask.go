@@ -68,6 +68,8 @@ var allowedKeys = toSet(
 	// distribution (tujuan is already MaskEmail'd by the caller)
 	"total", "queued", "tanpa_email", "email_ganda", "sent", "failed", "blocked", "pending", "jumlah", "tujuan",
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",
+	// 1721-A1 export (T231, D-127 (3)(6)): months not CLOSED and subjects wider than the run YTD (counts), map signed off (flag)
+	"bulan_belum_closed", "subjek_lebih_luas", "peta_disetujui",
 )
 
 // deniedKeys document the PII fields of audited structs that are masked on purpose

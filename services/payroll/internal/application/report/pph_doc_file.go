@@ -63,7 +63,7 @@ func (p pphPack) pack(people map[string]pphPerson, policy string, approvedAt tim
 			return File{}, err
 		}
 		pe := people[nik]
-		pw, err := pdf.Password(policy, pe.DOB)
+		pw, err := docPassword(policy, pe.DOB)
 		if errors.Is(err, pdf.ErrNoBirthDate) {
 			if single {
 				return File{}, ErrNoBirthDate

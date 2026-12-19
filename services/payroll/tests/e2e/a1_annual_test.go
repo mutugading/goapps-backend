@@ -233,7 +233,7 @@ func TestA1_Annual(t *testing.T) {
 		t.Fatalf("audit format = %s", got)
 	}
 
-	// Tax sign-off on every map row of company+year (D-125 (3)) removes the DRAFT label; payroll_app cannot set it itself
+	// Tax sign-off on every map row of company+year (D-125 (3)); payroll_app cannot set it itself
 	if err = appDB.ScopedTx(both, func(tx *sql.Tx) error {
 		_, e := tx.ExecContext(both, `UPDATE payroll.pyr_a1_line_map SET pam_signed_off_at = now(), pam_signed_off_by = 'x'`)
 		return e
@@ -243,8 +243,10 @@ func TestA1_Annual(t *testing.T) {
 	if _, err = ownDB.Exec(`UPDATE payroll.pyr_a1_line_map SET pam_signed_off_at = now(), pam_signed_off_by = 'tax' WHERE pam_year = 2054`); err != nil {
 		t.Fatal(err)
 	}
-	if d, err = load(userBoth, cfg); err != nil || d.Draft {
-		t.Fatalf("signed: draft=%v err=%v", d.Draft, err)
+	// D-127 (3)(5): still DRAFT, SOLO June APPROVED is listed and lines 9, 11, 12-23 are not computed; only the sign-off reason is gone
+	if d, err = load(userBoth, cfg); err != nil || !d.Draft || !d.Signed || len(d.OpenMonths) != 1 || d.OpenMonths[0].YYMM != 205406 ||
+		strings.Join(d.DraftReasons(), "|") != report.A1DraftOpenMonths+"|"+report.A1DraftNotComputed {
+		t.Fatalf("signed: draft=%v reasons=%v open=%+v err=%v", d.Draft, d.DraftReasons(), d.OpenMonths, err)
 	}
 	// no map for the year, and a year without runs
 	if _, err = svc.A1File(both, report.Query{CompanyID: 1, YYMM: 205312, Division: "SOLO"}, cfg); !errors.Is(err, report.ErrNoRun) {

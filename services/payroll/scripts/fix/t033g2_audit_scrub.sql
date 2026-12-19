@@ -71,7 +71,8 @@ SELECT ARRAY[
   -- T211 (D-116 (6)): PAYSLIP retain_pdf flag, count of PDFs served from the kept copy, count of copies stored. Keep in sync with audit/mask.go.
   'retain_pdf', 'salinan', 'disimpan',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
-  'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
+  'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif',
+  'bulan_belum_closed', 'subjek_lebih_luas', 'peta_disetujui'
   -- ALLOWLIST END
 ]::text[] AS allow;
 

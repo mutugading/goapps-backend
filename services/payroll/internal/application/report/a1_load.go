@@ -17,8 +17,11 @@ import (
 // Loading of the 1721-A1 year (T228): see a1.go for the grouping and the sums.
 
 const (
-	keyFormat  = "format"
-	keySkipped = "skipped"
+	keyFormat     = "format"
+	keySkipped    = "skipped"
+	keyOpenMonths = "bulan_belum_closed" // D-127 (3): count only
+	keyWider      = "subjek_lebih_luas"  // D-127 (6): count only
+	keySigned     = "peta_disetujui"
 )
 
 // loadA1 reads the year inside tx (RLS scope of the caller).
@@ -45,34 +48,32 @@ func loadA1(ctx context.Context, tx *sql.Tx, q Query, year int, cfg A1Config) (A
 	return buildA1(in), nil
 }
 
-// loadA1Closed checks that every in-scope division of the company with an ACTIVE top-level run in the year has its December
-// period CLOSED. No such division = ErrNoRun.
+// loadA1Closed reads the months of the year with an ACTIVE top-level run per in-scope division. The last such month of every
+// division (December, or the month a division stopped, D-127 (4)) must be CLOSED, else ErrA1NotClosed; earlier months that
+// are not CLOSED are not summed but kept in OpenMonths (D-127 (3)). No such division = ErrNoRun.
 func loadA1Closed(ctx context.Context, tx *sql.Tx, company int16, year int, in *a1Input) error {
-	rows, err := tx.QueryContext(ctx, `SELECT p.pp_division, bool_or(p.pp_yymm = $3 AND p.pp_status = 'CLOSED')
+	rows, err := tx.QueryContext(ctx, `SELECT p.pp_division, p.pp_yymm, p.pp_status::text
 FROM payroll.pyr_period p
 WHERE p.pp_company_id = $1 AND p.pp_yymm BETWEEN $2 AND $3
   AND EXISTS (SELECT 1 FROM payroll.pyr_run r WHERE r.pr_company_id = p.pp_company_id AND r.pr_yymm = p.pp_yymm
     AND r.pr_division = p.pp_division AND r.pr_status = 'ACTIVE' AND r.pr_parent_run_id IS NULL)
-GROUP BY p.pp_division ORDER BY 1`, company, year*100+1, year*100+12)
+ORDER BY 1, 2`, company, year*100+1, year*100+12)
 	if err != nil {
 		return fmt.Errorf("read periods of the year: %w", err)
 	}
 	defer closeRows(rows)
-	var open []string
+	var months []A1OpenMonth
 	for rows.Next() {
-		var div string
-		var closed bool
-		if err := rows.Scan(&div, &closed); err != nil {
+		var m A1OpenMonth
+		if err := rows.Scan(&m.Div, &m.YYMM, &m.Status); err != nil {
 			return fmt.Errorf("scan period: %w", err)
 		}
-		in.Divisions = append(in.Divisions, div)
-		if !closed {
-			open = append(open, div)
-		}
+		months = append(months, m)
 	}
 	if err := rows.Err(); err != nil {
 		return err
 	}
+	open := a1SplitMonths(months, in)
 	if len(in.Divisions) == 0 {
 		return fmt.Errorf("%w: tidak ada run tahun %d", ErrNoRun, year)
 	}
@@ -82,22 +83,44 @@ GROUP BY p.pp_division ORDER BY 1`, company, year*100+1, year*100+12)
 	return nil
 }
 
+// a1SplitMonths takes months sorted by division then month: it fills the divisions and the open months before the last one,
+// and returns the divisions whose last month is not CLOSED.
+func a1SplitMonths(months []A1OpenMonth, in *a1Input) (lastOpen []string) {
+	for i, m := range months {
+		if len(in.Divisions) == 0 || in.Divisions[len(in.Divisions)-1] != m.Div {
+			in.Divisions = append(in.Divisions, m.Div)
+		}
+		if m.Status == statusClosed {
+			continue
+		}
+		if i == len(months)-1 || months[i+1].Div != m.Div {
+			lastOpen = append(lastOpen, m.Div)
+			continue
+		}
+		in.OpenMonths = append(in.OpenMonths, m)
+	}
+	return lastOpen
+}
+
 func loadA1Map(ctx context.Context, tx *sql.Tx, company int16, year int, in *a1Input) error {
-	rows, err := tx.QueryContext(ctx, `SELECT pam_comp_type::text, pam_comp_id, pam_line, pam_signed_off_at IS NOT NULL
+	rows, err := tx.QueryContext(ctx, `SELECT pam_comp_type::text, pam_comp_id, pam_line, pam_sign = -1, pam_signed_off_at IS NOT NULL
 FROM payroll.pyr_a1_line_map WHERE pam_company_id = $1 AND pam_year = $2`, company, year)
 	if err != nil {
 		return fmt.Errorf("read A1 line map: %w", err)
 	}
 	defer closeRows(rows)
-	in.Map, in.Signed = map[a1Key]string{}, true
+	in.Map, in.Neg, in.Signed = map[a1Key]string{}, map[a1Key]bool{}, true
 	for rows.Next() {
 		var k a1Key
 		var line string
-		var signed bool
-		if err := rows.Scan(&k.Type, &k.ID, &line, &signed); err != nil {
+		var neg, signed bool
+		if err := rows.Scan(&k.Type, &k.ID, &line, &neg, &signed); err != nil {
 			return fmt.Errorf("scan A1 line map: %w", err)
 		}
 		in.Map[k] = line
+		if neg {
+			in.Neg[k] = true
+		}
 		in.Signed = in.Signed && signed
 	}
 	if err := rows.Err(); err != nil {
@@ -355,7 +378,8 @@ func (s *Service) a1Tx(ctx context.Context, q Query, cfg A1Config, jenis string,
 		if d.Unmasked {
 			format = "npwp_full"
 		}
-		audit := map[string]any{"status": status, keyFormat: format, keySkipped: len(d.Rejected), keySkippedNoHead: d.SkippedNoHead}
+		audit := map[string]any{"status": status, keyFormat: format, keySkipped: len(d.Rejected), keySkippedNoHead: d.SkippedNoHead,
+			keyOpenMonths: len(d.OpenMonths), keyWider: d.Wider(), keySigned: d.Signed}
 		for k, v := range extra {
 			audit[k] = v
 		}

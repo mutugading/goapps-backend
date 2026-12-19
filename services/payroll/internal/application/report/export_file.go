@@ -149,6 +149,20 @@ var ErrTooLarge = errors.New("report: zip slip melebihi batas unduh, gunakan CLI
 // message names no NIK).
 var ErrNoBirthDate = errors.New("report: tanggal lahir kosong, slip tidak dapat dienkripsi")
 
+// ErrPasswordPolicy is returned when the ACTIVE slip password policy of the company is not implemented (pdf.ErrPolicy). The
+// message names neither the policy code nor a NIK (T231 (f)).
+var ErrPasswordPolicy = errors.New("report: kebijakan password dokumen company ini belum didukung; hubungi admin payroll")
+
+// docPassword derives the PDF password like pdf.Password, but turns pdf.ErrPolicy into ErrPasswordPolicy (no policy code);
+// pdf.ErrNoBirthDate passes through. Used by the slip, PPh and A1 documents.
+func docPassword(policy string, dob *time.Time) (string, error) {
+	pw, err := pdf.Password(policy, dob)
+	if errors.Is(err, pdf.ErrPolicy) {
+		return "", ErrPasswordPolicy
+	}
+	return pw, err
+}
+
 // SlipFile builds the payslip download of one APPROVED/CLOSED ENGINE run in memory (D-92 (2)): cfg.OnlyNIK set = that
 // NIK's PDF `<yymm>G<nik>.pdf`; empty = a zip `slip_<division>_<yymm>.zip` with one PDF per NIK, in NIK order. Every PDF
 // is AES-256 encrypted with the DOB password of its NIK; the plain PDF never leaves this function. NIKs without a birth
