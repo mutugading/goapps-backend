@@ -60,7 +60,7 @@ func (h *RunHandler) WithReports(e ReportExporter, piiKey string, text report.Te
 // PPHSLIP01 workbook of the year of the period (PPH_ANNUAL, D-92 (3)), or the encrypted PPh PDF/zip (PPH_MONTHLY, PPH_DEC_SETTLE,
 // PPH_ANNUAL + nik, D-93 (4)), or the GAJI journal workbook (GL, PREVIEW only, D-95, needs gl.export.execute), or its Orion CSV (GL_CSV, D-96),
 // or the 1721-A1 recap of the company and year (A1, D-124 (4a), D-125), or with nik the encrypted 1721-A1 PDF of that NIK's tax
-// subject (A1 + nik, D-124 (4b), T229). Order: permission
+// subject (A1 + nik, D-124 (4b), T229), or the division zip of those PDFs (A1_PDF, D-126 (6), T229a). Order: permission
 // (interceptor: report.data.view) →
 // salary.amount.view → request validation → scope/period lookup → service (period status, audit).
 func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReportRequest) (*payrollv1.ExportReportResponse, error) {
@@ -101,7 +101,8 @@ func (h *RunHandler) ExportReport(ctx context.Context, r *payrollv1.ExportReport
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHMonthlyFile) // APPROVED/CLOSED + ENGINE only (D-93 (2))
 	case payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE:
 		f, err = h.pphDocFile(ctx, q, r.GetNik(), h.reports.PPHDecSettleFile)
-	case payrollv1.ReportKind_REPORT_KIND_GL, payrollv1.ReportKind_REPORT_KIND_GL_CSV, payrollv1.ReportKind_REPORT_KIND_A1:
+	case payrollv1.ReportKind_REPORT_KIND_GL, payrollv1.ReportKind_REPORT_KIND_GL_CSV, payrollv1.ReportKind_REPORT_KIND_A1,
+		payrollv1.ReportKind_REPORT_KIND_A1_PDF:
 		f, err = h.companyFile(ctx, q, kind, r.GetNik())
 	default:
 		q.AllowOpen = true // the reco workbook is also a rehearsal tool (T028b); the audit row records allow_open and period_status
@@ -146,12 +147,12 @@ func checkGLRequest(ctx context.Context, r *payrollv1.ExportReportRequest) error
 // companyFile builds the GL journal (APPROVED/CLOSED only, no AllowOpen, always PREVIEW: D-95 (2)(5a), D-96 (2)) or the
 // 1721-A1 recap of the company of the division (year of yymm, December CLOSED; full NPWP only for payroll.slip.file.export,
 // D-125 (1)), or, with a NIK, the encrypted bukti potong PDF of that NIK's subject (D-124 (4b)). Without a NIK the answer stays
-// the xlsx recap of T228 (D-124 (4a)); the division zip (report.A1PDFFile without OnlyNIK) is built by the service but has no
-// request shape of its own yet: a new kind needs a proto change, outside T229.
+// the xlsx recap of T228 (D-124 (4a)). A1_PDF is the PDF kind (D-126 (6), T229a): with a NIK the same single PDF as A1 + nik,
+// without it the zip of the division (report.A1PDFFile without OnlyNIK). Gates, NPWP mask, and audit are the same for both.
 func (h *RunHandler) companyFile(ctx context.Context, q report.Query, kind payrollv1.ReportKind, nik string) (report.File, error) {
-	if kind == payrollv1.ReportKind_REPORT_KIND_A1 {
+	if kind == payrollv1.ReportKind_REPORT_KIND_A1 || kind == payrollv1.ReportKind_REPORT_KIND_A1_PDF {
 		unmasked := HasPermission(ctx, permSlipExport)
-		if nik != "" {
+		if nik != "" || kind == payrollv1.ReportKind_REPORT_KIND_A1_PDF {
 			return h.reports.A1PDFFile(ctx, q, report.A1DocConfig{PIIKey: h.piiKey, Unmasked: unmasked, OnlyNIK: nik})
 		}
 		return h.reports.A1File(ctx, q, report.A1Config{PIIKey: h.piiKey, Unmasked: unmasked})
@@ -205,7 +206,8 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 		}
 		return tdate, nil
 	case payrollv1.ReportKind_REPORT_KIND_PAYSLIP, payrollv1.ReportKind_REPORT_KIND_PPH_MONTHLY,
-		payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, payrollv1.ReportKind_REPORT_KIND_A1:
+		payrollv1.ReportKind_REPORT_KIND_PPH_DEC_SETTLE, payrollv1.ReportKind_REPORT_KIND_PPH_ANNUAL, payrollv1.ReportKind_REPORT_KIND_A1,
+		payrollv1.ReportKind_REPORT_KIND_A1_PDF:
 		if n := r.GetNik(); n != "" && !nikPattern.MatchString(n) {
 			return time.Time{}, apperr.New(apperr.CodeValidation, "nik hanya huruf/angka (maks 15)", map[string]string{keyField: keyNIK})
 		}
@@ -218,7 +220,7 @@ func validateExport(r *payrollv1.ExportReportRequest) (time.Time, error) {
 	case payrollv1.ReportKind_REPORT_KIND_GL, payrollv1.ReportKind_REPORT_KIND_GL_CSV:
 		return time.Time{}, nil // permission and the nik rule are checked in ExportReport
 	default:
-		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, GL, GL_CSV, atau A1", map[string]string{keyField: keyKind})
+		return time.Time{}, apperr.New(apperr.CodeValidation, "kind wajib RECO, BANK, OVERTIME, SALARY_RECON, PAYSLIP, PPH_MONTHLY, PPH_DEC_SETTLE, PPH_ANNUAL, GL, GL_CSV, A1, atau A1_PDF", map[string]string{keyField: keyKind})
 	}
 }
 

@@ -7,19 +7,19 @@ import (
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
-	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/grpc"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 	auditinfra "github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/audit"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/pdf"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/postgres"
 )
 
 // T229 (D-124 (4b), 16§2.3-2.4) against PG18 as payroll_app. Tax year 2054, company 1, SOLO only (caller userRW):
-// - ZA1OLD (birth date 07-03-1990, NPWP) → ZA1NEW (no birth date, pe_prev_employee_id): one subject, the password comes from
-//   the member that has a birth date; a PDF asked with either NIK is the same subject;
-// - ZA1B (birth date 01-12-1985): its own subject;
-// - ZA1ND (no birth date): subject without a password: single = FAILED_PRECONDITION, zip = skipped;
-// - ZA1C1 (H3) → ZA1C2 (H4): two NPWPs in one chain, rejected (single = FAILED_PRECONDITION, zip = skipped).
+//   - ZA1OLD (birth date 07-03-1990, NPWP) → ZA1NEW (no birth date, pe_prev_employee_id): one subject, the password comes from
+//     the member that has a birth date; a PDF asked with either NIK is the same subject;
+//   - ZA1B (birth date 01-12-1985): its own subject;
+//   - ZA1ND (no birth date): subject without a password: single = FAILED_PRECONDITION, zip = skipped;
+//   - ZA1C1 (H3) → ZA1C2 (H4): two NPWPs in one chain, rejected (single = FAILED_PRECONDITION, zip = skipped).
 func TestA1_PDF(t *testing.T) {
 	co2 := scalar(t, `INSERT INTO payroll.pyr_company (pco_code, pco_name) VALUES ('A1P','A1 pdf') RETURNING pco_company_id::text`)
 	t.Cleanup(func() { dropA1Data(t, co2) })
@@ -97,14 +97,23 @@ func TestA1_PDF(t *testing.T) {
 		t.Fatal("JAKARTA: a NIK of SOLO must not be found")
 	}
 
-	// zip of the division (service level: the request has no zip shape yet): Ani + Budi; ZA1ND and the rejected pair are skipped
-	f, err := svc.A1PDFFile(ctx, q, report.A1DocConfig{PIIKey: encKey})
+	// zip of the division through the handler (A1_PDF without nik, D-126 (6), T229a): Ani + Budi; ZA1ND and the rejected pair are skipped
+	zipResp, err := hd.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 205412, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1_PDF})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Name != "a1_SOLO_2054.zip" || f.Rows != 2 || f.Skipped != 2 {
-		t.Fatalf("zip: name %q rows %d skipped %d", f.Name, f.Rows, f.Skipped)
+	if zipResp.GetFileName() != "a1_SOLO_2054.zip" || zipResp.GetRowCount() != 2 || zipResp.GetSkippedCount() != 2 {
+		t.Fatalf("handler zip: name %q rows %d skipped %d", zipResp.GetFileName(), zipResp.GetRowCount(), zipResp.GetSkippedCount())
 	}
+	// A1_PDF + nik = the single PDF; A1 without nik stays the xlsx recap
+	if r, err := hd.ExportReport(ctx, &payrollv1.ExportReportRequest{Yymm: 205412, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1_PDF, Nik: "ZA1B"}); err != nil ||
+		r.GetFileName() != "2054AZA1B.pdf" {
+		t.Fatalf("A1_PDF + nik: %v %v", r.GetFileName(), err)
+	}
+	if r, err := hd.ExportReport(ctx, req("")); err != nil || !strings.HasSuffix(r.GetFileName(), ".xlsx") {
+		t.Fatalf("A1 without nik must stay xlsx: %v %v", r.GetFileName(), err)
+	}
+	f := report.File{Name: zipResp.GetFileName(), Content: zipResp.GetFileContent(), Rows: int(zipResp.GetRowCount()), Skipped: int(zipResp.GetSkippedCount())}
 	names, mtimes := zipEntries(t, f.Content, func(name string, b []byte) {
 		pw := map[string]string{"2054AZA1B.pdf": "01121985", "2054AZA1NEW.pdf": "07031990"}[name]
 		if pw == "" {
@@ -124,7 +133,7 @@ func TestA1_PDF(t *testing.T) {
 	}
 
 	// audit: counts and flags only: no NIK, no password, no NPWP, no amount
-	if got := audits(` AND pal_after->>'status'='DRAFT' AND pal_after->>'format'='npwp_mask'`); got != "3" {
+	if got := audits(` AND pal_after->>'status'='DRAFT' AND pal_after->>'format'='npwp_mask'`); got != "4" {
 		t.Fatalf("audit rows = %s; %s", got, scalar(t, `SELECT string_agg(pal_after::text, ' | ') FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='a1_pdf'`))
 	}
 	if got := audits(` AND pal_after->>'nik_filter'='false' AND (pal_after->>'baris')::int=2 AND (pal_after->>'tanpa_password')::int=1 AND (pal_after->>'skipped')::int=1`); got != "1" {
@@ -134,8 +143,8 @@ func TestA1_PDF(t *testing.T) {
 	  OR pal_after::text LIKE '%901.000%' OR pal_after::text LIKE '%` + encKey + `%')`); got != "0" {
 		t.Fatalf("NIK/password/NPWP in audit: %s", got)
 	}
-	// no audit row for refused downloads: 2 single + 1 zip
-	if got := audits(""); got != "3" {
+	// no audit row for refused downloads: 2 single + 1 zip + 1 A1_PDF single
+	if got := audits(""); got != "4" {
 		t.Fatalf("audit total = %s", got)
 	}
 }

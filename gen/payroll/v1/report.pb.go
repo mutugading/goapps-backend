@@ -71,6 +71,10 @@ const (
 	// division with runs. Labelled DRAFT until Tax signs off the line map. NPWP is
 	// masked unless the caller holds payroll.slip.file.export. nik is ignored.
 	ReportKind_REPORT_KIND_A1 ReportKind = 11
+	// 1721-A1 PDFs (D-124 (4b), D-126 (6), T229a): one encrypted PDF per tax subject of the company of the division, for the
+	// year of yymm. Without nik: a zip of the division (subjects with no birth date or rejected are skipped and counted in
+	// skipped_count); with nik: that NIK's single PDF (same answer as A1 + nik). Same gates, NPWP mask, and audit as A1.
+	ReportKind_REPORT_KIND_A1_PDF ReportKind = 12
 )
 
 // Enum value maps for ReportKind.
@@ -88,6 +92,7 @@ var (
 		9:  "REPORT_KIND_GL",
 		10: "REPORT_KIND_GL_CSV",
 		11: "REPORT_KIND_A1",
+		12: "REPORT_KIND_A1_PDF",
 	}
 	ReportKind_value = map[string]int32{
 		"REPORT_KIND_UNSPECIFIED":    0,
@@ -102,6 +107,7 @@ var (
 		"REPORT_KIND_GL":             9,
 		"REPORT_KIND_GL_CSV":         10,
 		"REPORT_KIND_A1":             11,
+		"REPORT_KIND_A1_PDF":         12,
 	}
 )
 
@@ -149,7 +155,8 @@ type ExportReportRequest struct {
 	Dept string `protobuf:"bytes,6,opt,name=dept,proto3" json:"dept,omitempty"`
 	// Employee number (D-92, D-93). Empty = whole division. Used by PAYSLIP,
 	// PPH_MONTHLY, PPH_DEC_SETTLE (one PDF instead of a zip) and PPH_ANNUAL (one
-	// PDF instead of the division workbook), ignored otherwise.
+	// PDF instead of the division workbook), A1 (one PDF instead of the recap workbook) and A1_PDF (one PDF instead of the
+	// division zip), ignored otherwise.
 	Nik           string `protobuf:"bytes,7,opt,name=nik,proto3" json:"nik,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -426,7 +433,7 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x14BankRejectedEmployee\x12\x10\n" +
 	"\x03nik\x18\x01 \x01(\tR\x03nik\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason*\xbf\x02\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason*\xd7\x02\n" +
 	"\n" +
 	"ReportKind\x12\x1b\n" +
 	"\x17REPORT_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -441,7 +448,8 @@ const file_payroll_v1_report_proto_rawDesc = "" +
 	"\x0eREPORT_KIND_GL\x10\t\x12\x16\n" +
 	"\x12REPORT_KIND_GL_CSV\x10\n" +
 	"\x12\x12\n" +
-	"\x0eREPORT_KIND_A1\x10\vB\xa5\x01\n" +
+	"\x0eREPORT_KIND_A1\x10\v\x12\x16\n" +
+	"\x12REPORT_KIND_A1_PDF\x10\fB\xa5\x01\n" +
 	"\x0ecom.payroll.v1B\vReportProtoP\x01Z=github.com/mutugading/goapps-backend/gen/payroll/v1;payrollv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Payroll.V1\xca\x02\n" +
 	"Payroll\\V1\xe2\x02\x16Payroll\\V1\\GPBMetadata\xea\x02\vPayroll::V1b\x06proto3"

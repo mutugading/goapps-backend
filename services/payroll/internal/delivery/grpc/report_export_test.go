@@ -597,8 +597,33 @@ func TestExportReport_A1(t *testing.T) {
 			t.Fatalf("perms %v pdf: doc=%+v resp=%v", c.perms, ex.a1Doc, resp)
 		}
 	}
+	// A1_PDF (T229a, D-126 (6)): no nik = division zip (OnlyNIK empty), with nik = single PDF; same key and mask rule; A1 without nik stays xlsx
+	for _, c := range []struct {
+		perms    []string
+		unmasked bool
+		nik      string
+	}{
+		{[]string{permReportView, permSalaryAmount}, false, ""},
+		{[]string{permReportView, permSalaryAmount, permSlipExport}, true, ""},
+		{[]string{permReportView, permSalaryAmount}, false, "1001"},
+	} {
+		ex := &fakeExporter{}
+		h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+		zipReq := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1_PDF, Nik: c.nik}
+		if _, err = h.ExportReport(context.WithValue(base, AuthPermissionsKey, c.perms), zipReq); err != nil {
+			t.Fatal(err)
+		}
+		if ex.a1Doc.PIIKey != "k" || ex.a1Doc.Unmasked != c.unmasked || ex.a1Doc.OnlyNIK != c.nik || ex.a1Cfg.PIIKey != "" ||
+			ex.q.CompanyID != 1 || ex.q.YYMM != 202712 || ex.calls != 1 {
+			t.Fatalf("A1_PDF perms %v nik %q: doc=%+v q=%+v", c.perms, c.nik, ex.a1Doc, ex.q)
+		}
+	}
 	ex := &fakeExporter{}
 	h := (&RunHandler{reader: stubReader{}}).WithReports(ex, "k", nil)
+	zipReq := &payrollv1.ExportReportRequest{Yymm: 202712, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1_PDF}
+	if _, err = h.ExportReport(context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSlipExport}), zipReq); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
+		t.Fatalf("A1_PDF without salary.amount.view: %v calls=%d", err, ex.calls)
+	}
 	slipOnly := context.WithValue(base, AuthPermissionsKey, []string{permReportView, permSlipExport})
 	if _, err = h.ExportReport(slipOnly, req); status.Code(err) != codes.PermissionDenied || ex.calls != 0 {
 		t.Fatalf("without salary.amount.view: %v calls=%d", err, ex.calls)
