@@ -48,15 +48,15 @@ func (s *Service) A1PDFFile(ctx context.Context, q Query, cfg A1DocConfig) (File
 		return File{}, ErrNoPIIKey
 	}
 	err := s.a1Tx(ctx, q, acfg, jenisA1PDF, func(tx *sql.Tx, d A1Data) (int, map[string]any, error) {
-		company, policy, approvedAt, err := a1DocHeader(ctx, tx, d, div)
-		if err != nil {
-			return 0, nil, err
-		}
 		subjects, err := a1Select(d, div, cfg.OnlyNIK)
 		if err != nil {
 			return 0, nil, err
 		}
-		out, noDOB, err := a1Pack(subjects, d, div, cfg.OnlyNIK, company, policy, approvedAt)
+		head, err := a1DocHeader(ctx, tx, d, subjects)
+		if err != nil {
+			return 0, nil, err
+		}
+		out, noDOB, err := a1Pack(subjects, d, div, cfg.OnlyNIK, head)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -71,15 +71,16 @@ func (s *Service) A1PDFFile(ctx context.Context, q Query, cfg A1DocConfig) (File
 
 // a1Pack encrypts the documents of the subjects and packs them: single (only != "") = the PDF itself, ErrNoBirthDate without a
 // birth date; otherwise a zip, subjects without a birth date are counted (noDOB).
-func a1Pack(subjects []A1Row, d A1Data, div, only, company, policy string, approvedAt time.Time) (f File, noDOB int, err error) {
+func a1Pack(subjects []A1Row, d A1Data, div, only string, head a1Head) (f File, noDOB int, err error) {
 	single := only != ""
-	zf := newZipFiles(approvedAt, maxSlipZip)
+	zf := newZipFiles(head.zipTime(d, subjects), maxSlipZip)
 	for _, sub := range subjects {
 		nik := only
 		if !single {
 			nik, _ = sub.NIKIn(div)
 		}
-		content, name, err := a1Encrypted(sub, d, company, policy, nik, div, approvedAt)
+		at := head.approvedAt(d, sub)
+		content, name, err := a1Encrypted(sub, d, head.company, head.policy[at], nik, div, at)
 		if errors.Is(err, pdf.ErrNoBirthDate) {
 			if single {
 				return File{}, 0, ErrNoBirthDate
@@ -204,31 +205,109 @@ func a1OpenText(open []A1OpenMonth) string {
 	return strings.Join(parts, ", ")
 }
 
-// a1DocHeader reads the company name, the approval time of the year and the ACTIVE slip password policy at that time. The
-// approval time is that of the last period of the downloaded division in the year (December, or the month it stopped, T233
-// (b)); a fixed date (31 December) when none is recorded, never the wall clock.
-func a1DocHeader(ctx context.Context, tx *sql.Tx, d A1Data, div string) (company, policy string, approvedAt time.Time, err error) {
+// a1Head is the header data of an A1 download: the company name, the approval time per division (last period of the year of
+// that division) and the ACTIVE slip password policy at each approval time in use.
+type a1Head struct {
+	company  string
+	approved map[string]time.Time // division → approval time of its last month (absent: 31 December)
+	policy   map[time.Time]string // approval time → policy code
+}
+
+// approvedAt is the approval time of a subject: that of the latest last month over the divisions of its placements (T234 (a):
+// the same for every download that contains the subject, so a subject worked in two divisions never gets two dates or two
+// password policies); the latest approval among the divisions that share that month; 31 December when none is recorded.
+func (h a1Head) approvedAt(d A1Data, r A1Row) time.Time {
+	best, at := 0, time.Time{}
+	for _, dv := range r.Divs() {
+		m := a1LastMonth(d, dv)
+		t, ok := h.approved[dv]
+		if !ok {
+			t = time.Time{}
+		}
+		if m > best || (m == best && t.After(at)) {
+			best, at = m, t
+		}
+	}
+	if at.IsZero() {
+		return a1FixedApproval(d.Year)
+	}
+	return at
+}
+
+// zipTime is the mtime of the zip: the latest approval time of its subjects.
+func (h a1Head) zipTime(d A1Data, subjects []A1Row) time.Time {
+	t := a1FixedApproval(d.Year)
+	for i, r := range subjects {
+		if a := h.approvedAt(d, r); i == 0 || a.After(t) {
+			t = a
+		}
+	}
+	return t
+}
+
+// a1FixedApproval is the date used when no approval is recorded; never the wall clock.
+func a1FixedApproval(year int) time.Time { return time.Date(year, 12, 31, 0, 0, 0, 0, time.UTC) }
+
+// a1DocHeader reads the company name, the approval time of the last month of every division of the subjects and the ACTIVE
+// slip password policy valid at each approval time of the subjects (T234 (a), D-127 (3)(4)).
+func a1DocHeader(ctx context.Context, tx *sql.Tx, d A1Data, subjects []A1Row) (a1Head, error) {
+	h := a1Head{approved: map[string]time.Time{}, policy: map[time.Time]string{}}
+	if err := tx.QueryRowContext(ctx, `SELECT pco_name FROM payroll.pyr_company WHERE pco_company_id = $1`, d.CompanyID).Scan(&h.company); err != nil {
+		return a1Head{}, fmt.Errorf("read company: %w", err)
+	}
+	for _, r := range subjects {
+		for _, dv := range r.Divs() {
+			if _, done := h.approved[dv]; done {
+				continue
+			}
+			at, err := a1ApprovedAt(ctx, tx, d, dv)
+			if err != nil {
+				return a1Head{}, err
+			}
+			h.approved[dv] = at
+		}
+	}
+	for _, r := range subjects {
+		at := h.approvedAt(d, r)
+		if _, ok := h.policy[at]; ok {
+			continue
+		}
+		code, err := a1PolicyAt(ctx, tx, d.CompanyID, at)
+		if err != nil {
+			return a1Head{}, err
+		}
+		h.policy[at] = code
+	}
+	return h, nil
+}
+
+// a1ApprovedAt is the approval time of the last month of the division in the year; zero when none is recorded.
+func a1ApprovedAt(ctx context.Context, tx *sql.Tx, d A1Data, div string) (time.Time, error) {
 	var ap sql.NullTime
-	err = tx.QueryRowContext(ctx, `SELECT c.pco_name, (SELECT p.approved_at FROM payroll.pyr_period p
-  WHERE p.pp_company_id = c.pco_company_id AND p.pp_yymm = $2 AND p.pp_division = $3)
-FROM payroll.pyr_company c WHERE c.pco_company_id = $1`, d.CompanyID, a1LastMonth(d, div), div).Scan(&company, &ap)
-	if err != nil {
-		return "", "", time.Time{}, fmt.Errorf("read company/period: %w", err)
+	err := tx.QueryRowContext(ctx, `SELECT approved_at FROM payroll.pyr_period
+WHERE pp_company_id = $1 AND pp_yymm = $2 AND pp_division = $3`, d.CompanyID, a1LastMonth(d, div), div).Scan(&ap)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, fmt.Errorf("read period: %w", err)
 	}
-	approvedAt = time.Date(d.Year, 12, 31, 0, 0, 0, 0, time.UTC)
-	if ap.Valid {
-		approvedAt = ap.Time.UTC()
+	if !ap.Valid {
+		return time.Time{}, nil
 	}
-	err = tx.QueryRowContext(ctx, `SELECT pspp_policy_code FROM payroll.pyr_slip_password_policy
+	return ap.Time.UTC(), nil
+}
+
+// a1PolicyAt is the code of the ACTIVE slip password policy valid at the given time.
+func a1PolicyAt(ctx context.Context, tx *sql.Tx, companyID int16, at time.Time) (string, error) {
+	var code string
+	err := tx.QueryRowContext(ctx, `SELECT pspp_policy_code FROM payroll.pyr_slip_password_policy
 WHERE pspp_company_id = $1 AND pspp_status = 'ACTIVE' AND pspp_valid_from <= $2::date
-ORDER BY pspp_valid_from DESC LIMIT 1`, d.CompanyID, approvedAt).Scan(&policy)
+ORDER BY pspp_valid_from DESC LIMIT 1`, companyID, at).Scan(&code)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", "", time.Time{}, errors.New("tidak ada kebijakan password slip ACTIVE")
+		return "", errors.New("tidak ada kebijakan password slip ACTIVE")
 	}
 	if err != nil {
-		return "", "", time.Time{}, fmt.Errorf("read policy: %w", err)
+		return "", fmt.Errorf("read policy: %w", err)
 	}
-	return company, policy, approvedAt, nil
+	return code, nil
 }
 
 // a1LastMonth is the last period of the year of the division (December when it is not a division of the year).

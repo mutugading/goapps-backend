@@ -128,3 +128,23 @@ func TestPasswordPolicyError(t *testing.T) {
 		t.Fatalf("policy: %v", err)
 	}
 }
+
+// T234 (b): Reduced and Gap may be the same amount; the Gap row says it is the total, so it does not read as a duplicate.
+func TestRenderA1ReducedAndGapRows(t *testing.T) {
+	a := sampleA1(false)
+	a.Unmapped, a.Reduced, a.Gap = d("0"), d("20"), d("20")
+	plain, err := RenderA1(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"Potongan yang mengurangi baris 1-7", "Total selisih bruto slip PPh tahunan terhadap baris 8", "sudah termasuk yang di atas"} {
+		if !bytes.Contains(plain, []byte(w)) {
+			t.Errorf("tidak ada di PDF: %q", w)
+		}
+	}
+	a.Reduced = d("0")
+	plain, _ = RenderA1(a) //nolint:errcheck // same input rendered above
+	if bytes.Contains(plain, []byte("Potongan yang mengurangi baris 1-7")) {
+		t.Error("baris Reduced harus hilang saat nol")
+	}
+}

@@ -281,6 +281,16 @@ func TestWriteA1_DraftLabel(t *testing.T) {
 		if v, _ := wb.GetCellValue(SheetA1Rejected, "A5"); v != "C1 (SOLO), C2 (SOLO)" { //nolint:errcheck // compared
 			t.Errorf("rejected row = %q", v)
 		}
+		// T234 (c): the Reduced column header names the line it lowers (8)
+		found := false
+		for c := 'A'; c <= 'Z'; c++ {
+			if h, _ := wb.GetCellValue(SheetA1, string(c)+"4"); h == "Potongan -1 mengurangi baris 8" { //nolint:errcheck // compared
+				found = true
+			}
+		}
+		if !found {
+			t.Error("header xlsx \"Potongan -1 mengurangi baris 8\" tidak ada")
+		}
 		// line 11 is not computed (D-127 (5)): header "Baris 11" at column P, value "belum dihitung"
 		if h, _ := wb.GetCellValue(SheetA1, "P4"); h != "Baris 11" { //nolint:errcheck // compared
 			t.Errorf("line 11 header = %q", h)

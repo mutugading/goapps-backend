@@ -79,7 +79,7 @@ func RenderA1(a A1Doc) ([]byte, error) {
 		rows = append(rows, a1Row("", "Potongan yang mengurangi baris 1-7 (di luar bruto slip PPh)", Money(a.Reduced), false))
 	}
 	if !a.Gap.IsZero() {
-		rows = append(rows, a1Row("", "Selisih bruto slip PPh tahunan terhadap baris 8", Money(a.Gap), false))
+		rows = append(rows, a1Row("", "Total selisih bruto slip PPh tahunan terhadap baris 8 (sudah termasuk yang di atas)", Money(a.Gap), false))
 	}
 	rows = append(rows, a1Row("", "PPh 21 dipotong setahun (belum dipisah per baris)", Money(a.PPhPaid), false))
 	label := ""

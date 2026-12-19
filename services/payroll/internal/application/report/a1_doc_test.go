@@ -137,3 +137,26 @@ func TestDocPassword(t *testing.T) {
 		t.Fatalf("no dob: %v", err)
 	}
 }
+
+// T234 (a): a subject with placements in two divisions gets one approval time (that of the latest last month), whatever
+// division the download is for; a single-division subject keeps its own division's time.
+func TestA1HeadApprovedAt(t *testing.T) {
+	jun := time.Date(2027, 7, 5, 10, 0, 0, 0, time.UTC)
+	dec := time.Date(2028, 1, 3, 10, 0, 0, 0, time.UTC)
+	d := A1Data{Year: 2027, LastMonths: map[string]int{"JAKARTA": 202706, "SOLO": 202712}}
+	h := a1Head{approved: map[string]time.Time{"JAKARTA": jun, "SOLO": dec}}
+	both := A1Row{Members: []A1Member{{NIK: "A", Div: "JAKARTA"}, {NIK: "B", Div: "SOLO"}}}
+	if got := h.approvedAt(d, both); !got.Equal(dec) {
+		t.Fatalf("two divisions: %v, want %v", got, dec)
+	}
+	if got := h.approvedAt(d, A1Row{Members: []A1Member{{NIK: "A", Div: "JAKARTA"}}}); !got.Equal(jun) {
+		t.Fatalf("JAKARTA only: %v, want %v", got, jun)
+	}
+	// no approval recorded: the fixed 31 December, never the wall clock
+	if got := (a1Head{approved: map[string]time.Time{}}).approvedAt(d, both); !got.Equal(time.Date(2027, 12, 31, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("fallback: %v", got)
+	}
+	if got := h.zipTime(d, []A1Row{{Members: []A1Member{{NIK: "A", Div: "JAKARTA"}}}, both}); !got.Equal(dec) {
+		t.Fatalf("zip time: %v", got)
+	}
+}
