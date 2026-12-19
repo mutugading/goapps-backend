@@ -64,7 +64,9 @@ type SyncHRISEmpResult struct {
 func (r SyncHRISEmpResult) Writes() int { return len(r.Plan.Updates) + len(r.Plan.Creates) }
 
 // SyncHRISEmp reads HRIS and pyr_employee of one company, plans the sync (empsync.BuildPlan → Prepare → division filter) and,
-// with Apply, writes it in one transaction: UPDATE changed columns (PII re-encrypted, pe_npwp_hash,
+// with Apply, writes it in one transaction (afterwards, dry-run or not, the run + report items go to pyr_emp_sync_run/
+// _item in a separate transaction, T187; a failure there is an error and Applied stays true when the apply committed.
+// Runs that fail earlier (Oracle/DB read error, apply rollback) leave no history row: it records finished plans only): UPDATE changed columns (PII re-encrypted, pe_npwp_hash,
 // pe_version+1, updated_by SYNC_HRIS), INSERT drafts (+ pyr_employee_nik_hist source HRIS) and one
 // pyr_audit_log row per employee. Without Apply nothing is written. A plan over MaxUpdate is rejected with
 // ErrSyncMaxUpdate (the Result is still returned for the report).
@@ -102,10 +104,10 @@ func SyncHRISEmp(ctx context.Context, db *sql.DB, src HRISEmpSource, o SyncHRISE
 	res.Counts = res.Plan.Counts()
 	res.OverLimit = res.Writes() > o.MaxUpdate
 	if !o.Apply {
-		return res, nil
+		return res, finishWithoutWrite(ctx, db, tx, res, nil) // D-112 (1): dry-run is recorded too
 	}
 	if res.OverLimit {
-		return res, fmt.Errorf("%w: %d > %d", ErrSyncMaxUpdate, res.Writes(), o.MaxUpdate)
+		return res, finishWithoutWrite(ctx, db, tx, res, fmt.Errorf("%w: %d > %d", ErrSyncMaxUpdate, res.Writes(), o.MaxUpdate))
 	}
 	if err = applyEmpSync(ctx, tx, o, res.Plan, versions); err != nil {
 		return res, err
@@ -114,7 +116,16 @@ func SyncHRISEmp(ctx context.Context, db *sql.DB, src HRISEmpSource, o SyncHRISE
 		return res, err
 	}
 	res.Applied = true
-	return res, nil
+	return res, recordEmpSyncRun(ctx, db, res)
+}
+
+// finishWithoutWrite ends a run that writes nothing (dry-run, over limit): the read tx is closed first because the
+// history needs its own connection (a pool of 1 would deadlock), then the run is recorded. cause is joined to any error.
+func finishWithoutWrite(ctx context.Context, db *sql.DB, tx *sql.Tx, res SyncHRISEmpResult, cause error) error {
+	if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+		return errors.Join(cause, err)
+	}
+	return errors.Join(cause, recordEmpSyncRun(ctx, db, res))
 }
 
 // syncHRISCompany maps the payroll company to the HRIS company code (text, e.g. "MGT"): the explicit option, else
@@ -223,9 +234,13 @@ func empSyncSet(o SyncHRISEmpOptions, c empsync.Change, n int) (string, []any, e
 		return "pe_" + c.Field + " = " + p + "::date", []any{c.New}, nil
 	case empsync.FieldBank, empsync.FieldBankAcntName, empsync.FieldBankBranch:
 		return "pe_" + c.Field + " = " + p, []any{c.New}, nil
-	case empsync.FieldKTP, empsync.FieldBankAcnt:
+	case empsync.FieldBankAcnt:
 		return "pe_" + c.Field + "_enc = payroll.pgp_sym_encrypt(" + p + "::text, $" + strconv.Itoa(n+1) + "::text)",
 			[]any{c.New, o.EncKey}, nil
+	case empsync.FieldKTP:
+		// D-108 (2)(a): pe_ktp_hash follows the KTP (plain, valid KTP only: ENCRYPTED_HRIS never reaches a Change).
+		return "pe_ktp_enc = payroll.pgp_sym_encrypt(" + p + "::text, $" + strconv.Itoa(n+1) + "::text), pe_ktp_hash = $" +
+			strconv.Itoa(n+2), []any{c.New, o.EncKey, postgres.KTPHash([]byte(o.HMACKey), c.New)}, nil
 	case empsync.FieldNPWP:
 		return "pe_npwp_enc = payroll.pgp_sym_encrypt(" + p + "::text, $" + strconv.Itoa(n+1) + "::text), pe_npwp_hash = $" +
 			strconv.Itoa(n+2), []any{c.New, o.EncKey, postgres.NPWPHash([]byte(o.HMACKey), c.New)}, nil
@@ -276,13 +291,13 @@ func applyEmpUpdate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, u emp
 const empSyncCreateSQL = `INSERT INTO payroll.pyr_employee (
   pe_company_id, pe_division, pe_nik, pe_nama, pe_email, pe_birth_date, pe_date_join, pe_resign_date,
   pe_ktp_enc, pe_npwp_enc, pe_npwp_hash, pe_bank, pe_bank_branch, pe_bank_acnt_enc, pe_bank_acnt_name,
-  pe_sts_payroll, pe_sts_bonus, pe_orion_sub_acnt, pe_hris_sys_id, created_by)
+  pe_sts_payroll, pe_sts_bonus, pe_orion_sub_acnt, pe_hris_sys_id, created_by, pe_ktp_hash)
 VALUES ($2, $3, $4, $5, NULLIF($6,''), NULLIF($7,'')::date, NULLIF($8,'')::date, NULLIF($9,'')::date,
   CASE WHEN $10::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($10::text, $1::text) END,
   CASE WHEN $11::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($11::text, $1::text) END,
   $12, NULLIF($13,''), NULLIF($14,''),
   CASE WHEN $15::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($15::text, $1::text) END,
-  NULLIF($16,''), $17, $18, $19, $20, $21)
+  NULLIF($16,''), $17, $18, $19, $20, $21, $22)
 RETURNING pe_id`
 
 func applyEmpCreate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, c empsync.Create) error {
@@ -294,7 +309,7 @@ func applyEmpCreate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, c emp
 	if err := tx.QueryRowContext(ctx, empSyncCreateSQL, o.EncKey, o.CompanyID, c.Division, c.NIK, c.Name, c.Email,
 		c.BirthDate, c.JoinDate, c.ResignDate, c.KTP, c.NPWP, postgres.NPWPHash([]byte(o.HMACKey), c.NPWP),
 		c.Bank, c.BankBranch, c.BankAcnt, c.BankAcntName, c.StsPayroll, bonus, c.OrionSubAcnt, c.HRISSysID,
-		SyncHRISActor).Scan(&id); err != nil {
+		SyncHRISActor, postgres.KTPHash([]byte(o.HMACKey), c.KTP)).Scan(&id); err != nil {
 		return scrubPG(err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO payroll.pyr_employee_nik_hist (penh_employee_id, penh_nik, penh_valid_from, penh_source)

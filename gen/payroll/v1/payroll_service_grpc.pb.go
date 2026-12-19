@@ -50,10 +50,49 @@ const (
 	PayrollService_GetRun_FullMethodName                   = "/payroll.v1.PayrollService/GetRun"
 	PayrollService_ListRuns_FullMethodName                 = "/payroll.v1.PayrollService/ListRuns"
 	PayrollService_ListRunLines_FullMethodName             = "/payroll.v1.PayrollService/ListRunLines"
+	PayrollService_GetRunDiff_FullMethodName               = "/payroll.v1.PayrollService/GetRunDiff"
 	PayrollService_ListPeriods_FullMethodName              = "/payroll.v1.PayrollService/ListPeriods"
 	PayrollService_ApprovePeriod_FullMethodName            = "/payroll.v1.PayrollService/ApprovePeriod"
 	PayrollService_ClosePeriod_FullMethodName              = "/payroll.v1.PayrollService/ClosePeriod"
 	PayrollService_ReopenPeriod_FullMethodName             = "/payroll.v1.PayrollService/ReopenPeriod"
+	PayrollService_ExportReport_FullMethodName             = "/payroll.v1.PayrollService/ExportReport"
+	PayrollService_PreviewGLJournal_FullMethodName         = "/payroll.v1.PayrollService/PreviewGLJournal"
+	PayrollService_ListGLSetups_FullMethodName             = "/payroll.v1.PayrollService/ListGLSetups"
+	PayrollService_ListGLGroupMaps_FullMethodName          = "/payroll.v1.PayrollService/ListGLGroupMaps"
+	PayrollService_ListFxRates_FullMethodName              = "/payroll.v1.PayrollService/ListFxRates"
+	PayrollService_ListGLExports_FullMethodName            = "/payroll.v1.PayrollService/ListGLExports"
+	PayrollService_CreateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/CreateGLSetup"
+	PayrollService_UpdateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/UpdateGLSetup"
+	PayrollService_CloseGLSetup_FullMethodName             = "/payroll.v1.PayrollService/CloseGLSetup"
+	PayrollService_PutGLGroupMap_FullMethodName            = "/payroll.v1.PayrollService/PutGLGroupMap"
+	PayrollService_DeleteGLGroupMap_FullMethodName         = "/payroll.v1.PayrollService/DeleteGLGroupMap"
+	PayrollService_UpsertFxRate_FullMethodName             = "/payroll.v1.PayrollService/UpsertFxRate"
+	PayrollService_GetGLExportLayout_FullMethodName        = "/payroll.v1.PayrollService/GetGLExportLayout"
+	PayrollService_UpdateGLExportLayout_FullMethodName     = "/payroll.v1.PayrollService/UpdateGLExportLayout"
+	PayrollService_ListDistributionBatches_FullMethodName  = "/payroll.v1.PayrollService/ListDistributionBatches"
+	PayrollService_GetDistributionBatch_FullMethodName     = "/payroll.v1.PayrollService/GetDistributionBatch"
+	PayrollService_ListDistributionItems_FullMethodName    = "/payroll.v1.PayrollService/ListDistributionItems"
+	PayrollService_PrecheckDistribution_FullMethodName     = "/payroll.v1.PayrollService/PrecheckDistribution"
+	PayrollService_ExportDistributionReport_FullMethodName = "/payroll.v1.PayrollService/ExportDistributionReport"
+	PayrollService_ListRuleSets_FullMethodName             = "/payroll.v1.PayrollService/ListRuleSets"
+	PayrollService_GetRuleSet_FullMethodName               = "/payroll.v1.PayrollService/GetRuleSet"
+	PayrollService_ListAttSnapshots_FullMethodName         = "/payroll.v1.PayrollService/ListAttSnapshots"
+	PayrollService_GetAttSnapshot_FullMethodName           = "/payroll.v1.PayrollService/GetAttSnapshot"
+	PayrollService_ListAttSnapshotRows_FullMethodName      = "/payroll.v1.PayrollService/ListAttSnapshotRows"
+	PayrollService_CompareAttendance_FullMethodName        = "/payroll.v1.PayrollService/CompareAttendance"
+	PayrollService_ListAuditLogs_FullMethodName            = "/payroll.v1.PayrollService/ListAuditLogs"
+	PayrollService_ListSubsidyRules_FullMethodName         = "/payroll.v1.PayrollService/ListSubsidyRules"
+	PayrollService_ListSubsidyOverrides_FullMethodName     = "/payroll.v1.PayrollService/ListSubsidyOverrides"
+	PayrollService_ListAdditions_FullMethodName            = "/payroll.v1.PayrollService/ListAdditions"
+	PayrollService_ListEmployeeSyncRuns_FullMethodName     = "/payroll.v1.PayrollService/ListEmployeeSyncRuns"
+	PayrollService_GetEmployeeSyncRun_FullMethodName       = "/payroll.v1.PayrollService/GetEmployeeSyncRun"
+	PayrollService_ListHolidays_FullMethodName             = "/payroll.v1.PayrollService/ListHolidays"
+	PayrollService_CreateHoliday_FullMethodName            = "/payroll.v1.PayrollService/CreateHoliday"
+	PayrollService_UpdateHoliday_FullMethodName            = "/payroll.v1.PayrollService/UpdateHoliday"
+	PayrollService_DeleteHoliday_FullMethodName            = "/payroll.v1.PayrollService/DeleteHoliday"
+	PayrollService_GetWorkdays_FullMethodName              = "/payroll.v1.PayrollService/GetWorkdays"
+	PayrollService_ListReportDivisions_FullMethodName      = "/payroll.v1.PayrollService/ListReportDivisions"
+	PayrollService_UpsertReportDivision_FullMethodName     = "/payroll.v1.PayrollService/UpsertReportDivision"
 )
 
 // PayrollServiceClient is the client API for PayrollService service.
@@ -111,10 +150,86 @@ type PayrollServiceClient interface {
 	GetRun(ctx context.Context, in *GetRunRequest, opts ...grpc.CallOption) (*GetRunResponse, error)
 	ListRuns(ctx context.Context, in *ListRunsRequest, opts ...grpc.CallOption) (*ListRunsResponse, error)
 	ListRunLines(ctx context.Context, in *ListRunLinesRequest, opts ...grpc.CallOption) (*ListRunLinesResponse, error)
+	// Diff of a run against the ACTIVE run, another run of the period, or the LEGACY run (07§4, T030c, D-67).
+	GetRunDiff(ctx context.Context, in *GetRunDiffRequest, opts ...grpc.CallOption) (*GetRunDiffResponse, error)
 	ListPeriods(ctx context.Context, in *ListPeriodsRequest, opts ...grpc.CallOption) (*ListPeriodsResponse, error)
 	ApprovePeriod(ctx context.Context, in *ApprovePeriodRequest, opts ...grpc.CallOption) (*ApprovePeriodResponse, error)
 	ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error)
 	ReopenPeriod(ctx context.Context, in *ReopenPeriodRequest, opts ...grpc.CallOption) (*ReopenPeriodResponse, error)
+	// ExportReport returns the reco or bank xlsx of a period, audited (07§6, T030d, D-67).
+	ExportReport(ctx context.Context, in *ExportReportRequest, opts ...grpc.CallOption) (*ExportReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL read (D-97, T124)
+	// ---------------------------------------------------------------------------
+	// PreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.
+	PreviewGLJournal(ctx context.Context, in *PreviewGLJournalRequest, opts ...grpc.CallOption) (*PreviewGLJournalResponse, error)
+	ListGLSetups(ctx context.Context, in *ListGLSetupsRequest, opts ...grpc.CallOption) (*ListGLSetupsResponse, error)
+	ListGLGroupMaps(ctx context.Context, in *ListGLGroupMapsRequest, opts ...grpc.CallOption) (*ListGLGroupMapsResponse, error)
+	ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error)
+	ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// ---------------------------------------------------------------------------
+	CreateGLSetup(ctx context.Context, in *CreateGLSetupRequest, opts ...grpc.CallOption) (*CreateGLSetupResponse, error)
+	UpdateGLSetup(ctx context.Context, in *UpdateGLSetupRequest, opts ...grpc.CallOption) (*UpdateGLSetupResponse, error)
+	// CloseGLSetup sets valid_to; no physical delete of setups.
+	CloseGLSetup(ctx context.Context, in *CloseGLSetupRequest, opts ...grpc.CallOption) (*CloseGLSetupResponse, error)
+	PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error)
+	DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error)
+	UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL export layout (D-116 (5), T209): read payroll.report.data.view, write
+	// payroll.gl.setup.update (SECURITY DEFINER function, one audit row)
+	// ---------------------------------------------------------------------------
+	GetGLExportLayout(ctx context.Context, in *GetGLExportLayoutRequest, opts ...grpc.CallOption) (*GetGLExportLayoutResponse, error)
+	UpdateGLExportLayout(ctx context.Context, in *UpdateGLExportLayoutRequest, opts ...grpc.CallOption) (*UpdateGLExportLayoutResponse, error)
+	// ---------------------------------------------------------------------------
+	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// ---------------------------------------------------------------------------
+	ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error)
+	GetDistributionBatch(ctx context.Context, in *GetDistributionBatchRequest, opts ...grpc.CallOption) (*GetDistributionBatchResponse, error)
+	ListDistributionItems(ctx context.Context, in *ListDistributionItemsRequest, opts ...grpc.CallOption) (*ListDistributionItemsResponse, error)
+	// PrecheckDistribution classifies a period like create does, read only.
+	PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error)
+	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
+	ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListRuleSets(ctx context.Context, in *ListRuleSetsRequest, opts ...grpc.CallOption) (*ListRuleSetsResponse, error)
+	GetRuleSet(ctx context.Context, in *GetRuleSetRequest, opts ...grpc.CallOption) (*GetRuleSetResponse, error)
+	ListAttSnapshots(ctx context.Context, in *ListAttSnapshotsRequest, opts ...grpc.CallOption) (*ListAttSnapshotsResponse, error)
+	GetAttSnapshot(ctx context.Context, in *GetAttSnapshotRequest, opts ...grpc.CallOption) (*GetAttSnapshotResponse, error)
+	ListAttSnapshotRows(ctx context.Context, in *ListAttSnapshotRowsRequest, opts ...grpc.CallOption) (*ListAttSnapshotRowsResponse, error)
+	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
+	CompareAttendance(ctx context.Context, in *CompareAttendanceRequest, opts ...grpc.CallOption) (*CompareAttendanceResponse, error)
+	// ---------------------------------------------------------------------------
+	// Audit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error)
+	ListSubsidyRules(ctx context.Context, in *ListSubsidyRulesRequest, opts ...grpc.CallOption) (*ListSubsidyRulesResponse, error)
+	ListSubsidyOverrides(ctx context.Context, in *ListSubsidyOverridesRequest, opts ...grpc.CallOption) (*ListSubsidyOverridesResponse, error)
+	ListAdditions(ctx context.Context, in *ListAdditionsRequest, opts ...grpc.CallOption) (*ListAdditionsResponse, error)
+	// ---------------------------------------------------------------------------
+	// Employee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view
+	// ---------------------------------------------------------------------------
+	ListEmployeeSyncRuns(ctx context.Context, in *ListEmployeeSyncRunsRequest, opts ...grpc.CallOption) (*ListEmployeeSyncRunsResponse, error)
+	GetEmployeeSyncRun(ctx context.Context, in *GetEmployeeSyncRunRequest, opts ...grpc.CallOption) (*GetEmployeeSyncRunResponse, error)
+	// ---------------------------------------------------------------------------
+	// Company holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListHolidays(ctx context.Context, in *ListHolidaysRequest, opts ...grpc.CallOption) (*ListHolidaysResponse, error)
+	CreateHoliday(ctx context.Context, in *CreateHolidayRequest, opts ...grpc.CallOption) (*CreateHolidayResponse, error)
+	UpdateHoliday(ctx context.Context, in *UpdateHolidayRequest, opts ...grpc.CallOption) (*UpdateHolidayResponse, error)
+	DeleteHoliday(ctx context.Context, in *DeleteHolidayRequest, opts ...grpc.CallOption) (*DeleteHolidayResponse, error)
+	GetWorkdays(ctx context.Context, in *GetWorkdaysRequest, opts ...grpc.CallOption) (*GetWorkdaysResponse, error)
+	// ---------------------------------------------------------------------------
+	// Bank report text per division (D-121, T216): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListReportDivisions(ctx context.Context, in *ListReportDivisionsRequest, opts ...grpc.CallOption) (*ListReportDivisionsResponse, error)
+	UpsertReportDivision(ctx context.Context, in *UpsertReportDivisionRequest, opts ...grpc.CallOption) (*UpsertReportDivisionResponse, error)
 }
 
 type payrollServiceClient struct {
@@ -435,6 +550,16 @@ func (c *payrollServiceClient) ListRunLines(ctx context.Context, in *ListRunLine
 	return out, nil
 }
 
+func (c *payrollServiceClient) GetRunDiff(ctx context.Context, in *GetRunDiffRequest, opts ...grpc.CallOption) (*GetRunDiffResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetRunDiffResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetRunDiff_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *payrollServiceClient) ListPeriods(ctx context.Context, in *ListPeriodsRequest, opts ...grpc.CallOption) (*ListPeriodsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListPeriodsResponse)
@@ -469,6 +594,386 @@ func (c *payrollServiceClient) ReopenPeriod(ctx context.Context, in *ReopenPerio
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReopenPeriodResponse)
 	err := c.cc.Invoke(ctx, PayrollService_ReopenPeriod_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ExportReport(ctx context.Context, in *ExportReportRequest, opts ...grpc.CallOption) (*ExportReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportReportResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ExportReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) PreviewGLJournal(ctx context.Context, in *PreviewGLJournalRequest, opts ...grpc.CallOption) (*PreviewGLJournalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewGLJournalResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PreviewGLJournal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLSetups(ctx context.Context, in *ListGLSetupsRequest, opts ...grpc.CallOption) (*ListGLSetupsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLSetupsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLSetups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLGroupMaps(ctx context.Context, in *ListGLGroupMapsRequest, opts ...grpc.CallOption) (*ListGLGroupMapsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLGroupMapsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLGroupMaps_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListFxRatesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListFxRates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLExportsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLExports_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CreateGLSetup(ctx context.Context, in *CreateGLSetupRequest, opts ...grpc.CallOption) (*CreateGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CreateGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateGLSetup(ctx context.Context, in *UpdateGLSetupRequest, opts ...grpc.CallOption) (*UpdateGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CloseGLSetup(ctx context.Context, in *CloseGLSetupRequest, opts ...grpc.CallOption) (*CloseGLSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CloseGLSetupResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CloseGLSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PutGLGroupMapResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PutGLGroupMap_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteGLGroupMapResponse)
+	err := c.cc.Invoke(ctx, PayrollService_DeleteGLGroupMap_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpsertFxRateResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpsertFxRate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetGLExportLayout(ctx context.Context, in *GetGLExportLayoutRequest, opts ...grpc.CallOption) (*GetGLExportLayoutResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGLExportLayoutResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetGLExportLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateGLExportLayout(ctx context.Context, in *UpdateGLExportLayoutRequest, opts ...grpc.CallOption) (*UpdateGLExportLayoutResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGLExportLayoutResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateGLExportLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListDistributionBatches(ctx context.Context, in *ListDistributionBatchesRequest, opts ...grpc.CallOption) (*ListDistributionBatchesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDistributionBatchesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListDistributionBatches_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetDistributionBatch(ctx context.Context, in *GetDistributionBatchRequest, opts ...grpc.CallOption) (*GetDistributionBatchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDistributionBatchResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetDistributionBatch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListDistributionItems(ctx context.Context, in *ListDistributionItemsRequest, opts ...grpc.CallOption) (*ListDistributionItemsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDistributionItemsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListDistributionItems_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) PrecheckDistribution(ctx context.Context, in *PrecheckDistributionRequest, opts ...grpc.CallOption) (*PrecheckDistributionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrecheckDistributionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_PrecheckDistribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ExportDistributionReport(ctx context.Context, in *ExportDistributionReportRequest, opts ...grpc.CallOption) (*ExportDistributionReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExportDistributionReportResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ExportDistributionReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListRuleSets(ctx context.Context, in *ListRuleSetsRequest, opts ...grpc.CallOption) (*ListRuleSetsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListRuleSetsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListRuleSets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetRuleSet(ctx context.Context, in *GetRuleSetRequest, opts ...grpc.CallOption) (*GetRuleSetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetRuleSetResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetRuleSet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAttSnapshots(ctx context.Context, in *ListAttSnapshotsRequest, opts ...grpc.CallOption) (*ListAttSnapshotsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAttSnapshotsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAttSnapshots_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetAttSnapshot(ctx context.Context, in *GetAttSnapshotRequest, opts ...grpc.CallOption) (*GetAttSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAttSnapshotResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetAttSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAttSnapshotRows(ctx context.Context, in *ListAttSnapshotRowsRequest, opts ...grpc.CallOption) (*ListAttSnapshotRowsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAttSnapshotRowsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAttSnapshotRows_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CompareAttendance(ctx context.Context, in *CompareAttendanceRequest, opts ...grpc.CallOption) (*CompareAttendanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompareAttendanceResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CompareAttendance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAuditLogsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAuditLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListSubsidyRules(ctx context.Context, in *ListSubsidyRulesRequest, opts ...grpc.CallOption) (*ListSubsidyRulesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSubsidyRulesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListSubsidyRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListSubsidyOverrides(ctx context.Context, in *ListSubsidyOverridesRequest, opts ...grpc.CallOption) (*ListSubsidyOverridesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSubsidyOverridesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListSubsidyOverrides_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListAdditions(ctx context.Context, in *ListAdditionsRequest, opts ...grpc.CallOption) (*ListAdditionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAdditionsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListAdditions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListEmployeeSyncRuns(ctx context.Context, in *ListEmployeeSyncRunsRequest, opts ...grpc.CallOption) (*ListEmployeeSyncRunsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListEmployeeSyncRunsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListEmployeeSyncRuns_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetEmployeeSyncRun(ctx context.Context, in *GetEmployeeSyncRunRequest, opts ...grpc.CallOption) (*GetEmployeeSyncRunResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEmployeeSyncRunResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetEmployeeSyncRun_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListHolidays(ctx context.Context, in *ListHolidaysRequest, opts ...grpc.CallOption) (*ListHolidaysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListHolidaysResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListHolidays_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) CreateHoliday(ctx context.Context, in *CreateHolidayRequest, opts ...grpc.CallOption) (*CreateHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_CreateHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpdateHoliday(ctx context.Context, in *UpdateHolidayRequest, opts ...grpc.CallOption) (*UpdateHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpdateHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) DeleteHoliday(ctx context.Context, in *DeleteHolidayRequest, opts ...grpc.CallOption) (*DeleteHolidayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteHolidayResponse)
+	err := c.cc.Invoke(ctx, PayrollService_DeleteHoliday_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) GetWorkdays(ctx context.Context, in *GetWorkdaysRequest, opts ...grpc.CallOption) (*GetWorkdaysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetWorkdaysResponse)
+	err := c.cc.Invoke(ctx, PayrollService_GetWorkdays_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ListReportDivisions(ctx context.Context, in *ListReportDivisionsRequest, opts ...grpc.CallOption) (*ListReportDivisionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListReportDivisionsResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListReportDivisions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) UpsertReportDivision(ctx context.Context, in *UpsertReportDivisionRequest, opts ...grpc.CallOption) (*UpsertReportDivisionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpsertReportDivisionResponse)
+	err := c.cc.Invoke(ctx, PayrollService_UpsertReportDivision_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -530,10 +1035,86 @@ type PayrollServiceServer interface {
 	GetRun(context.Context, *GetRunRequest) (*GetRunResponse, error)
 	ListRuns(context.Context, *ListRunsRequest) (*ListRunsResponse, error)
 	ListRunLines(context.Context, *ListRunLinesRequest) (*ListRunLinesResponse, error)
+	// Diff of a run against the ACTIVE run, another run of the period, or the LEGACY run (07§4, T030c, D-67).
+	GetRunDiff(context.Context, *GetRunDiffRequest) (*GetRunDiffResponse, error)
 	ListPeriods(context.Context, *ListPeriodsRequest) (*ListPeriodsResponse, error)
 	ApprovePeriod(context.Context, *ApprovePeriodRequest) (*ApprovePeriodResponse, error)
 	ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error)
 	ReopenPeriod(context.Context, *ReopenPeriodRequest) (*ReopenPeriodResponse, error)
+	// ExportReport returns the reco or bank xlsx of a period, audited (07§6, T030d, D-67).
+	ExportReport(context.Context, *ExportReportRequest) (*ExportReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL read (D-97, T124)
+	// ---------------------------------------------------------------------------
+	// PreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.
+	PreviewGLJournal(context.Context, *PreviewGLJournalRequest) (*PreviewGLJournalResponse, error)
+	ListGLSetups(context.Context, *ListGLSetupsRequest) (*ListGLSetupsResponse, error)
+	ListGLGroupMaps(context.Context, *ListGLGroupMapsRequest) (*ListGLGroupMapsResponse, error)
+	ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error)
+	ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// ---------------------------------------------------------------------------
+	CreateGLSetup(context.Context, *CreateGLSetupRequest) (*CreateGLSetupResponse, error)
+	UpdateGLSetup(context.Context, *UpdateGLSetupRequest) (*UpdateGLSetupResponse, error)
+	// CloseGLSetup sets valid_to; no physical delete of setups.
+	CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error)
+	PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error)
+	DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error)
+	UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error)
+	// ---------------------------------------------------------------------------
+	// GL export layout (D-116 (5), T209): read payroll.report.data.view, write
+	// payroll.gl.setup.update (SECURITY DEFINER function, one audit row)
+	// ---------------------------------------------------------------------------
+	GetGLExportLayout(context.Context, *GetGLExportLayoutRequest) (*GetGLExportLayoutResponse, error)
+	UpdateGLExportLayout(context.Context, *UpdateGLExportLayoutRequest) (*UpdateGLExportLayoutResponse, error)
+	// ---------------------------------------------------------------------------
+	// Distribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI
+	// ---------------------------------------------------------------------------
+	ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error)
+	GetDistributionBatch(context.Context, *GetDistributionBatchRequest) (*GetDistributionBatchResponse, error)
+	ListDistributionItems(context.Context, *ListDistributionItemsRequest) (*ListDistributionItemsResponse, error)
+	// PrecheckDistribution classifies a period like create does, read only.
+	PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error)
+	// ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).
+	ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error)
+	// ---------------------------------------------------------------------------
+	// Rule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListRuleSets(context.Context, *ListRuleSetsRequest) (*ListRuleSetsResponse, error)
+	GetRuleSet(context.Context, *GetRuleSetRequest) (*GetRuleSetResponse, error)
+	ListAttSnapshots(context.Context, *ListAttSnapshotsRequest) (*ListAttSnapshotsResponse, error)
+	GetAttSnapshot(context.Context, *GetAttSnapshotRequest) (*GetAttSnapshotResponse, error)
+	ListAttSnapshotRows(context.Context, *ListAttSnapshotRowsRequest) (*ListAttSnapshotRowsResponse, error)
+	// CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.
+	CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error)
+	// ---------------------------------------------------------------------------
+	// Audit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1
+	// ---------------------------------------------------------------------------
+	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
+	ListSubsidyRules(context.Context, *ListSubsidyRulesRequest) (*ListSubsidyRulesResponse, error)
+	ListSubsidyOverrides(context.Context, *ListSubsidyOverridesRequest) (*ListSubsidyOverridesResponse, error)
+	ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error)
+	// ---------------------------------------------------------------------------
+	// Employee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view
+	// ---------------------------------------------------------------------------
+	ListEmployeeSyncRuns(context.Context, *ListEmployeeSyncRunsRequest) (*ListEmployeeSyncRunsResponse, error)
+	GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error)
+	// ---------------------------------------------------------------------------
+	// Company holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListHolidays(context.Context, *ListHolidaysRequest) (*ListHolidaysResponse, error)
+	CreateHoliday(context.Context, *CreateHolidayRequest) (*CreateHolidayResponse, error)
+	UpdateHoliday(context.Context, *UpdateHolidayRequest) (*UpdateHolidayResponse, error)
+	DeleteHoliday(context.Context, *DeleteHolidayRequest) (*DeleteHolidayResponse, error)
+	GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error)
+	// ---------------------------------------------------------------------------
+	// Bank report text per division (D-121, T216): read payroll.master.company.view, write
+	// payroll.master.company.update
+	// ---------------------------------------------------------------------------
+	ListReportDivisions(context.Context, *ListReportDivisionsRequest) (*ListReportDivisionsResponse, error)
+	UpsertReportDivision(context.Context, *UpsertReportDivisionRequest) (*UpsertReportDivisionResponse, error)
 	mustEmbedUnimplementedPayrollServiceServer()
 }
 
@@ -637,6 +1218,9 @@ func (UnimplementedPayrollServiceServer) ListRuns(context.Context, *ListRunsRequ
 func (UnimplementedPayrollServiceServer) ListRunLines(context.Context, *ListRunLinesRequest) (*ListRunLinesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRunLines not implemented")
 }
+func (UnimplementedPayrollServiceServer) GetRunDiff(context.Context, *GetRunDiffRequest) (*GetRunDiffResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRunDiff not implemented")
+}
 func (UnimplementedPayrollServiceServer) ListPeriods(context.Context, *ListPeriodsRequest) (*ListPeriodsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPeriods not implemented")
 }
@@ -648,6 +1232,120 @@ func (UnimplementedPayrollServiceServer) ClosePeriod(context.Context, *ClosePeri
 }
 func (UnimplementedPayrollServiceServer) ReopenPeriod(context.Context, *ReopenPeriodRequest) (*ReopenPeriodResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReopenPeriod not implemented")
+}
+func (UnimplementedPayrollServiceServer) ExportReport(context.Context, *ExportReportRequest) (*ExportReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportReport not implemented")
+}
+func (UnimplementedPayrollServiceServer) PreviewGLJournal(context.Context, *PreviewGLJournalRequest) (*PreviewGLJournalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewGLJournal not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLSetups(context.Context, *ListGLSetupsRequest) (*ListGLSetupsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLSetups not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLGroupMaps(context.Context, *ListGLGroupMapsRequest) (*ListGLGroupMapsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLGroupMaps not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListFxRates not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLExports not implemented")
+}
+func (UnimplementedPayrollServiceServer) CreateGLSetup(context.Context, *CreateGLSetupRequest) (*CreateGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateGLSetup(context.Context, *UpdateGLSetupRequest) (*UpdateGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CloseGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PutGLGroupMap not implemented")
+}
+func (UnimplementedPayrollServiceServer) DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGLGroupMap not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpsertFxRate not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetGLExportLayout(context.Context, *GetGLExportLayoutRequest) (*GetGLExportLayoutResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGLExportLayout not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateGLExportLayout(context.Context, *UpdateGLExportLayoutRequest) (*UpdateGLExportLayoutResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGLExportLayout not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListDistributionBatches(context.Context, *ListDistributionBatchesRequest) (*ListDistributionBatchesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDistributionBatches not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetDistributionBatch(context.Context, *GetDistributionBatchRequest) (*GetDistributionBatchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDistributionBatch not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListDistributionItems(context.Context, *ListDistributionItemsRequest) (*ListDistributionItemsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDistributionItems not implemented")
+}
+func (UnimplementedPayrollServiceServer) PrecheckDistribution(context.Context, *PrecheckDistributionRequest) (*PrecheckDistributionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrecheckDistribution not implemented")
+}
+func (UnimplementedPayrollServiceServer) ExportDistributionReport(context.Context, *ExportDistributionReportRequest) (*ExportDistributionReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExportDistributionReport not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListRuleSets(context.Context, *ListRuleSetsRequest) (*ListRuleSetsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRuleSets not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetRuleSet(context.Context, *GetRuleSetRequest) (*GetRuleSetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRuleSet not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAttSnapshots(context.Context, *ListAttSnapshotsRequest) (*ListAttSnapshotsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAttSnapshots not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetAttSnapshot(context.Context, *GetAttSnapshotRequest) (*GetAttSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAttSnapshot not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAttSnapshotRows(context.Context, *ListAttSnapshotRowsRequest) (*ListAttSnapshotRowsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAttSnapshotRows not implemented")
+}
+func (UnimplementedPayrollServiceServer) CompareAttendance(context.Context, *CompareAttendanceRequest) (*CompareAttendanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompareAttendance not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAuditLogs not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListSubsidyRules(context.Context, *ListSubsidyRulesRequest) (*ListSubsidyRulesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSubsidyRules not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListSubsidyOverrides(context.Context, *ListSubsidyOverridesRequest) (*ListSubsidyOverridesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSubsidyOverrides not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListAdditions(context.Context, *ListAdditionsRequest) (*ListAdditionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAdditions not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListEmployeeSyncRuns(context.Context, *ListEmployeeSyncRunsRequest) (*ListEmployeeSyncRunsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListEmployeeSyncRuns not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetEmployeeSyncRun(context.Context, *GetEmployeeSyncRunRequest) (*GetEmployeeSyncRunResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEmployeeSyncRun not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListHolidays(context.Context, *ListHolidaysRequest) (*ListHolidaysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListHolidays not implemented")
+}
+func (UnimplementedPayrollServiceServer) CreateHoliday(context.Context, *CreateHolidayRequest) (*CreateHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpdateHoliday(context.Context, *UpdateHolidayRequest) (*UpdateHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) DeleteHoliday(context.Context, *DeleteHolidayRequest) (*DeleteHolidayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteHoliday not implemented")
+}
+func (UnimplementedPayrollServiceServer) GetWorkdays(context.Context, *GetWorkdaysRequest) (*GetWorkdaysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWorkdays not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListReportDivisions(context.Context, *ListReportDivisionsRequest) (*ListReportDivisionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListReportDivisions not implemented")
+}
+func (UnimplementedPayrollServiceServer) UpsertReportDivision(context.Context, *UpsertReportDivisionRequest) (*UpsertReportDivisionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpsertReportDivision not implemented")
 }
 func (UnimplementedPayrollServiceServer) mustEmbedUnimplementedPayrollServiceServer() {}
 func (UnimplementedPayrollServiceServer) testEmbeddedByValue()                        {}
@@ -1228,6 +1926,24 @@ func _PayrollService_ListRunLines_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_GetRunDiff_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRunDiffRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetRunDiff(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetRunDiff_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetRunDiff(ctx, req.(*GetRunDiffRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PayrollService_ListPeriods_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListPeriodsRequest)
 	if err := dec(in); err != nil {
@@ -1296,6 +2012,690 @@ func _PayrollService_ReopenPeriod_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PayrollServiceServer).ReopenPeriod(ctx, req.(*ReopenPeriodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ExportReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ExportReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ExportReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ExportReport(ctx, req.(*ExportReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_PreviewGLJournal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewGLJournalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PreviewGLJournal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PreviewGLJournal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PreviewGLJournal(ctx, req.(*PreviewGLJournalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLSetups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLSetupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLSetups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLSetups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLSetups(ctx, req.(*ListGLSetupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLGroupMaps_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLGroupMapsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLGroupMaps(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLGroupMaps_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLGroupMaps(ctx, req.(*ListGLGroupMapsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListFxRates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListFxRatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListFxRates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListFxRates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListFxRates(ctx, req.(*ListFxRatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListGLExports_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLExportsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLExports(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLExports_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLExports(ctx, req.(*ListGLExportsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CreateGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CreateGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CreateGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CreateGLSetup(ctx, req.(*CreateGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateGLSetup(ctx, req.(*UpdateGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CloseGLSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CloseGLSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CloseGLSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CloseGLSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CloseGLSetup(ctx, req.(*CloseGLSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_PutGLGroupMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PutGLGroupMapRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PutGLGroupMap(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PutGLGroupMap_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PutGLGroupMap(ctx, req.(*PutGLGroupMapRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_DeleteGLGroupMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGLGroupMapRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).DeleteGLGroupMap(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_DeleteGLGroupMap_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).DeleteGLGroupMap(ctx, req.(*DeleteGLGroupMapRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpsertFxRate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpsertFxRateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpsertFxRate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpsertFxRate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpsertFxRate(ctx, req.(*UpsertFxRateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetGLExportLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGLExportLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetGLExportLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetGLExportLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetGLExportLayout(ctx, req.(*GetGLExportLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateGLExportLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGLExportLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateGLExportLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateGLExportLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateGLExportLayout(ctx, req.(*UpdateGLExportLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListDistributionBatches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDistributionBatchesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListDistributionBatches(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListDistributionBatches_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListDistributionBatches(ctx, req.(*ListDistributionBatchesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetDistributionBatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDistributionBatchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetDistributionBatch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetDistributionBatch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetDistributionBatch(ctx, req.(*GetDistributionBatchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListDistributionItems_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDistributionItemsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListDistributionItems(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListDistributionItems_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListDistributionItems(ctx, req.(*ListDistributionItemsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_PrecheckDistribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrecheckDistributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).PrecheckDistribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_PrecheckDistribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).PrecheckDistribution(ctx, req.(*PrecheckDistributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ExportDistributionReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExportDistributionReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ExportDistributionReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ExportDistributionReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ExportDistributionReport(ctx, req.(*ExportDistributionReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListRuleSets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRuleSetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListRuleSets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListRuleSets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListRuleSets(ctx, req.(*ListRuleSetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetRuleSet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRuleSetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetRuleSet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetRuleSet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetRuleSet(ctx, req.(*GetRuleSetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAttSnapshots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAttSnapshotsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAttSnapshots(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAttSnapshots_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAttSnapshots(ctx, req.(*ListAttSnapshotsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetAttSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAttSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetAttSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetAttSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetAttSnapshot(ctx, req.(*GetAttSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAttSnapshotRows_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAttSnapshotRowsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAttSnapshotRows(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAttSnapshotRows_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAttSnapshotRows(ctx, req.(*ListAttSnapshotRowsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CompareAttendance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompareAttendanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CompareAttendance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CompareAttendance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CompareAttendance(ctx, req.(*CompareAttendanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAuditLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAuditLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAuditLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAuditLogs(ctx, req.(*ListAuditLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListSubsidyRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSubsidyRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListSubsidyRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListSubsidyRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListSubsidyRules(ctx, req.(*ListSubsidyRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListSubsidyOverrides_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSubsidyOverridesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListSubsidyOverrides(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListSubsidyOverrides_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListSubsidyOverrides(ctx, req.(*ListSubsidyOverridesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListAdditions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAdditionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListAdditions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListAdditions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListAdditions(ctx, req.(*ListAdditionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListEmployeeSyncRuns_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListEmployeeSyncRunsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListEmployeeSyncRuns(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListEmployeeSyncRuns_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListEmployeeSyncRuns(ctx, req.(*ListEmployeeSyncRunsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetEmployeeSyncRun_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEmployeeSyncRunRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetEmployeeSyncRun(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetEmployeeSyncRun_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetEmployeeSyncRun(ctx, req.(*GetEmployeeSyncRunRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListHolidays_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListHolidaysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListHolidays(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListHolidays_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListHolidays(ctx, req.(*ListHolidaysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_CreateHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).CreateHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_CreateHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).CreateHoliday(ctx, req.(*CreateHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpdateHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpdateHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpdateHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpdateHoliday(ctx, req.(*UpdateHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_DeleteHoliday_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteHolidayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).DeleteHoliday(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_DeleteHoliday_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).DeleteHoliday(ctx, req.(*DeleteHolidayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_GetWorkdays_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWorkdaysRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).GetWorkdays(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_GetWorkdays_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).GetWorkdays(ctx, req.(*GetWorkdaysRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ListReportDivisions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListReportDivisionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListReportDivisions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListReportDivisions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListReportDivisions(ctx, req.(*ListReportDivisionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_UpsertReportDivision_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpsertReportDivisionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).UpsertReportDivision(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_UpsertReportDivision_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).UpsertReportDivision(ctx, req.(*UpsertReportDivisionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1432,6 +2832,10 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PayrollService_ListRunLines_Handler,
 		},
 		{
+			MethodName: "GetRunDiff",
+			Handler:    _PayrollService_GetRunDiff_Handler,
+		},
+		{
 			MethodName: "ListPeriods",
 			Handler:    _PayrollService_ListPeriods_Handler,
 		},
@@ -1446,6 +2850,158 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReopenPeriod",
 			Handler:    _PayrollService_ReopenPeriod_Handler,
+		},
+		{
+			MethodName: "ExportReport",
+			Handler:    _PayrollService_ExportReport_Handler,
+		},
+		{
+			MethodName: "PreviewGLJournal",
+			Handler:    _PayrollService_PreviewGLJournal_Handler,
+		},
+		{
+			MethodName: "ListGLSetups",
+			Handler:    _PayrollService_ListGLSetups_Handler,
+		},
+		{
+			MethodName: "ListGLGroupMaps",
+			Handler:    _PayrollService_ListGLGroupMaps_Handler,
+		},
+		{
+			MethodName: "ListFxRates",
+			Handler:    _PayrollService_ListFxRates_Handler,
+		},
+		{
+			MethodName: "ListGLExports",
+			Handler:    _PayrollService_ListGLExports_Handler,
+		},
+		{
+			MethodName: "CreateGLSetup",
+			Handler:    _PayrollService_CreateGLSetup_Handler,
+		},
+		{
+			MethodName: "UpdateGLSetup",
+			Handler:    _PayrollService_UpdateGLSetup_Handler,
+		},
+		{
+			MethodName: "CloseGLSetup",
+			Handler:    _PayrollService_CloseGLSetup_Handler,
+		},
+		{
+			MethodName: "PutGLGroupMap",
+			Handler:    _PayrollService_PutGLGroupMap_Handler,
+		},
+		{
+			MethodName: "DeleteGLGroupMap",
+			Handler:    _PayrollService_DeleteGLGroupMap_Handler,
+		},
+		{
+			MethodName: "UpsertFxRate",
+			Handler:    _PayrollService_UpsertFxRate_Handler,
+		},
+		{
+			MethodName: "GetGLExportLayout",
+			Handler:    _PayrollService_GetGLExportLayout_Handler,
+		},
+		{
+			MethodName: "UpdateGLExportLayout",
+			Handler:    _PayrollService_UpdateGLExportLayout_Handler,
+		},
+		{
+			MethodName: "ListDistributionBatches",
+			Handler:    _PayrollService_ListDistributionBatches_Handler,
+		},
+		{
+			MethodName: "GetDistributionBatch",
+			Handler:    _PayrollService_GetDistributionBatch_Handler,
+		},
+		{
+			MethodName: "ListDistributionItems",
+			Handler:    _PayrollService_ListDistributionItems_Handler,
+		},
+		{
+			MethodName: "PrecheckDistribution",
+			Handler:    _PayrollService_PrecheckDistribution_Handler,
+		},
+		{
+			MethodName: "ExportDistributionReport",
+			Handler:    _PayrollService_ExportDistributionReport_Handler,
+		},
+		{
+			MethodName: "ListRuleSets",
+			Handler:    _PayrollService_ListRuleSets_Handler,
+		},
+		{
+			MethodName: "GetRuleSet",
+			Handler:    _PayrollService_GetRuleSet_Handler,
+		},
+		{
+			MethodName: "ListAttSnapshots",
+			Handler:    _PayrollService_ListAttSnapshots_Handler,
+		},
+		{
+			MethodName: "GetAttSnapshot",
+			Handler:    _PayrollService_GetAttSnapshot_Handler,
+		},
+		{
+			MethodName: "ListAttSnapshotRows",
+			Handler:    _PayrollService_ListAttSnapshotRows_Handler,
+		},
+		{
+			MethodName: "CompareAttendance",
+			Handler:    _PayrollService_CompareAttendance_Handler,
+		},
+		{
+			MethodName: "ListAuditLogs",
+			Handler:    _PayrollService_ListAuditLogs_Handler,
+		},
+		{
+			MethodName: "ListSubsidyRules",
+			Handler:    _PayrollService_ListSubsidyRules_Handler,
+		},
+		{
+			MethodName: "ListSubsidyOverrides",
+			Handler:    _PayrollService_ListSubsidyOverrides_Handler,
+		},
+		{
+			MethodName: "ListAdditions",
+			Handler:    _PayrollService_ListAdditions_Handler,
+		},
+		{
+			MethodName: "ListEmployeeSyncRuns",
+			Handler:    _PayrollService_ListEmployeeSyncRuns_Handler,
+		},
+		{
+			MethodName: "GetEmployeeSyncRun",
+			Handler:    _PayrollService_GetEmployeeSyncRun_Handler,
+		},
+		{
+			MethodName: "ListHolidays",
+			Handler:    _PayrollService_ListHolidays_Handler,
+		},
+		{
+			MethodName: "CreateHoliday",
+			Handler:    _PayrollService_CreateHoliday_Handler,
+		},
+		{
+			MethodName: "UpdateHoliday",
+			Handler:    _PayrollService_UpdateHoliday_Handler,
+		},
+		{
+			MethodName: "DeleteHoliday",
+			Handler:    _PayrollService_DeleteHoliday_Handler,
+		},
+		{
+			MethodName: "GetWorkdays",
+			Handler:    _PayrollService_GetWorkdays_Handler,
+		},
+		{
+			MethodName: "ListReportDivisions",
+			Handler:    _PayrollService_ListReportDivisions_Handler,
+		},
+		{
+			MethodName: "UpsertReportDivision",
+			Handler:    _PayrollService_UpsertReportDivision_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

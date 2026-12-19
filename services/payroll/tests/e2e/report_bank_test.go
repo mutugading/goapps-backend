@@ -19,6 +19,7 @@ const bankYYMM = 203612
 
 func TestReport_Bank(t *testing.T) {
 	seedReportRun(t, bankYYMM, "APPROVED")
+	seedReportDivision(t, "SOLO", "SOLO", "9999") // T216 (D-121): ExportBank reads the division row
 	for _, q := range []string{
 		`INSERT INTO payroll.pyr_employee (pe_company_id, pe_nik, pe_division, pe_nama, pe_orion_sub_acnt, pe_level, pe_cost_group, pe_bank, pe_bank_acnt_name, pe_bank_acnt_enc)
 		 VALUES (1,'ZREP0001','SOLO','Rep Satu','ZREP0001','Executive','MGT','Bank Mandiri','Rep Satu', payroll.pgp_sym_encrypt('1234567890','` + encKey + `')),

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/rs/zerolog/log"
 	"github.com/shopspring/decimal"
 )
@@ -431,35 +432,68 @@ ON CONFLICT (pta_company_id, pta_yymm, pta_division, pta_nik, pta_type) DO UPDAT
 	})
 }
 
-// LoadHoliday fills pyr_holiday. The table has a surrogate id, so idempotency is by (date, descr, status, year).
-func LoadHoliday(ctx context.Context, tx *sql.Tx, src *Table) (TableReport, error) {
+// LoadHoliday fills pyr_holiday of the company (D-116 (1)): one calendar per company, unique by date. An existing
+// row for the date (earlier load or entered in the app) is never overwritten; when its content differs the source
+// row is reported as an exception instead. A new date inside an APPROVED/CLOSED period of the company is refused by
+// trigger fn_guard_holiday (P0001, D-116 (2)) and reported as an exception; the rest of the load goes on.
+func LoadHoliday(ctx context.Context, tx *sql.Tx, src *Table, company int16) (TableReport, error) {
 	seen := map[string]bool{}
 	rep, err := loadTable(src, []string{"MPH_DATE", "MPH_DESCR", "MPH_STATUS", "MPH_YEAR"}, func(r []string, ix map[string]int, _ int) (string, error) {
 		d, err := reqDate("MPH_DATE", r[ix["MPH_DATE"]])
 		if err != nil {
 			return "", err
 		}
-		k := strings.Join([]string{d, r[ix["MPH_DESCR"]], r[ix["MPH_STATUS"]], r[ix["MPH_YEAR"]]}, "\x1f")
-		if seen[k] { // T033h: the NOT EXISTS insert would absorb it silently; report it instead
-			return "hari libur ganda di sumber", nil
+		if seen[d] { // T033h: report a duplicate instead of absorbing it silently
+			return "hari libur ganda di sumber (tanggal " + d + ")", nil
 		}
-		seen[k] = true
+		seen[d] = true
 		var year any
 		if v := r[ix["MPH_YEAR"]]; v != "" {
 			if year, err = atoi(v); err != nil {
 				return "", fmt.Errorf("MPH_YEAR %q", v)
 			}
 		}
-		_, err = tx.ExecContext(ctx, `
-INSERT INTO payroll.pyr_holiday (phd_date, phd_descr, phd_status, phd_year)
-SELECT $1,$2,$3,$4 WHERE NOT EXISTS (SELECT 1 FROM payroll.pyr_holiday WHERE phd_date=$1
-  AND phd_descr IS NOT DISTINCT FROM $2::varchar AND phd_status IS NOT DISTINCT FROM $3::varchar AND phd_year IS NOT DISTINCT FROM $4::int)`,
-			d, nullable(r[ix["MPH_DESCR"]]), nullable(r[ix["MPH_STATUS"]]), year)
-		return "", err
+		descr, status := nullable(r[ix["MPH_DESCR"]]), nullable(r[ix["MPH_STATUS"]])
+		var same bool
+		err = tx.QueryRowContext(ctx, `
+SELECT phd_descr IS NOT DISTINCT FROM $3::varchar AND phd_status IS NOT DISTINCT FROM $4::varchar AND phd_year IS NOT DISTINCT FROM $5::int
+FROM payroll.pyr_holiday WHERE phd_company_id=$1 AND phd_date=$2`, company, d, descr, status, year).Scan(&same)
+		switch {
+		case err == nil && same:
+			return "", nil
+		case err == nil:
+			return "libur tanggal " + d + " sudah ada dengan isi berbeda, tidak ditimpa", nil
+		case !errors.Is(err, sql.ErrNoRows):
+			return "", err
+		}
+		return insertHoliday(ctx, tx, company, d, descr, status, year)
 	})
 	// T033h: DstRows = rows of this run (loadTable), not count(*) of the table: a holiday added in the app
 	// must not fail every later load.
 	return rep, err
+}
+
+// insertHoliday inserts one new holiday under a savepoint, so a refusal by fn_guard_holiday (locked period) becomes an
+// exception without aborting the load transaction.
+func insertHoliday(ctx context.Context, tx *sql.Tx, company int16, d string, descr, status, year any) (string, error) {
+	if _, err := tx.ExecContext(ctx, `SAVEPOINT etl_holiday`); err != nil {
+		return "", err
+	}
+	_, err := tx.ExecContext(ctx, `
+INSERT INTO payroll.pyr_holiday (phd_company_id, phd_date, phd_descr, phd_status, phd_year) VALUES ($1,$2,$3,$4,$5)`,
+		company, d, descr, status, year)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "P0001" {
+		if _, rbErr := tx.ExecContext(ctx, `ROLLBACK TO SAVEPOINT etl_holiday`); rbErr != nil {
+			return "", rbErr
+		}
+		return "libur tanggal " + d + " jatuh di periode APPROVED/CLOSED, tidak ditambah", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	_, err = tx.ExecContext(ctx, `RELEASE SAVEPOINT etl_holiday`)
+	return "", err
 }
 
 // lockedPeriods caches the status of a (yymm, division) period of the company when it is APPROVED or CLOSED
@@ -638,7 +672,7 @@ func RunInputs(ctx context.Context, db *sql.DB, src Source, o InputOptions) ([]T
 			return LoadSubsidyRules(ctx, tx, tb[TableSubsidiPPh], o.CompanyID, o.AllowRetire)
 		},
 		func() (TableReport, error) { return LoadTaxAdj(ctx, tx, tb[TableTaxAdj], o.CompanyID) },
-		func() (TableReport, error) { return LoadHoliday(ctx, tx, tb[TableHoliday]) },
+		func() (TableReport, error) { return LoadHoliday(ctx, tx, tb[TableHoliday], o.CompanyID) },
 		func() (TableReport, error) { return LoadAddition(ctx, tx, tb[TableAddition], o.CompanyID) },
 		func() (TableReport, error) { return LoadAbnormalPremi(ctx, tx, tb[TableAbnormalPremi], o.CompanyID) },
 		func() (TableReport, error) { return LoadBatalPremi(ctx, tx, tb[TableBatalPremi]) },

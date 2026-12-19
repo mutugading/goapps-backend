@@ -29,7 +29,7 @@ import (
 
 const usage = `usage:
   mailer create -yymm 202701 -division SOLO [-company 1] [-allow-open] [-allow-dup-email] [-actor cli-mailer] -dsn <payroll_app dsn>
-  mailer send   -batch ID -yymm 202701 -division SOLO [-company 1] [-allow-open] [-test-to addr] [-limit N] [-wait] [-yes] [-actor cli-mailer] [-pii-key K | PAYROLL_PII_KEY] -dsn <dsn>   (SMTP: PAYROLL_SMTP_*; kunci PII wajib, utamakan env; logo/teks: PAYROLL_REPORT_LOGO, PAYROLL_SLIP_PERHATIAN, PAYROLL_SLIP_CONTACT_IT)
+  mailer send   -batch ID -yymm 202701 -division SOLO [-company 1] [-allow-open] [-test-to addr] [-limit N] [-wait] [-yes] [-actor cli-mailer] [-pii-key K | PAYROLL_PII_KEY] -dsn <dsn>   (SMTP: PAYROLL_SMTP_*; kunci PII wajib, utamakan env; logo/teks: PAYROLL_REPORT_LOGO, PAYROLL_SLIP_PERHATIAN, PAYROLL_SLIP_CONTACT_IT; salinan PDF: PAYROLL_SLIP_RETAIN_PDF)
   mailer resend -batch ID -yymm 202701 -division SOLO -nik N -reason "..." [-allow-dup-email] [-company 1] [-allow-open] [-actor cli-mailer] -dsn <dsn>
   mailer cancel -batch ID -yymm 202701 -division SOLO -reason "..." [-company 1] [-actor cli-mailer] -dsn <dsn>   (batch CANCELLED; send/resend ditolak; batch baru boleh dibuat)
   mailer report -batch ID -yymm 202701 -division SOLO -out x.xlsx [-company 1] [-actor cli-mailer] -dsn <dsn>`

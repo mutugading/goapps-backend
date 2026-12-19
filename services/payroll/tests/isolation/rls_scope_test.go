@@ -354,7 +354,8 @@ func TestI19_InsertOutsideScopeRejected(t *testing.T) {
 var globalTables = []string{
 	"payroll.pyr_batal_premi", "payroll.pyr_company", "payroll.pyr_component_master",
 	"payroll.pyr_currency", "payroll.pyr_division_ref",
-	"payroll.pyr_fx_rate", "payroll.pyr_holiday", "payroll.pyr_level_rule",
+	"payroll.pyr_fx_rate", "payroll.pyr_gl_export_layout", "payroll.pyr_level_rule",
+	// pyr_holiday is per company with RLS since 20261218044949 (D-116 (1)).
 	// pyr_rule_set and pyr_static_value are global too, but carry RLS since 000064 (ETL writes rule set 1 only, D-105).
 }
 

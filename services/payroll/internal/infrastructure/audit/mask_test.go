@@ -97,3 +97,67 @@ func TestMaskJSON_KeepsLargeInt(t *testing.T) {
 		t.Fatalf("got %s %v", got, err)
 	}
 }
+
+// T074 (D-87 (6a)): the SALARY005 run kind labels are kept (text ENGINE/LEGACY only).
+func TestMaskJSON_ReconRunKind(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"run_kind_before": "LEGACY", "run_kind_after": "ENGINE"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := string(got); !strings.Contains(s, `"LEGACY"`) || !strings.Contains(s, `"ENGINE"`) {
+		t.Fatalf("run kind masked: %s", s)
+	}
+}
+
+// T075 (D-87 (6d)): the recon status counts use the recon_* keys; the generic change/add/resigned keys stay masked.
+func TestMaskJSON_ReconCountKeys(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"recon_change": 1, "recon_add": 2, "recon_resigned": 3, "change": 4, "add": 5, "resigned": 6})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(got, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"recon_change", "recon_add", "recon_resigned"} {
+		if _, ok := m[k]; !ok {
+			t.Errorf("%s dropped or masked: %s", k, got)
+		}
+	}
+	for _, k := range []string{"change", "add", "resigned"} {
+		if v, ok := m[k]; ok && v != "***" && v != "[MASKED]" && v != nil {
+			t.Errorf("%s still allowlisted: %s", k, got)
+		}
+	}
+}
+
+// T209 (D-116 (5)): the GL export layout audit keys are kept (field key and header text, no personal data); a generic
+// "header"/"position" would be masked because the allowlist is global.
+func TestMaskJSON_GLExportLayout(t *testing.T) {
+	got, err := MaskJSON([]map[string]any{{"layout_pos": 1, "layout_key": "no", "layout_header": "No."}, {"position": 2, "header": "x"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, want := range []string{`"layout_pos":1`, `"layout_key":"no"`, `"layout_header":"No."`, `"position":"***"`, `"header":"***"`} {
+		if !strings.Contains(s, want) {
+			t.Errorf("%s missing in %s", want, s)
+		}
+	}
+}
+
+// T216 (D-121): the bank text per division is audited in clear under rd_* keys; generic names stay masked.
+func TestMaskJSON_ReportDivision(t *testing.T) {
+	got, err := MaskJSON(map[string]any{"rd_bank_branch": "SOLO", "rd_escrow_account": "1360000000000", "rd_signer1_name": "A",
+		"rd_signer1_title": "Dir", "rd_signer2_name": "B", "rd_signer2_title": "Mgr", "escrow_account": "1", "signer": "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, want := range []string{`"rd_bank_branch":"SOLO"`, `"rd_escrow_account":"1360000000000"`, `"rd_signer2_title":"Mgr"`,
+		`"escrow_account":"***"`, `"signer":"***"`} {
+		if !strings.Contains(s, want) {
+			t.Fatalf("missing %s in %s", want, s)
+		}
+	}
+}

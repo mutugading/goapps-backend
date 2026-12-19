@@ -39,6 +39,9 @@ func batchExists(q report.Query, hint string) error {
 		fmt.Sprintf("batch %s %d %s sudah ada%s", DocType, q.YYMM, q.Division, hint), nil))
 }
 
+// ErrNoTemplate is returned when the company has no ACTIVE SLIP_GAJI mail template (Create and Precheck).
+var ErrNoTemplate = errors.New("tidak ada template email SLIP_GAJI ACTIVE")
+
 // createLockNS is the advisory lock namespace serializing batch creation per (company, period, division).
 const createLockNS = "payroll.dist_create"
 
@@ -142,11 +145,9 @@ func (s *Service) createInTx(ctx context.Context, tx *sql.Tx, q report.Query, o 
 	if err != nil {
 		return err
 	}
-	var existing int
-	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM payroll.pyr_distribution_batch
-WHERE pdb_company_id=$1 AND pdb_division=$2 AND pdb_doc_type=$3 AND pdb_yymm=$4 AND pdb_status NOT IN ('CANCELLED','SUPERSEDED')`,
-		q.CompanyID, q.Division, DocType, q.YYMM).Scan(&existing); err != nil {
-		return fmt.Errorf("check batch: %w", err)
+	existing, _, err := activeBatches(ctx, tx, q)
+	if err != nil {
+		return err
 	}
 	if existing > 0 {
 		return batchExists(q, "; gunakan resend untuk NIK tertentu atau batalkan batch lama")
@@ -160,29 +161,22 @@ WHERE pdb_company_id=$1 AND pdb_division=$2 AND pdb_doc_type=$3 AND pdb_yymm=$4 
 		return err
 	}
 	niks := src.NIKs()
-	count := map[string]int{}
-	for _, n := range niks {
-		if e, ok := emps[n]; ok && e.email != "" {
-			count[strings.ToLower(e.email)]++
-		}
-	}
 	id, err := insertBatch(ctx, tx, q, src.RunID(), tmplID, len(niks), superseded)
 	if err != nil {
 		return err
 	}
-	res.BatchID, res.Total = id, len(niks)
-	for _, n := range niks {
-		e, ok := emps[n]
-		if !ok {
-			return fmt.Errorf("NIK %s ada di run tetapi tidak di master karyawan", n)
-		}
-		status, errTxt := classify(src, e, n, count, o, res)
+	res.BatchID = id
+	err = classifyAll(src, emps, o, res, func(nik string, e empRow, status, errTxt string) error {
 		if _, err := tx.ExecContext(ctx, `INSERT INTO payroll.pyr_distribution_item
 (pdi_batch_id, pdi_employee_id, pdi_nik, pdi_email_to, pdi_status, pdi_next_attempt_at, pdi_last_error, pdi_attachment_name)
 VALUES ($1,$2,$3,NULLIF($4,''),$5::text,CASE WHEN $5::text='QUEUED' THEN $6::timestamptz END,NULLIF($7,''),$8)`,
-			id, e.id, n, e.email, status, s.Now().UTC(), errTxt, attachName(q.YYMM, n)); err != nil {
+			id, e.id, nik, e.email, status, s.Now().UTC(), errTxt, attachName(q.YYMM, nik)); err != nil {
 			return fmt.Errorf("insert item: %w", err)
 		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE payroll.pyr_distribution_batch SET pdb_blocked=$2 WHERE pdb_id=$1`,
 		id, res.NoEmail+res.NoBirthDate+res.Dup); err != nil {
@@ -191,6 +185,44 @@ VALUES ($1,$2,$3,NULLIF($4,''),$5::text,CASE WHEN $5::text='QUEUED' THEN $6::tim
 	return s.audit(ctx, tx, q.CompanyID, q.Division, "DISTRIBUTION_CREATE", id, map[string]any{
 		"yymm": q.YYMM, "total": res.Total, "queued": res.Queued, "tanpa_email": res.NoEmail,
 		"tanpa_password": res.NoBirthDate, "email_ganda": res.Dup, "allow_open": q.AllowOpen})
+}
+
+// activeBatches counts the live (not CANCELLED/SUPERSEDED) batches of the document and period and returns the newest id
+// (0 = none). Create and Precheck share this query, so "a batch already exists" means the same in both.
+func activeBatches(ctx context.Context, tx *sql.Tx, q report.Query) (n int, newest int64, err error) {
+	if err := tx.QueryRowContext(ctx, `SELECT count(*), COALESCE(max(pdb_id),0) FROM payroll.pyr_distribution_batch
+WHERE pdb_company_id=$1 AND pdb_division=$2 AND pdb_doc_type=$3 AND pdb_yymm=$4 AND pdb_status NOT IN ('CANCELLED','SUPERSEDED')`,
+		q.CompanyID, q.Division, DocType, q.YYMM).Scan(&n, &newest); err != nil {
+		return 0, 0, fmt.Errorf("check batch: %w", err)
+	}
+	return n, newest, nil
+}
+
+// classifyAll runs the pre-check over every NIK of the run (shared by Create and Precheck): it counts the shared
+// addresses, classifies each NIK into res (total included) and hands the verdict to visit, in NIK order.
+func classifyAll(src *report.SlipSource, emps map[string]empRow, o CreateOptions, res *CreateResult,
+	visit func(nik string, e empRow, status, errTxt string) error) error {
+	niks := src.NIKs()
+	count := map[string]int{}
+	for _, n := range niks {
+		if e, ok := emps[n]; ok && e.email != "" {
+			count[strings.ToLower(e.email)]++
+		}
+	}
+	res.Total = len(niks)
+	for _, n := range niks {
+		e, ok := emps[n]
+		if !ok {
+			return fmt.Errorf("NIK %s ada di run tetapi tidak di master karyawan", n)
+		}
+		status, errTxt := classify(src, e, n, count, o, res)
+		if visit != nil {
+			if err := visit(n, e, status, errTxt); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // classify is the pre-check of one item and counts it into res.
@@ -294,7 +326,7 @@ func loadMailTemplate(ctx context.Context, tx *sql.Tx, company int16) (int64, *m
 WHERE pmt_company_id=$1 AND pmt_doc_type=$2 AND pmt_status='ACTIVE' ORDER BY pmt_version DESC LIMIT 1`, company, DocType).
 		Scan(&id, &subj, &bodyHTML, &bodyText)
 	if errors.Is(err, sql.ErrNoRows) {
-		return 0, nil, errors.New("tidak ada template email SLIP_GAJI ACTIVE")
+		return 0, nil, ErrNoTemplate
 	}
 	if err != nil {
 		return 0, nil, fmt.Errorf("read mail template: %w", err)

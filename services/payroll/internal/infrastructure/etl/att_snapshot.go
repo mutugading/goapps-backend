@@ -12,6 +12,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/rs/zerolog/log"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/attcol"
 )
 
 // AttSnapshotQuery selects the period of `cmd/sync snapshot`. Division "" = SOLO and JAKARTA.
@@ -306,7 +308,7 @@ func recapJSON(prefix string, cols []string) string {
 	parts := make([]string, 0, 1+len(cols))
 	parts = append(parts, "'"+prefix+"NAMA', psar_nama")
 	for _, c := range cols {
-		parts = append(parts, "'"+prefix+strings.ToUpper(c)+"', trim_scale(psar_"+c+")")
+		parts = append(parts, "'"+attcol.Key(prefix, c)+"', trim_scale(psar_"+c+")")
 	}
 	return "jsonb_build_object(" + strings.Join(parts, ", ") + ")"
 }
@@ -360,7 +362,7 @@ WITH d AS (
     AND (e.pec_valid_from IS NULL OR e.pec_valid_from <= $5::int) AND (e.pec_valid_to IS NULL OR e.pec_valid_to >= $5::int)
   GROUP BY e.pec_nik
 )
-SELECT 'REKAP', r.psar_nik, ` + recapJSON("MPAR_", RekapNumCols) + ` || CASE WHEN agg.nik IS NULL THEN '{}'::jsonb ELSE jsonb_build_object(
+SELECT 'REKAP', r.psar_nik, ` + recapJSON(attcol.PrefixRekap, attcol.Rekap) + ` || CASE WHEN agg.nik IS NULL THEN '{}'::jsonb ELSE jsonb_build_object(
          '` + DerivedShiftKey + `', CASE WHEN coalesce(elig.shift, false) THEN coalesce(agg.shift_days, 0) ELSE 0 END,
          '` + DerivedOtiwKey + `', trim_scale(CASE WHEN coalesce(elig.otiw, false)
               THEN coalesce(agg.otiw_no_days, 0) + ($4::date - $3::date + 1)
@@ -379,7 +381,7 @@ LEFT   JOIN elig ON elig.nik = r.psar_nik
 WHERE  r.psar_company_id = $1::smallint AND r.psar_division = $2::text AND r.psar_yymm = $5::int`
 
 // sqlSnapAdd: ADD rows (MPARA_*, only the S3 columns day_work..shift), $1 company, $2 division, $3 yymm.
-var sqlSnapAdd = `SELECT 'ADD', psar_nik, ` + recapJSON("MPARA_", RekapAddNumCols) + `, NULL::int, NULL::int
+var sqlSnapAdd = `SELECT 'ADD', psar_nik, ` + recapJSON(attcol.PrefixAdd, attcol.RekapAdd) + `, NULL::int, NULL::int
 FROM payroll_stg.pyr_stg_att_rekap_add WHERE psar_company_id = $1::smallint AND psar_division = $2::text AND psar_yymm = $3::int`
 
 // sqlSnapSch: one SCH row per NIK, {"SCHEDULES": {code: no_sch}} like the LEGACY snapshot.

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/etl"
 )
@@ -30,8 +31,8 @@ type CurrentEmp struct {
 	Division     string
 	Name         string
 	Email        string
-	DeptID       string
-	SectionID    string
+	DeptID       string // not used until a code map exists (D-111)
+	SectionID    string // not used until a code map exists (D-111)
 	BirthDate    string
 	JoinDate     string
 	ResignDate   string
@@ -76,12 +77,17 @@ type Change struct {
 	PII   bool
 }
 
+// Masked returns Old/New as they may be stored or reported: PII values become "***" (or "" when empty, D-17).
+func (c Change) Masked() (oldVal, newVal string) {
+	if c.PII {
+		return mask(c.Old), mask(c.New)
+	}
+	return c.Old, c.New
+}
+
 // MarshalJSON never writes PII values: they become "***" (or "" when empty).
 func (c Change) MarshalJSON() ([]byte, error) {
-	o, n := c.Old, c.New
-	if c.PII {
-		o, n = mask(o), mask(n)
-	}
+	o, n := c.Masked()
 	return json.Marshal(struct {
 		Field string `json:"field"`
 		Old   string `json:"old"`
@@ -130,18 +136,17 @@ type Create struct {
 
 // Report categories (nothing is changed for these, D-109 (3)(4)(7)(8)).
 const (
-	CatNIKDupHRIS     = "NIK_DUP_HRIS"    // NIK on >1 HRIS row: those rows are not used
-	CatSysIDDupHRIS   = "SYSID_DUP_HRIS"  // HMEMD_SYS_ID on >1 HRIS row: those rows are not used
-	CatNoHRISPair     = "NO_HRIS_PAIR"    // payroll employee without an HRIS row
-	CatSysIDClaimed   = "SYSID_CLAIMED"   // fallback (NIK, division) points at an HRIS row already linked to another employee
-	CatNIKTaken       = "NIK_TAKEN"       // HRIS NIK change / new row collides with another payroll employee
-	CatStatusDiff     = "STATUS_DIFF"     // HRIS sts_payroll vs pe_sts_payroll (never changed by sync, D-109 (4)(8))
-	CatDivisionDiff   = "DIVISION_DIFF"   // HRIS division ≠ payroll division
-	CatDeptChanged    = "DEPT_CHANGED"    // D-109 (7)
-	CatSectionChanged = "SECTION_CHANGED" // D-109 (7)
-	CatValueDiff      = "VALUE_DIFF"      // NPWP/KTP/bank filled in both and different (D-109 (3)(8)): not overwritten
-	CatInvalid        = "INVALID_HRIS"    // HRIS value invalid (cleanNPWP rules, bad status, unknown division)
-	CatResignCleared  = "RESIGN_CLEARED"  // payroll has a resign date, HRIS has none (empty never overwrites)
+	CatNIKDupHRIS    = "NIK_DUP_HRIS"   // NIK on >1 HRIS row: those rows are not used
+	CatSysIDDupHRIS  = "SYSID_DUP_HRIS" // HMEMD_SYS_ID on >1 HRIS row: those rows are not used
+	CatNoHRISPair    = "NO_HRIS_PAIR"   // payroll employee without an HRIS row
+	CatSysIDClaimed  = "SYSID_CLAIMED"  // fallback (NIK, division) points at an HRIS row already linked to another employee
+	CatNIKTaken      = "NIK_TAKEN"      // HRIS NIK change / new row collides with another payroll employee
+	CatStatusDiff    = "STATUS_DIFF"    // HRIS sts_payroll vs pe_sts_payroll (never changed by sync, D-109 (4)(8))
+	CatDivisionDiff  = "DIVISION_DIFF"  // HRIS division ≠ payroll division
+	CatValueDiff     = "VALUE_DIFF"     // NPWP/KTP/bank filled in both and different (D-109 (3)(8)): not overwritten
+	CatInvalid       = "INVALID_HRIS"   // HRIS value invalid (cleanNPWP rules, bad status, unknown division)
+	CatEncrypted     = "ENCRYPTED_HRIS" // HRIS KTP/NPWP stored encrypted: not filled, not compared (D-111 (a))
+	CatResignCleared = "RESIGN_CLEARED" // payroll has a resign date, HRIS has none (empty never overwrites)
 )
 
 // Item is one report line. It never carries PII values, only the field name (D-17).
@@ -185,12 +190,14 @@ type planner struct {
 	curByKey map[empKey]*CurrentEmp
 	curByNIK map[string]*CurrentEmp // UNIQUE (company, nik), 13§3.1
 	claimed  map[string]int64       // HRIS sys_id → emp ID that took it
+	banks    map[string]string      // bankKey(HM_BANK.HMB_NAME) → HMB_SYS_ID, from the HRIS rows (D-111)
+	bankForm map[string]string      // bankCode → most used payroll spelling ("BANK MANDIRI"), for fills
 }
 
 // BuildPlan matches hris (already scoped to one HRIS company) against cur (one payroll company) per D-109:
 // key pe_hris_sys_id, fallback once on (NIK, division); identity columns are diffed, empty HRIS values never
-// overwrite, NPWP/KTP/bank are only filled when payroll has none, pe_sts_payroll and dept/section are only
-// reported, active HRIS rows without a pair become drafts. Output is sorted (division, NIK, sys_id).
+// overwrite, NPWP/KTP/bank are only filled when payroll has none (encrypted KTP/NPWP never, D-111), pe_sts_payroll
+// is only reported, dept/section are not compared (D-111), active HRIS rows without a pair become drafts. Output is sorted (division, NIK, sys_id).
 func BuildPlan(hris []etl.HRISEmpRow, cur []CurrentEmp) Plan {
 	p := &planner{
 		bySysID:  map[string]*etl.HRISEmpRow{},
@@ -198,8 +205,10 @@ func BuildPlan(hris []etl.HRISEmpRow, cur []CurrentEmp) Plan {
 		curByKey: map[empKey]*CurrentEmp{},
 		curByNIK: map[string]*CurrentEmp{},
 		claimed:  map[string]int64{},
+		banks:    bankIndex(hris),
 	}
 	p.index(hris)
+	p.bankForm = p.bankForms(cur)
 	for i := range cur {
 		c := &cur[i]
 		p.curByKey[empKey{c.NIK, c.Division}] = c
@@ -342,7 +351,9 @@ func (p *planner) diff(c *CurrentEmp, h *etl.HRISEmpRow, base Item) []Change {
 
 type reportFn func(cat, field, note string)
 
-// diffPersonal: name/email/dates follow HRIS when filled; dept/section only reported (D-109 (7)(8)).
+// diffPersonal: name/email/dates follow HRIS when filled (D-109 (8)). Dept/section are not compared: HRIS codes
+// (HMDEP/HMSEC) and payroll GL codes are different systems without a code map (D-111); D-109 (7) "report only"
+// applies again once such a map is decided.
 func (p *planner) diffPersonal(c *CurrentEmp, h *etl.HRISEmpRow, at reportFn) []Change {
 	var ch []Change
 	ch = appendText(ch, FieldName, c.Name, h.Name, false)
@@ -354,32 +365,17 @@ func (p *planner) diffPersonal(c *CurrentEmp, h *etl.HRISEmpRow, at reportFn) []
 	if c.ResignDate != "" && h.ResignDate == nil {
 		at(CatResignCleared, FieldResignDate, "")
 	}
-	// Dept/section belong to payroll (GL/cost center): report only (D-109 (7)).
-	if v := strings.TrimSpace(h.DeptID); v != "" && v != c.DeptID {
-		at(CatDeptChanged, "dept_id", "")
-	}
-	if v := strings.TrimSpace(h.SectionID); v != "" && v != c.SectionID {
-		at(CatSectionChanged, "section_id", "")
-	}
 	return ch
 }
 
 // diffSecret: NPWP/KTP/bank and STS_BONUS (D-109 (3)(8)).
 func (p *planner) diffSecret(c *CurrentEmp, h *etl.HRISEmpRow, at reportFn) []Change {
 	var ch []Change
-	// NPWP/KTP/bank (D-109 (3)(8)): invalid → report, empty → keep, payroll empty → fill, both filled and
-	// different → report.
-	if v, bad := CleanNPWP(h.NPWP); bad != "" {
-		at(CatInvalid, FieldNPWP, bad)
-	} else {
-		ch = p.fillOnly(ch, at, FieldNPWP, c.NPWP, v, digitsOnly)
-	}
-	if v, bad := CleanKTP(h.KTPNo); bad != "" {
-		at(CatInvalid, FieldKTP, bad)
-	} else {
-		ch = p.fillOnly(ch, at, FieldKTP, c.KTP, v, digitsOnly)
-	}
-	ch = p.fillOnly(ch, at, FieldBank, c.Bank, strings.TrimSpace(h.BankName), foldText)
+	// NPWP/KTP/bank (D-109 (3)(8)): encrypted → count only (D-111), invalid → report, empty → keep, payroll
+	// empty → fill, both filled and different → report. Bank names compare by HMB_SYS_ID (D-111).
+	ch = p.secretID(ch, at, FieldNPWP, c.NPWP, h.NPWP, CleanNPWP)
+	ch = p.secretID(ch, at, FieldKTP, c.KTP, h.KTPNo, CleanKTP)
+	ch = p.fillOnly(ch, at, FieldBank, c.Bank, p.bankFill(h.BankName), p.bankCode)
 	ch = p.fillOnly(ch, at, FieldBankAcnt, c.BankAcnt, strings.TrimSpace(h.BankAcnt), digitsOnly)
 	ch = p.fillOnly(ch, at, FieldBankAcntName, c.BankAcntName, strings.TrimSpace(h.BankAcntName), foldText)
 	ch = p.fillOnly(ch, at, FieldBankBranch, c.BankBranch, strings.TrimSpace(h.BankBranch), foldText)
@@ -390,6 +386,50 @@ func (p *planner) diffSecret(c *CurrentEmp, h *etl.HRISEmpRow, at reportFn) []Ch
 		ch = append(ch, Change{Field: FieldStsBonus, Old: stsString(c.StsBonus), New: strconv.Itoa(int(b))})
 	}
 	return ch
+}
+
+// secretID diffs one KTP/NPWP column. A ciphertext (HRIS stores most KTP/NPWP encrypted, base64) is never
+// stripped to digits, filled or compared, only counted (D-111 (a)); other text is invalid.
+func (p *planner) secretID(ch []Change, at reportFn, field, old, raw string, clean func(string) (string, string)) []Change {
+	v, cat, bad := checkID(raw, clean)
+	if cat != "" {
+		at(cat, field, bad)
+		return ch
+	}
+	if bad != "" {
+		at(CatInvalid, field, bad)
+		return ch
+	}
+	return p.fillOnly(ch, at, field, old, v, digitsOnly)
+}
+
+// draftID cleans the KTP/NPWP of a draft: encrypted → empty + ENCRYPTED_HRIS, invalid → empty + INVALID_HRIS.
+func (p *planner) draftID(base Item, field, raw string, clean func(string) (string, string)) string {
+	base.Field = field
+	v, cat, bad := checkID(raw, clean)
+	if cat != "" {
+		base.Category, base.Note = cat, bad
+		p.report(base)
+		return ""
+	}
+	if bad != "" {
+		base.Category, base.Note = CatInvalid, bad
+		p.report(base)
+	}
+	return v
+}
+
+// checkID classifies a raw HRIS KTP/NPWP: ciphertext → CatEncrypted, text that is neither a number nor a
+// ciphertext ("N/A", "NPWP 01.234...") → CatInvalid, else the clean rule (15/16 digits) applies.
+func checkID(raw string, clean func(string) (string, string)) (v, cat, bad string) {
+	switch {
+	case IsEncryptedID(raw):
+		return "", CatEncrypted, ""
+	case !plainID(raw):
+		return "", CatInvalid, "bukan angka (teks)"
+	}
+	v, bad = clean(raw)
+	return v, "", bad
 }
 
 // fillOnly applies the NPWP rule: HRIS empty keeps payroll, payroll empty takes HRIS, both filled and different
@@ -459,17 +499,12 @@ func (p *planner) creates(hris []etl.HRISEmpRow) {
 		c := Create{
 			HRISSysID: sys, NIK: nik, Division: div, Name: strings.TrimSpace(h.Name), Email: strings.TrimSpace(h.Email),
 			BirthDate: dateStr(h.BirthDate), JoinDate: dateStr(h.JoinDate), ResignDate: dateStr(h.ResignDate),
-			Bank: strings.TrimSpace(h.BankName), BankAcnt: strings.TrimSpace(h.BankAcnt),
+			Bank: p.bankFill(h.BankName), BankAcnt: strings.TrimSpace(h.BankAcnt),
 			BankAcntName: strings.TrimSpace(h.BankAcntName), BankBranch: strings.TrimSpace(h.BankBranch),
 			StsPayroll: StsPayrollInactive, OrionSubAcnt: nik,
 		}
-		var bad string
-		if c.NPWP, bad = CleanNPWP(h.NPWP); bad != "" {
-			p.report(Item{Category: CatInvalid, NIK: nik, Division: div, HRISSysID: sys, Field: FieldNPWP, Note: bad})
-		}
-		if c.KTP, bad = CleanKTP(h.KTPNo); bad != "" {
-			p.report(Item{Category: CatInvalid, NIK: nik, Division: div, HRISSysID: sys, Field: FieldKTP, Note: bad})
-		}
+		c.NPWP = p.draftID(base, FieldNPWP, h.NPWP, CleanNPWP)
+		c.KTP = p.draftID(base, FieldKTP, h.KTPNo, CleanKTP)
 		if b, ok, isBad := parseSts(h.StsBonus); isBad {
 			p.report(Item{Category: CatInvalid, NIK: nik, Division: div, HRISSysID: sys, Field: FieldStsBonus, Note: "STS_BONUS bukan angka"})
 		} else if ok && b != 0 {
@@ -537,6 +572,122 @@ func CleanKTP(s string) (string, string) {
 		return "", "KTP placeholder (satu digit berulang)"
 	}
 	return d, ""
+}
+
+// minCipherLen is the shortest unpadded base64 accepted as ciphertext (HRIS ciphertexts are 132/136 chars).
+const minCipherLen = 40
+
+// IsEncryptedID reports whether an HRIS KTP/NPWP is a ciphertext (HRIS stores most of them encrypted, base64):
+// one token of base64 characters mixing letters and digits, and either at least minCipherLen long or carrying
+// + / = . Stripping a ciphertext to its digits would invent a number (D-111 (a)). A plain number with spaces,
+// tabs, NBSP, separators or an Excel apostrophe is not encrypted.
+func IsEncryptedID(s string) bool {
+	s = strings.TrimFunc(s, unicode.IsSpace)
+	if s == "" {
+		return false
+	}
+	var letter, digit, sym bool
+	for _, r := range s {
+		switch {
+		case r >= '0' && r <= '9':
+			digit = true
+		case r >= 'A' && r <= 'Z', r >= 'a' && r <= 'z':
+			letter = true
+		case r == '+', r == '/', r == '=':
+			sym = true
+		default:
+			return false
+		}
+	}
+	return letter && digit && (sym || len(s) >= minCipherLen)
+}
+
+// plainID reports whether s is a number written with digits, white space (unicode.IsSpace) and the separators
+// . - / , plus an optional leading Excel apostrophe.
+func plainID(s string) bool {
+	s = strings.TrimPrefix(strings.TrimFunc(s, unicode.IsSpace), "'")
+	for _, r := range s {
+		if (r < '0' || r > '9') && !unicode.IsSpace(r) && !strings.ContainsRune(".-/,", r) {
+			return false
+		}
+	}
+	return true
+}
+
+// bankKey folds a bank name for matching: upper case, single spaces, the word "BANK" dropped
+// ("BANK MANDIRI", "Bank Mandiri" and HM_BANK "Mandiri" share the key "MANDIRI").
+func bankKey(s string) string {
+	f := strings.Fields(strings.ToUpper(s))
+	out := f[:0]
+	for _, w := range f {
+		if w != "BANK" {
+			out = append(out, w)
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+// bankIndex maps bankKey(HMB_NAME) → HMB_SYS_ID for the banks the HRIS rows reference (HM_BANK join).
+func bankIndex(hris []etl.HRISEmpRow) map[string]string {
+	m := map[string]string{}
+	for i := range hris {
+		id, k := strings.TrimSpace(hris[i].BankSysID), bankKey(hris[i].BankName)
+		if id != "" && k != "" {
+			m[k] = id
+		}
+	}
+	return m
+}
+
+// bankCode normalizes a bank name to its HM_BANK code when the name (alias via bankKey) is a known HM_BANK bank,
+// else to its bankKey: payroll "BANK MANDIRI" and HRIS "Mandiri" (008) compare equal, "BCA" vs "Mandiri" differ.
+func (p *planner) bankCode(s string) string {
+	k := bankKey(s)
+	if id, ok := p.banks[k]; ok {
+		return "#" + id
+	}
+	return k
+}
+
+// bankForms picks, per bankCode, the spelling most used in payroll (ties: alphabetical), so a fill writes the
+// legacy form ("BANK MANDIRI") instead of the HM_BANK name ("Mandiri").
+func (p *planner) bankForms(cur []CurrentEmp) map[string]string {
+	n := map[string]map[string]int{}
+	for i := range cur {
+		b := strings.TrimSpace(cur[i].Bank)
+		if b == "" {
+			continue
+		}
+		code := p.bankCode(b)
+		if n[code] == nil {
+			n[code] = map[string]int{}
+		}
+		n[code][b]++
+	}
+	out := make(map[string]string, len(n))
+	for code, forms := range n {
+		best := ""
+		for f, c := range forms {
+			if best == "" || c > forms[best] || (c == forms[best] && f < best) {
+				best = f
+			}
+		}
+		out[code] = best
+	}
+	return out
+}
+
+// bankFill is the pe_bank value written for an HRIS bank name: the payroll spelling of the same bank, else
+// "BANK <NAME>" in upper case (legacy form); "" stays "".
+func (p *planner) bankFill(name string) string {
+	k := bankKey(name)
+	if k == "" {
+		return ""
+	}
+	if f, ok := p.bankForm[p.bankCode(name)]; ok {
+		return f
+	}
+	return "BANK " + k
 }
 
 func repeated(d string) bool { return strings.Count(d, d[:1]) == len(d) }

@@ -31,6 +31,9 @@ const (
 	CodeYTDOutOfScope = "YTD_PLACEMENT_OUT_OF_SCOPE"
 	// CodeYTDNoNPWP warns that the YTD of an employee without NPWP follows pe_prev_employee_id (13§3.3).
 	CodeYTDNoNPWP = "YTD_NO_NPWP" //nolint:gosec // issue code, not a credential
+	// CodeYTDKTPSplit warns that another placement in the company shares the KTP but has another effective key
+	// (e.g. an old 15-digit NPWP) and YTD in the tax year: not merged, HR has to complete the NPWP (D-108 (2)(b)).
+	CodeYTDKTPSplit = "YTD_KTP_SPLIT"
 
 	ytdChainDepth = 20 // guard against a cyclic pe_prev_employee_id chain
 )
@@ -140,9 +143,22 @@ func (t *taxInput) apply(in *engine.Input) {
 	in.Subsidy.Locked, in.Subsidy.LockedYYMM = t.locked, t.lockedYYMM
 }
 
+// Effective tax-subject key of a pyr_employee row (D-108 (2)(b)): the NPWP hash, else the KTP hash (NULL when neither is
+// known). Constants (not a function) so the SQL built from them stays a compile-time string. The YTD loader (ytdSQL,
+// alias e) and the PPHSLIP01 other-placement note (report, aliases e and o) share them.
+const (
+	TaxKeyE = "COALESCE(e.pe_npwp_hash, e.pe_ktp_hash)" //nolint:gosec // column names, not a credential
+	TaxKeyO = "COALESCE(o.pe_npwp_hash, o.pe_ktp_hash)" //nolint:gosec // column names, not a credential
+)
+
 // ytdSQL aggregates January up to the previous period per target NIK over every placement of the
 // same tax subject in the company (13§3.3, D-N4): the pe_prev_employee_id chain plus every placement
-// sharing a pe_npwp_hash of that chain. Two NPWPs in one chain is a conflict. In-scope placements only: every employee join
+// sharing an effective key of that chain. The effective key is COALESCE(pe_npwp_hash, pe_ktp_hash) (D-108 (2)(b)):
+// a 16-digit NPWP equal to the KTP gives the same hash, so a placement without NPWP joins through its KTP. A chain may
+// carry several effective keys (old NIK with a 15-digit NPWP, new NIK with only its KTP): all of them merge. The conflict
+// counts real pe_npwp_hash values only: two different non-null NPWPs in one chain; a KTP never conflicts. A placement
+// with the same pe_ktp_hash but another effective key (old 15-digit NPWP) outside the chain is not merged: it only feeds
+// YTD_KTP_SPLIT when it has YTD in the range. In-scope placements only: every employee join
 // filters fn_in_scope (same rows as RLS for payroll_app; for payroll_ro, which reads across divisions since T033g2, the
 // app.scopes set by cmd/recon), so a placement in a division outside the scope is not summed (legacy sums per NIK + division too).
 // Compositions (D-29 P1, D-31 P5, D-56 THR/Bonus of CLOSED events, matched by pe_id, not component sysid):
@@ -156,7 +172,7 @@ func (t *taxInput) apply(in *engine.Input) {
 //
 // td_tax is not filtered on the THR/Bonus lines: the legacy PL/SQL December branch does not either (D-56).
 const ytdSQL = `WITH RECURSIVE tgt AS (
-  SELECT pe_nik nik, pe_id id, pe_npwp_hash h FROM payroll.pyr_employee
+  SELECT pe_nik nik, pe_id id, pe_npwp_hash IS NULL no_npwp FROM payroll.pyr_employee
   WHERE pe_company_id = $1 AND pe_division = $2 AND pe_sts_payroll = 2 AND ($5::text[] = '{}' OR pe_nik = ANY($5::text[]))
     AND payroll.fn_in_scope(pe_company_id, pe_division)
 ), chain AS (
@@ -168,14 +184,30 @@ const ytdSQL = `WITH RECURSIVE tgt AS (
    AND payroll.fn_in_scope(e.pe_company_id, e.pe_division)
   WHERE c.depth < $6
 ), hashes AS (
-  SELECT DISTINCT c.nik, e.pe_npwp_hash h FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
-  WHERE e.pe_npwp_hash IS NOT NULL
+  SELECT DISTINCT c.nik, ` + TaxKeyE + ` h FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
+  WHERE ` + TaxKeyE + ` IS NOT NULL
 ), mem AS (
   SELECT c.nik, e.pe_id m_id, e.pe_nik m_nik, e.pe_division m_div FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id
   UNION
   SELECT x.nik, e.pe_id, e.pe_nik, e.pe_division
-  FROM hashes x JOIN payroll.pyr_employee e ON e.pe_company_id = $1 AND e.pe_npwp_hash = x.h
+  FROM hashes x JOIN payroll.pyr_employee e ON e.pe_company_id = $1
+   AND (e.pe_npwp_hash = x.h OR (e.pe_npwp_hash IS NULL AND e.pe_ktp_hash = x.h))
    AND payroll.fn_in_scope(e.pe_company_id, e.pe_division)
+), split AS (
+  SELECT k.nik, string_agg(DISTINCT o.pe_nik, ', ') niks
+  FROM (SELECT DISTINCT m.nik, e.pe_ktp_hash k FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id
+        WHERE e.pe_ktp_hash IS NOT NULL) k
+  JOIN payroll.pyr_employee o ON o.pe_company_id = $1 AND o.pe_ktp_hash = k.k
+   AND payroll.fn_in_scope(o.pe_company_id, o.pe_division)
+  WHERE NOT EXISTS (SELECT 1 FROM mem m WHERE m.nik = k.nik AND m.m_id = o.pe_id)
+    AND (EXISTS (SELECT 1 FROM payroll.pyr_run r
+           JOIN payroll.pyr_salary_detail d ON d.psd_run_id = r.pr_id AND d.psd_nik = o.pe_nik
+           WHERE r.pr_company_id = $1 AND r.pr_division = o.pe_division AND r.pr_status = 'ACTIVE'
+             AND r.pr_parent_run_id IS NULL AND r.pr_yymm BETWEEN $3 AND $4)
+      OR EXISTS (SELECT 1 FROM payroll.pyr_addition a
+           WHERE a.pa_company_id = $1 AND a.pa_division = o.pe_division AND a.pa_nik = o.pe_nik
+             AND a.pa_type = 'Potongan' AND a.pa_id = 7 AND a.pa_yymm BETWEEN $3 AND $4))
+  GROUP BY k.nik
 ), det AS (
   SELECT m.nik, r.pr_yymm yymm, d.psd_type::text typ, d.psd_id id, COALESCE(d.psd_tax, 0) = 2 tax,
          COALESCE(d.psd_tax_paid_company, 'N') = 'Y' tpc, d.psd_amount amt
@@ -210,12 +242,17 @@ const ytdSQL = `WITH RECURSIVE tgt AS (
    AND d.is_closed AND d.td_type IN ('Thr', 'Bonus') AND d.td_yymm BETWEEN $3 AND $7
   GROUP BY m.nik
 )
-SELECT t.nik, t.h IS NULL, (SELECT count(*) FROM hashes x WHERE x.nik = t.nik) > 1,
+SELECT t.nik, t.no_npwp,
+  (SELECT count(DISTINCT e.pe_npwp_hash) FROM chain c JOIN payroll.pyr_employee e ON e.pe_id = c.id WHERE c.nik = t.nik) > 1,
+  (SELECT count(DISTINCT c.id) FROM chain c WHERE c.nik = t.nik) > 1,
+  (SELECT count(*) FROM mem m WHERE m.nik = t.nik) > (SELECT count(DISTINCT c.id) FROM chain c WHERE c.nik = t.nik),
+  COALESCE(sp.niks, ''),
   (COALESCE(a.gross, 0) + COALESCE(thr.gross, 0))::text, COALESCE(a.deduct, 0)::text,
   (COALESCE(a.p1, 0) + COALESCE(p7.amt, 0) + COALESCE(thr.paid, 0))::text,
   COALESCE(a.c_gross, 0)::text, COALESCE(a.c_paid, 0)::text, COALESCE(a.c_deduct, 0)::text, COALESCE(a.p5, 0)::text,
   COALESCE(thr.year_gross, 0)::text, COALESCE(a.months, 0)
 FROM tgt t LEFT JOIN agg a ON a.nik = t.nik LEFT JOIN p7 ON p7.nik = t.nik LEFT JOIN thr ON thr.nik = t.nik
+LEFT JOIN split sp ON sp.nik = t.nik
 ORDER BY t.nik`
 
 // loadYTD fills YTD and YTDCompany (1 query). A NPWP conflict fails the load (13§3.3).
@@ -229,11 +266,12 @@ func loadYTD(ctx context.Context, tx *sql.Tx, q Query, get func(string) *taxInpu
 	var issues []Issue
 	var conflicts []string
 	for rows.Next() {
-		var nik string
-		var noNPWP, conflict bool
+		var nik, split string
+		var noNPWP, conflict, byChain, byKey bool
 		var v [8]string
 		var months int
-		if err := rows.Scan(&nik, &noNPWP, &conflict, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &months); err != nil {
+		if err := rows.Scan(&nik, &noNPWP, &conflict, &byChain, &byKey, &split,
+			&v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &months); err != nil {
 			return nil, fmt.Errorf("scan YTD: %w", err)
 		}
 		d, err := decimals(v[:])
@@ -247,8 +285,11 @@ func loadYTD(ctx context.Context, tx *sql.Tx, q Query, get func(string) *taxInpu
 			conflicts = append(conflicts, nik)
 		}
 		if noNPWP {
-			issues = append(issues, Issue{NIK: nik, Code: CodeYTDNoNPWP,
-				Message: "NPWP kosong; YTD digabung lewat rantai pe_prev_employee_id, lengkapi NPWP"})
+			issues = append(issues, Issue{NIK: nik, Code: CodeYTDNoNPWP, Message: noNPWPMessage(byChain, byKey)})
+		}
+		if split != "" {
+			issues = append(issues, Issue{NIK: nik, Code: CodeYTDKTPSplit, Message: "penempatan " + split +
+				" ber-KTP sama tetapi NPWP lain (mis. 15 digit) punya YTD tahun ini dan tidak digabung; lengkapi NPWP (D-108)"})
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -258,6 +299,21 @@ func loadYTD(ctx context.Context, tx *sql.Tx, q Query, get func(string) *taxInpu
 		return nil, fmt.Errorf("%w: %s", ErrYTDNPWPConflict, strings.Join(conflicts, ", "))
 	}
 	return issues, nil
+}
+
+// noNPWPMessage names the merge path of a YTD without NPWP: KTP/NPWP key, pe_prev_employee_id chain, or none.
+func noNPWPMessage(byChain, byKey bool) string {
+	var via []string
+	if byKey {
+		via = append(via, "KTP/NPWP sama")
+	}
+	if byChain {
+		via = append(via, "rantai pe_prev_employee_id")
+	}
+	if len(via) == 0 {
+		return "NPWP kosong; YTD tidak tergabung dengan penempatan lain, lengkapi NPWP"
+	}
+	return "NPWP kosong; YTD digabung lewat " + strings.Join(via, " dan ") + ", lengkapi NPWP"
 }
 
 // thrInRunMonth warns once when the division has a THR/Bonus event in the run month itself: P1 does

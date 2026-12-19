@@ -51,7 +51,25 @@ SELECT ARRAY[
   'active_run_id', 'reason', 'run_id', 'superseded_run_id', 'yymm', 'rule_set_id', 'snapshot_id', 'input_hash',
   'emp_count', 'line_count', 'tot_tunjangan', 'tot_potongan', 'warnings',
   'jenis', 'divisi', 'baris', 'allow_open', 'pra_cek', 'pra_cek_transfer', 'tanpa_password', 'dilewati',
-  'filter_nik',
+  'filter_nik', 'period_status', 'transfer_date',
+  'nik_filter', 'skipped',
+  'yymm_before', 'period_status_before', 'recon_change', 'recon_add', 'recon_resigned', 'komponen_satu_periode', 'digabung_base',
+  'run_kind_before', 'run_kind_after',
+  'months_closed', 'run_kinds',
+  'mismatch', 'skipped_no_head',
+  'via', 'format',
+  'csv_sha256',
+  'journaltype', 'glgroup', 'componentsysid', 'linekind', 'accountmain', 'accountsub', 'subfromemployee', 'drcr', 'description',
+  'deptcode', 'ratedate', 'fromccy', 'toccy', 'ratetype', 'rate',
+  -- T207 (D-116): holiday keys. WARNING: global allowlist (all entities); a new audit struct with a personal field named
+  -- date/descr/year must pick another name or it would be kept unmasked. Keep in sync with audit/mask.go.
+  'date', 'descr', 'year',
+  -- T209 (D-116 (5)): GL export layout edit (position, field key, header text; no personal data). Keep in sync with audit/mask.go.
+  'layout_pos', 'layout_key', 'layout_header',
+  -- T216 (D-121): bank report text per division (branch, company escrow account, signers). Keep in sync with audit/mask.go.
+  'rd_bank_branch', 'rd_escrow_account', 'rd_signer1_name', 'rd_signer1_title', 'rd_signer2_name', 'rd_signer2_title',
+  -- T211 (D-116 (6)): PAYSLIP retain_pdf flag, count of PDFs served from the kept copy, count of copies stored. Keep in sync with audit/mask.go.
+  'retain_pdf', 'salinan', 'disimpan',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif'
   -- ALLOWLIST END

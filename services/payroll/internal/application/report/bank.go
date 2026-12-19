@@ -52,6 +52,11 @@ type BankData struct {
 	YYMM   int
 	Rows   []BankRow
 	Issues []BankIssue
+	// SkippedNoHead is RunData.SkippedNoHead (D-70), carried so the bank file can report it; not part of Issues.
+	SkippedNoHead int
+	// Division is the pyr_report_division row of the run's (company, division): branch, escrow account and signers of the
+	// cover letter (D-121 (2)). ExportBank fills it; the writer merges it with BankText.WithDivision.
+	Division DivisionText
 }
 
 // Total is Σ net of the rows (the cover letter total, without the transfer fee).
@@ -63,8 +68,9 @@ func (d BankData) Total() decimal.Decimal {
 	return t
 }
 
-// BankText is the fixed text of the cover letter and titles; it comes from configuration (PAYROLL_REPORT_*), never
-// from the repository.
+// BankText is the fixed text of the cover letter and titles. The company part (letterhead, name, fee) comes from
+// configuration (PAYROLL_REPORT_*), the division part (branch, escrow account, signers) from pyr_report_division
+// (D-121); never from the repository.
 type BankText struct {
 	Letterhead      []string // up to 4 lines
 	CompanyName     string   // "PT. ..." as in the DETAIL title
@@ -75,6 +81,13 @@ type BankText struct {
 	FeePerTransfer  decimal.Decimal
 	TransferDate    time.Time
 	PeriodDate      time.Time // value of "PERIODE :" in DETAIL
+}
+
+// WithDivision returns t with the branch, escrow account and signers of the division row r (D-121 (2)).
+func (t BankText) WithDivision(r DivisionText) BankText {
+	t.Branch, t.EscrowAccount = r.BankBranch, r.EscrowAccount
+	t.Signer1, t.Title1, t.Signer2, t.Title2 = r.Signer1Name, r.Signer1Title, r.Signer2Name, r.Signer2Title
+	return t
 }
 
 // bankIssues returns the reasons a row cannot go in the Mandiri file; empty means it is payable.
@@ -162,8 +175,9 @@ func loadBankRows(ctx context.Context, tx *sql.Tx, q Query, runID int64, key str
 	return out, rows.Err()
 }
 
-// ExportBank loads the run and the decrypted accounts, lets build write the bank file, and audits in the same
-// transaction (counts only: no NIK, amount, or account number).
+// ExportBank loads the run, the bank text of its division (pyr_report_division, D-121 (2)) and the decrypted accounts,
+// lets build write the bank file, and audits in the same transaction (counts only: no NIK, amount, or account number).
+// The period check runs first; a division without a bank text row is ErrBankConfig (nothing is audited).
 func (s *Service) ExportBank(ctx context.Context, q Query, key, bank string, build func(BankData) (rows int, err error)) error {
 	if key == "" {
 		return ErrNoPIIKey
@@ -173,16 +187,21 @@ func (s *Service) ExportBank(ctx context.Context, q Query, key, bank string, bui
 		if err != nil {
 			return err
 		}
+		div, err := LoadReportDivision(ctx, tx, q.CompanyID, q.Division)
+		if err != nil {
+			return err
+		}
 		all, err := loadBankRows(ctx, tx, q, d.RunID, key)
 		if err != nil {
 			return err
 		}
 		bd := SplitBank(q.YYMM, all, bank)
+		bd.SkippedNoHead, bd.Division = d.SkippedNoHead, div
 		rows, err := build(bd)
 		if err != nil {
 			return err
 		}
-		return s.writeAudit(ctx, tx, q, "bank", rows, map[string]any{"pra_cek": len(bd.Issues)})
+		return s.writeAudit(ctx, tx, q, "bank", rows, map[string]any{"pra_cek": len(bd.Issues), "bank": bank, keyPeriodStatus: d.Status, keySkippedNoHead: d.SkippedNoHead})
 	})
 }
 

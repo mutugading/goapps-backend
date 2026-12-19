@@ -237,6 +237,11 @@ func employeeArgs(o EmployeeOptions, division string, c func(string) string, npw
 	if h := postgres.NPWPHash([]byte(o.HMACKey), npwp); h != nil {
 		hash = h
 	}
+	// D-108 (2)(a): KTP hash only from a KTP that passes the CleanKTP rule; invalid/empty/ciphertext KTP = NULL.
+	var ktpHash any
+	if h := postgres.KTPHash([]byte(o.HMACKey), c("PE_KTP")); h != nil {
+		ktpHash = h
+	}
 	stsPayroll := c("PE_STS_PAYROLL")
 	if stsPayroll == "" {
 		stsPayroll = "2"
@@ -248,19 +253,19 @@ func employeeArgs(o EmployeeOptions, division string, c func(string) string, npw
 		nullable(c("PE_STS_BONUS")), nullable(dates[0]), nullable(dates[1]), nullable(dates[2]), nullable(c("PE_BIRTH_PLACE")), nullable(c("PE_SEX")),
 		nullable(c("PE_MARRIED_STS")), nullable(c("PE_RELIGION")), nullable(npwp), nullable(c("PE_KTP")), nullable(c("PE_BANK_ACNT")),
 		hash, nullable(c("PE_BANK")), nullable(c("PE_BANK_BRANCH")), nullable(c("PE_BANK_ACNT_NAME")), sub, nullable(c("PE_ID_MESIN")),
-		nullable(c("PE_CUTI_TAHUNAN")), sys}
+		nullable(c("PE_CUTI_TAHUNAN")), sys, ktpHash}
 }
 
 const upsertEmployeeSQL = `
 INSERT INTO payroll.pyr_employee (pe_company_id, pe_division, pe_nik, pe_nama, pe_email, pe_dept_id, pe_dept, pe_section_id, pe_section,
   pe_designation_id, pe_designation, pe_grade, pe_level, pe_tax_id, pe_sts_emp, pe_sts_payroll, pe_sts_bonus, pe_date_join, pe_resign_date,
   pe_birth_date, pe_birth_place, pe_sex, pe_married_sts, pe_religion, pe_npwp_enc, pe_ktp_enc, pe_bank_acnt_enc, pe_npwp_hash, pe_bank,
-  pe_bank_branch, pe_bank_acnt_name, pe_orion_sub_acnt, pe_id_mesin, pe_cuti_tahunan, pe_hris_sys_id, created_by)
+  pe_bank_branch, pe_bank_acnt_name, pe_orion_sub_acnt, pe_id_mesin, pe_cuti_tahunan, pe_hris_sys_id, created_by, pe_ktp_hash)
 VALUES ($2,$3::payroll.division,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::smallint,$17::smallint,$18::smallint,$19::date,$20::date,$21::date,$22,$23,$24,$25,
   CASE WHEN $26::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($26::text,$1::text) END,
   CASE WHEN $27::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($27::text,$1::text) END,
   CASE WHEN $28::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($28::text,$1::text) END,
-  $29,$30,$31,$32,$33,$34,$35::numeric,$36::varchar,'ETL')
+  $29,$30,$31,$32,$33,$34,$35::numeric,$36::varchar,'ETL',$37)
 ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
   pe_nama=EXCLUDED.pe_nama, pe_email=EXCLUDED.pe_email, pe_dept_id=EXCLUDED.pe_dept_id, pe_dept=EXCLUDED.pe_dept,
   pe_section_id=EXCLUDED.pe_section_id, pe_section=EXCLUDED.pe_section, pe_designation_id=EXCLUDED.pe_designation_id,
@@ -271,7 +276,7 @@ ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
   pe_religion=EXCLUDED.pe_religion, pe_npwp_enc=EXCLUDED.pe_npwp_enc, pe_ktp_enc=EXCLUDED.pe_ktp_enc,
   pe_bank_acnt_enc=EXCLUDED.pe_bank_acnt_enc, pe_npwp_hash=EXCLUDED.pe_npwp_hash, pe_bank=EXCLUDED.pe_bank,
   pe_bank_branch=EXCLUDED.pe_bank_branch, pe_bank_acnt_name=EXCLUDED.pe_bank_acnt_name,
-  pe_id_mesin=EXCLUDED.pe_id_mesin, pe_cuti_tahunan=EXCLUDED.pe_cuti_tahunan,
+  pe_id_mesin=EXCLUDED.pe_id_mesin, pe_cuti_tahunan=EXCLUDED.pe_cuti_tahunan, pe_ktp_hash=EXCLUDED.pe_ktp_hash,
   pe_hris_sys_id=COALESCE(EXCLUDED.pe_hris_sys_id, payroll.pyr_employee.pe_hris_sys_id),
   -- T033e (#3b): ETag (pe_version) naik hanya bila nilai berubah. Kolom PII terenkripsi memakai salt acak, jadi
   -- dibandingkan lewat plaintext ($26-$28), bukan ciphertext.
@@ -284,7 +289,7 @@ ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
      payroll.pyr_employee.pe_birth_place, payroll.pyr_employee.pe_sex, payroll.pyr_employee.pe_married_sts,
      payroll.pyr_employee.pe_religion, payroll.pyr_employee.pe_npwp_hash, payroll.pyr_employee.pe_bank,
      payroll.pyr_employee.pe_bank_branch, payroll.pyr_employee.pe_bank_acnt_name, payroll.pyr_employee.pe_id_mesin,
-     payroll.pyr_employee.pe_cuti_tahunan, payroll.pyr_employee.pe_hris_sys_id,
+     payroll.pyr_employee.pe_cuti_tahunan, payroll.pyr_employee.pe_hris_sys_id, payroll.pyr_employee.pe_ktp_hash,
      CASE WHEN payroll.pyr_employee.pe_npwp_enc IS NULL THEN NULL ELSE payroll.pgp_sym_decrypt(payroll.pyr_employee.pe_npwp_enc,$1::text) END,
      CASE WHEN payroll.pyr_employee.pe_ktp_enc IS NULL THEN NULL ELSE payroll.pgp_sym_decrypt(payroll.pyr_employee.pe_ktp_enc,$1::text) END,
      CASE WHEN payroll.pyr_employee.pe_bank_acnt_enc IS NULL THEN NULL ELSE payroll.pgp_sym_decrypt(payroll.pyr_employee.pe_bank_acnt_enc,$1::text) END)
@@ -294,7 +299,7 @@ ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
      EXCLUDED.pe_sts_emp, EXCLUDED.pe_sts_payroll, EXCLUDED.pe_sts_bonus, EXCLUDED.pe_date_join, EXCLUDED.pe_resign_date,
      EXCLUDED.pe_birth_date, EXCLUDED.pe_birth_place, EXCLUDED.pe_sex, EXCLUDED.pe_married_sts, EXCLUDED.pe_religion,
      EXCLUDED.pe_npwp_hash, EXCLUDED.pe_bank, EXCLUDED.pe_bank_branch, EXCLUDED.pe_bank_acnt_name, EXCLUDED.pe_id_mesin,
-     EXCLUDED.pe_cuti_tahunan, COALESCE(EXCLUDED.pe_hris_sys_id, payroll.pyr_employee.pe_hris_sys_id),
+     EXCLUDED.pe_cuti_tahunan, COALESCE(EXCLUDED.pe_hris_sys_id, payroll.pyr_employee.pe_hris_sys_id), EXCLUDED.pe_ktp_hash,
      $26::text, $27::text, $28::text)
   THEN 1 ELSE 0 END,
   updated_by='ETL', updated_at=now()

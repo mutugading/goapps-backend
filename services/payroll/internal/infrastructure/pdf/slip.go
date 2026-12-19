@@ -19,6 +19,9 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// labelNPWP is the header label of the NPWP cell (printed strictly, never cut).
+const labelNPWP = "NPWP"
+
 // PolicyDOB is the only password policy implemented (Q-P2, pyr_slip_password_policy).
 const PolicyDOB = "DOB_DDMMYYYY"
 
@@ -189,7 +192,7 @@ func header(p *fpdf.Fpdf, tr func(string) string, s Slip) {
 
 	pairs := [2][5][2]string{
 		{{"NIK", s.NIK}, {"Dept", s.Dept}, {"Grade", s.Grade}, {"Bank Account", s.BankAccount}, {"Period", s.Period}},
-		{{"Nama", s.Nama}, {"Jabatan", s.Jabatan}, {"Tax Code", s.TaxCode}, {"NPWP", s.NPWP}, {"Payment Date", s.PayDate}},
+		{{"Nama", s.Nama}, {"Jabatan", s.Jabatan}, {"Tax Code", s.TaxCode}, {labelNPWP, s.NPWP}, {"Payment Date", s.PayDate}},
 	}
 	pw := (pageW - 2*margin) / 5
 	p.SetDrawColor(120, 120, 120)
@@ -200,7 +203,7 @@ func header(p *fpdf.Fpdf, tr func(string) string, s Slip) {
 			p.SetFont("Helvetica", "B", 7)
 			p.SetXY(x, y)
 			p.CellFormat(17, 5, tr(kv[0]), "", 0, "L", false, 0, "")
-			fitCell(p, tr, kv[0], ": "+kv[1], kv[0] == "NPWP" || kv[0] == "Bank Account", pw-19, x+17, y)
+			fitCell(p, tr, kv[0], ": "+kv[1], kv[0] == labelNPWP || kv[0] == "Bank Account", pw-19, x+17, y)
 		}
 	}
 	p.SetDrawColor(0, 0, 0)
