@@ -18,9 +18,9 @@ import (
 // transitively here (union-find), so an old and a new NIK end up in one subject whichever side the link starts from. Another
 // company is never a member: moving company = a separate bukti potong. A subject with two different NPWP hashes, or with a
 // placement outside the caller scope that has income in the year (fn_ytd_ids_out_of_scope, counts only), is rejected and
-// listed, never merged silently. A year is exported only when the last month with runs of every in-scope division is CLOSED
-// (December, or the last month of a division that stopped mid-year, D-127 (4)); months count only when CLOSED with an ACTIVE
-// top-level run (ENGINE or LEGACY), like PPHSLIP01. Earlier months that are not CLOSED are not summed but listed (OpenMonths)
+// listed, never merged silently. A year is exported only when the last period of the year of every in-scope division with runs
+// is CLOSED, with or without a run (December, or the last month of a division that stopped mid-year, D-127 (4), T233); months
+// count only when CLOSED with an ACTIVE top-level run (ENGINE or LEGACY), like PPHSLIP01. Earlier months that are not CLOSED are not summed but listed (OpenMonths)
 // and keep the output DRAFT (D-127 (3)). Every amount is ROUND'ed to rupiah (half away from zero = Oracle ROUND, D-07) before
 // it is summed (D-87 (6c)).
 //
@@ -53,8 +53,8 @@ const (
 	A1RejectOutOfScope = run.CodeYTDOutOfScope
 )
 
-// ErrA1NotClosed refuses a year whose last month with runs (December, or the last month of a division that stopped mid-year)
-// is not CLOSED in an in-scope division (D-127 (4)).
+// ErrA1NotClosed refuses a year whose last period of an in-scope division with runs (December, or the last month of a division
+// that stopped mid-year; with or without a run, T233) is not CLOSED (D-127 (4)).
 var ErrA1NotClosed = errors.New("report: 1721-A1 hanya untuk tahun dengan periode Desember (atau bulan terakhir divisi) CLOSED")
 
 // A1LinesComputed reports whether form lines 9, 11 and 12..23 are computed. They are not yet (sign-off Tax, A1-MAP §2), so every
@@ -91,6 +91,7 @@ type A1Row struct {
 	LastYYMM    int
 	Lines       [len(A1Lines)]decimal.Decimal
 	Unmapped    decimal.Decimal // bruto of lines without a 1..7 mapping
+	Reduced     decimal.Decimal // Potongan with pam_sign -1 and no bruto part booked on lines 1..7 (T233 (c)): lowers line 8 only
 	AdjEarn     decimal.Decimal // pyr_tax_adj Tunjangan of CLOSED months (not mapped, TANYA TAX)
 	AdjDeduct   decimal.Decimal // pyr_tax_adj Potongan of CLOSED months (not mapped, TANYA TAX)
 	BrutoTotal  decimal.Decimal // PPHSLIP01 bruto: Σ bruto lines − P4 − P8 + THR/Bonus + adj Tunjangan
@@ -120,7 +121,7 @@ func (r A1Row) Bruto() decimal.Decimal {
 	return t
 }
 
-// Gap is BrutoTotal − line 8: unmapped bruto plus adj Tunjangan. Zero once the map covers everything.
+// Gap is BrutoTotal − line 8: unmapped bruto, Reduced and adj Tunjangan. Zero once the map covers everything.
 func (r A1Row) Gap() decimal.Decimal { return r.BrutoTotal.Sub(r.Bruto()) }
 
 // A1Member is one placement of a subject.
@@ -175,7 +176,8 @@ type A1Data struct {
 	Computed      bool // lines 9, 11, 12..23 computed (A1LinesComputed)
 	OpenMonths    []A1OpenMonth
 	Unmasked      bool
-	Divisions     []string // in-scope divisions with runs in the year
+	Divisions     []string       // in-scope divisions with runs in the year
+	LastMonths    map[string]int // last period of the year per division (T233)
 	Rows          []A1Row
 	Rejected      []A1Rejected
 	SkippedNoHead int
@@ -268,6 +270,7 @@ type a1Input struct {
 	OpenMonths []A1OpenMonth
 	Unmasked   bool
 	Divisions  []string
+	LastMonths map[string]int
 	Emps       map[int64]*a1Emp
 	Edges      [][2]int64 // (root, member) of fn_ytd_members
 	OutOfScope map[int64]bool
@@ -320,9 +323,8 @@ type a1Acc struct {
 	row A1Row
 }
 
-// salary adds one salary line (ROUND'ed): its bruto contribution to BrutoTotal; on the mapped line 1..7 a Tunjangan books that
-// contribution and a Potongan (pam_sign -1) books −amount, the rest of the contribution goes to Unmapped; a Potongan mapped to
-// line 10/11 is booked with its sign; P1 adds to PPhPaid.
+// salary adds one salary line (ROUND'ed): its bruto contribution to BrutoTotal and the booking on its mapped line (book); P1
+// adds to PPhPaid.
 func (a *a1Acc) salary(m map[a1Key]string, neg map[a1Key]bool, s a1Salary) {
 	v := roundRupiah(s.Amount)
 	pot := isTypeP(s.Type)
@@ -338,23 +340,39 @@ func (a *a1Acc) salary(m map[a1Key]string, neg map[a1Key]bool, s a1Salary) {
 	if line, ok := m[k]; ok {
 		idx = a1LineIndex(line)
 	}
-	signed := v
-	if neg[k] {
-		signed = v.Neg()
-	}
 	c := a1BrutoContrib(s, pot, v)
 	a.row.BrutoTotal = a.row.BrutoTotal.Add(c)
-	book := decimal.Zero
-	switch {
-	case idx >= 0 && idx < a1BrutoLines && pot:
-		book = signed
-	case idx >= 0 && idx < a1BrutoLines:
-		book = c
-	case idx >= a1BrutoLines && pot:
-		a.row.Lines[idx] = a.row.Lines[idx].Add(signed)
+	a.book(idx, pot, neg[k], v, c)
+}
+
+// book puts one line on the form. On lines 1..7 a Tunjangan books its bruto contribution c and a Potongan books its amount with
+// its sign (pam_sign -1 = −v); the rest of c goes to Unmapped, except a Potongan -1 without a bruto part, which goes to Reduced
+// (the line is mapped, it lowers line 8 only, T233 (c)). A Potongan mapped to line 10/11 is booked with its sign; an unmapped
+// line leaves c in Unmapped.
+func (a *a1Acc) book(idx int, pot, neg bool, v, c decimal.Decimal) {
+	signed := v
+	if neg {
+		signed = v.Neg()
 	}
-	if idx >= 0 && idx < a1BrutoLines {
-		a.row.Lines[idx] = a.row.Lines[idx].Add(book)
+	if idx >= a1BrutoLines {
+		if pot {
+			a.row.Lines[idx] = a.row.Lines[idx].Add(signed)
+		}
+		a.row.Unmapped = a.row.Unmapped.Add(c)
+		return
+	}
+	if idx < 0 {
+		a.row.Unmapped = a.row.Unmapped.Add(c)
+		return
+	}
+	book := c
+	if pot {
+		book = signed
+	}
+	a.row.Lines[idx] = a.row.Lines[idx].Add(book)
+	if pot && neg && c.IsZero() {
+		a.row.Reduced = a.row.Reduced.Sub(book)
+		return
 	}
 	a.row.Unmapped = a.row.Unmapped.Add(c.Sub(book))
 }
@@ -402,7 +420,7 @@ func (a *a1Acc) adj(x a1Adj) {
 // buildA1 groups and sums the year (pure, no I/O).
 func buildA1(in a1Input) A1Data {
 	d := A1Data{CompanyID: in.CompanyID, Year: in.Year, Signed: in.Signed, Computed: A1LinesComputed, OpenMonths: in.OpenMonths,
-		Unmasked: in.Unmasked, Divisions: in.Divisions, SkippedNoHead: in.NoHead}
+		Unmasked: in.Unmasked, Divisions: in.Divisions, LastMonths: in.LastMonths, SkippedNoHead: in.NoHead}
 	d.Draft = len(d.DraftReasons()) > 0
 	uf := unionFind{}
 	for id := range in.Emps {

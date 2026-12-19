@@ -48,7 +48,7 @@ func (s *Service) A1PDFFile(ctx context.Context, q Query, cfg A1DocConfig) (File
 		return File{}, ErrNoPIIKey
 	}
 	err := s.a1Tx(ctx, q, acfg, jenisA1PDF, func(tx *sql.Tx, d A1Data) (int, map[string]any, error) {
-		company, policy, approvedAt, err := a1DocHeader(ctx, tx, d)
+		company, policy, approvedAt, err := a1DocHeader(ctx, tx, d, div)
 		if err != nil {
 			return 0, nil, err
 		}
@@ -173,7 +173,7 @@ func a1Encrypted(r A1Row, d A1Data, company, policy, nik, division string, appro
 // a1PDFDoc maps the A1 row to the document: the lines are already ROUND'ed rupiah sums (a1.go).
 func a1PDFDoc(r A1Row, d A1Data, company, nik, division string, approvedAt time.Time) pdf.A1Doc {
 	doc := pdf.A1Doc{PPHPerson: pdf.PPHPerson{Company: company, NIK: nik, Nama: r.Nama, Division: division, NPWP: r.TaxID},
-		Year: d.Year, TaxIDKTP: r.TaxIDSource == "KTP", FullTaxID: d.Unmasked, Lines: r.Lines, Unmapped: r.Unmapped, Gap: r.Gap(),
+		Year: d.Year, TaxIDKTP: r.TaxIDSource == "KTP", FullTaxID: d.Unmasked, Lines: r.Lines, Unmapped: r.Unmapped, Reduced: r.Reduced, Gap: r.Gap(),
 		PPhPaid: r.PPhPaid, Draft: d.Draft, DraftReasons: d.DraftReasons(), ApprovedAt: approvedAt}
 	if r.FirstYYMM != 0 {
 		doc.Masa = PeriodName(r.FirstYYMM) + " s.d. " + PeriodName(r.LastYYMM)
@@ -204,13 +204,14 @@ func a1OpenText(open []A1OpenMonth) string {
 	return strings.Join(parts, ", ")
 }
 
-// a1DocHeader reads the company name, the approval time of the year (latest December approval of the divisions with runs;
-// a fixed date when none is recorded, never the wall clock) and the ACTIVE slip password policy at that time.
-func a1DocHeader(ctx context.Context, tx *sql.Tx, d A1Data) (company, policy string, approvedAt time.Time, err error) {
+// a1DocHeader reads the company name, the approval time of the year and the ACTIVE slip password policy at that time. The
+// approval time is that of the last period of the downloaded division in the year (December, or the month it stopped, T233
+// (b)); a fixed date (31 December) when none is recorded, never the wall clock.
+func a1DocHeader(ctx context.Context, tx *sql.Tx, d A1Data, div string) (company, policy string, approvedAt time.Time, err error) {
 	var ap sql.NullTime
-	err = tx.QueryRowContext(ctx, `SELECT c.pco_name, (SELECT max(p.approved_at) FROM payroll.pyr_period p
-  WHERE p.pp_company_id = c.pco_company_id AND p.pp_yymm = $2 AND p.pp_division = ANY($3::text[]))
-FROM payroll.pyr_company c WHERE c.pco_company_id = $1`, d.CompanyID, d.Year*100+12, textArray(d.Divisions)).Scan(&company, &ap)
+	err = tx.QueryRowContext(ctx, `SELECT c.pco_name, (SELECT p.approved_at FROM payroll.pyr_period p
+  WHERE p.pp_company_id = c.pco_company_id AND p.pp_yymm = $2 AND p.pp_division = $3)
+FROM payroll.pyr_company c WHERE c.pco_company_id = $1`, d.CompanyID, a1LastMonth(d, div), div).Scan(&company, &ap)
 	if err != nil {
 		return "", "", time.Time{}, fmt.Errorf("read company/period: %w", err)
 	}
@@ -228,4 +229,12 @@ ORDER BY pspp_valid_from DESC LIMIT 1`, d.CompanyID, approvedAt).Scan(&policy)
 		return "", "", time.Time{}, fmt.Errorf("read policy: %w", err)
 	}
 	return company, policy, approvedAt, nil
+}
+
+// a1LastMonth is the last period of the year of the division (December when it is not a division of the year).
+func a1LastMonth(d A1Data, div string) int {
+	if m, ok := d.LastMonths[div]; ok {
+		return m
+	}
+	return d.Year*100 + 12
 }

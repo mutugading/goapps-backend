@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -112,9 +113,10 @@ func TestBuildA1_GroupsRoundsAndRejects(t *testing.T) {
 	}
 }
 
-// T231 (a): a Potongan mapped to line 1..7 with pam_sign -1 is subtracted from that line; its bruto part (P4/P8 = −amount)
-// then matches the booking, so nothing is left in Unmapped. A Potongan with sign -1 and no bruto part (e.g. id 9) still lowers
-// the line, and the difference to PPHSLIP01 shows in Unmapped (−(−x)) and Gap stays 0 against BrutoTotal.
+// T231 (a), T233 (c): a Potongan mapped to line 1..7 with pam_sign -1 is subtracted from that line. When it has a bruto part
+// (P4/P8 = −amount) that part matches the booking, so nothing is left in Unmapped. A Potongan -1 without a bruto part (e.g.
+// id 9) still lowers the line; it goes to Reduced (not "belum dipetakan", the line is mapped) and Gap = 20 against BrutoTotal
+// (PPHSLIP01 does not subtract it).
 func TestBuildA1_NegativeSign(t *testing.T) {
 	in := a1Fixture()
 	in.Emps[3].HasData = true
@@ -130,8 +132,27 @@ func TestBuildA1_NegativeSign(t *testing.T) {
 	d := buildA1(in)
 	b := d.Rows[0]
 	if b.Lines[0].String() != "899" || b.Lines[2].String() != "280" || b.BrutoTotal.String() != "1199" ||
-		b.Unmapped.String() != "20" || b.Gap().String() != "20" {
-		t.Fatalf("sign -1: l1=%s l3=%s total=%s unmapped=%s gap=%s", b.Lines[0], b.Lines[2], b.BrutoTotal, b.Unmapped, b.Gap())
+		!b.Unmapped.IsZero() || b.Reduced.String() != "20" || b.Gap().String() != "20" {
+		t.Fatalf("sign -1: l1=%s l3=%s total=%s unmapped=%s reduced=%s gap=%s", b.Lines[0], b.Lines[2], b.BrutoTotal, b.Unmapped,
+			b.Reduced, b.Gap())
+	}
+	// T233 (d): Potongan -1 mapped to line 10 / 11 are booked negative; a +1 Potongan on line 10 stays positive
+	in = a1Fixture()
+	in.Emps[3].HasData = true
+	in.Map[a1Key{typePotongan, 15}] = "11"
+	in.Neg = map[a1Key]bool{{typePotongan, 14}: true, {typePotongan, 15}: true}
+	in.Salary = []a1Salary{
+		{EmpID: 3, YYMM: 202701, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec("1000")},
+		{EmpID: 3, YYMM: 202701, Type: typePotongan, ID: 14, Amount: dec("40.5")}, // line 10, ROUND 41, sign -1
+		{EmpID: 3, YYMM: 202701, Type: typePotongan, ID: 15, Amount: dec("12.4")}, // line 11, ROUND 12, sign -1
+	}
+	if b = buildA1(in).Rows[0]; b.Lines[a1Line10].String() != "-41" || b.Lines[a1Line10+1].String() != "-12" || !b.Unmapped.IsZero() ||
+		!b.Reduced.IsZero() || b.Bruto().String() != "1000" || !b.Gap().IsZero() {
+		t.Fatalf("lines 10/11 sign -1: %+v", b)
+	}
+	in.Neg = nil
+	if b = buildA1(in).Rows[0]; b.Lines[a1Line10].String() != "41" || b.Lines[a1Line10+1].String() != "12" {
+		t.Fatalf("lines 10/11 sign +1: %+v", b)
 	}
 	// without the -1 row P4 stays in "belum dipetakan" as before (regression of T228)
 	in = a1Fixture()
@@ -169,26 +190,66 @@ func TestBuildA1_WiderThanYTD(t *testing.T) {
 	}
 }
 
-// D-127 (3)(4): per division the last month with runs must be CLOSED; earlier open months are listed, not refused.
+// pp builds a period of TestA1SplitMonths ("C" = CLOSED, "A" = APPROVED, "O" = OPEN; run = has an ACTIVE run).
+func pp(div string, yymm int, st string, hasRun bool) a1Period {
+	full := map[string]string{"C": "CLOSED", "A": "APPROVED", "O": "OPEN"}[st]
+	return a1Period{A1OpenMonth: A1OpenMonth{YYMM: yymm, Div: div, Status: full}, HasRun: hasRun}
+}
+
+// D-127 (3)(4), T233: per division the last PERIOD of the year (with or without a run) must be CLOSED; earlier periods that
+// are not CLOSED are listed, not refused; a division without any run takes no part.
 func TestA1SplitMonths(t *testing.T) {
-	in := a1Input{}
-	open := a1SplitMonths([]A1OpenMonth{
-		{YYMM: 202701, Div: "JAKARTA", Status: "CLOSED"}, {YYMM: 202706, Div: "JAKARTA", Status: "CLOSED"}, // stopped in June
-		{YYMM: 202701, Div: "SOLO", Status: "CLOSED"}, {YYMM: 202706, Div: "SOLO", Status: "APPROVED"},
-		{YYMM: 202712, Div: "SOLO", Status: "CLOSED"},
-	}, &in)
-	if len(open) != 0 || strings.Join(in.Divisions, ",") != "JAKARTA,SOLO" || len(in.OpenMonths) != 1 || in.OpenMonths[0].YYMM != 202706 {
-		t.Fatalf("open=%v divs=%v months=%+v", open, in.Divisions, in.OpenMonths)
+	cases := []struct {
+		name     string
+		periods  []a1Period
+		lastOpen string
+		divs     string
+		open     []int
+		last     map[string]int
+	}{
+		{"stopped mid-year, June APPROVED in SOLO", []a1Period{
+			pp("JAKARTA", 202701, "C", true), pp("JAKARTA", 202706, "C", true), // JAKARTA stopped in June: no December period
+			pp("SOLO", 202701, "C", true), pp("SOLO", 202706, "A", true), pp("SOLO", 202712, "C", true),
+		}, "", "JAKARTA,SOLO", []int{202706}, map[string]int{"JAKARTA": 202706, "SOLO": 202712}},
+		{"last month with runs open", []a1Period{
+			pp("JAKARTA", 202701, "C", true), pp("JAKARTA", 202706, "A", true), pp("SOLO", 202701, "C", true),
+		}, "JAKARTA", "JAKARTA,SOLO", nil, map[string]int{"JAKARTA": 202706, "SOLO": 202701}},
+		// T233: December exists but is OPEN without an ACTIVE run: it is the last month, so the year is refused
+		{"December OPEN without run", []a1Period{
+			pp("SOLO", 202701, "C", true), pp("SOLO", 202711, "C", true), pp("SOLO", 202712, "O", false),
+		}, "SOLO", "SOLO", nil, map[string]int{"SOLO": 202712}},
+		{"December OPEN with run", []a1Period{
+			pp("SOLO", 202711, "C", true), pp("SOLO", 202712, "O", true),
+		}, "SOLO", "SOLO", nil, map[string]int{"SOLO": 202712}},
+		// a period without a run in mid-year that is not CLOSED is listed (not summed anyway)
+		{"mid-year OPEN without run", []a1Period{
+			pp("SOLO", 202701, "C", true), pp("SOLO", 202703, "O", false), pp("SOLO", 202712, "C", true),
+		}, "", "SOLO", []int{202703}, map[string]int{"SOLO": 202712}},
+		{"division without any run", []a1Period{
+			pp("JAKARTA", 202712, "O", false), pp("SOLO", 202712, "C", true),
+		}, "", "SOLO", nil, map[string]int{"SOLO": 202712}},
 	}
-	in = a1Input{}
-	open = a1SplitMonths([]A1OpenMonth{{YYMM: 202701, Div: "JAKARTA", Status: "CLOSED"}, {YYMM: 202706, Div: "JAKARTA", Status: "APPROVED"},
-		{YYMM: 202701, Div: "SOLO", Status: "CLOSED"}}, &in)
-	if strings.Join(open, ",") != "JAKARTA" || len(in.OpenMonths) != 0 {
-		t.Fatalf("last month open: %v %+v", open, in.OpenMonths)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			in := a1Input{}
+			lastOpen := a1SplitMonths(c.periods, &in)
+			var open []int
+			for _, m := range in.OpenMonths {
+				open = append(open, m.YYMM)
+			}
+			if strings.Join(lastOpen, ",") != c.lastOpen || strings.Join(in.Divisions, ",") != c.divs ||
+				fmt.Sprint(open) != fmt.Sprint(c.open) || fmt.Sprint(in.LastMonths) != fmt.Sprint(c.last) {
+				t.Fatalf("lastOpen=%v divs=%v open=%v last=%v", lastOpen, in.Divisions, open, in.LastMonths)
+			}
+		})
 	}
 	d := A1Data{OpenMonths: []A1OpenMonth{{YYMM: 202706, Div: "SOLO"}, {YYMM: 202703, Div: "JAKARTA"}}}
 	if got := d.OpenMonthsIn([]string{"SOLO"}); len(got) != 1 || got[0].Div != "SOLO" {
 		t.Fatalf("OpenMonthsIn: %+v", got)
+	}
+	d = A1Data{Year: 2027, LastMonths: map[string]int{"JAKARTA": 202706}}
+	if a1LastMonth(d, "JAKARTA") != 202706 || a1LastMonth(d, "SOLO") != 202712 {
+		t.Fatal("a1LastMonth")
 	}
 }
 

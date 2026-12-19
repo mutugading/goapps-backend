@@ -57,8 +57,11 @@ func TestA1_PDF(t *testing.T) {
 	req := func(nik string) *payrollv1.ExportReportRequest {
 		return &payrollv1.ExportReportRequest{Yymm: 205412, Division: "SOLO", Kind: payrollv1.ReportKind_REPORT_KIND_A1, Nik: nik}
 	}
+	// audit rows of this test only (other A1 tests leave a1_pdf rows in the shared DB)
+	auditFrom := scalar(t, `SELECT COALESCE(max(pal_id), 0)::text FROM payroll.pyr_audit_log`)
 	audits := func(where string) string {
-		return scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='a1_pdf'`+where)
+		return scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_id > `+auditFrom+
+			` AND pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='a1_pdf'`+where)
 	}
 
 	// one NIK through the API: encrypted PDF of the subject, password = birth date of the member that has one, either NIK works

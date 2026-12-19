@@ -83,14 +83,14 @@ func (s *sheetWriter) a1Rows(d A1Data) {
 	s.a1Header(d, "per NPWP")
 	s.put("Satu baris per subjek pajak (rantai NIK + NPWP/KTP, ditutup transitif, D-127 (6)); nilai dibulatkan ke rupiah per baris sebelum dijumlah; baris 9, 11, 12-23 belum dihitung; " +
 		A1WiderFlag + " = subjek lebih luas dari kelompok YTD run mana pun, cek Tax")
-	hdr := make([]any, 0, 6+len(A1Lines)+7)
+	hdr := make([]any, 0, 6+len(A1Lines)+8)
 	hdr = append(hdr, "NIK (divisi)", hdrNama, "NPWP/NIK", "Sumber", "Masa awal", "Masa akhir")
 	for _, l := range A1Lines[:a1BrutoLines] {
 		hdr = append(hdr, "Baris "+l)
 	}
 	hdr = append(hdr, "Baris 8 (bruto)")
 	hdr = append(hdr, "Baris 10", "Baris 11")
-	s.put(append(hdr, "Belum dipetakan", "Tax adj Tunjangan", "Tax adj Potongan", "Bruto PPHSLIP01", "Selisih", "PPh dipotong",
+	s.put(append(hdr, "Belum dipetakan", "Potongan -1 mengurangi baris 8", "Tax adj Tunjangan", "Tax adj Potongan", "Bruto PPHSLIP01", "Selisih", "PPh dipotong",
 		"Lebih luas dari YTD run")...)
 	for _, r := range d.Rows {
 		row := []any{strings.Join(r.NIKs, ", "), r.Nama, r.TaxID, r.TaxIDSource, r.FirstYYMM, r.LastYYMM}
@@ -102,7 +102,7 @@ func (s *sheetWriter) a1Rows(d A1Data) {
 		if r.WiderThanYTD {
 			wider = A1WiderFlag
 		}
-		s.put(append(row, r.Unmapped, r.AdjEarn, r.AdjDeduct, r.BrutoTotal, r.Gap(), r.PPhPaid, wider)...)
+		s.put(append(row, r.Unmapped, r.Reduced, r.AdjEarn, r.AdjDeduct, r.BrutoTotal, r.Gap(), r.PPhPaid, wider)...)
 	}
 	if d.SkippedNoHead > 0 {
 		s.put()

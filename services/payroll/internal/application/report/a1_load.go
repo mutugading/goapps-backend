@@ -48,32 +48,34 @@ func loadA1(ctx context.Context, tx *sql.Tx, q Query, year int, cfg A1Config) (A
 	return buildA1(in), nil
 }
 
-// loadA1Closed reads the months of the year with an ACTIVE top-level run per in-scope division. The last such month of every
-// division (December, or the month a division stopped, D-127 (4)) must be CLOSED, else ErrA1NotClosed; earlier months that
-// are not CLOSED are not summed but kept in OpenMonths (D-127 (3)). No such division = ErrNoRun.
+// loadA1Closed reads every period of the year of the in-scope divisions (RLS) and whether it has an ACTIVE top-level run.
+// A division takes part when at least one of its periods has such a run. Its last month is its last PERIOD of the year, with
+// or without a run (T233): December, or the month a division stopped when no later period exists (D-127 (4)); that month must
+// be CLOSED, else ErrA1NotClosed. Earlier periods that are not CLOSED are not summed but kept in OpenMonths (D-127 (3)).
+// No such division = ErrNoRun.
 func loadA1Closed(ctx context.Context, tx *sql.Tx, company int16, year int, in *a1Input) error {
-	rows, err := tx.QueryContext(ctx, `SELECT p.pp_division, p.pp_yymm, p.pp_status::text
+	rows, err := tx.QueryContext(ctx, `SELECT p.pp_division, p.pp_yymm, p.pp_status::text,
+  EXISTS (SELECT 1 FROM payroll.pyr_run r WHERE r.pr_company_id = p.pp_company_id AND r.pr_yymm = p.pp_yymm
+    AND r.pr_division = p.pp_division AND r.pr_status = 'ACTIVE' AND r.pr_parent_run_id IS NULL)
 FROM payroll.pyr_period p
 WHERE p.pp_company_id = $1 AND p.pp_yymm BETWEEN $2 AND $3
-  AND EXISTS (SELECT 1 FROM payroll.pyr_run r WHERE r.pr_company_id = p.pp_company_id AND r.pr_yymm = p.pp_yymm
-    AND r.pr_division = p.pp_division AND r.pr_status = 'ACTIVE' AND r.pr_parent_run_id IS NULL)
 ORDER BY 1, 2`, company, year*100+1, year*100+12)
 	if err != nil {
 		return fmt.Errorf("read periods of the year: %w", err)
 	}
 	defer closeRows(rows)
-	var months []A1OpenMonth
+	var periods []a1Period
 	for rows.Next() {
-		var m A1OpenMonth
-		if err := rows.Scan(&m.Div, &m.YYMM, &m.Status); err != nil {
+		var p a1Period
+		if err := rows.Scan(&p.Div, &p.YYMM, &p.Status, &p.HasRun); err != nil {
 			return fmt.Errorf("scan period: %w", err)
 		}
-		months = append(months, m)
+		periods = append(periods, p)
 	}
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	open := a1SplitMonths(months, in)
+	open := a1SplitMonths(periods, in)
 	if len(in.Divisions) == 0 {
 		return fmt.Errorf("%w: tidak ada run tahun %d", ErrNoRun, year)
 	}
@@ -83,23 +85,50 @@ ORDER BY 1, 2`, company, year*100+1, year*100+12)
 	return nil
 }
 
-// a1SplitMonths takes months sorted by division then month: it fills the divisions and the open months before the last one,
-// and returns the divisions whose last month is not CLOSED.
-func a1SplitMonths(months []A1OpenMonth, in *a1Input) (lastOpen []string) {
-	for i, m := range months {
-		if len(in.Divisions) == 0 || in.Divisions[len(in.Divisions)-1] != m.Div {
-			in.Divisions = append(in.Divisions, m.Div)
+// a1Period is one period of the year and whether it has an ACTIVE top-level run.
+type a1Period struct {
+	A1OpenMonth
+	HasRun bool
+}
+
+// a1SplitMonths takes periods sorted by division then month, one division at a time (a1SplitDivision), and returns the
+// divisions whose last period is not CLOSED.
+func a1SplitMonths(periods []a1Period, in *a1Input) (lastOpen []string) {
+	for start := 0; start < len(periods); {
+		end := start + 1
+		for end < len(periods) && periods[end].Div == periods[start].Div {
+			end++
 		}
-		if m.Status == statusClosed {
-			continue
+		if a1SplitDivision(periods[start:end], in) {
+			lastOpen = append(lastOpen, periods[start].Div)
 		}
-		if i == len(months)-1 || months[i+1].Div != m.Div {
-			lastOpen = append(lastOpen, m.Div)
-			continue
-		}
-		in.OpenMonths = append(in.OpenMonths, m)
+		start = end
 	}
 	return lastOpen
+}
+
+// a1SplitDivision handles the periods of one division: skipped when none has a run; otherwise the division and its last month
+// are recorded, earlier periods not CLOSED go to OpenMonths, and it reports whether the last period is not CLOSED.
+func a1SplitDivision(ps []a1Period, in *a1Input) bool {
+	withRun := false
+	for _, p := range ps {
+		withRun = withRun || p.HasRun
+	}
+	if !withRun {
+		return false
+	}
+	last := ps[len(ps)-1]
+	in.Divisions = append(in.Divisions, last.Div)
+	if in.LastMonths == nil {
+		in.LastMonths = map[string]int{}
+	}
+	in.LastMonths[last.Div] = last.YYMM
+	for _, p := range ps[:len(ps)-1] {
+		if p.Status != statusClosed {
+			in.OpenMonths = append(in.OpenMonths, p.A1OpenMonth)
+		}
+	}
+	return last.Status != statusClosed
 }
 
 func loadA1Map(ctx context.Context, tx *sql.Tx, company int16, year int, in *a1Input) error {

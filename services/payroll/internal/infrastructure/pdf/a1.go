@@ -35,6 +35,7 @@ type A1Doc struct {
 	Masa      string
 	Lines     [A1Lines]decimal.Decimal
 	Unmapped  decimal.Decimal // bruto without a mapping to lines 1..7 (info)
+	Reduced   decimal.Decimal // mapped Potongan (pam_sign -1) without a bruto part, already in lines 1..7 (info, T233)
 	Gap       decimal.Decimal // PPHSLIP01 bruto minus line 8 (info)
 	PPhPaid   decimal.Decimal // Σ P1 + PPh THR/Bonus (info; not split into lines 22A/23A yet)
 	Draft     bool
@@ -73,6 +74,9 @@ func RenderA1(a A1Doc) ([]byte, error) {
 	rows = append(rows, pphRow{cells: []string{"Informasi (bukan baris formulir)"}, heading: true})
 	if !a.Unmapped.IsZero() {
 		rows = append(rows, a1Row("", "Bruto yang belum dipetakan ke baris 1-7", Money(a.Unmapped), false))
+	}
+	if !a.Reduced.IsZero() {
+		rows = append(rows, a1Row("", "Potongan yang mengurangi baris 1-7 (di luar bruto slip PPh)", Money(a.Reduced), false))
 	}
 	if !a.Gap.IsZero() {
 		rows = append(rows, a1Row("", "Selisih bruto slip PPh tahunan terhadap baris 8", Money(a.Gap), false))
