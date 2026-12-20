@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	kypCustUpFile   = "20261218053328_grant_customer_view_to_kyp_rnd.up.sql"
-	kypCustDownFile = "20261218053328_grant_customer_view_to_kyp_rnd.down.sql"
+	kypCustUpFile   = "20261220102517_grant_customer_view_to_kyp_rnd.up.sql"
+	kypCustDownFile = "20261220102517_grant_customer_view_to_kyp_rnd.down.sql"
 	kypCustPerm     = "finance.master.customer.view"
 )
 

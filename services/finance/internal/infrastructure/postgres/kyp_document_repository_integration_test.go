@@ -294,3 +294,46 @@ func statusCounts(t *testing.T, db *postgres.DB, kypID int64) map[string]int {
 	require.NoError(t, rows.Err())
 	return out
 }
+
+// TestKypDocumentRepository_SaveRejectsRetiredMasters: FKs accept a soft-deleted machine and an
+// inactive master, so SaveDraft checks them itself (KD-08) and leaves the old content untouched.
+func TestKypDocumentRepository_SaveRejectsRetiredMasters(t *testing.T) {
+	db := newKypDB(t, "kyp_document_retired")
+	seedKypFixtureMasters(t, db)
+	repo := postgres.NewKypDocumentRepository(db)
+	ctx := context.Background()
+
+	doc := saveFixture(t, repo, "HELIOS-2", kypfixture.Helios2())
+	before, err := repo.GetRevision(ctx, doc.ID, 0)
+	require.NoError(t, err)
+
+	// Cumulative on purpose: each case retires one more master that SaveDraft checks earlier than
+	// the ones retired before (machine, process, material, classification), so the error names it.
+	cases := []struct {
+		name  string
+		retir string
+		field string
+	}{
+		{"machine soft-deleted", `UPDATE mst_machine SET deleted_at = NOW() WHERE mc_id = '` + kypfixture.MachineTVP3 + `'`, "machine_id"},
+		{"process type inactive", `UPDATE kyp_process_type SET is_active = FALSE WHERE code = 'SUPERBA_HEATSET'`, "process_type_code"},
+		{"material type inactive", `UPDATE kyp_material_type SET is_active = FALSE WHERE code IN (SELECT material_type_code FROM kyp_material)`, "material_type_code"},
+		{"classification inactive", `UPDATE kyp_classification SET is_active = FALSE WHERE code = 'DOPEDYED'`, "classification_code"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := kypfixture.Helios2()
+			require.NoError(t, c.Normalize())
+			_, err := db.ExecContext(ctx, tc.retir)
+			require.NoError(t, err)
+
+			_, err = repo.SaveDraft(ctx, doc.ID, 0, c, "x")
+			require.ErrorIs(t, err, kyp.ErrUnknownMasterCode)
+			assert.Contains(t, err.Error(), tc.field, "error names the field")
+
+			got, err := repo.GetRevision(ctx, doc.ID, 0)
+			require.NoError(t, err)
+			assert.Len(t, got.Steps, len(before.Steps), "failed save left the previous content")
+			assert.Len(t, got.Materials, len(before.Materials))
+		})
+	}
+}

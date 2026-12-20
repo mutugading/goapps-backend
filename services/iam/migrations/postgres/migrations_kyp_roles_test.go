@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	kypUpFile   = "20261218015542_seed_kyp_roles_menus_permissions.up.sql"
-	kypDownFile = "20261218015542_seed_kyp_roles_menus_permissions.down.sql"
+	kypUpFile   = "20261220102516_seed_kyp_roles_menus_permissions.up.sql"
+	kypDownFile = "20261220102516_seed_kyp_roles_menus_permissions.down.sql"
 	kypPermQ    = `SELECT COUNT(*) FROM mst_permission WHERE permission_code LIKE 'finance.kyp.%'`
 )
 

@@ -21,6 +21,9 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 		if err != nil {
 			return err
 		}
+		if err := checkMasterRefs(ctx, tx, c); err != nil {
+			return err
+		}
 		now := time.Now().UTC()
 		if err := saveRevisionHeader(ctx, tx, revisionID, c, actor, now); err != nil {
 			return err

@@ -827,7 +827,7 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.TqmSampleAttachmentService/DeleteTqmSampleAttachment":         "finance.tqmsample.attachment.delete",
 
 		// KypMasterService (KYP module, K003, KD-09) — permissions seeded by iam migration
-		// 20261218015542. Delete is a soft delete and maps to .delete.
+		// 20261220102516. Delete is a soft delete and maps to .delete.
 		"/finance.v1.KypMasterService/CreateKypProcessType":    "finance.kyp.master.create",
 		"/finance.v1.KypMasterService/GetKypProcessType":       "finance.kyp.master.view",
 		"/finance.v1.KypMasterService/ListKypProcessTypes":     "finance.kyp.master.view",
@@ -845,7 +845,7 @@ func getRequiredPermission(fullMethod string) string {
 		"/finance.v1.KypMasterService/DeleteKypMaterialType":   "finance.kyp.master.delete",
 
 		// KypService (KYP documents, K004/K005, KD-03, KD-09) — permissions seeded by iam migration
-		// 20261218015542. Release and create-revision change a document, so they map to .update
+		// 20261220102516. Release and create-revision change a document, so they map to .update
 		// (no release action in the permission convention, KD-03). Duplicate creates a KYP.
 		"/finance.v1.KypService/ListKyps":            "finance.kyp.document.view",
 		"/finance.v1.KypService/GetKyp":              "finance.kyp.document.view",
