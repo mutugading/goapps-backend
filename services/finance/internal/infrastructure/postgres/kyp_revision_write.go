@@ -28,25 +28,7 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 		if err := saveRevisionHeader(ctx, tx, revisionID, c, actor, now); err != nil {
 			return err
 		}
-		// Children cascade: inputs, machines, params and material sources go with their steps/materials.
-		if _, err := tx.ExecContext(ctx, `DELETE FROM kyp_step WHERE revision_id = $1`, revisionID); err != nil {
-			return fmt.Errorf("clear kyp steps: %w", err)
-		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM kyp_material WHERE revision_id = $1`, revisionID); err != nil {
-			return fmt.Errorf("clear kyp materials: %w", err)
-		}
-		matIDs, err := insertMaterials(ctx, tx, revisionID, c.Materials)
-		if err != nil {
-			return err
-		}
-		if err := insertMaterialSources(ctx, tx, revisionID, c.Materials, matIDs); err != nil {
-			return err
-		}
-		stepIDs, err := insertSteps(ctx, tx, revisionID, c.Steps)
-		if err != nil {
-			return err
-		}
-		if err := insertStepChildren(ctx, tx, revisionID, c.Steps, matIDs, stepIDs); err != nil {
+		if err := replaceContent(ctx, tx, revisionID, c); err != nil {
 			return err
 		}
 		if err := touchHead(ctx, tx, kypID, actor, now); err != nil {
@@ -59,6 +41,29 @@ func (r *KypDocumentRepository) SaveDraft(ctx context.Context, kypID int64, revN
 		return nil, fmt.Errorf("save kyp revision: %w", kypMapWriteErr(err))
 	}
 	return saved, nil
+}
+
+// replaceContent swaps the materials and steps (with their children) of a DRAFT for those of c.
+func replaceContent(ctx context.Context, tx *sql.Tx, revisionID int64, c kyp.Content) error {
+	// Children cascade: inputs, machines, params and material sources go with their steps/materials.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM kyp_step WHERE revision_id = $1`, revisionID); err != nil {
+		return fmt.Errorf("clear kyp steps: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM kyp_material WHERE revision_id = $1`, revisionID); err != nil {
+		return fmt.Errorf("clear kyp materials: %w", err)
+	}
+	matIDs, err := insertMaterials(ctx, tx, revisionID, c.Materials)
+	if err != nil {
+		return err
+	}
+	if err := insertMaterialSources(ctx, tx, revisionID, c.Materials, matIDs); err != nil {
+		return err
+	}
+	stepIDs, err := insertSteps(ctx, tx, revisionID, c.Steps)
+	if err != nil {
+		return err
+	}
+	return insertStepChildren(ctx, tx, revisionID, c.Steps, matIDs, stepIDs)
 }
 
 // lockHead locks the kyp_head row (FOR UPDATE, or FOR SHARE when shared) so that save, release,
