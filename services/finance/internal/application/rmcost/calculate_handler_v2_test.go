@@ -112,3 +112,27 @@ func TestApplyInitFlag_InitWithNilValue_KeepsV2Result(t *testing.T) {
 		t.Errorf("got (%v, %q), want (2.5, SL)", v, used)
 	}
 }
+
+func TestKeepInitValue_InitRowKeepsStoredValue(t *testing.T) {
+	t.Parallel()
+	stored := 42.0
+	cases := []struct {
+		name   string
+		used   rmcostdomain.Stage
+		stored *float64
+		want   float64
+	}{
+		{"INIT row keeps stored init price", rmcostdomain.StageInit, &stored, 42},
+		{"INIT row without stored value uses computed", rmcostdomain.StageInit, nil, 7},
+		{"non-INIT row uses computed", rmcostdomain.StageCons, &stored, 7},
+		{"empty used flag uses computed", rmcostdomain.Stage(""), &stored, 7},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := keepInitValue(tc.used, tc.stored, 7); got != tc.want {
+				t.Fatalf("keepInitValue = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

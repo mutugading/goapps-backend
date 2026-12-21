@@ -584,3 +584,12 @@ func applyInitFlag(flag rmgroup.Flag, initVal *float64, v float64, used string) 
 	}
 	return *initVal, string(rmgroup.FlagInit)
 }
+
+// keepInitValue returns the stored value when the row was priced by INIT
+// (used flag INIT and a stored value), else the freshly computed one.
+func keepInitValue(used rmcost.Stage, stored *float64, computed float64) float64 {
+	if used.IsInit() && stored != nil {
+		return *stored
+	}
+	return computed
+}
