@@ -1,4 +1,4 @@
-// Migration round-trip test for 20261221062308 (KYP process types ATY and DTY). Local
+// Migration round-trip test for 20261222030000 (KYP process types ATY and DTY). Local
 // PostgreSQL only, via internal/testutil/pgcontainer. Skipped unless INTEGRATION_TEST=true.
 package postgres_test
 
@@ -13,7 +13,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/finance/internal/testutil/pgcontainer"
 )
 
-const kypAtyDtyVer uint64 = 20261221062308
+const kypAtyDtyVer uint64 = 20261222030000
 
 func TestKypAtyDtyProcessTypesMigration(t *testing.T) {
 	if os.Getenv("INTEGRATION_TEST") != "true" {
@@ -38,7 +38,7 @@ func TestKypAtyDtyProcessTypesMigration(t *testing.T) {
 
 	// A master edited by an admin stays as is when the seed runs again.
 	mustExec(ctx, t, db, `UPDATE kyp_process_type SET name = 'Edited' WHERE code = 'ATY'`)
-	require.NoError(t, pgcontainer.ExecFile(ctx, db, migDir+"/20261221062308_seed_kyp_aty_dty_process_types.up.sql"))
+	require.NoError(t, pgcontainer.ExecFile(ctx, db, migDir+"/20261222030000_seed_kyp_aty_dty_process_types.up.sql"))
 	assert.Equal(t, 1, count(ctx, t, db, `SELECT count(*) FROM kyp_process_type WHERE code = 'ATY' AND name = 'Edited'`))
 
 	// down removes the seed rows, but keeps a master a document already uses.
