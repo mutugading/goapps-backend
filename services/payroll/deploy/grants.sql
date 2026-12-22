@@ -53,6 +53,8 @@ REVOKE DELETE ON payroll.pyr_distribution_item FROM payroll_app;
 -- jadi tanpa REVOKE app bisa menulis dependensi/test case ke versi rumus yang dilihatnya.
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_formula_version, payroll.pyr_formula_dependency, payroll.pyr_formula_test_case,
   payroll.pyr_subsidy_rule, payroll.pyr_subsidy_override FROM payroll_app;
+-- daftar departemen MB: app hanya membaca sampai ada jalur master beraudit (D-133 (2), T245)
+REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_dept_cost_group FROM payroll_app;
 -- riwayat status pajak hanya ditulis trigger SECURITY DEFINER di pyr_employee (000053, T033n) dan
 -- fn_correct_employee_tax (koreksi mundur, 000054, T033n2)
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
@@ -83,6 +85,8 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_component, payroll.pyr_component_leg
 -- level template yang dikelola aplikasi: ETL hanya membaca, lalu melewati level itu (000050, T033h2)
 GRANT SELECT ON payroll.pyr_component_template_owner TO payroll_etl;
 GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
+-- daftar departemen grup biaya MB, dikelola di GoApps; sync karyawan hanya membaca (000065, D-133 (2))
+GRANT SELECT ON payroll.pyr_dept_cost_group TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
   payroll.pyr_employee_component TO payroll_etl;

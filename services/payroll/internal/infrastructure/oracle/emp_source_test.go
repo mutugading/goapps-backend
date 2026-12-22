@@ -19,6 +19,7 @@ func TestEmpSourceScanEmployee(t *testing.T) {
 		ns("3174000000000001"), ns("123456789012345"), sql.NullString{},
 		ns("B1"), ns("BCA"), ns("0011"), ns("BUDI"), ns("Solo"),
 		ns("1"), sql.NullString{}, ns("TK1"), ns("KES1"),
+		ns("02"), ns("Contract"),
 	}}
 	r, err := scanEmp(f)
 	if err != nil {
@@ -33,13 +34,16 @@ func TestEmpSourceScanEmployee(t *testing.T) {
 	if r.StsPayroll != "1" || r.StsBonus != "" || r.Email != "" || r.BPJSTKNo != "TK1" || r.BPJSKesNo != "KES1" {
 		t.Fatalf("bad status/NULL %+v", r)
 	}
+	if r.EmpStatus != "02" || r.EmpStatusName != "Contract" {
+		t.Fatalf("bad work status %+v", r)
+	}
 	if r.BirthDate == nil || r.BirthDate.Format("2006-01-02") != "1990-05-17" || r.JoinDate == nil || r.ResignDate != nil {
 		t.Fatalf("bad dates %+v", r)
 	}
 }
 
 func TestEmpSourceScanAllNull(t *testing.T) {
-	vals := make([]any, 22)
+	vals := make([]any, 24)
 	for i := range vals {
 		vals[i] = sql.NullString{}
 	}
@@ -72,7 +76,7 @@ func TestEmpSourceQueriesReadOnlyAndBinds(t *testing.T) {
 				t.Fatalf("%s: write keyword %s", name, w)
 			}
 		}
-		if !strings.Contains(q, "mgthris.hm_bank") || !strings.Contains(q, "mgthris.hm_division") {
+		if !strings.Contains(q, "mgthris.hm_bank") || !strings.Contains(q, "mgthris.hm_division") || !strings.Contains(q, "mgthris.hm_emp_status") {
 			t.Fatalf("%s: missing joins", name)
 		}
 	}
@@ -81,7 +85,7 @@ func TestEmpSourceQueriesReadOnlyAndBinds(t *testing.T) {
 	}
 	// one SELECT item per scanned column
 	sel := sqlEmployeesAll[len("SELECT"):strings.Index(sqlEmployeesAll, "FROM")]
-	if n := strings.Count(sel, ",") + 1; n != 22 {
-		t.Fatalf("select list has %d columns, scanEmp reads 22", n)
+	if n := strings.Count(sel, ",") + 1; n != 24 {
+		t.Fatalf("select list has %d columns, scanEmp reads 24", n)
 	}
 }

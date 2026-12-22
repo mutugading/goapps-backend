@@ -98,7 +98,11 @@ func SyncHRISEmp(ctx context.Context, db *sql.DB, src HRISEmpSource, o SyncHRISE
 		return res, err
 	}
 	res.HRISRows, res.PayrollRows = len(hris), len(cur)
-	res.Plan = empsync.Prepare(empsync.BuildPlan(hris, cur)).ForDivision(o.Division)
+	rules, err := loadCostGroupRules(ctx, tx, o.CompanyID)
+	if err != nil {
+		return res, err
+	}
+	res.Plan = empsync.Prepare(empsync.BuildPlanWith(hris, cur, rules)).ForDivision(o.Division)
 	res.Counts = res.Plan.Counts()
 	res.OverLimit = res.Writes() > o.MaxUpdate
 	if !o.Apply {
@@ -153,7 +157,7 @@ var empSyncCurrentSQL = `SELECT pe_id, pe_version, COALESCE(pe_hris_sys_id,''), 
   COALESCE(to_char(pe_resign_date,'YYYY-MM-DD'),''),
   ` + decEmpSQL("pe_ktp_enc") + `, ` + decEmpSQL("pe_npwp_enc") + `,
   COALESCE(pe_bank,''), ` + decEmpSQL("pe_bank_acnt_enc") + `, COALESCE(pe_bank_acnt_name,''), COALESCE(pe_bank_branch,''),
-  pe_sts_payroll, pe_sts_bonus
+  pe_sts_payroll, pe_sts_bonus, COALESCE(pe_employment_status,''), COALESCE(pe_cost_group,'')
 FROM payroll.pyr_employee WHERE pe_company_id = $2 ORDER BY pe_id`
 
 func loadEmpSyncCurrent(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions) ([]empsync.CurrentEmp, map[int64]int, error) {
@@ -174,7 +178,7 @@ func loadEmpSyncCurrent(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions) (
 		var bonus sql.NullInt16
 		if err := rows.Scan(&c.ID, &ver, &c.HRISSysID, &c.NIK, &c.Division, &c.Name, &c.Email, &c.DeptID, &c.SectionID,
 			&c.BirthDate, &c.JoinDate, &c.ResignDate, &c.KTP, &c.NPWP, &c.Bank, &c.BankAcnt, &c.BankAcntName,
-			&c.BankBranch, &c.StsPayroll, &bonus); err != nil {
+			&c.BankBranch, &c.StsPayroll, &bonus, &c.EmploymentStatus, &c.CostGroup); err != nil {
 			return nil, nil, fmt.Errorf("baca pyr_employee: %w", scrubPG(err))
 		}
 		if bonus.Valid {
@@ -229,6 +233,10 @@ func empSyncSet(o SyncHRISEmpOptions, c empsync.Change, n int) (string, []any, e
 	case empsync.FieldNPWP:
 		return "pe_npwp_enc = payroll.pgp_sym_encrypt(" + p + "::text, $" + strconv.Itoa(n+1) + "::text), pe_npwp_hash = $" +
 			strconv.Itoa(n+2), []any{c.New, o.EncKey, postgres.NPWPHash([]byte(o.HMACKey), c.New)}, nil
+	case empsync.FieldEmploymentStatus:
+		return "pe_employment_status = " + p, []any{c.New}, nil
+	case empsync.FieldCostGroup:
+		return "pe_cost_group = " + p, []any{c.New}, nil
 	case empsync.FieldStsBonus:
 		v, err := strconv.ParseInt(c.New, 10, 16)
 		if err != nil {
@@ -276,13 +284,13 @@ func applyEmpUpdate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, u emp
 const empSyncCreateSQL = `INSERT INTO payroll.pyr_employee (
   pe_company_id, pe_division, pe_nik, pe_nama, pe_email, pe_birth_date, pe_date_join, pe_resign_date,
   pe_ktp_enc, pe_npwp_enc, pe_npwp_hash, pe_bank, pe_bank_branch, pe_bank_acnt_enc, pe_bank_acnt_name,
-  pe_sts_payroll, pe_sts_bonus, pe_orion_sub_acnt, pe_hris_sys_id, created_by)
+  pe_sts_payroll, pe_sts_bonus, pe_orion_sub_acnt, pe_hris_sys_id, created_by, pe_employment_status, pe_cost_group)
 VALUES ($2, $3, $4, $5, NULLIF($6,''), NULLIF($7,'')::date, NULLIF($8,'')::date, NULLIF($9,'')::date,
   CASE WHEN $10::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($10::text, $1::text) END,
   CASE WHEN $11::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($11::text, $1::text) END,
   $12, NULLIF($13,''), NULLIF($14,''),
   CASE WHEN $15::text = '' THEN NULL ELSE payroll.pgp_sym_encrypt($15::text, $1::text) END,
-  NULLIF($16,''), $17, $18, $19, $20, $21)
+  NULLIF($16,''), $17, $18, $19, $20, $21, NULLIF($22,''), NULLIF($23,''))
 RETURNING pe_id`
 
 func applyEmpCreate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, c empsync.Create) error {
@@ -294,7 +302,7 @@ func applyEmpCreate(ctx context.Context, tx *sql.Tx, o SyncHRISEmpOptions, c emp
 	if err := tx.QueryRowContext(ctx, empSyncCreateSQL, o.EncKey, o.CompanyID, c.Division, c.NIK, c.Name, c.Email,
 		c.BirthDate, c.JoinDate, c.ResignDate, c.KTP, c.NPWP, postgres.NPWPHash([]byte(o.HMACKey), c.NPWP),
 		c.Bank, c.BankBranch, c.BankAcnt, c.BankAcntName, c.StsPayroll, bonus, c.OrionSubAcnt, c.HRISSysID,
-		SyncHRISActor).Scan(&id); err != nil {
+		SyncHRISActor, c.EmploymentStatus, c.CostGroup).Scan(&id); err != nil {
 		return scrubPG(err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO payroll.pyr_employee_nik_hist (penh_employee_id, penh_nik, penh_valid_from, penh_source)
@@ -315,4 +323,23 @@ VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`, empSyncAuditActor, action, empSyncA
 		return fmt.Errorf("audit: %w", scrubPG(err))
 	}
 	return nil
+}
+
+// loadCostGroupRules reads the GoApps-managed MB department list of the company (D-133 (2)); sync only reads it.
+func loadCostGroupRules(ctx context.Context, tx *sql.Tx, company int16) (*empsync.CostGroupRules, error) {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT pdcg_division, pdcg_dept_code FROM payroll.pyr_dept_cost_group WHERE pdcg_company_id = $1 AND pdcg_cost_group = 'MB'`, company)
+	if err != nil {
+		return nil, fmt.Errorf("baca pyr_dept_cost_group: %w", scrubPG(err))
+	}
+	defer rows.Close() //nolint:errcheck // read cursor; rows.Err is checked
+	r := &empsync.CostGroupRules{MBDepts: map[string]bool{}}
+	for rows.Next() {
+		var div, dept string
+		if err := rows.Scan(&div, &dept); err != nil {
+			return nil, fmt.Errorf("baca pyr_dept_cost_group: %w", scrubPG(err))
+		}
+		r.MBDepts[empsync.DeptKey(div, dept)] = true
+	}
+	return r, rows.Err()
 }

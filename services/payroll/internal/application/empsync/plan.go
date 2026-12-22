@@ -43,6 +43,9 @@ type CurrentEmp struct {
 	BankBranch   string
 	StsPayroll   int16
 	StsBonus     *int16
+
+	EmploymentStatus string // pe_employment_status ('' = NULL), D-133 (1)
+	CostGroup        string // pe_cost_group ('' = NULL)
 }
 
 // Field names of a Change (pyr_employee column without the pe_ prefix).
@@ -61,6 +64,9 @@ const (
 	FieldBankAcntName = "bank_acnt_name"
 	FieldBankBranch   = "bank_branch"
 	FieldStsBonus     = "sts_bonus"
+
+	FieldEmploymentStatus = "employment_status"
+	FieldCostGroup        = "cost_group"
 )
 
 // piiFields are masked in JSON (reports, audit). Email and birth date are personal data too (audit deniedKeys, D-17).
@@ -126,22 +132,27 @@ type Create struct {
 	StsBonus     *int16 `json:"sts_bonus,omitempty"`
 	StsPayroll   int16  `json:"sts_payroll"`
 	OrionSubAcnt string `json:"orion_sub_acnt"`
+
+	EmploymentStatus string `json:"employment_status,omitempty"`
+	CostGroup        string `json:"cost_group,omitempty"`
 }
 
 // Report categories (nothing is changed for these, D-109 (3)(4)(7)(8)).
 const (
-	CatNIKDupHRIS     = "NIK_DUP_HRIS"    // NIK on >1 HRIS row: those rows are not used
-	CatSysIDDupHRIS   = "SYSID_DUP_HRIS"  // HMEMD_SYS_ID on >1 HRIS row: those rows are not used
-	CatNoHRISPair     = "NO_HRIS_PAIR"    // payroll employee without an HRIS row
-	CatSysIDClaimed   = "SYSID_CLAIMED"   // fallback (NIK, division) points at an HRIS row already linked to another employee
-	CatNIKTaken       = "NIK_TAKEN"       // HRIS NIK change / new row collides with another payroll employee
-	CatStatusDiff     = "STATUS_DIFF"     // HRIS sts_payroll vs pe_sts_payroll (never changed by sync, D-109 (4)(8))
-	CatDivisionDiff   = "DIVISION_DIFF"   // HRIS division ≠ payroll division
-	CatDeptChanged    = "DEPT_CHANGED"    // D-109 (7)
-	CatSectionChanged = "SECTION_CHANGED" // D-109 (7)
-	CatValueDiff      = "VALUE_DIFF"      // NPWP/KTP/bank filled in both and different (D-109 (3)(8)): not overwritten
-	CatInvalid        = "INVALID_HRIS"    // HRIS value invalid (cleanNPWP rules, bad status, unknown division)
-	CatResignCleared  = "RESIGN_CLEARED"  // payroll has a resign date, HRIS has none (empty never overwrites)
+	CatNIKDupHRIS       = "NIK_DUP_HRIS"       // NIK on >1 HRIS row: those rows are not used
+	CatSysIDDupHRIS     = "SYSID_DUP_HRIS"     // HMEMD_SYS_ID on >1 HRIS row: those rows are not used
+	CatNoHRISPair       = "NO_HRIS_PAIR"       // payroll employee without an HRIS row
+	CatSysIDClaimed     = "SYSID_CLAIMED"      // fallback (NIK, division) points at an HRIS row already linked to another employee
+	CatNIKTaken         = "NIK_TAKEN"          // HRIS NIK change / new row collides with another payroll employee
+	CatStatusDiff       = "STATUS_DIFF"        // HRIS sts_payroll vs pe_sts_payroll (never changed by sync, D-109 (4)(8))
+	CatDivisionDiff     = "DIVISION_DIFF"      // HRIS division ≠ payroll division
+	CatDeptChanged      = "DEPT_CHANGED"       // D-109 (7)
+	CatSectionChanged   = "SECTION_CHANGED"    // D-109 (7)
+	CatValueDiff        = "VALUE_DIFF"         // NPWP/KTP/bank filled in both and different (D-109 (3)(8)): not overwritten
+	CatInvalid          = "INVALID_HRIS"       // HRIS value invalid (cleanNPWP rules, bad status, unknown division)
+	CatResignCleared    = "RESIGN_CLEARED"     // payroll has a resign date, HRIS has none (empty never overwrites)
+	CatMBListEmpty      = "MB_LIST_EMPTY"      // pyr_dept_cost_group kosong: tidak ada karyawan Permanent yang bisa menjadi MB (D-133 (2))
+	CatEmpStatusUnknown = "EMP_STATUS_UNKNOWN" // HRIS status kerja bukan 00/01/02 (D-133 (1)): tidak ditebak, status tidak diubah
 )
 
 // Item is one report line. It never carries PII values, only the field name (D-17).
@@ -185,14 +196,20 @@ type planner struct {
 	curByKey map[empKey]*CurrentEmp
 	curByNIK map[string]*CurrentEmp // UNIQUE (company, nik), 13§3.1
 	claimed  map[string]int64       // HRIS sys_id → emp ID that took it
+	rules    *CostGroupRules        // nil = pe_cost_group tidak diturunkan
 }
 
 // BuildPlan matches hris (already scoped to one HRIS company) against cur (one payroll company) per D-109:
 // key pe_hris_sys_id, fallback once on (NIK, division); identity columns are diffed, empty HRIS values never
 // overwrite, NPWP/KTP/bank are only filled when payroll has none, pe_sts_payroll and dept/section are only
 // reported, active HRIS rows without a pair become drafts. Output is sorted (division, NIK, sys_id).
-func BuildPlan(hris []etl.HRISEmpRow, cur []CurrentEmp) Plan {
+func BuildPlan(hris []etl.HRISEmpRow, cur []CurrentEmp) Plan { return BuildPlanWith(hris, cur, nil) }
+
+// BuildPlanWith is BuildPlan plus the derivation of pe_cost_group (CONTRACT from the HRIS work status, MB from the
+// GoApps department list, else MGT; D-133). rules nil = pe_cost_group is left alone.
+func BuildPlanWith(hris []etl.HRISEmpRow, cur []CurrentEmp, rules *CostGroupRules) Plan {
 	p := &planner{
+		rules:    rules,
 		bySysID:  map[string]*etl.HRISEmpRow{},
 		byNIKDiv: map[empKey]*etl.HRISEmpRow{},
 		curByKey: map[empKey]*CurrentEmp{},
@@ -200,6 +217,9 @@ func BuildPlan(hris []etl.HRISEmpRow, cur []CurrentEmp) Plan {
 		claimed:  map[string]int64{},
 	}
 	p.index(hris)
+	if rules != nil && len(rules.MBDepts) == 0 {
+		p.report(Item{Category: CatMBListEmpty, Note: "isi pyr_dept_cost_group (seed MB) sebelum sync pertama"})
+	}
 	for i := range cur {
 		c := &cur[i]
 		p.curByKey[empKey{c.NIK, c.Division}] = c
@@ -337,7 +357,7 @@ func (p *planner) diff(c *CurrentEmp, h *etl.HRISEmpRow, base Item) []Change {
 	if hrisActive != (c.StsPayroll == StsPayrollActive) {
 		at(CatStatusDiff, "sts_payroll", fmt.Sprintf("HRIS %q, payroll %d", strings.TrimSpace(h.StsPayroll), c.StsPayroll))
 	}
-	return ch
+	return append(ch, p.diffEmployment(c, h, at)...)
 }
 
 type reportFn func(cat, field, note string)
@@ -463,6 +483,8 @@ func (p *planner) creates(hris []etl.HRISEmpRow) {
 			BankAcntName: strings.TrimSpace(h.BankAcntName), BankBranch: strings.TrimSpace(h.BankBranch),
 			StsPayroll: StsPayrollInactive, OrionSubAcnt: nik,
 		}
+		c.EmploymentStatus, _ = mapEmpStatus(h.EmpStatus)
+		c.CostGroup = p.rules.costGroup(c.EmploymentStatus, div, "")
 		var bad string
 		if c.NPWP, bad = CleanNPWP(h.NPWP); bad != "" {
 			p.report(Item{Category: CatInvalid, NIK: nik, Division: div, HRISSysID: sys, Field: FieldNPWP, Note: bad})

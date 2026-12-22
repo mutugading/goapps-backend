@@ -15,6 +15,7 @@ const (
 var colLimits = map[string]int{
 	FieldNIK: 15, FieldName: 255, FieldEmail: 255, FieldHRISSysID: 30,
 	FieldBank: 50, FieldBankAcntName: 50, FieldBankBranch: 50, "orion_sub_acnt": 30,
+	FieldEmploymentStatus: 15, FieldCostGroup: 15,
 }
 
 // tooLong returns a report note when v does not fit field ("" = fits). The note never echoes the value.
