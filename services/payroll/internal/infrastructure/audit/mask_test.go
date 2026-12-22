@@ -97,3 +97,25 @@ func TestMaskJSON_KeepsLargeInt(t *testing.T) {
 		t.Fatalf("got %s %v", got, err)
 	}
 }
+
+// T243: payload GL_SETUP_* memuat kode akun dan periode efektif; allowlist harus meloloskannya (bukan "***") agar auditor
+// bisa melihat akun lama/baru.
+func TestMaskJSON_GlSetupPayloadKept(t *testing.T) {
+	got, err := MaskJSON(map[string]any{
+		"change_id": 7, "aksi": "UPSERT", "efektif": 202701, "alasan": "ganti akun",
+		"lama": map[string]any{"id": 3, "berlaku_dari": 201712, "akun_main": "405300", "akun_sub": "405301", "drcr": "D"},
+		"baru": map[string]any{"akun_main": "500000", "akun_sub": "1", "drcr": "C", "sub_dari_karyawan": false},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(got)
+	for _, keep := range []string{"405300", "500000", "202701", "UPSERT", "ganti akun", `"drcr":"C"`} {
+		if !strings.Contains(s, keep) {
+			t.Errorf("%s hilang dari payload audit: %s", keep, s)
+		}
+	}
+	if strings.Contains(s, "***") {
+		t.Errorf("ada nilai yang tertutup: %s", s)
+	}
+}

@@ -34,7 +34,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 #   payroll-report bank / reco / GL / slip files (D-62 (3)(7))
 #   payroll-mailer slip distribution (D-62 (5))
 #   payroll-recon  reconciliation against Oracle (D-62 (2))
-RUN for c in sync report mailer recon; do \
+#   payroll-admin  master data kept in GoApps without UI: GL setup, 4-eyes (D-133 (3))
+RUN for c in sync report mailer recon admin; do \
       CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o /bin/payroll-$c ./cmd/$c || exit 1; \
     done
 
