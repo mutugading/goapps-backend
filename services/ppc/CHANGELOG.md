@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/mutugading/goapps-backend/compare/ppc-service/v0.4.0...ppc-service/v0.5.0) (2026-12-24)
+
+
+### Features
+
+* **ppc:** fase 1 jembatan MLR — ETL, matching, aktual TXT/TWT/SPG, progres, RPC MLR match ([#378](https://github.com/mutugading/goapps-backend/issues/378)) ([a81a0c9](https://github.com/mutugading/goapps-backend/commit/a81a0c9ff3a101a3bfd5823d902ecc9dbdc4d21f))
+
+
+### Bug Fixes
+
+* **deps:** bump Go toolchain to 1.26 and patch vulnerable Go dependencies ([#265](https://github.com/mutugading/goapps-backend/issues/265)) ([263d9b6](https://github.com/mutugading/goapps-backend/commit/263d9b61a9e7ffd0be9248593eec0fa55b44760e))
+
 ## [0.4.0](https://github.com/mutugading/goapps-backend/compare/ppc-service/v0.3.0...ppc-service/v0.4.0) (2026-08-29)
 
 
