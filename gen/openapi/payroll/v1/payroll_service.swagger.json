@@ -16,6 +16,555 @@
     "application/json"
   ],
   "paths": {
+    "/api/v1/payroll/additions": {
+      "get": {
+        "operationId": "PayrollService_ListAdditions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAdditionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "componentId",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/compare": {
+      "get": {
+        "summary": "CompareAttendance: staging vs active master vs latest SYNC snapshot (05 section 9), read only.",
+        "operationId": "PayrollService_CompareAttendance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CompareAttendanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots": {
+      "get": {
+        "operationId": "PayrollService_ListAttSnapshots",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAttSnapshotsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetAttSnapshot",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAttSnapshotResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/attendance/snapshots/{id}/rows": {
+      "get": {
+        "operationId": "PayrollService_ListAttSnapshotRows",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAttSnapshotRowsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Snapshot id.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/audit-logs": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nAudit log, PPh subsidy rule/override and addition read (D-104, T154): write paths wait for G1\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListAuditLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAuditLogsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "entityKey",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "description": "RFC 3339, inclusive. Empty from = 7 days back from `to`; empty to = now.\nA range over 93 days or reversed is VALIDATION (handler).",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/calendar/holidays": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nCompany holiday calendar + system work days (D-116, T207): read payroll.master.company.view, write\npayroll.master.company.update\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListHolidays",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListHolidaysResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollService_CreateHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateHolidayRequest adds a holiday. status is empty or HOLIDAY (the only\nvalue the legacy calendar ever held); empty is stored as HOLIDAY.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateHolidayRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/calendar/holidays/{id}": {
+      "delete": {
+        "operationId": "PayrollService_DeleteHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpdateHoliday",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateHolidayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpdateHolidayBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/calendar/workdays": {
+      "get": {
+        "operationId": "PayrollService_GetWorkdays",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetWorkdaysResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/companies": {
       "get": {
         "operationId": "PayrollService_ListCompanies",
@@ -243,6 +792,83 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/PayrollServiceUpdateDivisionBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/companies/{companyId}/report-divisions": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nBank report text per division (D-121, T216): read payroll.master.company.view, write\npayroll.master.company.update\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListReportDivisions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListReportDivisionsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/companies/{companyId}/report-divisions/{division}": {
+      "put": {
+        "operationId": "PayrollService_UpsertReportDivision",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertReportDivisionResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpsertReportDivisionBody"
             }
           }
         ],
@@ -605,6 +1231,335 @@
             "schema": {
               "$ref": "#/definitions/PayrollServiceUpdateCurrencyBody"
             }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nDistribution read + pre-check (D-99, T138): create/send/resend/cancel stay in the CLI\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListDistributionBatches",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDistributionBatchesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "docType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetDistributionBatch",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDistributionBatchResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions/{id}/items": {
+      "get": {
+        "operationId": "PayrollService_ListDistributionItems",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListDistributionItemsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Batch id.",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions/{id}/report": {
+      "get": {
+        "summary": "ExportDistributionReport returns the batch report as xlsx bytes, read only (D-102).",
+        "operationId": "PayrollService_ExportDistributionReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportDistributionReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/distributions:precheck": {
+      "post": {
+        "summary": "PrecheckDistribution classifies a period like create does, read only.",
+        "operationId": "PayrollService_PrecheckDistribution",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PrecheckDistributionResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "PrecheckDistributionRequest: SLIP_GAJI (period) only. Same period rules as the\nCLI create; nothing is written except one audit row with counts.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PrecheckDistributionRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/employee-sync-runs": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nEmployee sync history read (D-112 (1), T188): runs of `sync hris-emp`, permission payroll.employee.sync.view\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListEmployeeSyncRuns",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListEmployeeSyncRunsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/employee-sync-runs/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetEmployeeSyncRun",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetEmployeeSyncRunResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "category",
+            "description": "Empty = all categories.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
           }
         ],
         "tags": [
@@ -1023,6 +1978,584 @@
         ]
       }
     },
+    "/api/v1/payroll/gl/export-layout": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nGL export layout (D-116 (5), T209): read payroll.report.data.view, write\npayroll.gl.setup.update (SECURITY DEFINER function, one audit row)\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_GetGLExportLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetGLExportLayoutResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "journalType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpdateGLExportLayout",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLExportLayoutResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "UpdateGLExportLayoutRequest replaces the whole layout of a journal type in one\ntransaction. columns must hold exactly the 13 field keys, each once, in the\nwanted order (violations are INVALID_ARGUMENT).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLExportLayoutRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/exports": {
+      "get": {
+        "operationId": "PayrollService_ListGLExports",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLExportsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "0 = all companies in scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/fx-rates": {
+      "get": {
+        "operationId": "PayrollService_ListFxRates",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListFxRatesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "fromCcy",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "toCcy",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "rateType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dateFrom",
+            "description": "Inclusive.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dateTo",
+            "description": "Inclusive.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_UpsertFxRate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertFxRateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "UpsertFxRateRequest inserts or replaces one pyr_fx_rate row. rate is a\ndecimal string \u003e 0 (checked by the backend), at most 12 integer and 12\nfraction digits (numeric(24,12)), stored in full without rounding.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpsertFxRateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/group-maps": {
+      "get": {
+        "operationId": "PayrollService_ListGLGroupMaps",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLGroupMapsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "put": {
+        "operationId": "PayrollService_PutGLGroupMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PutGLGroupMapResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level,\ndept_code; empty dept_code = the all-departments row).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1PutGLGroupMapRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/group-maps:delete": {
+      "post": {
+        "operationId": "PayrollService_DeleteGLGroupMap",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteGLGroupMapResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "DeleteGLGroupMapRequest physically deletes exactly one row, addressed by\n(company_id, division, level, dept_code) (effect shows up as GL_UNMAPPED in\nthe next preview/export).",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeleteGLGroupMapRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/preview": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nGL read (D-97, T124)\n---------------------------------------------------------------------------\nPreviewGLJournal returns the GL journal of a period as JSON (rows, totals, problems), audited, nothing stored.",
+        "operationId": "PayrollService_PreviewGLJournal",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PreviewGLJournalResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups": {
+      "get": {
+        "operationId": "PayrollService_ListGLSetups",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLSetupsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "journalType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "glGroup",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "lineKind",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "Only setups in force at this period (valid_from \u003c= yymm \u003c= valid_to).\n0 = no filter.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      },
+      "post": {
+        "summary": "---------------------------------------------------------------------------\nGL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_CreateGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateGLSetupRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups/{id}": {
+      "put": {
+        "operationId": "PayrollService_UpdateGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceUpdateGLSetupBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setups/{id}:close": {
+      "post": {
+        "summary": "CloseGLSetup sets valid_to; no physical delete of setups.",
+        "operationId": "PayrollService_CloseGLSetup",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CloseGLSetupResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceCloseGLSetupBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/periods": {
       "get": {
         "operationId": "PayrollService_ListPeriods",
@@ -1189,6 +2722,172 @@
         ]
       }
     },
+    "/api/v1/payroll/reports/export": {
+      "get": {
+        "summary": "ExportReport returns the reco or bank xlsx of a period, audited (07§6, T030d, D-67).",
+        "operationId": "PayrollService_ExportReport",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExportReportResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "kind",
+            "description": " - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only.\n - REPORT_KIND_PPH_MONTHLY: Monthly PPh slip PDFs (D-93): TER or annual calculation detail per\nemployee. Only for an APPROVED or CLOSED period (ENGINE run). With nik: one\nPDF; without: a zip of the division. Encrypted like PAYSLIP.\n - REPORT_KIND_PPH_DEC_SETTLE: December settlement PPh slip PDFs (D-93): annual calculation of the year of\nyymm (December, or the leaving month). Same delivery as PPH_MONTHLY.\n - REPORT_KIND_GL: GL journal workbook (D-95): sheet upload + Check, the same journal as\n`cmd/report gl`. Only for an APPROVED or CLOSED period (ENGINE run). Always\na PREVIEW export (never the FINAL Orion file, which stays CLI-only). Needs\npayroll.gl.export.execute on top of the permissions above. nik is ignored.\n - REPORT_KIND_GL_CSV: GL journal as the Orion import CSV (11§4.4, D-96): 13 columns of SALARY001,\none header row, the same journal and rows as GL. Always a PREVIEW export.\nNeeds payroll.gl.export.execute. nik is ignored.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "REPORT_KIND_UNSPECIFIED",
+              "REPORT_KIND_RECO",
+              "REPORT_KIND_BANK",
+              "REPORT_KIND_OVERTIME",
+              "REPORT_KIND_SALARY_RECON",
+              "REPORT_KIND_PAYSLIP",
+              "REPORT_KIND_PPH_ANNUAL",
+              "REPORT_KIND_PPH_MONTHLY",
+              "REPORT_KIND_PPH_DEC_SETTLE",
+              "REPORT_KIND_GL",
+              "REPORT_KIND_GL_CSV"
+            ],
+            "default": "REPORT_KIND_UNSPECIFIED"
+          },
+          {
+            "name": "transferDate",
+            "description": "Transfer date YYYY-MM-DD (cover letter of the bank file). Required for BANK,\nignored for RECO.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymmBefore",
+            "description": "Comparison period YYYYMM (D-87). 0 = not used. Required for SALARY_RECON\n(must be earlier than yymm; validated in the handler), ignored otherwise.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "dept",
+            "description": "Department filter (D-87). Empty = all departments. Used by OVERTIME,\nignored otherwise.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "description": "Employee number (D-92, D-93). Empty = whole division. Used by PAYSLIP,\nPPH_MONTHLY, PPH_DEC_SETTLE (one PDF instead of a zip) and PPH_ANNUAL (one\nPDF instead of the division workbook), ignored otherwise.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/rule-sets": {
+      "get": {
+        "summary": "---------------------------------------------------------------------------\nRule set read + attendance snapshot/compare read (D-103, T147): write paths wait for G1\n---------------------------------------------------------------------------",
+        "operationId": "PayrollService_ListRuleSets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRuleSetsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "description": "Required; must be within the caller's company scope.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/rule-sets/{id}": {
+      "get": {
+        "operationId": "PayrollService_GetRuleSet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRuleSetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "description": "Empty = every division's rows. With a division: that division's rows AND\nthe all-divisions rows, each marked effective or overridden.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/runs": {
       "get": {
         "operationId": "PayrollService_ListRuns",
@@ -1290,6 +2989,75 @@
         ]
       }
     },
+    "/api/v1/payroll/runs/{runId}/diff": {
+      "get": {
+        "summary": "Diff of a run against the ACTIVE run, another run of the period, or the LEGACY run (07§4, T030c, D-67).",
+        "operationId": "PayrollService_GetRunDiff",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetRunDiffResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "against",
+            "description": "Empty or active = the ACTIVE run of the period | legacy = the LEGACY run of the\nperiod (recon, D-41) | run:\u003cid\u003e = another run of the same period.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "description": "Empty = all.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "category",
+            "description": "Line category filter (e.g. FORMULA); empty = every non-MATCH line.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "description": "0 = 1.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "pageSize",
+            "description": "0 = 100.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/runs/{runId}/lines": {
       "get": {
         "operationId": "PayrollService_ListRunLines",
@@ -1343,6 +3111,122 @@
           "PayrollService"
         ]
       }
+    },
+    "/api/v1/payroll/subsidy-overrides": {
+      "get": {
+        "operationId": "PayrollService_ListSubsidyOverrides",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSubsidyOverridesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "yymm",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "description": "Empty = every division in scope.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "nik",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "description": "0 = 50.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/subsidy-rules": {
+      "get": {
+        "operationId": "PayrollService_ListSubsidyRules",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListSubsidyRulesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "appliesTo",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "yymm",
+            "description": "0 = no filter; otherwise only rules valid in this period.",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
     }
   },
   "definitions": {
@@ -1371,6 +3255,17 @@
     },
     "PayrollServiceApprovePeriodBody": {
       "type": "object"
+    },
+    "PayrollServiceCloseGLSetupBody": {
+      "type": "object",
+      "properties": {
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        }
+      },
+      "description": "CloseGLSetupRequest sets (or shortens) valid_to; it must be \u003e= valid_from.\nThere is no physical delete."
     },
     "PayrollServiceClosePeriodBody": {
       "type": "object"
@@ -1540,6 +3435,67 @@
         }
       }
     },
+    "PayrollServiceUpdateGLSetupBody": {
+      "type": "object",
+      "properties": {
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "description": "UpdateGLSetupRequest changes only the mutable fields (D-98 butir 3). Every\nfield is sent in full (PUT semantics); the key and validity are not here."
+    },
+    "PayrollServiceUpdateHolidayBody": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "description": "UpdateHolidayRequest replaces date, descr and status of the holiday id. Any\nchange, including descr or status alone, is refused with PERIOD_CLOSED when\nthe old or the new date lies in a period of the company that is APPROVED or\nCLOSED. An identical request is a no-op."
+    },
+    "PayrollServiceUpsertReportDivisionBody": {
+      "type": "object",
+      "properties": {
+        "bankBranch": {
+          "type": "string"
+        },
+        "escrowAccount": {
+          "type": "string"
+        },
+        "signer1Name": {
+          "type": "string"
+        },
+        "signer1Title": {
+          "type": "string"
+        },
+        "signer2Name": {
+          "type": "string"
+        },
+        "signer2Title": {
+          "type": "string"
+        }
+      },
+      "description": "UpsertReportDivisionRequest creates or replaces the row of (company_id,\ndivision). Every text is trimmed and required (1..100 characters, escrow\naccount 1..40); control characters are refused. The division must exist in\nthe company (pyr_division_ref) and be in the caller's scope."
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -1567,6 +3523,82 @@
           }
         }
       }
+    },
+    "v1Addition": {
+      "type": "object",
+      "properties": {
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "division": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "\"T\" (tunjangan) or \"P\" (potongan)."
+        },
+        "componentId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "componentName": {
+          "type": "string",
+          "description": "pa_compnt_name."
+        },
+        "amount": {
+          "type": "string",
+          "description": "Nominal."
+        },
+        "remarks": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "MANUAL, UPLOAD, LOAN, MIGRASI."
+        },
+        "generated": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        }
+      },
+      "description": "Addition is one pyr_addition row."
+    },
+    "v1AdditionTotal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "componentId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "componentName": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "total": {
+          "type": "string",
+          "description": "Nominal, decimal."
+        }
+      },
+      "description": "AdditionTotal is the sum of one component over the whole filtered result\n(not only the page)."
     },
     "v1ApplyLevelChangeResponse": {
       "type": "object",
@@ -1603,6 +3635,169 @@
         }
       }
     },
+    "v1AttColumnDiff": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        }
+      },
+      "description": "AttColumnDiff is one differing column (old = snapshot / view, new = staging /\npayroll-derived)."
+    },
+    "v1AttCompareCategory": {
+      "type": "string",
+      "enum": [
+        "ATT_COMPARE_CATEGORY_UNSPECIFIED",
+        "ATT_COMPARE_CATEGORY_NEW_IN_HRIS",
+        "ATT_COMPARE_CATEGORY_MISSING_IN_HRIS",
+        "ATT_COMPARE_CATEGORY_CHANGED",
+        "ATT_COMPARE_CATEGORY_DIVISION_MISMATCH",
+        "ATT_COMPARE_CATEGORY_DERIVED_DIFF"
+      ],
+      "default": "ATT_COMPARE_CATEGORY_UNSPECIFIED",
+      "description": "AttCompareCategory is the 05 section 9 category. NIK_CHANGED is deferred (the\nstaging table has no hris_sys_id yet).\n\n - ATT_COMPARE_CATEGORY_NEW_IN_HRIS: In staging, not in the active payroll master.\n - ATT_COMPARE_CATEGORY_MISSING_IN_HRIS: Active payroll employee (sts_payroll = 2) without a rekap row.\n - ATT_COMPARE_CATEGORY_CHANGED: Staging differs from the latest SYNC snapshot, per column.\n - ATT_COMPARE_CATEGORY_DIVISION_MISMATCH: NIK in staging under another division, or master under another division.\n - ATT_COMPARE_CATEGORY_DERIVED_DIFF: Payroll-derived shift/otiw_decr differ from the view value."
+    },
+    "v1AttCompareGroup": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/v1AttCompareCategory"
+        },
+        "count": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Full count, even when items is truncated."
+        },
+        "truncated": {
+          "type": "boolean",
+          "description": "True when count \u003e items."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttCompareItem"
+          }
+        }
+      },
+      "description": "AttCompareGroup is one category: the full count plus at most 2000 items."
+    },
+    "v1AttCompareItem": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttColumnDiff"
+          },
+          "description": "CHANGED and DERIVED_DIFF: the differing columns. Empty otherwise."
+        },
+        "otherDivision": {
+          "type": "string",
+          "description": "DIVISION_MISMATCH: the division the NIK is found under; empty otherwise."
+        }
+      },
+      "description": "AttCompareItem is one NIK in a category."
+    },
+    "v1AttSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "LEGACY (source_batch_ids empty) or SYNC."
+        },
+        "rowCounts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Rows per kind (REKAP, ADD, SCH); absent kind = 0."
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "checksum": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "runIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          },
+          "description": "Runs that use it (pr_snapshot_id), newest first."
+        }
+      },
+      "description": "AttSnapshot is one pyr_att_snapshot row with counts."
+    },
+    "v1AttSnapshotRow": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "REKAP, ADD, SCH."
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "pasr_data: frozen MPAR columns, every value rendered as a string."
+        },
+        "premiFail": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Absent = not derived."
+        },
+        "berasFail": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "AttSnapshotRow is one pyr_att_snapshot_row row."
+    },
     "v1AuditInfo": {
       "type": "object",
       "properties": {
@@ -1624,6 +3819,66 @@
         }
       },
       "description": "AuditInfo contains audit trail information."
+    },
+    "v1AuditLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "at": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "actor": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "entityKey": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "beforeJson": {
+          "type": "string",
+          "description": "JSON as stored, empty = null."
+        },
+        "afterJson": {
+          "type": "string",
+          "description": "JSON as stored, empty = null."
+        },
+        "ip": {
+          "type": "string",
+          "description": "Empty = unknown."
+        }
+      },
+      "description": "AuditLog is one pyr_audit_log row."
+    },
+    "v1BankRejectedEmployee": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reasons joined by \"; \", e.g. \"rekening kosong; bank bukan MANDIRI\"."
+        }
+      },
+      "description": "BankRejectedEmployee is one employee left out of the bank file by the pre-check (D-117)."
     },
     "v1BaseResponse": {
       "type": "object",
@@ -1650,6 +3905,17 @@
         }
       },
       "description": "BaseResponse is the standard response wrapper for all API responses."
+    },
+    "v1CloseGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
     },
     "v1ClosePeriodResponse": {
       "type": "object",
@@ -1689,6 +3955,27 @@
           "type": "string"
         }
       }
+    },
+    "v1CompareAttendanceResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttCompareGroup"
+          }
+        },
+        "snapshotId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Latest SYNC snapshot used for CHANGED; 0 = none (then CHANGED is empty)."
+        }
+      },
+      "description": "CompareAttendanceResponse always has one group per category (count 0 when\nclean), in enum order."
     },
     "v1Component": {
       "type": "object",
@@ -1996,6 +4283,104 @@
         }
       }
     },
+    "v1CreateGLSetupRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Empty = all."
+        },
+        "componentSysid": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "lineKind": {
+          "type": "string"
+        },
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM, 0 = open-ended; must be \u003e= valid_from."
+        }
+      },
+      "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create."
+    },
+    "v1CreateGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
+    },
+    "v1CreateHolidayRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string"
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "description": "CreateHolidayRequest adds a holiday. status is empty or HOLIDAY (the only\nvalue the legacy calendar ever held); empty is stored as HOLIDAY."
+    },
+    "v1CreateHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
+    },
     "v1CreateRunRequest": {
       "type": "object",
       "properties": {
@@ -2008,7 +4393,8 @@
         },
         "companyId": {
           "type": "integer",
-          "format": "int32"
+          "format": "int32",
+          "title": "0 = derived from the caller scope (dry only, D-71)"
         },
         "processDate": {
           "type": "string",
@@ -2064,6 +4450,162 @@
           "type": "string"
         }
       }
+    },
+    "v1DeleteGLGroupMapRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = the all-departments row (dept_code IS NULL); same semantics as\nPutGLGroupMapRequest.dept_code. Does not touch rows of other departments."
+        }
+      },
+      "description": "DeleteGLGroupMapRequest physically deletes exactly one row, addressed by\n(company_id, division, level, dept_code) (effect shows up as GL_UNMAPPED in\nthe next preview/export)."
+    },
+    "v1DeleteGLGroupMapResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLGroupMap"
+        }
+      },
+      "description": "DeleteGLGroupMapResponse returns the deleted row."
+    },
+    "v1DeleteHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
+    },
+    "v1DistributionBatch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "docType": {
+          "type": "string",
+          "description": "SLIP_GAJI, THR, BONUS."
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "0 = none (THR/Bonus batches carry thr_event_id)."
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, RUNNING, DONE, CANCELLED, SUPERSEDED."
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sent": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "failed": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "blocked": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "isRevision": {
+          "type": "boolean"
+        },
+        "supersedesBatchId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "thrEventId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "scheduledAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not scheduled."
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "finishedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not finished."
+        }
+      },
+      "description": "DistributionBatch is one pyr_distribution_batch row."
+    },
+    "v1DistributionItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "emailMasked": {
+          "type": "string",
+          "description": "Empty = no email on file."
+        },
+        "status": {
+          "type": "string",
+          "description": "PENDING, RENDERED, QUEUED, SENDING, SENT, FAILED, FAILED_FINAL, BOUNCED, BLOCKED_NO_EMAIL, BLOCKED_NO_PASSWORD, EXCLUDED."
+        },
+        "attempts": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not sent."
+        },
+        "lastError": {
+          "type": "string",
+          "description": "Email addresses inside are masked."
+        },
+        "resendReason": {
+          "type": "string"
+        }
+      },
+      "description": "DistributionItem is one pyr_distribution_item row. nik and nama are sent (same\nas the CLI batch report); the address is masked."
     },
     "v1Division": {
       "type": "object",
@@ -2432,6 +4974,94 @@
       },
       "description": "EmployeeInput carries the writable fields shared by create and update."
     },
+    "v1EmployeeSyncItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "category": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "string"
+        },
+        "newValue": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "EmployeeSyncItem is one pyr_emp_sync_item row (already masked)."
+    },
+    "v1EmployeeSyncRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions of the company."
+        },
+        "hrisCompany": {
+          "type": "string"
+        },
+        "runAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        },
+        "apply": {
+          "type": "boolean",
+          "description": "-apply requested."
+        },
+        "applied": {
+          "type": "boolean",
+          "description": "Changes were really written."
+        },
+        "hrisRows": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "payrollRows": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "overLimit": {
+          "type": "boolean",
+          "description": "Over the change limit: nothing applied."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Per category (UPDATE, CREATE, report categories)."
+        },
+        "actor": {
+          "type": "string"
+        }
+      },
+      "description": "EmployeeSyncRun is one pyr_emp_sync_run row."
+    },
     "v1EmployeeTaxHistory": {
       "type": "object",
       "properties": {
@@ -2459,6 +5089,343 @@
         }
       },
       "description": "EmployeeTaxHistory is one history row: `tax_id` is valid from `valid_from` until the next row."
+    },
+    "v1ExportDistributionReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "xlsx content as bytes."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename, e.g. distribusi_SOLO_2701_batch12.xlsx."
+        },
+        "rowCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Item rows written (the figure recorded in the audit row)."
+        }
+      },
+      "description": "ExportDistributionReportResponse carries the xlsx report. A batch outside the\ncaller's scope is NOT_FOUND."
+    },
+    "v1ExportReportResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "fileContent": {
+          "type": "string",
+          "format": "byte",
+          "description": "File content as bytes."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Suggested filename, e.g. bank_SOLO_202701.xlsx."
+        },
+        "rowCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Rows written (the figure recorded in the audit row)."
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "BANK: employees left out by the pre-check (the CLI lists them in a separate\nworkbook). RECO: components without a GL setup."
+        },
+        "skippedNoHeadCount": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Employees with detail lines but no head row (no attendance recap) left out of the file (D-70). A count only,\nkept apart from skipped_count, which means something else per kind."
+        },
+        "bankRejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1BankRejectedEmployee"
+          },
+          "description": "BANK only: the employees counted in skipped_count, ordered by NIK, with the pre-check reasons (D-117). Never\ncarries an account number, account name, or amount. Empty for the other kinds."
+        }
+      },
+      "description": "ExportReportResponse contains the exported file (xlsx, pdf, or zip; see file_name)."
+    },
+    "v1FxRate": {
+      "type": "object",
+      "properties": {
+        "rateDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "fromCcy": {
+          "type": "string"
+        },
+        "toCcy": {
+          "type": "string"
+        },
+        "rateType": {
+          "type": "string",
+          "description": "TAX, BOOK, PAY."
+        },
+        "rate": {
+          "type": "string",
+          "description": "Full precision decimal string."
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "description": "FxRate is one pyr_fx_rate row. FX rates are global (no company)."
+    },
+    "v1GLAccountTotal": {
+      "type": "object",
+      "properties": {
+        "main": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "fc": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "GLAccountTotal sums the journal per (main, sub, drcr), the `Check` sheet."
+    },
+    "v1GLExport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "runId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "PREVIEW, FINAL, VOID."
+        },
+        "rowCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "totalDebit": {
+          "type": "string"
+        },
+        "totalCredit": {
+          "type": "string"
+        },
+        "fileSha256": {
+          "type": "string"
+        },
+        "generatedBy": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "RFC 3339."
+        }
+      },
+      "description": "GLExport is one pyr_gl_export row joined with its run and period."
+    },
+    "v1GLExportLayoutColumn": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "format": "int32",
+          "description": "1..13; ignored in UpdateGLExportLayoutRequest."
+        },
+        "fieldKey": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        }
+      },
+      "description": "GLExportLayoutColumn is one column of the layout. In requests the position is\nthe index in the list (position is ignored); in responses it is 1..13."
+    },
+    "v1GLGroupMap": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = all departments."
+        }
+      },
+      "description": "GLGroupMap maps a level (and optionally a department) to a GL group."
+    },
+    "v1GLJournalRow": {
+      "type": "object",
+      "properties": {
+        "dept": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Level/status group (Level_Status column)."
+        },
+        "group": {
+          "type": "string",
+          "description": "GL group."
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Cost group column (\"MGT MB Contract\")."
+        },
+        "main": {
+          "type": "string",
+          "description": "Main account."
+        },
+        "sub": {
+          "type": "string",
+          "description": "Sub account, empty = none."
+        },
+        "drcr": {
+          "type": "string",
+          "description": "D or C."
+        },
+        "desc": {
+          "type": "string"
+        },
+        "fc": {
+          "type": "string",
+          "description": "Foreign-currency amount (decimal string)."
+        },
+        "lc": {
+          "type": "string",
+          "description": "Local-currency amount = ROUND(fc x rate, 2) (decimal string)."
+        }
+      },
+      "description": "GLJournalRow is one line of the `upload` sheet (SALARY001 layout, 11§4.4), in\nsheet order."
+    },
+    "v1GLProblem": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "description": "GLProblem is one reason the journal cannot be built. nik is shown to the\ncaller only; it never goes to a log or the audit row (D-97 butir 3)."
+    },
+    "v1GLSetup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "journalType": {
+          "type": "string",
+          "description": "GAJI, THR, BONUS."
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Empty = all."
+        },
+        "componentSysid": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "lineKind": {
+          "type": "string"
+        },
+        "accountMain": {
+          "type": "string"
+        },
+        "accountSub": {
+          "type": "string"
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM, 0 = open-ended."
+        }
+      },
+      "description": "GLSetup is one pyr_gl_setup row (pgs_legacy_row is not sent)."
+    },
+    "v1GetAttSnapshotResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1AttSnapshot"
+        }
+      },
+      "description": "GetAttSnapshotResponse: a snapshot outside the caller's scope is NOT_FOUND."
     },
     "v1GetCompanyResponse": {
       "type": "object",
@@ -2500,6 +5467,26 @@
         }
       }
     },
+    "v1GetDistributionBatchResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1DistributionBatch"
+        },
+        "statusCounts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Item count per item status (GROUP BY, read only); absent status = 0."
+        }
+      },
+      "description": "GetDistributionBatchResponse: a batch outside the caller's scope is NOT_FOUND."
+    },
     "v1GetEmployeeComponentsResponse": {
       "type": "object",
       "properties": {
@@ -2530,6 +5517,86 @@
         }
       }
     },
+    "v1GetEmployeeSyncRunResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "run": {
+          "$ref": "#/definitions/v1EmployeeSyncRun"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1EmployeeSyncItem"
+          },
+          "description": "Oldest item id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1GetGLExportLayoutResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "GetGLExportLayoutResponse returns the 13 columns in position order."
+    },
+    "v1GetRuleSetResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1RuleSet"
+        },
+        "constants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleConstant"
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleComponent"
+          }
+        }
+      },
+      "description": "GetRuleSetResponse: a rule set that does not exist is NOT_FOUND."
+    },
+    "v1GetRunDiffResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1RunDiff"
+        },
+        "pagination": {
+          "$ref": "#/definitions/v1PaginationResponse",
+          "description": "Pagination of data.lines."
+        }
+      }
+    },
     "v1GetRunResponse": {
       "type": "object",
       "properties": {
@@ -2538,6 +5605,135 @@
         },
         "data": {
           "$ref": "#/definitions/v1Run"
+        }
+      }
+    },
+    "v1GetWorkdaysResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Workdays"
+        }
+      }
+    },
+    "v1Holiday": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "descr": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Always HOLIDAY."
+        },
+        "year": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Calendar year of date."
+        }
+      },
+      "description": "Holiday is one pyr_holiday row."
+    },
+    "v1ListAdditionsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Addition"
+          },
+          "description": "Ascending NIK, type, component id."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        },
+        "totals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AdditionTotal"
+          },
+          "description": "Per component, whole result."
+        }
+      }
+    },
+    "v1ListAttSnapshotRowsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttSnapshotRow"
+          },
+          "description": "Ascending kind, NIK."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListAttSnapshotsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AttSnapshot"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListAuditLogsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1AuditLog"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
         }
       }
     },
@@ -2590,6 +5786,46 @@
         }
       }
     },
+    "v1ListDistributionBatchesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DistributionBatch"
+          },
+          "description": "Newest id first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListDistributionItemsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DistributionItem"
+          },
+          "description": "Ascending item id."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
     "v1ListDivisionsResponse": {
       "type": "object",
       "properties": {
@@ -2602,6 +5838,26 @@
             "type": "object",
             "$ref": "#/definitions/v1Division"
           }
+        }
+      }
+    },
+    "v1ListEmployeeSyncRunsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1EmployeeSyncRun"
+          },
+          "description": "Newest first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
         }
       }
     },
@@ -2639,6 +5895,99 @@
         }
       }
     },
+    "v1ListFxRatesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1FxRate"
+          },
+          "description": "Newest rate_date first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLExportsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExport"
+          },
+          "description": "Newest generated_at first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLGroupMapsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLGroupMap"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListGLSetupsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLSetup"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListHolidaysResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Holiday"
+          }
+        }
+      }
+    },
     "v1ListPeriodsResponse": {
       "type": "object",
       "properties": {
@@ -2651,6 +6000,37 @@
             "type": "object",
             "$ref": "#/definitions/v1Period"
           }
+        }
+      }
+    },
+    "v1ListReportDivisionsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ReportDivision"
+          }
+        }
+      }
+    },
+    "v1ListRuleSetsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RuleSet"
+          },
+          "description": "Newest id first."
         }
       }
     },
@@ -2684,6 +6064,42 @@
             "type": "object",
             "$ref": "#/definitions/v1Run"
           }
+        }
+      }
+    },
+    "v1ListSubsidyOverridesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SubsidyOverride"
+          },
+          "description": "Ascending division, NIK."
+        },
+        "nextCursor": {
+          "type": "string",
+          "description": "Empty = last page."
+        }
+      }
+    },
+    "v1ListSubsidyRulesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1SubsidyRule"
+          },
+          "description": "Ascending priority, then valid_from."
         }
       }
     },
@@ -2733,7 +6149,7 @@
         },
         "status": {
           "type": "string",
-          "description": "OPEN | APPROVED | CLOSED."
+          "description": "OPEN | DRAFT | APPROVED | CLOSED."
         },
         "activeRunId": {
           "type": "string",
@@ -2757,6 +6173,133 @@
         }
       },
       "description": "Period is the payroll period status per (yymm, division) (≈ pyr_period)."
+    },
+    "v1PrecheckDistributionRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "allowDuplicateEmail": {
+          "type": "boolean"
+        }
+      },
+      "description": "PrecheckDistributionRequest: SLIP_GAJI (period) only. Same period rules as the\nCLI create; nothing is written except one audit row with counts."
+    },
+    "v1PrecheckDistributionResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "total": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "queued": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noEmail": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noBirthDate": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "duplicateEmail": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "noEmailNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "noBirthDateNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duplicateEmailNiks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "existingBatchId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Active batch that already exists for this company/division/period (create\nwould supersede or be refused); 0 = none. Not an error."
+        }
+      },
+      "description": "PrecheckDistributionResponse is what `create` would do on the same data."
+    },
+    "v1PreviewGLJournalResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLJournalRow"
+          }
+        },
+        "accountTotals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLAccountTotal"
+          }
+        },
+        "debit": {
+          "type": "string",
+          "description": "Sum of D rows (FC)."
+        },
+        "credit": {
+          "type": "string",
+          "description": "Sum of C rows (FC)."
+        },
+        "lcDebit": {
+          "type": "string"
+        },
+        "lcCredit": {
+          "type": "string"
+        },
+        "netPay": {
+          "type": "string"
+        },
+        "nikCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "rate": {
+          "type": "string",
+          "description": "BOOK rate used, full precision."
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLProblem"
+          }
+        }
+      },
+      "description": "PreviewGLJournalResponse holds either the journal (rows, totals) or the\nproblems that stop it (problems only, rows empty); both are an OK response."
     },
     "v1PreviewLevelChangeResponse": {
       "type": "object",
@@ -2823,6 +6366,40 @@
         }
       }
     },
+    "v1PutGLGroupMapRequest": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "deptCode": {
+          "type": "string",
+          "description": "Empty = all departments."
+        }
+      },
+      "description": "PutGLGroupMapRequest upserts on the key (company_id, division, level,\ndept_code; empty dept_code = the all-departments row)."
+    },
+    "v1PutGLGroupMapResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLGroupMap"
+        }
+      }
+    },
     "v1ReopenPeriodResponse": {
       "type": "object",
       "properties": {
@@ -2834,6 +6411,64 @@
         }
       }
     },
+    "v1ReportDivision": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "bankBranch": {
+          "type": "string",
+          "description": "Bank Mandiri branch, e.g. \"SOLO\"."
+        },
+        "escrowAccount": {
+          "type": "string"
+        },
+        "signer1Name": {
+          "type": "string"
+        },
+        "signer1Title": {
+          "type": "string"
+        },
+        "signer2Name": {
+          "type": "string"
+        },
+        "signer2Title": {
+          "type": "string"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Last writer (created_by when never updated)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "RFC 3339, last write."
+        }
+      },
+      "description": "ReportDivision is one pyr_report_division row."
+    },
+    "v1ReportKind": {
+      "type": "string",
+      "enum": [
+        "REPORT_KIND_UNSPECIFIED",
+        "REPORT_KIND_RECO",
+        "REPORT_KIND_BANK",
+        "REPORT_KIND_OVERTIME",
+        "REPORT_KIND_SALARY_RECON",
+        "REPORT_KIND_PAYSLIP",
+        "REPORT_KIND_PPH_ANNUAL",
+        "REPORT_KIND_PPH_MONTHLY",
+        "REPORT_KIND_PPH_DEC_SETTLE",
+        "REPORT_KIND_GL",
+        "REPORT_KIND_GL_CSV"
+      ],
+      "default": "REPORT_KIND_UNSPECIFIED",
+      "description": "ReportKind selects the workbook.\n\n - REPORT_KIND_RECO: Reconciliation workbook (F-2): detail, transfer, upload, additional, reg,\nOT payroll. Also available for a period that is not yet APPROVED.\n - REPORT_KIND_BANK: Bank transfer file (F-1, Mandiri): cover letter + DETAIL. Only for an\nAPPROVED or CLOSED period; employees failing the pre-check are left out.\n - REPORT_KIND_OVERTIME: Overtime workbook (SALARY003, D-87): one sheet per department, paid and\nactual hours, rupiah per column. Also available for a period that is not\nyet APPROVED.\n - REPORT_KIND_SALARY_RECON: Master reconciliation (SALARY005, D-87): fixed-income components compared\nbetween two periods (yymm_before and yymm). Also available for a period\nthat is not yet APPROVED.\n - REPORT_KIND_PAYSLIP: Payslip PDFs (F-3, D-92). Only for an APPROVED or CLOSED period (ENGINE run).\nWith nik: one PDF; without: a zip of the division. Every PDF is encrypted\nwith the employee's date of birth (DDMMYYYY) as password.\n - REPORT_KIND_PPH_ANNUAL: Annual PPh workbook per division (PPHSLIP01, D-92): months of the year of\nyymm, CLOSED periods only.\n - REPORT_KIND_PPH_MONTHLY: Monthly PPh slip PDFs (D-93): TER or annual calculation detail per\nemployee. Only for an APPROVED or CLOSED period (ENGINE run). With nik: one\nPDF; without: a zip of the division. Encrypted like PAYSLIP.\n - REPORT_KIND_PPH_DEC_SETTLE: December settlement PPh slip PDFs (D-93): annual calculation of the year of\nyymm (December, or the leaving month). Same delivery as PPH_MONTHLY.\n - REPORT_KIND_GL: GL journal workbook (D-95): sheet upload + Check, the same journal as\n`cmd/report gl`. Only for an APPROVED or CLOSED period (ENGINE run). Always\na PREVIEW export (never the FINAL Orion file, which stays CLI-only). Needs\npayroll.gl.export.execute on top of the permissions above. nik is ignored.\n - REPORT_KIND_GL_CSV: GL journal as the Orion import CSV (11§4.4, D-96): 13 columns of SALARY001,\none header row, the same journal and rows as GL. Always a PREVIEW export.\nNeeds payroll.gl.export.execute. nik is ignored."
+    },
     "v1RetireComponentResponse": {
       "type": "object",
       "properties": {
@@ -2844,6 +6479,98 @@
           "$ref": "#/definitions/v1Component"
         }
       }
+    },
+    "v1RuleComponent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Tunjangan or Potongan."
+        },
+        "id": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Component id within the type."
+        },
+        "name": {
+          "type": "string",
+          "description": "pyr_component_master name."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "formula": {
+          "type": "string",
+          "description": "Formula code in the Go registry."
+        },
+        "paramsJson": {
+          "type": "string",
+          "description": "JSON object as a string."
+        },
+        "remarkTpl": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "boolean",
+          "description": "Same meaning as RuleConstant.effective."
+        }
+      },
+      "description": "RuleComponent is one pyr_rule_component row joined with pyr_component_master."
+    },
+    "v1RuleConstant": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "description": "Decimal exactly as stored (numeric(20,6)), never a float."
+        },
+        "division": {
+          "type": "string",
+          "description": "Empty = all divisions."
+        },
+        "effective": {
+          "type": "boolean",
+          "description": "With a division filter: true when this row is the one the loader picks\n(the division override over the all-divisions row). Without a filter: true."
+        }
+      },
+      "description": "RuleConstant is one pyr_rule_constant row."
+    },
+    "v1RuleSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string"
+        },
+        "effectiveFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM period the rule set applies from."
+        },
+        "legacyCompat": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, ACTIVE, RETIRED."
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not approved."
+        }
+      },
+      "description": "RuleSet is one pyr_rule_set row."
     },
     "v1Run": {
       "type": "object",
@@ -2918,9 +6645,212 @@
         "durationMs": {
           "type": "string",
           "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Company of the run (D-71 (3)); not a nominal, shown without the amount permission."
         }
       },
       "description": "Run is the summary of one payroll run (≈ pyr_run)."
+    },
+    "v1RunDiff": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "against": {
+          "type": "string"
+        },
+        "againstRunId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Run id of the against side (the LEGACY run for against=legacy)."
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/definitions/v1RunDiffSummary"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RunDiffLine"
+          },
+          "description": "Lines of the requested page (filters applied)."
+        },
+        "heads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RunDiffHead"
+          },
+          "description": "Every header mismatch (nik filter applied)."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Code and NIK stay visible; the message is masked like Run.warnings."
+        }
+      }
+    },
+    "v1RunDiffExclusion": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "lines": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "otherLines": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "headMismatch": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "takeHomeLegacy": {
+          "type": "string",
+          "description": "Nominals: decimal string, or \"***\" when masked."
+        },
+        "takeHomeTarget": {
+          "type": "string"
+        },
+        "takeHomeDelta": {
+          "type": "string"
+        }
+      },
+      "description": "RunDiffExclusion aggregates the NIKs left out of parity (D-47/D-50)."
+    },
+    "v1RunDiffHead": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "hasLegacy": {
+          "type": "boolean"
+        },
+        "hasTarget": {
+          "type": "boolean"
+        },
+        "legacyTotalTunjangan": {
+          "type": "string",
+          "description": "Nominals: decimal string (\"\" when the side is missing), or \"***\" when masked\n(a missing side is \"***\" too)."
+        },
+        "legacyTotalPotongan": {
+          "type": "string"
+        },
+        "legacyTakeHome": {
+          "type": "string"
+        },
+        "targetTotalTunjangan": {
+          "type": "string"
+        },
+        "targetTotalPotongan": {
+          "type": "string"
+        },
+        "targetTakeHome": {
+          "type": "string"
+        },
+        "excluded": {
+          "type": "string",
+          "description": "D-47/D-50 exclusion reason (against=legacy only); empty = counted."
+        }
+      },
+      "description": "RunDiffHead is a NIK whose header totals differ or exist on one side only."
+    },
+    "v1RunDiffLine": {
+      "type": "object",
+      "properties": {
+        "nik": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string",
+          "title": "T001 / P032"
+        },
+        "legacyAmount": {
+          "type": "string",
+          "description": "Nominal: decimal string (\"\" = no line / NULL), or \"***\" when masked."
+        },
+        "targetAmount": {
+          "type": "string",
+          "description": "Nominal: decimal string (\"\" = no line / NULL), or \"***\" when masked."
+        },
+        "deltaAmount": {
+          "type": "string",
+          "description": "Nominal: decimal string, or \"***\" when masked."
+        },
+        "category": {
+          "type": "string",
+          "description": "ROUNDING | FORMULA | INPUT_ATT | INPUT_MASTER | ONLY_LEGACY | ONLY_TARGET |\nMASTER_DRIFT | KNOWN_DEFECT."
+        }
+      },
+      "description": "RunDiffLine is one non-MATCH (nik, component) line; delta = run - against."
+    },
+    "v1RunDiffSummary": {
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "Line count per category (MATCH included)."
+        },
+        "nikLegacy": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "nikTarget": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "headMismatch": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "takeHomeLegacy": {
+          "type": "string",
+          "description": "Nominals: decimal string, or \"***\" when masked."
+        },
+        "takeHomeTarget": {
+          "type": "string"
+        },
+        "takeHomeDelta": {
+          "type": "string"
+        },
+        "parity": {
+          "type": "boolean",
+          "description": "Parity verdict of rule set v1 (09§4, D-49)."
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1RunDiffExclusion"
+          }
+        }
+      }
     },
     "v1RunEmployeeTotal": {
       "type": "object",
@@ -2997,6 +6927,176 @@
       ],
       "default": "RUN_MODE_UNSPECIFIED",
       "description": "RunMode selects dry-run (nothing persisted as ACTIVE) or commit."
+    },
+    "v1SubsidyOverride": {
+      "type": "object",
+      "properties": {
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string",
+          "format": "int64",
+          "description": "0 = none."
+        },
+        "ruleName": {
+          "type": "string",
+          "description": "Empty = none."
+        },
+        "action": {
+          "type": "string",
+          "description": "INCLUDE, EXCLUDE, AMOUNT."
+        },
+        "amount": {
+          "type": "string",
+          "description": "Nominal; empty when action is not AMOUNT."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        }
+      },
+      "description": "SubsidyOverride is one pyr_subsidy_override row."
+    },
+    "v1SubsidyRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string"
+        },
+        "validFrom": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM."
+        },
+        "validTo": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYMM, 0 = open ended."
+        },
+        "priority": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Lower matches first."
+        },
+        "divisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Empty = all."
+        },
+        "depts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "employmentStatus": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conditionExpr": {
+          "type": "string",
+          "description": "Text, empty = none."
+        },
+        "basisKind": {
+          "type": "string",
+          "description": "COMPONENTS_PERIOD, COMPONENTS_CURRENT, GROSS_TAX."
+        },
+        "basisPeriodYymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "0 = none."
+        },
+        "basisFallback": {
+          "type": "string",
+          "description": "CURRENT, NONE, LATEST_BEFORE."
+        },
+        "basisTag": {
+          "type": "string"
+        },
+        "limitAmount": {
+          "type": "string",
+          "description": "Nominal."
+        },
+        "subsidyKind": {
+          "type": "string",
+          "description": "FULL_PPH, PERCENT_PPH, FIXED, CAP, EXPR."
+        },
+        "subsidyValue": {
+          "type": "string",
+          "description": "Nominal (decimal as stored)."
+        },
+        "subsidyExpr": {
+          "type": "string",
+          "description": "Text, empty = none."
+        },
+        "targetComponentSysid": {
+          "type": "string",
+          "format": "int64"
+        },
+        "targetComponentName": {
+          "type": "string",
+          "description": "From pyr_component, empty = not found."
+        },
+        "status": {
+          "type": "string",
+          "description": "DRAFT, PENDING_APPROVAL, ACTIVE, RETIRED."
+        },
+        "changeReason": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Empty = not approved."
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "RFC 3339, empty = not approved."
+        },
+        "appliesTo": {
+          "type": "string",
+          "description": "SALARY, THR, BONUS."
+        }
+      },
+      "description": "SubsidyRule is one pyr_subsidy_rule row."
     },
     "v1TemplateItem": {
       "type": "object",
@@ -3085,6 +7185,107 @@
         }
       }
     },
+    "v1UpdateGLExportLayoutRequest": {
+      "type": "object",
+      "properties": {
+        "journalType": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "UpdateGLExportLayoutRequest replaces the whole layout of a journal type in one\ntransaction. columns must hold exactly the 13 field keys, each once, in the\nwanted order (violations are INVALID_ARGUMENT)."
+    },
+    "v1UpdateGLExportLayoutResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLExportLayoutColumn"
+          }
+        }
+      },
+      "description": "UpdateGLExportLayoutResponse returns the layout after the change."
+    },
+    "v1UpdateGLSetupResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetup"
+        }
+      }
+    },
+    "v1UpdateHolidayResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1Holiday"
+        }
+      }
+    },
+    "v1UpsertFxRateRequest": {
+      "type": "object",
+      "properties": {
+        "rateDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "fromCcy": {
+          "type": "string"
+        },
+        "toCcy": {
+          "type": "string"
+        },
+        "rateType": {
+          "type": "string"
+        },
+        "rate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "description": "UpsertFxRateRequest inserts or replaces one pyr_fx_rate row. rate is a\ndecimal string \u003e 0 (checked by the backend), at most 12 integer and 12\nfraction digits (numeric(24,12)), stored in full without rounding."
+    },
+    "v1UpsertFxRateResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1FxRate"
+        }
+      }
+    },
+    "v1UpsertReportDivisionResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1ReportDivision"
+        }
+      }
+    },
     "v1ValidationError": {
       "type": "object",
       "properties": {
@@ -3098,6 +7299,58 @@
         }
       },
       "description": "ValidationError represents a single field validation error."
+    },
+    "v1Workdays": {
+      "type": "object",
+      "properties": {
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yymm": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "dateFrom": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "dateTo": {
+          "type": "string",
+          "description": "YYYY-MM-DD."
+        },
+        "systemWorkdays": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "workdays": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "hasWorkdays": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "description": "ATTD_DAYS | CALENDAR | NULL."
+        },
+        "attdDays": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Value of the pyr_attd_days row; 0 when there is none."
+        },
+        "holidayDates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Company holidays inside the period, ascending."
+        }
+      },
+      "description": "Workdays is the preview. The period is the pyr_period row when there is one,\notherwise the 26th of the previous month to the 25th. system_workdays is\nalways the system count of that period (days minus Sundays minus company\nholidays, a holiday on a Sunday counted once). workdays and source are what a\nrun uses today (D-116 (3)):\n  ATTD_DAYS = a pyr_attd_days row exists and wins (workdays = its value);\n  CALENDAR  = the system count (workdays = system_workdays);\n  NULL      = rule v1 outside JAKARTA without a row: the run gets no work\n              days (workdays = 0, has_workdays = false)."
     }
   }
 }

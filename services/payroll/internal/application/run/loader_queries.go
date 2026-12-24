@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/shopspring/decimal"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/engine"
 )
 
@@ -45,22 +46,18 @@ func nikArray(niks []string) string {
 	return "{" + strings.Join(q, ",") + "}"
 }
 
-// loadWorkdays reads pyr_attd_days (1 query). Rule v1 outside JAKARTA mirrors legacy C_WORKDAYS: a missing
-// row is NULL (SOLO never had ATTD_DAYS rows; T8 yields NULL, D-45). JAKARTA needs the row (P4 divides by it,
-// legacy ORA-01476) and every v2 run too, so those are rejected with MISSING_ATTD_DAYS (07§4).
-func loadWorkdays(ctx context.Context, tx *sql.Tx, q Query, legacyCompat bool) (*int, error) {
-	var d int
-	err := tx.QueryRowContext(ctx, `SELECT pad_days FROM payroll.pyr_attd_days
- WHERE pad_company_id = $1 AND pad_division = $2 AND pad_yymm = $3`, q.CompanyID, q.Division, q.YYMM).Scan(&d)
-	if errors.Is(err, sql.ErrNoRows) {
-		if legacyCompat && !engine.IsJakarta(q.Division) {
-			return nil, nil //nolint:nilnil // NULL workdays is a valid v1 input outside JAKARTA (D-45)
-		}
-		return nil, fmt.Errorf("%w: %s %d", ErrMissingAttdDays, q.Division, q.YYMM)
-	}
+// loadWorkdays decides the work days of the period (D-116 (2)(3), D-45): calendar.Load is the single implementation shared
+// with the GetWorkdays preview. nil = NULL work days (rule v1 outside JAKARTA without a pyr_attd_days row). def is the
+// window Commit would create when the period row does not exist yet.
+func loadWorkdays(ctx context.Context, tx *sql.Tx, q Query, def engine.Period, legacyCompat bool) (*int, error) {
+	r, err := calendar.Load(ctx, tx, q.CompanyID, q.Division, q.YYMM, def.Start, def.End, legacyCompat)
 	if err != nil {
-		return nil, fmt.Errorf("load attd days: %w", err)
+		return nil, err
 	}
+	if !r.HasWorkdays {
+		return nil, nil //nolint:nilnil // NULL workdays is a valid v1 input outside JAKARTA (D-45)
+	}
+	d := r.Workdays
 	return &d, nil
 }
 

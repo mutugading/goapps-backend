@@ -14,9 +14,19 @@ import (
 	"github.com/rs/zerolog/log"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	additionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/addition"
+	attendanceapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/attendance"
+	auditlogapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/auditlog"
+	calendarapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
+	distributionapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/distribution"
+	empsyncreadapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/empsyncread"
 	masterapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/master"
 	periodapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/period"
+	reconapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/recon"
+	reportapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
+	rulesetapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/ruleset"
 	runapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	subsidyapp "github.com/mutugading/goapps-backend/services/payroll/internal/application/subsidy"
 	grpcdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/grpc"
 	httpdelivery "github.com/mutugading/goapps-backend/services/payroll/internal/delivery/httpdelivery"
 	auditinfra "github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/audit"
@@ -102,6 +112,17 @@ func rulesFunc(ctx context.Context, tx *sql.Tx, q runapp.Query, ruleSetID int) (
 	return runapp.Rules{Set: rr.Rules, Tax: rr.Tax, Subsidy: rr.Subsidy}, nil
 }
 
+// bankText loads the company part of the bank file text from PAYROLL_REPORT_* at request time (T030d), so a missing
+// setting fails the export with a clear message instead of keeping the server from starting. The division part
+// (branch, escrow account, signers) is read from pyr_report_division by the export itself (D-121 (2)).
+func bankText(transferDate time.Time) (reportapp.BankText, error) {
+	rc, err := config.LoadReport()
+	if err != nil {
+		return reportapp.BankText{}, err
+	}
+	return reportapp.NewBankText(rc, transferDate), nil
+}
+
 // setupAuthRedis connects to IAM's Redis (token blacklist + permission cache); nil when unreachable.
 func setupAuthRedis(cfg *config.Config) *redisinfra.TokenBlacklist {
 	bl, err := redisinfra.NewTokenBlacklist(&cfg.AuthRedis)
@@ -151,9 +172,24 @@ func startServers(ctx context.Context, cfg *config.Config) error {
 	auditWriter := auditinfra.NewWriter()
 	runSvc := runapp.NewService(db, rulesFunc, auditWriter)
 	periodSvc := periodapp.NewService(db, auditWriter, runSvc)
+	reportSvc := reportapp.NewService(db, auditWriter)
 	payrollv1.RegisterPayrollServiceServer(grpcServer.GRPCServer(), grpcdelivery.NewPayrollHandler(
 		grpcdelivery.NewMasterHandler(masterSvc),
-		grpcdelivery.NewRunHandler(runSvc, periodSvc, postgres.NewRunQuery(db))))
+		grpcdelivery.NewRunHandler(runSvc, periodSvc, postgres.NewRunQuery(db)).
+			WithDiff(reconapp.RunDiffSource{DB: db, Rules: rulesFunc}).
+			WithReports(reportSvc, cfg.PII.EncKey, bankText).
+			WithGL(reportSvc).
+			WithGLWriter(reportSvc).
+			WithGLLayout(reportSvc).
+			WithReportDivisions(reportSvc).
+			WithDistribution(distributionapp.NewService(db, auditWriter, nil, config.SMTPConfig{})).
+			WithRuleSets(rulesetapp.NewService(db, auditWriter)).
+			WithAttendance(attendanceapp.NewService(db, auditWriter)).
+			WithAuditLog(auditlogapp.NewService(db)).
+			WithEmpSync(empsyncreadapp.NewService(db)).
+			WithSubsidy(subsidyapp.NewService(db, auditWriter)).
+			WithAddition(additionapp.NewService(db, auditWriter)).
+			WithCalendar(calendarapp.NewService(db, auditWriter).WithRules(runSvc))))
 
 	// Start gRPC server.
 	go func() {

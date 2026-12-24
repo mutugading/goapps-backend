@@ -267,14 +267,33 @@ ORDER BY (pma_division IS NULL) LIMIT 1`, o.Query.CompanyID, o.Query.Division).S
 	return addr, nil
 }
 
-// renderSlip decrypts NPWP and account of nik in a short transaction of its own, renders the slip, and drops the
-// plaintext from memory again.
+// renderSlip returns the password-protected slip of nik. With retain_pdf (D-116 (6), D-118) an unexpired kept copy of
+// the run whose input fingerprint still matches is used as is (no PII decrypted, plain = nil, so pdi_content_sha256
+// stays empty for that item); otherwise NPWP and account are decrypted in a short transaction of its own, the slip is
+// rendered, the plaintext is dropped from memory again, and the fresh copy is kept in a separate READ COMMITTED
+// transaction (best effort: a failure is logged without NIK, the send goes on).
 func (s *Service) renderSlip(ctx context.Context, src *report.SlipSource, nik, period string) (plain, enc []byte, err error) {
-	if err = s.DB.ScopedTx(ctx, func(tx *sql.Tx) error { return src.LoadPII(ctx, tx, nik) }); err != nil {
-		return nil, nil, fmt.Errorf("slip NIK %s: %w", nik, err)
-	}
 	defer src.ClearPII(nik)
-	return src.Render(nik, period)
+	var reused bool
+	err = s.DB.ScopedTx(ctx, func(tx *sql.Tx) error {
+		plain, enc, reused = nil, nil, false // the tx may be retried
+		var err error
+		if enc, reused, err = src.Retained(ctx, tx, nik, period); err != nil || reused {
+			return err
+		}
+		if err = src.LoadPII(ctx, tx, nik); err != nil {
+			return fmt.Errorf("slip NIK %s: %w", nik, err)
+		}
+		plain, enc, err = src.Render(nik, period)
+		return err
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if !reused {
+		src.StoreCopies(ctx, s.DB, src.Pending(nik, period, enc))
+	}
+	return plain, enc, nil
 }
 
 // deliver renders and sends one claimed item and records the outcome.

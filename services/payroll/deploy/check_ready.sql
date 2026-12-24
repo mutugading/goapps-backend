@@ -48,18 +48,18 @@ privs(code, name) AS (VALUES ('S','SELECT'), ('I','INSERT'), ('U','UPDATE'), ('D
 app_deny(rel, privs) AS (VALUES
   ('pyr_audit_log', 'UD'),
   ('pyr_rule_set', 'IUD'), ('pyr_rule_constant', 'IUD'), ('pyr_rule_component', 'IUD'),
-  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'),
+  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'), ('pyr_emp_sync_run', 'IUD'), ('pyr_emp_sync_item', 'IUD'),
   ('pyr_doc_template', 'IUD'), ('pyr_slip_password_policy', 'IUD'), ('pyr_mail_account', 'IUD'), ('pyr_mail_template', 'IUD'),
   ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'),
   ('pyr_formula_version', 'IUD'), ('pyr_formula_dependency', 'IUD'), ('pyr_formula_test_case', 'IUD'), ('pyr_subsidy_rule', 'IUD'), ('pyr_subsidy_override', 'IUD'),
-  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'),
+  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'), ('pyr_report_division', 'D'),
   ('schema_migrations_payroll', 'IUD'), ('schema_migrations', 'IUD')
 ),
 -- payroll_etl di schema payroll: hanya daftar ini, hak tingkat tabel (grants.sql bagian 4); payroll_stg: DML penuh
 etl_allow(rel, privs) AS (VALUES
   ('pyr_company', 'S'), ('pyr_division_ref', 'S'), ('pyr_currency', 'S'),
   ('pyr_component', 'SIU'), ('pyr_component_legacy_map', 'SIU'), ('pyr_component_template', 'SIU'), ('pyr_component_template_owner', 'S'), ('pyr_level_rule', 'SIU'),
-  ('pyr_migration_log', 'SI'),
+  ('pyr_migration_log', 'SI'), ('pyr_emp_sync_run', 'SI'), ('pyr_emp_sync_item', 'SI'),
   ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIUD'),
   ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SI'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
   ('pyr_subsidi_pph', 'SIU'), ('pyr_tax_adj', 'SIU'), ('pyr_holiday', 'SIU'), ('pyr_addition', 'SIU'),
@@ -125,9 +125,11 @@ seq_line AS (
 ),
 -- fungsi milik payroll (grants.sql bagian 5): siapa yang boleh EXECUTE (PUBLIC termasuk dalam has_function_privilege)
 fexp(fname, allowed) AS (VALUES
-  ('fn_guard_closed', ''), ('fn_guard_thr_closed', ''), ('fn_employee_tax_hist', ''),
+  ('fn_guard_closed', ''), ('fn_guard_thr_closed', ''), ('fn_employee_tax_hist', ''), ('fn_guard_holiday', ''),
   ('fn_in_scope', 'payroll_app,payroll_ro'), ('fn_ytd_out_of_scope', 'payroll_app,payroll_ro'),
-  ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app')
+  ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app'),
+  ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app'),
+  ('fn_purge_slip_pdf', 'payroll_etl')
 ),
 fn AS (
   SELECT f.fname, r.role, p.oid AS poid,
@@ -145,7 +147,8 @@ fn_line AS (
 -- ---- RLS ----
 global_tables(rel) AS (VALUES
   ('payroll.pyr_batal_premi'), ('payroll.pyr_company'), ('payroll.pyr_component_master'), ('payroll.pyr_currency'),
-  ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_holiday'), ('payroll.pyr_level_rule'),
+  ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_gl_export_layout'), ('payroll.pyr_level_rule'),
+  -- pyr_holiday: per company + RLS sejak 20261218044949 (D-116 (1)), jadi tidak di sini
   -- pyr_rule_set & pyr_static_value: global tapi ber-RLS sejak 000064 (ETL hanya rule set 1, D-105), jadi tidak di sini
   -- tabel versi golang-migrate (tanpa data karyawan; app hanya SELECT, lihat grants.sql)
   ('payroll.schema_migrations_payroll'), ('payroll.schema_migrations')
@@ -165,7 +168,8 @@ secdef AS (
          left(string_agg(p.proname, ',') FILTER (WHERE NOT coalesce(p.proconfig @> ARRAY['search_path=payroll, pg_catalog'], false)), 300) AS detail,
          (SELECT count(*) FROM unnest(ARRAY['fn_guard_closed', 'fn_guard_thr_closed', 'fn_ytd_out_of_scope',
                                            'fn_purge_idempotency', 'fn_component_in_use', 'fn_employee_tax_hist',
-                                           'fn_correct_employee_tax']) w(name)
+                                           'fn_correct_employee_tax', 'fn_gl_final_exists', 'fn_purge_emp_sync_run',
+                                           'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf']) w(name)
            WHERE NOT EXISTS (SELECT 1 FROM pg_proc q WHERE q.proname = w.name AND q.pronamespace = 'payroll'::regnamespace AND q.prosecdef)) AS missing
   FROM pg_proc p WHERE p.pronamespace IN ('payroll'::regnamespace, 'payroll_stg'::regnamespace) AND p.prosecdef
 ),

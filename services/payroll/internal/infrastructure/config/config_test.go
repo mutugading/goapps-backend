@@ -96,3 +96,26 @@ func TestEnvFromOS(t *testing.T) {
 		t.Fatalf("EnvFromOS() = %q, want production", got)
 	}
 }
+
+// D-121 (3): the Secret keeps only the company text; branch/escrow/signer keys are no longer required.
+func TestLoadReport_CompanyOnly(t *testing.T) {
+	for _, k := range []string{"PAYROLL_REPORT_BANK_BRANCH", "PAYROLL_REPORT_ESCROW_ACCOUNT", "PAYROLL_REPORT_SIGNER1_NAME",
+		"PAYROLL_REPORT_SIGNER1_TITLE", "PAYROLL_REPORT_SIGNER2_NAME", "PAYROLL_REPORT_SIGNER2_TITLE", "PAYROLL_REPORT_TRANSFER_FEE"} {
+		t.Setenv(k, "")
+	}
+	t.Setenv("PAYROLL_REPORT_COMPANY_NAME", "PT X")
+	t.Setenv("PAYROLL_REPORT_LETTERHEAD", "A|B")
+	c, err := LoadReport()
+	if err != nil || c.CompanyName != "PT X" || len(c.Letterhead) != 2 || c.TransferFee.String() != DefaultTransferFee {
+		t.Fatalf("%+v %v", c, err)
+	}
+	t.Setenv("PAYROLL_REPORT_COMPANY_NAME", " ")
+	if _, err := LoadReport(); err == nil || err.Error() != "config: wajib diisi: PAYROLL_REPORT_COMPANY_NAME" {
+		t.Fatalf("missing company name: %v", err)
+	}
+	t.Setenv("PAYROLL_REPORT_COMPANY_NAME", "PT X")
+	t.Setenv("PAYROLL_REPORT_TRANSFER_FEE", "-1")
+	if _, err := LoadReport(); err == nil {
+		t.Fatal("negative fee accepted")
+	}
+}

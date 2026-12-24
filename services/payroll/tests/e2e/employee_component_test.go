@@ -104,6 +104,7 @@ func TestLevelChangeReplacesTemplateAttachmentsAndKeepsManual(t *testing.T) {
 	if _, err := ownDB.ExecContext(bg, `INSERT INTO payroll.pyr_period (pp_company_id, pp_yymm, pp_division, pp_date_from, pp_date_to, pp_status) VALUES (1,202601,'SOLO','2025-12-26','2026-01-25','CLOSED')`); err != nil {
 		t.Fatalf("seed period: %v", err)
 	}
+	t.Cleanup(func() { dropPeriodData(t, 202601) })
 	if _, err := handler.ApplyLevelChange(ctx, &payrollv1.ApplyLevelChangeRequest{Nik: "LC001", CompanyId: 1, Division: "SOLO", NewLevel: "LV-SHIFT", EffectiveYymm: 202601, IfMatch: created.GetData().GetEtag()}); code(t, err) != apperr.CodePeriodClosed {
 		t.Fatalf("closed period = %v", err)
 	}
@@ -208,6 +209,7 @@ func TestPutComponents_ClosedPeriodRefused(t *testing.T) {
 	  VALUES (1,202511,'SOLO','2025-10-26','2025-11-25','CLOSED') ON CONFLICT DO NOTHING`); err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { dropPeriodData(t, 202511) })
 	_, err := handler.PutEmployeeComponents(ctx, &payrollv1.PutEmployeeComponentsRequest{Nik: "LC004", CompanyId: 1, Division: "SOLO",
 		Items: []*payrollv1.EmployeeComponentInput{{ComponentSysid: c.GetSysid(), Amount: "1", ValidFrom: 202511}}})
 	if code(t, err) != apperr.CodePeriodClosed {

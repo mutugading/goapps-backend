@@ -15,6 +15,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/config"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/pdf"
 )
 
@@ -39,17 +40,26 @@ type SlipConfig struct {
 	Logo      []byte
 	Perhatian []string
 	ContactIT string
+	// RetainPDF (PAYROLL_SLIP_RETAIN_PDF, D-116 (6)): keep the password-protected PDF encrypted in pyr_slip_pdf and reuse
+	// it for a later download/send of the same run (slip_retain.go). Default off.
+	RetainPDF bool
 }
 
 // SlipConfigFromEnv reads the F-3 layout settings shared by cmd/report and cmd/mailer from the environment: the logo
 // file (PAYROLL_REPORT_LOGO, not in the repository; unset = text-only letterhead), the "Perhatian" lines separated by
-// "|" (PAYROLL_SLIP_PERHATIAN) and the IT contact (PAYROLL_SLIP_CONTACT_IT). The PII key comes from the caller.
+// "|" (PAYROLL_SLIP_PERHATIAN), the IT contact (PAYROLL_SLIP_CONTACT_IT) and retain_pdf (PAYROLL_SLIP_RETAIN_PDF). The PII
+// key comes from the caller.
 func SlipConfigFromEnv(piiKey string) (SlipConfig, error) {
 	piiKey = strings.TrimSpace(piiKey) // a stray newline or CR from an env file must not become part of the key
 	if piiKey == "" {
 		return SlipConfig{}, ErrNoPIIKey
 	}
 	c := SlipConfig{PIIKey: piiKey, ContactIT: os.Getenv("PAYROLL_SLIP_CONTACT_IT")}
+	retain, err := config.SlipRetainPDF()
+	if err != nil {
+		return c, err
+	}
+	c.RetainPDF = retain
 	if t := os.Getenv("PAYROLL_SLIP_PERHATIAN"); t != "" {
 		c.Perhatian = strings.Split(t, "|")
 	}
@@ -82,6 +92,7 @@ type slipExtra struct {
 	PayDate                       *time.Time
 	DOB                           *time.Time
 	Info                          pdf.Attendance
+	Version                       int64 // pe_version of the employee row (0 = none), part of the retain_pdf fingerprint (D-118)
 }
 
 // slipDetail is the Basis/Remarks of one detail line.
@@ -141,7 +152,7 @@ func PeriodName(yymm int) string {
 	if m < 1 || m > 12 {
 		return fmt.Sprint(yymm)
 	}
-	return fmt.Sprintf("%s %d", months[m-1], 2000+yymm/100)
+	return fmt.Sprintf("%s %d", months[m-1], yymm/100)
 }
 
 // SlipSource renders the slips of one loaded run (cmd/mailer renders per item without reloading the run).
@@ -388,10 +399,19 @@ func (s *Service) slipsInTx(ctx context.Context, tx *sql.Tx, q Query, cfg SlipCo
 
 // slipPath is <dir>/<yymm>G<nik>.pdf; a NIK that could escape dir is rejected.
 func slipPath(dir string, yymm int, nik string) (string, error) {
+	name, err := docFileName(yymm, "G", nik)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, name), nil
+}
+
+// docFileName is <num><letter><nik>.pdf (slip G, PPh M/D/S); a NIK that could escape the directory is rejected.
+func docFileName(num int, letter, nik string) (string, error) {
 	if nik == "" || strings.ContainsAny(nik, `/\`) || strings.Contains(nik, "..") {
 		return "", fmt.Errorf("NIK tidak valid untuk nama berkas: %q", nik)
 	}
-	return filepath.Join(dir, fmt.Sprintf("%dG%s.pdf", yymm, nik)), nil
+	return fmt.Sprintf("%d%s%s.pdf", num, letter, nik), nil
 }
 
 func slipHeader(ctx context.Context, tx *sql.Tx, q Query, runID int64) (company, policy string, approvedAt time.Time, err error) {
@@ -430,7 +450,7 @@ func loadSlipExtra(ctx context.Context, tx *sql.Tx, q Query, runID int64, piiKey
 	rows, err := tx.QueryContext(ctx, `WITH k AS (SELECT COALESCE(current_setting('app.pii_key', true), '') AS v)
 SELECT h.psh_nik, COALESCE(h.psh_jabatan,''),
   btrim(COALESCE(h.psh_dept_code,'') || ' ' || COALESCE(h.psh_section,'')), COALESCE(h.psh_grade,''), COALESCE(h.psh_tax_code,''),
-  h.psh_pay_date, COALESCE(e.pe_pay_currency::text,'IDR'), e.pe_birth_date,
+  h.psh_pay_date, COALESCE(e.pe_pay_currency::text,'IDR'), e.pe_birth_date, COALESCE(e.pe_version, 0),
   CASE WHEN k.v = '' OR e.pe_npwp_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_npwp_enc, k.v) END,
   CASE WHEN k.v = '' OR e.pe_bank_acnt_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_bank_acnt_enc, k.v) END,
   r.pasr_nik IS NOT NULL,
@@ -451,7 +471,7 @@ WHERE h.psh_run_id = $1 AND ($3::text = '' OR h.psh_nik = $3)`, runID, q.Company
 		var has bool
 		var days [5]string
 		var x slipExtra
-		if err := rows.Scan(&nik, &x.Jabatan, &x.Dept, &x.Grade, &x.TaxCode, &pay, &x.Currency, &dob, &x.NPWP, &x.BankAccount,
+		if err := rows.Scan(&nik, &x.Jabatan, &x.Dept, &x.Grade, &x.TaxCode, &pay, &x.Currency, &dob, &x.Version, &x.NPWP, &x.BankAccount,
 			&has, &days[0], &days[1], &days[2], &days[3], &days[4]); err != nil {
 			return nil, redact("scan slip extra", err, piiKey)
 		}

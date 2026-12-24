@@ -15,6 +15,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 - Branch payroll sudah di `main` (T028n), image `ghcr.io/mutugading/payroll-service:<TAG>` ada, staging hijau (T028h).
 - `<TAG>` sama untuk Deployment dan semua Job CLI (Job membawa `deploy/grants.sql` + `check_ready.sql` dari image).
 - `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`).
+- DB dev/kind yang sudah di versi F2 lama (migration 61, 62, 65-68 bernomor 6 digit) wajib di-reset atau `migrate force` ke 64: versi baru F2 berformat timestamp UTC (`2026121801115x`) dan dijalankan ulang (D-115 (4)); production/staging belum punya payroll, tidak terdampak.
 - HRIS: karyawan JAKARTA `sts_payroll=1` (D-59 (1), tindakan tim HRIS). Cek sebelum `sync att` JAKARTA.
 - **Dua akun API: maker ≠ checker (D-80 (5), T033o).** Pengguna yang meng-commit run tidak boleh approve/close periode yang
   sama, juga bukan admin: API menjawab 403 `PERMISSION_DENIED` dengan `details.reason = maker_checker` dan menulis audit
@@ -129,6 +130,7 @@ Catatan T033h/T033h3:
   26 00:00 WIB. Itu bukti waktu sync, bukan bukti isi HRIS, jadi cek dulu dengan HRIS bahwa tanggal 25 memang kosong.
 
 `prune-excluded` tidak dipakai (cakupan D-35.1/D-43 sudah di `salary-legacy`). `dummy-*` **dilarang** di staging/production.
+Rotasi kunci PII (`PAYROLL_PII_KEY`/HMAC) sesudah go-live: `P/docs/runbook-pii-rotation.md` (`sync rotate-pii`/`verify-pii`, D-75).
 
 **`sync employees` dan attachment COMPNT_EMP (D-86 (2), T067a/T067b).** Kepemilikan baris dibaca dari `updated_by`:
 - Upsert ETL selalu menulis `updated_by='ETL'`. Baris aplikasi (user id) dengan kunci (company, NIK, divisi, komponen) yang sama
@@ -349,3 +351,97 @@ Langkah (staging, namespace `<NS>` staging, `APP_ENV` bukan production):
    dibiarkan APPROVED/tidak dipakai bayar (reopen untuk run ulang bila perlu, D-68 tidak mengubah ini); hasil recon salinan menjadi bahan task selisih.
    Catat keputusan + tanggal di ACCEPTANCE L.4 (agregat, tanpa NIK), buat task selisih `T028jN`, go-live geser ke 202702
    (ulangi bagian 5 dengan `yymm` 202702).
+
+## 6. Sync master karyawan bulanan (`sync hris-emp`, D-109, sesudah go-live)
+
+Sumber identitas karyawan = `MGTHRIS.HM_EMP_DATA` (D-109). Kolom payroll (level, status pajak, sub-akun Orion, komponen,
+dept/section, `pe_sts_payroll`) tidak diubah sync. Default CLI dry-run; laporan JSON berisi NIK (PII di-mask), jadi simpan
+hanya di `/out` Job lalu serahkan ke HR dan hapus. **Jangan** dikomit atau ditempel ke tiket.
+
+**Prasyarat (sekali per instance Oracle):**
+- Delta grant `scripts/oracle/11_sysdba_grant_sync_delta.sql` sudah dijalankan SYSDBA di instance **production**
+  `mgtoradb-scan.mutugading.com:1521/althara` (S5: `HM_EMP_DATA`, `HM_DIVISION`, `HM_BANK`). Cek sebagai `PAYROLL_SYNC_RO`:
+  `SELECT COUNT(*) FROM mgthris.hm_bank;` harus jalan (bukan ORA-00942).
+- **`PAYROLL_SYNC_ORACLE_HOST` harus menunjuk host production** (`mgtoradb-scan.mutugading.com`, sama dengan instance tempat
+  delta 11 dijalankan). Temuan T184: `.env` dev menunjuk `192.168.0.7` (instance ALTHARA di server `mgtracdb`), yang tidak punya
+  grant `HM_BANK`; gejalanya ORA-00942 pada `HM_BANK` padahal `HM_EMP_DATA` terbaca. Cek isi `payroll-oracle-sync-secret`
+  (`HOST`/`SERVICE`) sebelum Job jalan.
+- Kunci PII Job = kunci production (`payroll-pii-secret`). Kunci salah → `sqlstate 39000` saat membaca `pyr_employee`.
+
+**Jadwal:** setiap bulan **sebelum hitung run** (sebelum `att`/`snapshot` periode itu), sesudah HR menutup mutasi karyawan
+bulan berjalan di HRIS. Karyawan baru menjadi draft `pe_sts_payroll`=1 (D-109 (6)); HR melengkapi level/status pajak dan
+mengaktifkan lewat UI sebelum run dihitung. KTP/NPWP draft yang di HRIS terenkripsi (`ENCRYPTED_HRIS` dengan `emp_id` 0)
+tetap kosong: HR mengisinya lewat UI sebelum aktivasi.
+
+**CronJob dry-run otomatis (T190, D-112 (2)):** infra `services/payroll-service/overlays/<env>/jobs/cronjobs`
+(`payroll-hris-emp-dryrun`, repo infra `feat/payroll-deploy`). Jadwal: **tanggal 25 setiap bulan 06:00 Asia/Jakarta**
+(`concurrencyPolicy: Forbid`, `activeDeadlineSeconds` 30 menit); ubah `spec.schedule` di base kalau HR menutup mutasi pada tanggal lain.
+Isinya hanya `hris-emp -company 1` **tanpa `-apply`**; `-apply` tetap manual (langkah 3). Satu CronJob per company: salin
+manifest dan ubah nama + `-company` kalau company kedua go-live. Staging dibuat `suspend: true` sampai go-live
+(`kubectl -n goapps-staging patch cronjob payroll-hris-emp-dryrun -p '{"spec":{"suspend":false}}'`). Terapkan manual (tidak lewat ArgoCD):
+`kustomize build services/payroll-service/overlays/<env>/jobs/cronjobs | sed "s|IMAGE_TAG|<tag>|" | kubectl apply -f -`.
+Secret Oracle `payroll-oracle-sync-secret` harus menunjuk `mgtoradb-scan` (lihat prasyarat). Berkas `-out` hanya di emptyDir dan
+hilang bersama pod; **hasil dibaca di layar laporan sync (T189, izin `payroll.employee.sync.view`) atau tabel
+`pyr_emp_sync_run`/`pyr_emp_sync_item` (T187)**, bukan dari pod. Run gagal: `kubectl -n <ns> logs job/<nama>`; stdout hanya hitungan.
+Cek: `kubectl -n <ns> get cronjob payroll-hris-emp-dryrun` (LAST SCHEDULE) dan baris run terbaru di layar.
+
+**Retensi riwayat (T191):** `pyr_emp_sync_run`/`_item` append-only dan CronJob menimbunnya tiap bulan. Hapus yang lebih tua dari 24 bulan
+(item ikut lewat cascade) dengan `sync prune-emp-sync -dsn <payroll_etl dsn> [-keep-months 24]` (default dry-run: hanya menghitung;
+tambah `-apply` untuk menghapus). Delete lewat fungsi `fn_purge_emp_sync_run` (SECURITY DEFINER, minimal 30 hari); role ETL/app tetap tanpa DELETE.
+Jalankan manual sesekali (mis. tiap kuartal); tidak perlu CronJob.
+
+**Purge salinan PDF slip (T212, D-116 (6), D-118):** hanya relevan bila `PAYROLL_SLIP_RETAIN_PDF` aktif; salinan di `pyr_slip_pdf`
+disimpan 90 hari (`psf_expires_at`) lalu tidak dipakai lagi, tetapi barisnya baru hilang lewat purge. Hapus yang kedaluwarsa dengan
+`sync prune-slip-pdf -dsn <payroll_etl dsn> -company <CID> [-apply]` (default dry-run: hanya menghitung; `-apply` menghapus dan menulis
+satu baris audit `ETL_PURGE_SLIP_PDF` berisi company, batas waktu, dan jumlah, tanpa NIK). Delete lewat `fn_purge_slip_pdf`
+(SECURITY DEFINER; EXECUTE hanya `payroll_etl`), role app/ETL tetap tanpa DELETE di tabelnya. Satu company per panggilan. Jadwal: manual
+sesudah tiap siklus slip (mis. bulanan, sebelum rotasi PII supaya ciphertext lama tidak ikut dirotasi); CronJob menyusul di infra, bukan
+bagian task ini. **Salinan basi karena fingerprint berbeda (D-118; mis. tanggal lahir/kebijakan password dikoreksi HR) tidak dihapus
+purge**: salinan itu tetap ada sampai `psf_expires_at`, dan selama itu slip NIK tersebut dirender ulang setiap kali diunduh atau dikirim ulang
+(salinan lama tidak dipakai, salinan baru tidak disimpan karena baris untuk (company, run, NIK) masih ada). Tidak ada tindakan yang
+diperlukan selain menunggu kedaluwarsa atau menjalankan purge sesudah itu.
+
+**Backfill `pe_ktp_hash` (T193, D-108 (2)(a); sekali, sesudah migrasi 20261218011155 di production F2):** kolom `pe_ktp_hash` (kunci YTD cadangan)
+kosong untuk semua karyawan lama sampai diisi. Jalankan SEKALI, **sebelum ETL/`hris-emp` pertama dan sebelum `rotate-pii` pertama**
+sesudah migrasi, dengan kunci production (`PAYROLL_PII_KEY`, `PAYROLL_PII_HMAC_KEY`):
+```sh
+["backfill-ktp-hash","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>"]            # dry-run: hanya hitung
+["backfill-ktp-hash","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-apply"]    # tulis, per batch 500 baris
+```
+Keluaran hanya hitungan (karyawan ber-KTP, akan diisi, sudah terisi, KTP tidak valid, tidak terbaca, hash tidak cocok). Dekripsi lalu
+aturan `CleanKTP` (16 digit, bukan satu digit berulang) lalu HMAC; KTP tidak valid tetap NULL. Idempoten (run kedua mengisi 0) dan satu baris
+audit `ETL_BACKFILL_KTP_HASH` per run berisi jumlah saja. Backfill **tidak** menaikkan `pe_version` dan tidak mengubah `updated_by`.
+`-apply` ditolak sebelum menulis apa pun bila ada ciphertext tidak terbaca atau hash yang sudah ada tidak cocok (hampir pasti kunci salah);
+perbaiki kunci, jangan paksa. Periode CLOSED tidak terkait (yang berubah master karyawan, bukan run).
+- **ETag UI basi sekali:** ETL pertama sesudah migrasi 20261218011155 mengisi `pe_ktp_hash` (dari NULL) dan menaikkan `pe_version` baris yang hash KTP-nya
+  berubah, sehingga ETag yang sedang dipegang UI basi sekali (412 pada simpan; muat ulang). Menjalankan backfill lebih dulu mencegahnya: ETL
+  lalu melihat hash sudah sama dan tidak menaikkan versi.
+- **`rotate-pii` abort** bila `pe_ktp_hash` terisi tetapi `pe_ktp_enc` NULL (hash tanpa KTP; tidak bisa diverifikasi). Backfill melaporkan
+  jumlahnya sebagai "hash tanpa KTP"; selesaikan (kosongkan hash atau isi KTP lewat UI) sebelum rotasi kunci. Karena itu backfill dijalankan sebelum rotasi.
+
+**Urutan:**
+1. Dry-run per divisi (Job `payroll-sync`, pola 2.3):
+   ```sh
+   ["hris-emp","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-division","SOLO","-out","/out/hris_emp_<YYMM>_SOLO.json"]
+   ```
+   stdout hanya hitungan per kategori; simpan log.
+2. Tinjau laporan bersama HR (kategori di `empsync/plan.go`): `STATUS_DIFF` (HRIS ≠ payroll, tidak diubah sync; HR yang memutuskan
+   lewat UI), `NO_HRIS_PAIR`, `NIK_DUP_HRIS`/`SYSID_DUP_HRIS` (perbaiki di HRIS), `VALUE_DIFF` (NPWP/KTP/rekening beda, tidak
+   ditimpa; nama bank dibandingkan lewat kode `HM_BANK.HMB_SYS_ID` dengan alias "BANK <nama>", D-111), `INVALID_HRIS`,
+   `ENCRYPTED_HRIS` (KTP/NPWP HRIS terenkripsi: tidak diisi dan tidak dibandingkan, hanya dihitung, D-111; KTP/NPWP payroll
+   tetap salinan legacy D-109 (3)), `RESIGN_CLEARED`, dan
+   **`NIK_CHANGE_HELD`**: perubahan NIK HRIS **tidak** diterapkan (D-110 ACCEPTED: `sync hris-emp` tidak mengubah `pe_nik`, NIK masih bagian kunci `pyr_employee`
+   dan komponen); kolom lain karyawan itu tetap disinkron. Perubahan NIK ditangani saat cutover NIK HRIS fase 3 (D-110).
+   Operator: catat NIK lama → NIK baru dari laporan; tidak ada tindakan di payroll sampai cutover (D-110).
+3. `-apply` hanya sesudah tinjauan disetujui, per divisi, dengan argumen yang sama + `"-apply"`. `-max-update` (default 50)
+   membatasi karyawan diubah+dibuat; lebih → gagal + rollback. Sync **pertama** mengisi `pe_hris_sys_id` semua karyawan
+   (dry-run T184: ±2.900 update), jadi naikkan `-max-update` sesuai hitungan dry-run langkah 1, hanya untuk run pertama.
+4. Ulangi dry-run: kategori perubahan harus 0 (kecuali yang memang hanya dilaporkan). Audit `ETL_HRIS_EMP_UPDATE|CREATE`
+   di `pyr_audit_log`.
+
+Dept/section **tidak** dibandingkan: kode HRIS (`HMDEP`/`HMSEC`) dan kode GL payroll beda sistem dan belum ada peta kodenya
+(D-111), jadi dept/section tidak disinkron.
+
+Acuan dry-run T186 (prod vs DB dev, company 3): `ENCRYPTED_HRIS` ±2.900 (KTP+NPWP), `VALUE_DIFF` hanya rekening/nama rekening
+(satuan), `INVALID_HRIS` hanya baris HRIS tanpa SYS_ID/NIK, tidak ada `DEPT_CHANGED`/`SECTION_CHANGED`. Angka jauh berbeda
+(mis. `VALUE_DIFF` bank ratusan, atau KTP/NPWP muncul di `INVALID_HRIS` ratusan) → berhenti, cek format HRIS sebelum `-apply`.
