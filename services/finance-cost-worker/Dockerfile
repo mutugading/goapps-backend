@@ -22,7 +22,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
     -o /bin/finance-cost-worker \
     ./cmd/server
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 WORKDIR /app
 
