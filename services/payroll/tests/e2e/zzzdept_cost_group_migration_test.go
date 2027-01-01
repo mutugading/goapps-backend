@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-// T242 (D-133 (2)): migration 000065 runs down → up cleanly, the seed is idempotent and only fills a company MGT that
+// T242 (D-133 (2)): migration 20261217100000 runs down → up cleanly, the seed is idempotent and only fills a company MGT that
 // has division SOLO, and the table keeps the MB-only constraint. Everything in one rolled back transaction.
-func TestMigration000065_DeptCostGroupDownUpSeed(t *testing.T) {
+func TestMigration20261217100000_DeptCostGroupDownUpSeed(t *testing.T) {
 	bg := context.Background()
 	read := func(name string) string {
 		b, err := os.ReadFile(filepath.Join("..", "..", "migrations", "postgres", name))
@@ -37,17 +37,17 @@ func TestMigration000065_DeptCostGroupDownUpSeed(t *testing.T) {
 		}
 		return n
 	}
-	must(read("000065_dept_cost_group.down.sql"))
+	must(read("20261217100000_dept_cost_group.down.sql"))
 	var reg *string
 	if e := tx.QueryRowContext(bg, `SELECT to_regclass('payroll.pyr_dept_cost_group')::text`).Scan(&reg); e != nil || reg != nil {
 		t.Fatalf("down must drop the table: %v %v", reg, e)
 	}
-	must(read("000065_dept_cost_group.up.sql"))
+	must(read("20261217100000_dept_cost_group.up.sql"))
 	must(`INSERT INTO payroll.pyr_company (pco_code, pco_name) VALUES ('MGT','Seed test') ON CONFLICT (pco_code) DO NOTHING`)
 	must(`INSERT INTO payroll.pyr_division_ref SELECT pco_company_id, 'SOLO', 'Solo' FROM payroll.pyr_company WHERE pco_code='MGT' ON CONFLICT DO NOTHING`)
-	must(read("000065_dept_cost_group.up.sql")) // seed again: company MGT + SOLO now exist
+	must(read("20261217100000_dept_cost_group.up.sql")) // seed again: company MGT + SOLO now exist
 	first := count()
-	must(read("000065_dept_cost_group.up.sql")) // and once more: idempotent
+	must(read("20261217100000_dept_cost_group.up.sql")) // and once more: idempotent
 	if first < 1 || count() != first {
 		t.Fatalf("seed must add MB once and stay idempotent: %d then %d", first, count())
 	}

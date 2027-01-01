@@ -190,7 +190,7 @@ func TestPrepare_CostGroupFitsColumn(t *testing.T) {
 	}
 }
 
-// Seed of migration 000065 does not run in a new environment (company created after migrate): an empty list must
+// Seed of migration 20261217100000 does not run in a new environment (company created after migrate): an empty list must
 // never turn Permanent MB employees into MGT, while Contract (status only) is still derived.
 func TestBuildPlanWith_EmptyMBListDoesNotGuessMGT(t *testing.T) {
 	empty := &CostGroupRules{MBDepts: map[string]bool{}}

@@ -64,7 +64,7 @@ juga menjalankan `make grants`. Testcontainers (`tests/{e2e,etl,isolation}`) men
    ```
    Keluaran satu baris `OK|FAIL <cek> <detail>` per cek (versi `schema_migrations_payroll` + `dirty=false`, role, ACL
    tabel/kolom/sequence/fungsi lewat `has_*_privilege`, tabel non-global ber-RLS + policy, `SECURITY DEFINER` ber-`search_path`),
-   tanpa nama/nominal (I25). `expect_version` = nomor migrasi terakhir di `migrations/` image; fungsi SECURITY DEFINER
+   tanpa nama/nominal (I25). `expect_version` = nomor migrasi terakhir di `migrations/` image (timestamp 14 digit penuh, mis. `20261217100300`); fungsi SECURITY DEFINER
    wajib termasuk `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245), EXECUTE hanya `payroll_app` (dipanggil
    `payroll-admin`). psql keluar 0 walau ada FAIL: gagalkan langkah deploy kalau `grep -c '^FAIL'` > 0. Matriks hak
    di berkas ini harus sejalan dengan `grants.sql`; ubah `grants.sql` = ubah `check_ready.sql` (tes `TestCheckReady`).

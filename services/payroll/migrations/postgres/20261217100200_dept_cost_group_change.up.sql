@@ -1,5 +1,5 @@
 -- [T245] D-133 (2): daftar departemen grup biaya MB dikelola di GoApps lewat pengajuan (ADD/REMOVE) yang harus disetujui
--- orang lain (4-eyes), keduanya diaudit (DEPT_COST_GROUP_*). Pola sama dengan pyr_gl_setup_change (000066, T243):
+-- orang lain (4-eyes), keduanya diaudit (DEPT_COST_GROUP_*). Pola sama dengan pyr_gl_setup_change (20261217100100, T243):
 -- payroll_app hanya boleh INSERT pengajuan PENDING atas nama dirinya (policy p_ins) dan memutuskan lewat
 -- payroll.fn_dept_cost_group_decide (SECURITY DEFINER); DML langsung ke pyr_dept_cost_group dan UPDATE/DELETE pengajuan dicabut
 -- (deploy/grants.sql). Perubahan daftar tidak mengubah pe_cost_group karyawan sampai sync karyawan berikutnya.
