@@ -24,6 +24,18 @@ func glAdminCtx(t *testing.T, user string) context.Context {
 	return scope.WithIdentity(context.Background(), scope.Identity{UserID: user, Scopes: []scope.Scope{sc}})
 }
 
+// glGroupMap registers gl_group in pyr_gl_group_map of SOLO for the test (Propose UPSERT refuses unmapped groups, T247).
+func glGroupMap(t *testing.T, group string) {
+	t.Helper()
+	if _, err := ownDB.Exec(`INSERT INTO payroll.pyr_gl_group_map (pggm_company_id, pggm_division, pggm_level, pggm_gl_group)
+	  VALUES (1,'SOLO','LVL-'||$1,$1) ON CONFLICT DO NOTHING`, group); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = ownDB.Exec(`DELETE FROM payroll.pyr_gl_group_map WHERE pggm_gl_group = $1`, group) //nolint:errcheck // test
+	})
+}
+
 func wantCode(t *testing.T, err error, code apperr.Code) {
 	t.Helper()
 	var ae *apperr.Error
@@ -41,6 +53,7 @@ func TestGlSetupAdmin(t *testing.T) {
 	defer func() { _ = raw.Close() }() //nolint:errcheck // test
 	svc := glsetup.NewService(postgres.NewDBFromSQL(raw), audit.NewWriter())
 	const code = "TGL243"
+	glGroupMap(t, "GLADMIN")
 	t.Cleanup(func() { // jangan tinggalkan APPLIED: gl-seed di tes lain akan menolak
 		for _, q := range []string{
 			`DELETE FROM payroll.pyr_gl_setup_change WHERE pgc_gl_group = 'GLADMIN'`,
@@ -220,6 +233,7 @@ func TestGlSetupAdminEdgeCases(t *testing.T) {
 			}
 		}
 	})
+	glGroupMap(t, "GLEDGE")
 	if _, err := ownDB.Exec(`INSERT INTO payroll.pyr_gl_setup (pgs_company_id, pgs_division, pgs_journal_type, pgs_gl_group, pgs_line_kind,
 	  pgs_account_main, pgs_drcr, pgs_valid_from, pgs_legacy_row) VALUES (1,'SOLO','GAJI','GLEDGE','PAYABLE','205000','C',201712,'{}'::jsonb)`); err != nil {
 		t.Fatal(err)

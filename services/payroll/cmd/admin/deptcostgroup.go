@@ -2,20 +2,16 @@ package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"strconv"
 	"strings"
 
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/deptcostgroup"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/cliutil"
-	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/scope"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/audit"
-	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/postgres"
 )
 
 type dcgOpts struct {
@@ -35,7 +31,7 @@ func parseDeptFlags(sub string, args []string) (*dcgOpts, error) {
 	fs.StringVar(&o.note, "note", "", "catatan keputusan")
 	fs.StringVar(&o.status, "status", "", "filter pending: PENDING|APPLIED|REJECTED")
 	fs.Int64Var(&o.id, "id", 0, "id pengajuan")
-	fs.StringVar(&o.actor, "actor", "", "identitas aktor untuk audit dan 4-eyes (wajib; pengaju dan penyetuju harus berbeda)")
+	fs.StringVar(&o.actor, "actor", "", "user_id IAM aktor, harus terdaftar di pyr_user_scope dengan scope divisi ini (wajib; pengaju dan penyetuju harus orang berbeda)")
 	o.dsn = cliutil.SecretString(fs, "dsn", "DSN role payroll_app", "PAYROLL_APP_DSN")
 	if err := fs.Parse(args); err != nil {
 		return nil, err
@@ -57,24 +53,12 @@ func deptCostGroup(ctx context.Context, sub string, args []string, out io.Writer
 	if err != nil {
 		return err
 	}
-	if o.company < 1 || o.company > 32767 {
-		return fmt.Errorf("-company %d di luar rentang", o.company)
-	}
-	sc, err := scope.New(int16(o.company), o.division) //nolint:gosec // range checked above
+	ctx, db, closeDB, err := connectAs(ctx, *o.dsn, o.actor, o.company, o.division)
 	if err != nil {
 		return err
 	}
-	raw, err := sql.Open("pgx", *o.dsn)
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if cerr := raw.Close(); cerr != nil {
-			fmt.Fprintln(os.Stderr, "close:", cerr)
-		}
-	}()
-	ctx = scope.WithIdentity(ctx, scope.Identity{UserID: o.actor, Scopes: []scope.Scope{sc}})
-	return runDeptCostGroup(ctx, deptcostgroup.NewService(postgres.NewDBFromSQL(raw), audit.NewWriter()), sub, o, out)
+	defer closeDB()
+	return runDeptCostGroup(ctx, deptcostgroup.NewService(db, audit.NewWriter()), sub, o, out)
 }
 
 // Subcommand names of dept-cost-group (the others are shared with gl-setup).

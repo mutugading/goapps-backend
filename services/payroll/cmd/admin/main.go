@@ -1,5 +1,5 @@
 // Package main is the payroll admin CLI (D-133 (3), T243): master data that lives in GoApps and has no UI yet. Run by IT
-// as payroll_app with an explicit actor; every change is audited and needs a second person (4-eyes).
+// as payroll_app with an explicit actor (an IAM user_id registered in pyr_user_scope, verified by connectAs); every change is audited and needs a second person (4-eyes).
 //
 //	payroll-admin gl-setup list|pending|upsert|disable|approve|reject
 //	payroll-admin dept-cost-group list|pending|add|remove|approve|reject   (daftar departemen MB, D-133 (2), T245)
@@ -32,7 +32,7 @@ const usage = `usage:
   payroll-admin gl-setup upsert  -division SOLO -journal GAJI -group Operator [-cost MGT|MB|CONTRACT] (-component T001 | -kind PAYABLE)
                                  -main 405300 [-sub 405301] -drcr D [-desc T] [-sub-from-employee] -effective 202701 -reason "..." -actor U -dsn ...
   payroll-admin gl-setup disable -division SOLO -journal GAJI -group Operator [-cost ..] (-component .. | -kind PAYABLE) -effective 202701 -reason "..." -actor U -dsn ...
-  payroll-admin gl-setup approve -division SOLO -id N [-note T] -actor <orang lain> -dsn ...   (4-eyes: bukan pengaju)
+  payroll-admin gl-setup approve -division SOLO -id N [-note T] -actor <user_id orang lain> -dsn ...   (4-eyes: bukan pengaju)
   payroll-admin gl-setup reject  -division SOLO -id N -note T -actor U -dsn ...
 upsert/disable hanya mengajukan; baris setup berubah setelah approve. Versi baru berlaku mulai -effective (harus sesudah periode APPROVED/CLOSED terakhir).
 
@@ -40,7 +40,7 @@ upsert/disable hanya mengajukan; baris setup berubah setelah approve. Versi baru
   payroll-admin dept-cost-group pending -division SOLO [-status PENDING|APPLIED|REJECTED] -actor U -dsn ...
   payroll-admin dept-cost-group add     -division SOLO -dept MB -reason "..." -actor U -dsn ...
   payroll-admin dept-cost-group remove  -division SOLO -dept MB -reason "..." -actor U -dsn ...
-  payroll-admin dept-cost-group approve -division SOLO -id N [-note T] -actor <orang lain> -dsn ...   (4-eyes: bukan pengaju)
+  payroll-admin dept-cost-group approve -division SOLO -id N [-note T] -actor <user_id orang lain> -dsn ...   (4-eyes: bukan pengaju)
   payroll-admin dept-cost-group reject  -division SOLO -id N -note T -actor U -dsn ...
 add/remove hanya mengajukan; daftar MB berubah setelah approve. Grup biaya karyawan baru berubah pada sync karyawan berikutnya.`
 
@@ -93,7 +93,7 @@ func parseFlags(sub string, args []string) (*opts, error) {
 	fs.StringVar(&o.status, "status", "", "filter pending: PENDING|APPLIED|REJECTED")
 	fs.IntVar(&o.at, "at", 0, "list: hanya versi aktif pada yymm ini")
 	fs.Int64Var(&o.id, "id", 0, "id pengajuan")
-	fs.StringVar(&o.actor, "actor", "", "identitas aktor untuk audit dan 4-eyes (wajib; pengaju dan penyetuju harus berbeda)")
+	fs.StringVar(&o.actor, "actor", "", "user_id IAM aktor, harus terdaftar di pyr_user_scope dengan scope divisi ini (wajib; pengaju dan penyetuju harus orang berbeda)")
 	o.dsn = cliutil.SecretString(fs, "dsn", "DSN role payroll_app", "PAYROLL_APP_DSN")
 	if err := fs.Parse(args); err != nil {
 		return nil, err
@@ -123,24 +123,36 @@ func glSetup(ctx context.Context, sub string, args []string, out io.Writer) erro
 	if err != nil {
 		return err
 	}
-	if o.company < 1 || o.company > 32767 {
-		return fmt.Errorf("-company %d di luar rentang", o.company)
-	}
-	sc, err := scope.New(int16(o.company), o.division) //nolint:gosec // range checked above
+	ctx, db, closeDB, err := connectAs(ctx, *o.dsn, o.actor, o.company, o.division)
 	if err != nil {
 		return err
 	}
-	raw, err := sql.Open("pgx", *o.dsn)
-	if err != nil {
-		return err
+	defer closeDB()
+	return runGlSetup(ctx, glsetup.NewService(db, audit.NewWriter()), sub, o, out)
+}
+
+// connectAs opens payroll_app and verifies -actor against pyr_user_scope (T247): unknown user_id or no scope on the division is
+// refused before anything is read or written. The returned context carries the identity with the scopes of that user.
+func connectAs(ctx context.Context, dsn, actor string, company int, division string) (context.Context, *postgres.DB, func(), error) {
+	if company < 1 || company > 32767 {
+		return ctx, nil, nil, fmt.Errorf("-company %d di luar rentang", company)
 	}
-	defer func() {
+	raw, err := sql.Open("pgx", dsn)
+	if err != nil {
+		return ctx, nil, nil, err
+	}
+	closeDB := func() {
 		if cerr := raw.Close(); cerr != nil {
 			fmt.Fprintln(os.Stderr, "close:", cerr)
 		}
-	}()
-	ctx = scope.WithIdentity(ctx, scope.Identity{UserID: o.actor, Scopes: []scope.Scope{sc}})
-	return runGlSetup(ctx, glsetup.NewService(postgres.NewDBFromSQL(raw), audit.NewWriter()), sub, o, out)
+	}
+	db := postgres.NewDBFromSQL(raw)
+	id, err := cliutil.ResolveActor(ctx, postgres.NewScopeResolver(db), actor, int16(company), division) //nolint:gosec // range checked above
+	if err != nil {
+		closeDB()
+		return ctx, nil, nil, err
+	}
+	return scope.WithIdentity(ctx, id), db, closeDB, nil
 }
 
 // Subcommand names.
