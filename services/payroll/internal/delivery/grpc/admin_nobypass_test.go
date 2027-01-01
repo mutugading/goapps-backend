@@ -82,7 +82,7 @@ func TestIAMSeedCoversPermissions(t *testing.T) {
 // TestIAMPayrollAdminRoleSeed (T214, D-119): the PAYROLL_ADMIN role carries exactly the D-119 (2) permission list, every
 // code is seeded by the IAM payroll migrations, and no approve/close/reopen/commit right (4-eyes) leaks into it.
 func TestIAMPayrollAdminRoleSeed(t *testing.T) {
-	b, err := os.ReadFile("../../../../iam/migrations/postgres/20261218080000_seed_payroll_admin_role.up.sql") //nolint:gosec // fixed in-repo path
+	b, err := os.ReadFile("../../../../iam/migrations/postgres/20270101152722_seed_payroll_admin_role.up.sql") //nolint:gosec // fixed in-repo path
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +148,7 @@ func TestIAMPayrollAdminRoleSeed(t *testing.T) {
 			t.Errorf("%s must not be in the PAYROLL_ADMIN seed", banned)
 		}
 	}
-	down, err := os.ReadFile("../../../../iam/migrations/postgres/20261218080000_seed_payroll_admin_role.down.sql") //nolint:gosec // fixed in-repo path
+	down, err := os.ReadFile("../../../../iam/migrations/postgres/20270101152722_seed_payroll_admin_role.down.sql") //nolint:gosec // fixed in-repo path
 	if err != nil {
 		t.Fatal(err)
 	}

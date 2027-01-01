@@ -1,5 +1,5 @@
 -- IAM Service Database Migrations
--- 20261218080000: Role PAYROLL_ADMIN for payroll operations (T214, D-119).
+-- 20270101152722: Role PAYROLL_ADMIN for payroll operations (T214, D-119).
 --
 -- Holds the payroll permissions HR needs for the F2 features (calendar, GL layout, reports, dry run).
 -- Deliberately WITHOUT: period approve/close/reopen, run.salary.commit, every *.approve (4-eyes),

@@ -1,5 +1,5 @@
 -- IAM Service Database Migrations
--- 20261218011157: Permission to read the HRIS employee sync history (T188, D-112 (1)).
+-- 20270101152721: Permission to read the HRIS employee sync history (T188, D-112 (1)).
 --
 -- Read only (runs and report items of `sync hris-emp`, already masked). Granted explicitly: SUPER_ADMIN only by default (D-12).
 

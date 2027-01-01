@@ -6,7 +6,7 @@ Seed: `services/iam/migrations/postgres/20261217080000_seed_payroll_menu_and_per
 Aksi `commit` dan `close` ditambahkan ke whitelist `chk_permission_action` di migrasi yang sama.
 Kolom role = pemberian default menurut spec 07 (belum di-seed ke role kecuali SUPER_ADMIN, lihat D-12).
 O=Officer, S=Supervisor, F=Finance, A=Admin.
-Role `PAYROLL_ADMIN` (D-119, seed `20261218080000_seed_payroll_admin_role.up.sql`, `is_system=false`) sudah di-seed; penanda **[PA]** di kolom Role =
+Role `PAYROLL_ADMIN` (D-119, seed `20270101152722_seed_payroll_admin_role.up.sql`, `is_system=false`) sudah di-seed; penanda **[PA]** di kolom Role =
 kode itu dimiliki `PAYROLL_ADMIN`. Tanpa [PA] = tidak diberi (approve/close/reopen/commit, `*.create`, loan, thr, mail, formula/subsidy/rule, fx).
 Penugasan role ke user lewat UI IAM, bukan seed.
 
@@ -44,7 +44,7 @@ Penugasan role ke user lewat UI IAM, bukan seed.
 | `report.read` | `payroll.report.data.view` | O S F [PA] |
 | `salary.view` | `payroll.salary.amount.view` | O S F (admin TIDAK) [PA] |
 | `audit.read` | `payroll.audit.log.view` | S A [PA] |
-| `employee.sync.view` | `payroll.employee.sync.view` | S A (baca riwayat sync HRIS, T188; seed 20261218011157 memberi ke SUPER_ADMIN saja, role lain diberi eksplisit; NIK/nama tidak di-mask) [PA] |
+| `employee.sync.view` | `payroll.employee.sync.view` | S A (baca riwayat sync HRIS, T188; seed 20270101152721 memberi ke SUPER_ADMIN saja, role lain diberi eksplisit; NIK/nama tidak di-mask) [PA] |
 | `formula.write` / `.approve` | `payroll.formula.rule.update` / `.approve` | A / S |
 | `subsidy.write` / `.approve` | `payroll.subsidy.rule.update` / `.approve` | S F / F S |
 | `fx.write` | `payroll.fx.rate.update` | F |
