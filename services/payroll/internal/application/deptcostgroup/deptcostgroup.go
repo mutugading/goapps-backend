@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgconn"
 
@@ -35,6 +36,9 @@ const (
 	StatusApplied  = "APPLIED"
 	StatusRejected = "REJECTED"
 )
+
+// maxTextLen is the varchar(500) limit of pdc_reason and pdc_decision_note (characters, not bytes).
+const maxTextLen = 500
 
 // Proposal is a requested change of the list.
 type Proposal struct {
@@ -88,7 +92,7 @@ func (p *Proposal) Validate() error {
 		return invalid("dept", "kode departemen wajib (maks 50 karakter)")
 	case strings.TrimSpace(p.Reason) == "":
 		return invalid("reason", "alasan wajib")
-	case len(p.Reason) > 500:
+	case utf8.RuneCountInString(strings.TrimSpace(p.Reason)) > maxTextLen:
 		return invalid("reason", "alasan maksimal 500 karakter")
 	}
 	return nil
@@ -213,6 +217,10 @@ SELECT EXISTS (SELECT 1 FROM payroll.pyr_dept_cost_group WHERE pdcg_company_id =
 		if err := tx.QueryRowContext(ctx, `
 INSERT INTO payroll.pyr_dept_cost_group_change (pdc_company_id, pdc_division, pdc_dept_code, pdc_action, pdc_reason, pdc_requested_by)
 VALUES ($1,$2,$3,$4,$5,$6) RETURNING pdc_id`, p.CompanyID, p.Division, p.DeptCode, p.Action, strings.TrimSpace(p.Reason), who).Scan(&id); err != nil {
+			var pe *pgconn.PgError
+			if errors.As(err, &pe) && pe.Code == "23505" { // ux_pdc_one_pending (000068): Propose lain menyelip sesudah cek di atas
+				return apperr.New(apperr.CodeConflict, "sudah ada pengajuan PENDING untuk departemen "+p.DeptCode+"; putuskan dulu", nil)
+			}
 			return fmt.Errorf("insert change: %w", err)
 		}
 		return s.audit.Write(ctx, tx, audit.Entry{CompanyID: p.CompanyID, Division: p.Division, Action: ActionPropose,
@@ -238,6 +246,9 @@ func (s *Service) Reject(ctx context.Context, company int16, division string, id
 func (s *Service) decide(ctx context.Context, company int16, division string, id int64, note string, approve bool) error {
 	if _, err := actor(ctx); err != nil {
 		return err
+	}
+	if utf8.RuneCountInString(strings.TrimSpace(note)) > maxTextLen {
+		return invalid("note", "catatan maksimal 500 karakter")
 	}
 	if err := inScope(ctx, company, division); err != nil {
 		return err

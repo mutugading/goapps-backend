@@ -43,7 +43,7 @@ var allowedKeys = toSet(
 	"change_id", "aksi", "efektif", "berlaku_dari", "lama", "baru", "hasil", "akun_main", "akun_sub", "drcr", "deskripsi",
 	"sub_dari_karyawan", "ditutup_sampai", "pengaju", "pemutus", "catatan",
 	// dept cost group master (T245): kode departemen ada di entity_key, bukan PII
-	"grup", "dibuat_oleh",
+	"grup_biaya", "dibuat_oleh",
 )
 
 // deniedKeys document the PII fields of audited structs that are masked on purpose

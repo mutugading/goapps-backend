@@ -56,7 +56,7 @@ SELECT ARRAY[
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif',
   'change_id', 'aksi', 'efektif', 'berlaku_dari', 'lama', 'baru', 'hasil', 'akun_main', 'akun_sub', 'drcr', 'deskripsi',
   'sub_dari_karyawan', 'ditutup_sampai', 'pengaju', 'pemutus', 'catatan',
-  'grup', 'dibuat_oleh'
+  'grup_biaya', 'dibuat_oleh'
   -- ALLOWLIST END
 ]::text[] AS allow;
 
