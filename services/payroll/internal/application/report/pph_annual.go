@@ -92,6 +92,7 @@ func (l PPHLine) Total() decimal.Decimal {
 type PPHEmp struct {
 	NIK, Nama      string
 	OtherPlacement bool
+	IDConflict     bool // the tax subject holds two different 16-digit NPWPs or KTPs: split per placement, CEK TAX (D-134 (5))
 	Bruto, P1, P5  [pphMonths]decimal.Decimal
 	ThrGross       decimal.Decimal
 	ThrPPh         decimal.Decimal
@@ -182,8 +183,9 @@ type pphAdj struct {
 
 // pphIdent is the name and the other-placement flag of a NIK of the division.
 type pphIdent struct {
-	Nama  string
-	Other bool
+	Nama     string
+	Other    bool
+	Conflict bool
 }
 
 type pphInput struct {
@@ -218,7 +220,7 @@ func (b *pphBuilder) emp(nik, nama string) *PPHEmp {
 	if !ok {
 		e = &PPHEmp{NIK: nik}
 		if id, ok := b.ident[nik]; ok {
-			e.Nama, e.OtherPlacement = id.Nama, id.Other
+			e.Nama, e.OtherPlacement, e.IDConflict = id.Nama, id.Other, id.Conflict
 		}
 		b.emps[nik] = e
 	}
@@ -501,9 +503,11 @@ WHERE pta_company_id = $1 AND pta_division = $2 AND pta_yymm BETWEEN $3 AND $4`,
 	return rows.Err()
 }
 
-// loadPPHIdent reads the name of every NIK of the year and whether it has another placement visible in scope (the
-// tax subject of payroll.fn_ytd_members, the same members ytdSQL merges (D-92 (6a), D-134 (1)), or a later placement whose
-// pe_prev_employee_id points to it). The report row stays per NIK.
+// loadPPHIdent reads the name of every NIK of the year, whether it has another placement visible in scope (the tax subject
+// of payroll.fn_ytd_subject, the same members ytdSQL merges (D-92 (6a), D-134 (1)), or a later placement whose
+// pe_prev_employee_id points to it), and whether it belongs to a subject fn_ytd_subject splits for an identity conflict
+// (D-134 (5), the same decision as run and A1): its own, or the one of a later placement pointing to it (the A1 flags that old
+// placement CEK TAX too). The report row stays per NIK.
 func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error {
 	seen := map[string]struct{}{}
 	var niks []string
@@ -528,11 +532,17 @@ func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error 
 	rows, err := tx.QueryContext(ctx, `WITH t AS (
   SELECT e.pe_id, e.pe_nik, e.pe_nama FROM payroll.pyr_employee e
   WHERE e.pe_company_id = $1 AND e.pe_division = $2 AND e.pe_nik = ANY($3::text[])
-), k AS (
-  SELECT DISTINCT root_id FROM payroll.fn_ytd_members($1::smallint, ARRAY(SELECT pe_id FROM t), $4, true) WHERE m_id <> root_id
+), r AS (
+  SELECT pe_id FROM t
+  UNION SELECT o.pe_id FROM payroll.pyr_employee o JOIN t ON o.pe_prev_employee_id = t.pe_id WHERE o.pe_company_id = $1
+), s AS (
+  SELECT root_id, m_id, c_members FROM payroll.fn_ytd_subject($1::smallint, ARRAY(SELECT pe_id FROM r), $4, true)
+), c AS (
+  SELECT DISTINCT m_id FROM payroll.fn_ytd_members($1::smallint, ARRAY(SELECT root_id FROM s WHERE c_members > 0), $4, true)
 )
-SELECT t.pe_nik, t.pe_nama, EXISTS (SELECT 1 FROM k WHERE k.root_id = t.pe_id)
-  OR EXISTS (SELECT 1 FROM payroll.pyr_employee o WHERE o.pe_company_id = $1 AND o.pe_prev_employee_id = t.pe_id)
+SELECT t.pe_nik, t.pe_nama, EXISTS (SELECT 1 FROM s WHERE s.root_id = t.pe_id AND s.m_id <> s.root_id)
+  OR EXISTS (SELECT 1 FROM payroll.pyr_employee o WHERE o.pe_company_id = $1 AND o.pe_prev_employee_id = t.pe_id),
+  EXISTS (SELECT 1 FROM c WHERE c.m_id = t.pe_id)
 FROM t`, q.CompanyID, q.Division, textArray(niks), a1Depth)
 	if err != nil {
 		return fmt.Errorf("read employees: %w", err)
@@ -541,7 +551,7 @@ FROM t`, q.CompanyID, q.Division, textArray(niks), a1Depth)
 	for rows.Next() {
 		var nik string
 		var id pphIdent
-		if err := rows.Scan(&nik, &id.Nama, &id.Other); err != nil {
+		if err := rows.Scan(&nik, &id.Nama, &id.Other, &id.Conflict); err != nil {
 			return fmt.Errorf("scan employee: %w", err)
 		}
 		in.Ident[nik] = id

@@ -21,6 +21,7 @@ const (
 	keySkipped    = "skipped"
 	keyOpenMonths = "bulan_belum_closed" // D-127 (3): count only
 	keyWider      = "subjek_lebih_luas"  // D-127 (6): count only
+	keyIDConflict = "konflik_identitas"  // D-134 (5): rows split off a conflicting subject, count only
 	keySigned     = "peta_disetujui"
 )
 
@@ -279,7 +280,8 @@ WHERE a.pta_company_id = $1 AND a.pta_yymm BETWEEN $2 AND $3`, company, year*100
 // a1Depth guards the pe_prev_employee_id chain like the run loader.
 const a1Depth = 20
 
-// loadA1Members reads the subject links (fn_ytd_members, in-scope rows only), the out-of-scope signal per placement with data
+// loadA1Members reads the subject links (fn_ytd_subject, in-scope rows only; a conflicting root keeps only itself and is marked
+// in in.Conflict, D-134 (5)), the out-of-scope signal per placement with data
 // (fn_ytd_ids_out_of_scope, counts only), and name, NPWP hash and decrypted NPWP/KTP of every member (in memory only).
 func loadA1Members(ctx context.Context, tx *sql.Tx, company int16, year int, key string, in *a1Input) error {
 	ids := make([]int64, 0, len(in.Emps))
@@ -291,26 +293,14 @@ func loadA1Members(ctx context.Context, tx *sql.Tx, company int16, year int, key
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 	arr := int64Array(ids)
-	rows, err := tx.QueryContext(ctx, `SELECT root_id, m_id FROM payroll.fn_ytd_members($1::smallint, $2::bigint[], $3, true)`,
-		company, arr, a1Depth)
+	memberIDs, err := loadA1Subjects(ctx, tx, company, arr, in)
 	if err != nil {
-		return fmt.Errorf("read YTD members: %w", err)
-	}
-	defer closeRows(rows)
-	memberIDs := map[int64]struct{}{}
-	for rows.Next() {
-		var e [2]int64
-		if err := rows.Scan(&e[0], &e[1]); err != nil {
-			return fmt.Errorf("scan YTD member: %w", err)
-		}
-		in.Edges = append(in.Edges, e)
-		memberIDs[e[1]] = struct{}{}
-	}
-	if err := rows.Err(); err != nil {
 		return err
 	}
-	closeRows(rows)
-	rows, err = tx.QueryContext(ctx, `SELECT out_id FROM payroll.fn_ytd_ids_out_of_scope($1::smallint, $2::bigint[], $3, $4, $5)
+	if err := loadA1InConflict(ctx, tx, company, in); err != nil {
+		return err
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT out_id FROM payroll.fn_ytd_ids_out_of_scope($1::smallint, $2::bigint[], $3, $4, $5)
 WHERE out_placements > 0`, company, arr, year*100+1, year*100+12, a1Depth)
 	if err != nil {
 		return fmt.Errorf("read YTD out of scope: %w", err)
@@ -335,6 +325,61 @@ WHERE out_placements > 0`, company, arr, year*100+1, year*100+12, a1Depth)
 		}
 	}
 	return loadA1People(ctx, tx, company, key, all, in)
+}
+
+// loadA1Subjects reads the (root, member) links of fn_ytd_subject into in.Edges, marks the conflicting roots in in.Conflict
+// (D-134 (5)) and returns the member ids.
+func loadA1Subjects(ctx context.Context, tx *sql.Tx, company int16, arr string, in *a1Input) (map[int64]struct{}, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT root_id, m_id, c_members > 0 FROM payroll.fn_ytd_subject($1::smallint, $2::bigint[], $3, true)`,
+		company, arr, a1Depth)
+	if err != nil {
+		return nil, fmt.Errorf("read YTD members: %w", err)
+	}
+	defer closeRows(rows)
+	memberIDs := map[int64]struct{}{}
+	for rows.Next() {
+		var e [2]int64
+		var conflict bool
+		if err := rows.Scan(&e[0], &e[1], &conflict); err != nil {
+			return nil, fmt.Errorf("scan YTD member: %w", err)
+		}
+		in.Edges = append(in.Edges, e)
+		if conflict {
+			if in.Conflict == nil {
+				in.Conflict = map[int64]bool{}
+			}
+			in.Conflict[e[0]] = true
+		}
+		memberIDs[e[1]] = struct{}{}
+	}
+	return memberIDs, rows.Err()
+}
+
+// loadA1InConflict reads the in-scope members of the subjects fn_ytd_subject split (in.Conflict roots) into in.InConflict.
+func loadA1InConflict(ctx context.Context, tx *sql.Tx, company int16, in *a1Input) error {
+	if len(in.Conflict) == 0 {
+		return nil
+	}
+	roots := make([]int64, 0, len(in.Conflict))
+	for id := range in.Conflict {
+		roots = append(roots, id)
+	}
+	sort.Slice(roots, func(i, j int) bool { return roots[i] < roots[j] })
+	rows, err := tx.QueryContext(ctx, `SELECT DISTINCT m_id FROM payroll.fn_ytd_members($1::smallint, $2::bigint[], $3, true)`,
+		company, int64Array(roots), a1Depth)
+	if err != nil {
+		return fmt.Errorf("read conflicting subjects: %w", err)
+	}
+	defer closeRows(rows)
+	in.InConflict = map[int64]bool{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return fmt.Errorf("scan conflicting subject: %w", err)
+		}
+		in.InConflict[id] = true
+	}
+	return rows.Err()
 }
 
 func loadA1People(ctx context.Context, tx *sql.Tx, company int16, key string, ids []int64, in *a1Input) error {
@@ -413,7 +458,7 @@ func (s *Service) a1Tx(ctx context.Context, q Query, cfg A1Config, jenis string,
 			format = "npwp_full"
 		}
 		audit := map[string]any{"status": status, keyFormat: format, keySkipped: len(d.Rejected), keySkippedNoHead: d.SkippedNoHead,
-			keyOpenMonths: len(d.OpenMonths), keyWider: d.Wider(), keySigned: d.Signed}
+			keyOpenMonths: len(d.OpenMonths), keyWider: d.Wider(), keyIDConflict: d.Conflicts(), keySigned: d.Signed}
 		for k, v := range extra {
 			audit[k] = v
 		}

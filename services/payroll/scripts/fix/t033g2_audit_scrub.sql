@@ -72,7 +72,9 @@ SELECT ARRAY[
   'retain_pdf', 'salinan', 'disimpan',
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif',
-  'bulan_belum_closed', 'subjek_lebih_luas', 'peta_disetujui'
+  'bulan_belum_closed', 'subjek_lebih_luas', 'peta_disetujui',
+  -- T248a (D-134 (5)): A1 rows split off a conflicting tax subject (count). Keep in sync with audit/mask.go.
+  'konflik_identitas'
   -- ALLOWLIST END
 ]::text[] AS allow;
 

@@ -17,9 +17,11 @@ import (
 // (1)): the same function as the YTD of the run, no copy of its logic (D-125 (2)). The pairs (root, member) are closed
 // transitively here (union-find), so an old and a new NIK end up in one subject whichever side the link starts from. Another
 // company is never a member: moving company = a separate bukti potong. A subject with two different 16-digit NPWP hashes or
-// two different KTP hashes (the conflict rule of run ytdSQL, D-134 (1); a 15-digit NPWP never conflicts), or with a
-// placement outside the caller scope that has income in the year (fn_ytd_ids_out_of_scope, counts only), is rejected and
-// listed, never merged silently. A year is exported only when the last period of the year of every in-scope division with runs
+// two different KTP hashes (D-134 (1); a 15-digit NPWP never conflicts) is split per placement and flagged IDConflict (CEK
+// TAX, D-134 (5)), like run: the conflict is decided by payroll.fn_ytd_subject (the function run ytdSQL and the PPh annual
+// report read too), and rechecked here on the transitive union (two non-conflicting subjects sharing one old placement may
+// still conflict once joined). A subject with a placement outside the caller scope that has income in the year
+// (fn_ytd_ids_out_of_scope, counts only) is rejected and listed, never merged silently. A year is exported only when the last period of the year of every in-scope division with runs
 // is CLOSED, with or without a run (December, or the last month of a division that stopped mid-year, D-127 (4), T233); months
 // count only when CLOSED with an ACTIVE top-level run (ENGINE or LEGACY), like PPHSLIP01. Earlier months that are not CLOSED are not summed but listed (OpenMonths)
 // and keep the output DRAFT (D-127 (3)). Every amount is ROUND'ed to rupiah (half away from zero = Oracle ROUND, D-07) before
@@ -50,7 +52,6 @@ const a1Line10 = 7
 
 // Rejection reasons (codes as in the run loader, D-124 (2)).
 const (
-	A1RejectConflict   = "YTD_NPWP_CONFLICT"
 	A1RejectOutOfScope = run.CodeYTDOutOfScope
 )
 
@@ -100,6 +101,9 @@ type A1Row struct {
 	// WiderThanYTD: no placement's YTD group (fn_ytd_members of that root, used by run) holds every placement with data of the
 	// subject; the A1 sum is wider than any run YTD (D-127 (6)), Tax checks it.
 	WiderThanYTD bool
+	// IDConflict: the placement belongs to a tax subject with two different 16-digit NPWPs or KTPs; it is split per placement
+	// (one row each, like the run YTD) and flagged CEK TAX (D-134 (5)).
+	IDConflict bool
 }
 
 // Divs returns the distinct divisions of the subject's placements, sorted.
@@ -213,6 +217,17 @@ func (d A1Data) OpenMonthsIn(divs []string) []A1OpenMonth {
 	return out
 }
 
+// Conflicts counts the rows split off a conflicting tax subject (IDConflict, D-134 (5)).
+func (d A1Data) Conflicts() int {
+	n := 0
+	for _, r := range d.Rows {
+		if r.IDConflict {
+			n++
+		}
+	}
+	return n
+}
+
 // Wider counts the accepted subjects flagged WiderThanYTD.
 func (d A1Data) Wider() int {
 	n := 0
@@ -274,7 +289,11 @@ type a1Input struct {
 	Divisions  []string
 	LastMonths map[string]int
 	Emps       map[int64]*a1Emp
-	Edges      [][2]int64 // (root, member) of fn_ytd_members
+	Edges      [][2]int64     // (root, member) of fn_ytd_subject (a conflicting root has only (root, root))
+	Conflict   map[int64]bool // roots whose subject fn_ytd_subject splits (c_members > 0, D-134 (5))
+	// InConflict: every in-scope member of those subjects (fn_ytd_members of the conflicting roots). A member whose own subject
+	// does not conflict (e.g. the old NIK a conflicting new NIK points to) keeps its group, but its row is flagged CEK TAX too.
+	InConflict map[int64]bool
 	OutOfScope map[int64]bool
 	Salary     []a1Salary
 	Thr        []a1Thr
@@ -429,9 +448,16 @@ func buildA1(in a1Input) A1Data {
 		uf.find(id)
 	}
 	groups := a1Groups(in, uf)
+	split := a1Split(in, uf)
+	key := func(empID int64) int64 {
+		if split[empID] {
+			return -empID // a split placement is its own subject; pe_id > 0, so -pe_id never collides with a union root
+		}
+		return uf.find(empID)
+	}
 	acc := map[int64]*a1Acc{}
 	get := func(empID int64) *a1Acc {
-		g := uf.find(empID)
+		g := key(empID)
 		a, ok := acc[g]
 		if !ok {
 			a = &a1Acc{}
@@ -450,7 +476,7 @@ func buildA1(in a1Input) A1Data {
 	}
 	members := map[int64][]*a1Emp{}
 	for id, e := range in.Emps {
-		g := uf.find(id)
+		g := key(id)
 		members[g] = append(members[g], e)
 	}
 	for g, a := range acc {
@@ -473,12 +499,61 @@ func buildA1(in a1Input) A1Data {
 			return r.Members[i].NIK < r.Members[j].NIK
 		})
 		a1Identity(&r, ms, in.Unmasked)
-		r.WiderThanYTD = a1Wider(ms, groups)
+		r.IDConflict = g < 0 || a1AnyIn(ms, in.InConflict)
+		r.WiderThanYTD = !r.IDConflict && a1Wider(ms, groups)
 		d.Rows = append(d.Rows, r)
 	}
 	sort.Slice(d.Rows, func(i, j int) bool { return d.Rows[i].NIKs[0] < d.Rows[j].NIKs[0] })
 	sort.Slice(d.Rejected, func(i, j int) bool { return d.Rejected[i].NIKs[0] < d.Rejected[j].NIKs[0] })
 	return d
+}
+
+// a1Split returns the placements to split off one by one (D-134 (5)): every member of a union group that holds a root
+// fn_ytd_subject marked conflicting, or whose members together hold two different 16-digit NPWP hashes or two different KTP
+// hashes (the same rule, rechecked on the transitive union).
+func a1Split(in a1Input, uf unionFind) map[int64]bool {
+	byGroup := map[int64][]*a1Emp{}
+	for id, e := range in.Emps {
+		byGroup[uf.find(id)] = append(byGroup[uf.find(id)], e)
+	}
+	split := map[int64]bool{}
+	for _, ms := range byGroup {
+		conflict := false
+		for _, e := range ms {
+			conflict = conflict || in.Conflict[e.ID]
+		}
+		if !conflict && !a1Conflict(ms) {
+			continue
+		}
+		for _, e := range ms {
+			split[e.ID] = true
+		}
+	}
+	return split
+}
+
+// a1AnyIn reports whether a member of ms is in set.
+func a1AnyIn(ms []*a1Emp, set map[int64]bool) bool {
+	for _, e := range ms {
+		if set[e.ID] {
+			return true
+		}
+	}
+	return false
+}
+
+// a1Conflict reports two different 16-digit NPWP hashes (read through run.NPWP16HashE) or two different KTP hashes among ms.
+func a1Conflict(ms []*a1Emp) bool {
+	npwp16, ktp := map[string]struct{}{}, map[string]struct{}{}
+	for _, e := range ms {
+		if e.NPWP16Hash != "" {
+			npwp16[e.NPWP16Hash] = struct{}{}
+		}
+		if e.KTPHash != "" {
+			ktp[e.KTPHash] = struct{}{}
+		}
+	}
+	return len(npwp16) > 1 || len(ktp) > 1
 }
 
 // a1Groups unions the subject links and returns the YTD group of run per root (fn_ytd_members pairs).
@@ -522,23 +597,13 @@ func a1Wider(ms []*a1Emp, groups map[int64]map[int64]bool) bool {
 // a1Members lists the members ("NIK (DIV)", sorted) and the rejection reasons of a subject.
 func a1Members(ms []*a1Emp, out map[int64]bool) ([]string, []string) {
 	niks := make([]string, 0, len(ms))
-	npwp16, ktp := map[string]struct{}{}, map[string]struct{}{}
 	outside := false
 	for _, e := range ms {
 		niks = append(niks, e.NIK+" ("+e.Div+")")
-		if e.NPWP16Hash != "" {
-			npwp16[e.NPWP16Hash] = struct{}{}
-		}
-		if e.KTPHash != "" {
-			ktp[e.KTPHash] = struct{}{}
-		}
 		outside = outside || out[e.ID]
 	}
 	sort.Strings(niks)
 	var reasons []string
-	if len(npwp16) > 1 || len(ktp) > 1 {
-		reasons = append(reasons, A1RejectConflict)
-	}
 	if outside {
 		reasons = append(reasons, A1RejectOutOfScope)
 	}

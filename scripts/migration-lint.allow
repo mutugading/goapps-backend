@@ -39,3 +39,6 @@ R2 services/payroll/migrations/postgres/20261218084926_slip_pdf_purge.up.sql:11 
 R2 services/payroll/migrations/postgres/20261219065438_ytd_key.up.sql:44  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_ids_out_of_scope kunci YTD bersama T228 D-125 (2)
 R2 services/payroll/migrations/postgres/20261219065438_ytd_key.up.sql:70  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_out_of_scope memanggil kunci bersama T228 D-125 (2)
 R2 services/payroll/migrations/postgres/20261219065438_ytd_key.down.sql:6  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down T228 = isi 20261218011156
+R2 services/payroll/migrations/postgres/20270101054013_ytd_id_conflict_split.up.sql:46  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_conflicts hitung konflik identitas satu sumber T248a D-134 (5)
+R2 services/payroll/migrations/postgres/20270101054013_ytd_id_conflict_split.up.sql:73  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_ytd_ids_out_of_scope anggota dari fn_ytd_subject T248a D-134 (5)
+R2 services/payroll/migrations/postgres/20270101054013_ytd_id_conflict_split.down.sql:6  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down T248a = isi 20261219065438

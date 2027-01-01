@@ -188,6 +188,9 @@ func pphAnnualPDF(d PPHAnnualData, e PPHEmp, base pdf.PPHPerson, approvedAt time
 		a.Notes = append(a.Notes, "Bulan belum CLOSED atau belum ada periode (dikosongkan): "+strings.Join(open, ", "))
 	}
 	a.Notes = append(a.Notes, pphNoEstimate)
+	if e.IDConflict {
+		a.Notes = append(a.Notes, noteIDConflict)
+	}
 	if e.OtherPlacement {
 		a.Notes = append(a.Notes, notePlacement)
 	}

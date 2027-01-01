@@ -82,7 +82,8 @@ func (s *sheetWriter) a1Rows(d A1Data) {
 	s.start(SheetA1)
 	s.a1Header(d, "per NPWP")
 	s.put("Satu baris per subjek pajak (rantai NIK + NPWP/KTP, ditutup transitif, D-127 (6)); nilai dibulatkan ke rupiah per baris sebelum dijumlah; baris 9, 11, 12-23 belum dihitung; " +
-		A1WiderFlag + " = subjek lebih luas dari kelompok YTD run mana pun, cek Tax")
+		A1WiderFlag + " = subjek lebih luas dari kelompok YTD run mana pun, cek Tax; kolom Konflik identitas " + A1WiderFlag +
+		" = subjek berisi dua NPWP 16 digit/KTP berbeda, dipisah per penempatan seperti YTD run (D-134 (5)), cek Tax")
 	hdr := make([]any, 0, 6+len(A1Lines)+8)
 	hdr = append(hdr, "NIK (divisi)", hdrNama, "NPWP/NIK", "Sumber", "Masa awal", "Masa akhir")
 	for _, l := range A1Lines[:a1BrutoLines] {
@@ -91,18 +92,21 @@ func (s *sheetWriter) a1Rows(d A1Data) {
 	hdr = append(hdr, "Baris 8 (bruto)")
 	hdr = append(hdr, "Baris 10", "Baris 11")
 	s.put(append(hdr, "Belum dipetakan", "Potongan -1 mengurangi baris 8", "Tax adj Tunjangan", "Tax adj Potongan", "Bruto PPHSLIP01", "Selisih", "PPh dipotong",
-		"Lebih luas dari YTD run")...)
+		"Lebih luas dari YTD run", "Konflik identitas")...)
 	for _, r := range d.Rows {
 		row := []any{strings.Join(r.NIKs, ", "), r.Nama, r.TaxID, r.TaxIDSource, r.FirstYYMM, r.LastYYMM}
 		for _, v := range r.Lines[:a1BrutoLines] {
 			row = append(row, v)
 		}
 		row = append(row, r.Bruto(), r.Lines[a1Line10], pdf.A1NotComputed) // line 11: D-127 (5)
-		wider := ""
+		wider, conflict := "", ""
 		if r.WiderThanYTD {
 			wider = A1WiderFlag
 		}
-		s.put(append(row, r.Unmapped, r.Reduced, r.AdjEarn, r.AdjDeduct, r.BrutoTotal, r.Gap(), r.PPhPaid, wider)...)
+		if r.IDConflict {
+			conflict = A1WiderFlag
+		}
+		s.put(append(row, r.Unmapped, r.Reduced, r.AdjEarn, r.AdjDeduct, r.BrutoTotal, r.Gap(), r.PPhPaid, wider, conflict)...)
 	}
 	if d.SkippedNoHead > 0 {
 		s.put()
@@ -130,4 +134,4 @@ func (s *sheetWriter) a1Open(d A1Data) {
 	}
 }
 
-const run1721Note = "YTD_NPWP_CONFLICT = dua NPWP berbeda dalam satu subjek; YTD_PLACEMENT_OUT_OF_SCOPE = ada penempatan di divisi di luar scope dengan penghasilan tahun ini. Tidak digabung; perbaiki master/scope lalu ekspor ulang"
+const run1721Note = "YTD_PLACEMENT_OUT_OF_SCOPE = ada penempatan di divisi di luar scope dengan penghasilan tahun ini. Tidak digabung; perbaiki master/scope lalu ekspor ulang"

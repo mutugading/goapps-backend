@@ -20,9 +20,9 @@ import (
 // PDF prints "belum dihitung" for them. The audit row (jenis a1_pdf) holds counts and flags only: no NIK, amount, NPWP or
 // password. Distribution by e-mail (doc_type BUKTI_POTONG) is not part of this file.
 
-// ErrA1Rejected is returned for a single download whose subject is left out of the A1 data (NPWP conflict or a placement
+// ErrA1Rejected is returned for a single download whose subject is left out of the A1 data (a placement
 // outside the caller scope, see the Ditolak sheet of the recap); the message names no NIK.
-var ErrA1Rejected = errors.New("report: NIK ini termasuk subjek 1721-A1 yang ditolak (konflik NPWP atau penempatan di luar scope); lihat rekap A1")
+var ErrA1Rejected = errors.New("report: NIK ini termasuk subjek 1721-A1 yang ditolak (penempatan di luar scope); lihat rekap A1")
 
 // A1DocConfig is the server side input of the A1 PDF download. PIIKey decrypts NPWP/KTP, Unmasked prints the tax id in full
 // (only payroll.slip.file.export, D-125 (1)); OnlyNIK limits the download to the subject that has that NIK in the division.
@@ -181,6 +181,9 @@ func a1PDFDoc(r A1Row, d A1Data, company, nik, division string, approvedAt time.
 	}
 	if len(r.Members) > 1 {
 		doc.Notes = append(doc.Notes, "Penghasilan digabung dari beberapa penempatan (NIK) dengan NPWP/NIK yang sama.")
+	}
+	if r.IDConflict {
+		doc.Notes = append(doc.Notes, "NPWP/KTP karyawan ini bentrok dengan penempatan lain (dua NPWP 16 digit atau KTP berbeda); penghasilan tidak digabung, dihitung per penempatan; perlu dicek Tax (D-134 (5)).")
 	}
 	if r.WiderThanYTD {
 		doc.Notes = append(doc.Notes, "Subjek ini lebih luas dari kelompok YTD yang dipakai perhitungan PPh bulanan; perlu dicek Tax (D-127 (6)).")

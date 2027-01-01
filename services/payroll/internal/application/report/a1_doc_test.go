@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// a1DocData is the fixture of a1_test.go grouped: subject Ani (A-OLD → A-NEW, one with a birth date), Budi, rejected C1/C2 and D.
+// a1DocData is the fixture of a1_test.go grouped: subject Ani (A-OLD → A-NEW, one with a birth date), Budi, C1 split off the C1/C2 conflict (D-134 (5)), rejected D.
 func a1DocData(t *testing.T) A1Data {
 	t.Helper()
 	in := a1Fixture()
@@ -37,7 +37,7 @@ func TestA1Select(t *testing.T) {
 	}
 	// every subject with a placement in the division, once, in NIK order
 	rows, err := a1Select(d, "SOLO", "")
-	if err != nil || len(rows) != 2 || rows[0].PrimaryNIK != "A-NEW" || rows[1].PrimaryNIK != "B" {
+	if err != nil || len(rows) != 3 || rows[0].PrimaryNIK != "A-NEW" || rows[1].PrimaryNIK != "B" || rows[2].PrimaryNIK != "C1" {
 		t.Fatalf("zip selection: %+v err=%v", rows, err)
 	}
 	if rows, err = a1Select(d, "JAKARTA", ""); err != nil || len(rows) != 0 {
@@ -50,7 +50,7 @@ func TestA1Select(t *testing.T) {
 		}
 	}
 	// rejected subject and unknown NIK are told apart, no NIK in the message
-	if _, err = a1Select(d, "SOLO", "C2"); !errors.Is(err, ErrA1Rejected) || strings.Contains(err.Error(), "C2") {
+	if _, err = a1Select(d, "SOLO", "D"); !errors.Is(err, ErrA1Rejected) || strings.Contains(err.Error(), "(D)") {
 		t.Fatalf("rejected: %v", err)
 	}
 	if _, err = a1Select(d, "SOLO", "NOPE"); !errors.Is(err, ErrNoRows) || strings.Contains(err.Error(), "NOPE") {
@@ -59,7 +59,17 @@ func TestA1Select(t *testing.T) {
 	if _, err = a1Select(d, "JAKARTA", "A-OLD"); !errors.Is(err, ErrNoRows) {
 		t.Fatalf("other division nik: %v", err)
 	}
-	if n := a1RejectedIn(d, "SOLO"); n != 2 {
+	// the conflict is split, not rejected: C1 has its own document with the CEK TAX note, C2 (no data) has none
+	if rows, err = a1Select(d, "SOLO", "C1"); err != nil || len(rows) != 1 || !rows[0].IDConflict {
+		t.Fatalf("conflict C1: %+v err=%v", rows, err)
+	}
+	if doc := a1PDFDoc(rows[0], d, "PT Contoh", "C1", "SOLO", time.Time{}); !strings.Contains(strings.Join(doc.Notes, " "), "D-134 (5)") {
+		t.Fatalf("conflict note: %v", doc.Notes)
+	}
+	if _, err = a1Select(d, "SOLO", "C2"); !errors.Is(err, ErrNoRows) {
+		t.Fatalf("conflict C2 without data: %v", err)
+	}
+	if n := a1RejectedIn(d, "SOLO"); n != 1 {
 		t.Fatalf("rejected in SOLO = %d", n)
 	}
 }

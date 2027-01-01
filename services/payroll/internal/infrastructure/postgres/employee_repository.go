@@ -68,7 +68,7 @@ func NPWPHash(key []byte, npwp string) []byte {
 }
 
 // NPWPKind returns the pe_npwp_kind of npwp (D-134 (1)): int16 15 or 16 by its digit count, nil when it has no hash or
-// another length (unknown kind; YTD treats it as 16 digits, the strict side of YTD_NPWP_CONFLICT). Every writer of
+// another length (unknown kind; YTD treats it as 16 digits, the strict side of the YTD_ID_CONFLICT split, D-134 (5)). Every writer of
 // pe_npwp_hash stores it next to the hash: NPWPHash hashes the digits alone, so a 15- and a 16-digit NPWP cannot be told
 // apart from the hash.
 func NPWPKind(npwp string) any {

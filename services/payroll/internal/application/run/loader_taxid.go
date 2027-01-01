@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 )
 
 // T249 (D-134 (2)): tax identity warnings of a run. Neither blocks the run (activation is refused earlier, by the
@@ -75,4 +76,36 @@ func empNIKs(emps []empRow) []string {
 		out[i] = er.NIK
 	}
 	return out
+}
+
+// IDConflict is the split of a conflicting tax subject (D-134 (5)) as payroll.fn_ytd_subject counts it (c_* columns, whole
+// subject, counts only): Members > 0 = the subject holds two different 16-digit NPWPs (NPWP16 > 1) or two different KTPs
+// (KTP > 1), so every placement keeps its own YTD. KindNull counts the members whose NPWP kind is not known yet (NULL next to a
+// hash, counted as 16 digits until `sync backfill-npwp-kind`). Shared by the run warning and the reports.
+type IDConflict struct {
+	Members, NPWP16, KTP, KindNull int
+}
+
+// Cause names what conflicts, without any identity value.
+func (c IDConflict) Cause() string {
+	var parts []string
+	if c.NPWP16 > 1 {
+		parts = append(parts, fmt.Sprintf("%d NPWP 16 digit berbeda", c.NPWP16))
+	}
+	if c.KTP > 1 {
+		parts = append(parts, fmt.Sprintf("%d KTP berbeda", c.KTP))
+	}
+	return strings.Join(parts, " dan ")
+}
+
+// Message is the YTD_ID_CONFLICT text of one NIK (no PII): members, cause, the split, and the backfill command when members
+// of unknown NPWP kind may be the cause (T248a (a)).
+func (c IDConflict) Message(company int16) string {
+	msg := fmt.Sprintf("subjek pajak %d penempatan berisi %s; tidak digabung, YTD dihitung per penempatan dan 1721-A1 ditandai CEK TAX; periksa NPWP/KTP di master",
+		c.Members, c.Cause())
+	if c.KindNull > 0 {
+		msg += fmt.Sprintf("; %d anggota berjenis NPWP belum diketahui (dihitung 16 digit): jalankan sync backfill-npwp-kind -company %d -apply lalu run ulang",
+			c.KindNull, company)
+	}
+	return msg
 }

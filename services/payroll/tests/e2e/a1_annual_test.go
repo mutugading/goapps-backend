@@ -87,7 +87,7 @@ func dropA1Data(t *testing.T, co2 string) {
 // T228 (D-124 (2)(3)(4a), D-125) against PG18 as payroll_app. Tax year 2054, company 1:
 // - ZA1OLD (NPWP H1) → ZA1NEW (no NPWP, pe_prev_employee_id): one subject through the chain;
 // - ZA1X, ZA1Y (SOLO) and ZA1J (JAKARTA) share NPWP H2: one subject through the key, but ZA1J is outside a SOLO-only scope;
-// - ZA1C1 (H3) → ZA1C2 (H4): two NPWPs in one chain, rejected;
+// - ZA1C1 (H3) → ZA1C2 (H4): two NPWPs (kind unknown = 16 digits) in one chain: split per placement, CEK TAX (D-134 (5));
 // - ZA1MV also works in company 2 (same NPWP H5): moving company = separate bukti potong, company 2 never read;
 // - SOLO June is APPROVED (not counted); JAKARTA December starts APPROVED (year refused while in scope).
 func TestA1_Annual(t *testing.T) {
@@ -151,8 +151,8 @@ func TestA1_Annual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(d.Rows) != 2 || len(d.Rejected) != 2 || d.Rejected[1].NIKs[0] != "ZA1X (SOLO)" ||
-		d.Rejected[1].Reasons[0] != report.A1RejectOutOfScope {
+	if len(d.Rows) != 4 || len(d.Rejected) != 1 || d.Rejected[0].NIKs[0] != "ZA1X (SOLO)" ||
+		d.Rejected[0].Reasons[0] != report.A1RejectOutOfScope {
 		t.Fatalf("SOLO scope: rows=%+v rejected=%+v", d.Rows, d.Rejected)
 	}
 	if _, err = ownDB.Exec(`UPDATE payroll.pyr_period SET pp_status='CLOSED' WHERE pp_company_id=1 AND pp_yymm=205412 AND pp_division='JAKARTA'`); err != nil {
@@ -163,15 +163,31 @@ func TestA1_Annual(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !d.Draft || len(d.Rows) != 3 || len(d.Rejected) != 1 || strings.Join(d.Divisions, ",") != "JAKARTA,SOLO" {
+	if !d.Draft || len(d.Rows) != 5 || len(d.Rejected) != 0 || strings.Join(d.Divisions, ",") != "JAKARTA,SOLO" || d.Conflicts() != 2 {
 		t.Fatalf("draft=%v rows=%+v rejected=%+v divs=%v", d.Draft, d.Rows, d.Rejected, d.Divisions)
-	}
-	if r := d.Rejected[0]; strings.Join(r.NIKs, ",") != "ZA1C1 (SOLO),ZA1C2 (SOLO)" || r.Reasons[0] != report.A1RejectConflict {
-		t.Fatalf("conflict: %+v", r)
 	}
 	rows := map[string]report.A1Row{}
 	for _, r := range d.Rows {
 		rows[strings.Join(r.NIKs, ",")] = r
+	}
+	// D-134 (5): the C1/C2 conflict is split, each placement with its own sum and the CEK TAX flag, like the run YTD
+	for _, nik := range []string{"ZA1C1 (SOLO)", "ZA1C2 (SOLO)"} {
+		if c, ok := rows[nik]; !ok || !c.IDConflict || c.WiderThanYTD || c.Lines[0].String() != "10" {
+			t.Fatalf("conflict split %s: %+v (rows %v)", nik, c, rows)
+		}
+	}
+	// the PPh annual report reads the same split (fn_ytd_subject): ZA1C2 carries the CEK TAX note, Ani's chain does not
+	var pph report.PPHAnnualData
+	errStop := errors.New("stop")
+	if err := svc.ExportPPHAnnual(both, q, func(x report.PPHAnnualData) (int, error) { pph = x; return 0, errStop }); !errors.Is(err, errStop) {
+		t.Fatal(err)
+	}
+	conflict := map[string]bool{}
+	for _, e := range pph.Emps {
+		conflict[e.NIK] = e.IDConflict
+	}
+	if !conflict["ZA1C1"] || !conflict["ZA1C2"] || conflict["ZA1NEW"] || conflict["ZA1X"] {
+		t.Fatalf("PPh annual conflict flags: %v", conflict)
 	}
 	ani, ok := rows["ZA1NEW (SOLO),ZA1OLD (SOLO)"]
 	// line 1 = ROUND(1000.50) + ROUND(2000.49) = 1001 + 2000 (June APPROVED 5555 left out), line 3 = 300, line 10 = 20, PPh 50
@@ -197,7 +213,7 @@ func TestA1_Annual(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if resp.GetFileName() != "a1_1_2054.xlsx" || resp.GetRowCount() != 3 || resp.GetSkippedCount() != 1 {
+		if resp.GetFileName() != "a1_1_2054.xlsx" || resp.GetRowCount() != 5 || resp.GetSkippedCount() != 0 {
 			t.Fatalf("resp: %s rows=%d skipped=%d", resp.GetFileName(), resp.GetRowCount(), resp.GetSkippedCount())
 		}
 		wb, err := excelize.OpenReader(bytes.NewReader(resp.GetFileContent()))
@@ -213,23 +229,27 @@ func TestA1_Annual(t *testing.T) {
 	if v := cell(permsExport, report.SheetA1, "A1"); v != report.A1DraftLabel {
 		t.Errorf("label = %q", v)
 	}
-	if v := cell(permsExport, report.SheetA1, "C7"); v == rawNPWP || !strings.HasSuffix(v, "1.000") {
-		t.Errorf("masked NPWP: C7=%q", v)
+	if v := cell(permsExport, report.SheetA1, "C9"); v == rawNPWP || !strings.HasSuffix(v, "1.000") {
+		t.Errorf("masked NPWP: C9=%q", v)
+	}
+	if v := cell(permsExport, report.SheetA1, "Y5"); v != report.A1WiderFlag { // ZA1C1, column "Konflik identitas"
+		t.Errorf("conflict flag: Y5=%q", v)
 	}
 	full := append([]string{"payroll.slip.file.export"}, permsExport...)
-	// rows sorted by first "NIK (divisi)": ZA1J (JAKARTA)… row 5, ZA1MV row 6, ZA1NEW (Ani, NPWP) row 7; column C = NPWP/NIK
-	if v := cell(full, report.SheetA1, "C7"); v != rawNPWP {
-		t.Errorf("unmasked NPWP: C7=%q", v)
+	// rows sorted by first "NIK (divisi)": ZA1C1 row 5, ZA1C2 row 6, ZA1J (JAKARTA)… row 7, ZA1MV row 8, ZA1NEW (Ani, NPWP)
+	// row 9; column C = NPWP/NIK
+	if v := cell(full, report.SheetA1, "C9"); v != rawNPWP {
+		t.Errorf("unmasked NPWP: C9=%q", v)
 	}
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='a1_annual'
-	  AND pal_after->>'status'='DRAFT' AND pal_after->>'baris'='3' AND pal_after->>'skipped'='1'`); got != "3" {
+	  AND pal_after->>'status'='DRAFT' AND pal_after->>'baris'='5' AND pal_after->>'skipped'='0' AND pal_after->>'konflik_identitas'='2'`); got != "4" {
 		t.Fatalf("audit rows = %s; %s", got, scalar(t, `SELECT string_agg(pal_after::text, ' | ') FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='a1_annual'`))
 	}
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='a1_annual'
 	  AND (pal_after::text LIKE '%ZA1%' OR pal_after::text LIKE '%3001%' OR pal_after::text LIKE '%901.000%')`); got != "0" {
 		t.Fatal("audit holds NIK, amount or NPWP")
 	}
-	if got := scalar(t, `SELECT string_agg(pal_after->>'format', ',' ORDER BY pal_id) FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='a1_annual'`); got != "npwp_mask,npwp_mask,npwp_full" {
+	if got := scalar(t, `SELECT string_agg(pal_after->>'format', ',' ORDER BY pal_id) FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='a1_annual'`); got != "npwp_mask,npwp_mask,npwp_mask,npwp_full" {
 		t.Fatalf("audit format = %s", got)
 	}
 
@@ -278,14 +298,15 @@ func TestA1_MigrationsUpDownUp(t *testing.T) {
 	for _, f := range []string{"20261219065439_a1_line_map.down.sql", "20261219065438_ytd_key.down.sql",
 		"20261219065438_ytd_key.up.sql", "20261219065439_a1_line_map.up.sql",
 		"20261219065439_a1_line_map.down.sql", "20261219065438_ytd_key.down.sql",
-		"20261219065438_ytd_key.up.sql", "20261219065439_a1_line_map.up.sql"} {
+		"20261219065438_ytd_key.up.sql", "20261219065439_a1_line_map.up.sql",
+		"20270101054013_ytd_id_conflict_split.down.sql", "20270101054013_ytd_id_conflict_split.up.sql"} {
 		if _, err := tx.Exec(read(f)); err != nil {
 			t.Fatalf("%s: %v", f, err)
 		}
 	}
 	var n int
-	if err := tx.QueryRow(`SELECT count(*) FROM pg_proc WHERE proname IN ('fn_ytd_members','fn_ytd_ids_out_of_scope','fn_ytd_out_of_scope')
-	  AND pronamespace = 'payroll'::regnamespace`).Scan(&n); err != nil || n != 3 {
+	if err := tx.QueryRow(`SELECT count(*) FROM pg_proc WHERE proname IN ('fn_ytd_members','fn_ytd_ids_out_of_scope','fn_ytd_out_of_scope',
+	  'fn_ytd_subject','fn_ytd_conflicts') AND pronamespace = 'payroll'::regnamespace`).Scan(&n); err != nil || n != 5 {
 		t.Fatalf("functions after up: %d %v", n, err)
 	}
 	// seed: 82 rows for company MGT (A1-MAP §3 usulan + line 10), none of the TANYA TAX components

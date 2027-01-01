@@ -420,14 +420,17 @@ perbaiki kunci, jangan paksa. Periode CLOSED tidak terkait (yang berubah master 
   jumlahnya sebagai "hash tanpa KTP"; selesaikan (kosongkan hash atau isi KTP lewat UI) sebelum rotasi kunci. Karena itu backfill dijalankan sebelum rotasi.
 
 **Backfill `pe_npwp_kind` (T248, D-134 (1); sekali, sesudah migrasi 20270101044646 di production F2, sesudah backfill KTP):** migrasi hanya
-mengisi `16` bila hash NPWP = hash KTP; sisanya NULL (diperlakukan NPWP 16 digit, jadi dua NPWP 15 digit berbeda dengan KTP sama masih memicu
-`YTD_NPWP_CONFLICT` sampai diisi). Jalankan dengan kunci production, sebelum run Desember/A1 memakai F2:
+mengisi `16` bila hash NPWP = hash KTP; sisanya NULL (diperlakukan NPWP 16 digit, jadi NPWP 15 digit lama + NPWP16=KTP baru dihitung dua
+NPWP 16 digit: subjek dipecah per penempatan, warning `YTD_ID_CONFLICT`, A1 CEK TAX, D-134 (5), sampai diisi). `check_ready.sql` baris
+`npwp_kind` FAIL selama masih ada hash NPWP tanpa jenis. Jalankan dengan kunci production, sebelum run Desember/A1 memakai F2:
 ```sh
 ["backfill-npwp-kind","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>"]            # dry-run: hanya hitung
 ["backfill-npwp-kind","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-apply"]    # tulis, satu transaksi
+["backfill-npwp-kind","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>","-apply","-skip-bad"]  # tulis yang valid saja, exit ≠ 0
 ```
 Keluaran hanya hitungan (ber-hash NPWP, akan diisi 15/16, sudah terisi, bukan 15/16 digit, tidak terbaca, tidak cocok). `-apply` ditolak
-sebelum menulis bila ada ciphertext tidak terbaca atau HMAC(NPWP) ≠ hash tersimpan (kunci salah). Idempoten, satu baris audit
+sebelum menulis bila ada ciphertext tidak terbaca atau HMAC(NPWP) ≠ hash tersimpan (kunci salah); `-skip-bad` (hanya bila kunci sudah
+dipastikan benar dan sisanya data rusak per baris) menulis baris valid, melaporkan jumlah yang dilewati, dan tetap keluar ≠ 0. Idempoten, satu baris audit
 `ETL_BACKFILL_NPWP_KIND`, `pe_version` tidak naik. ETL/master/`hris-emp`/`rotate-pii` mengisi kolom ini sendiri sesudahnya.
 
 **Urutan:**

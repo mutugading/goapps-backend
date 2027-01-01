@@ -263,9 +263,22 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 		if len(warns) != 2 || warns[0].NIK != "Y-B" || warns[0].Code != run.CodeYTDNoNPWP || warns[1].Code != run.CodeThrNotLoaded {
 			t.Errorf("warnings: %+v", warns)
 		}
+		// D-134 (5): a conflict splits the subject instead of failing the run: own YTD, YTD_ID_CONFLICT (no PII; the NPWPs are
+		// of unknown kind here, so the message names the backfill command)
 		for _, nik := range []string{"Y-C", "Y-E"} { // Y-E: no NPWP itself, two NPWPs further up the chain
-			if _, _, err := load(203112, true, nik); !errors.Is(err, run.ErrYTDNPWPConflict) {
-				t.Errorf("%s conflict: %v", nik, err)
+			_, ws, err := load(203112, true, nik)
+			if err != nil {
+				t.Fatalf("%s conflict must not fail the run: %v", nik, err)
+			}
+			var got *run.Issue
+			for i := range ws {
+				if ws[i].Code == run.CodeYTDIDConflict {
+					got = &ws[i]
+				}
+			}
+			if got == nil || got.NIK != nik || !strings.Contains(got.Message, "2 NPWP 16 digit berbeda") ||
+				!strings.Contains(got.Message, "sync backfill-npwp-kind -company 1 -apply") {
+				t.Errorf("%s conflict warning: %+v", nik, ws)
 			}
 		}
 	})
@@ -352,7 +365,7 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 // K-1 + K-1-OLD: no NPWP, same KTP (merged). K-2: old 15-digit NPWP, K-2-OLD: no NPWP, same KTP (merged since D-134).
 // K-3: 16-digit NPWP = KTP of K-3-OLD without NPWP (merged). K-4: no NPWP, nobody shares its KTP. K-5: no NPWP, the same
 // KTP placed in JAKARTA (fn_ytd_out_of_scope must see it through the KTP). K-6 (no NPWP) chains to K-6-OLD (15-digit NPWP,
-// same KTP): merged, no YTD_NPWP_CONFLICT (a 15-digit NPWP never conflicts, D-134 (1)). K-7-OLD shares K-7's KTP without NPWP
+// same KTP): merged, no YTD_ID_CONFLICT (a 15-digit NPWP never conflicts, D-134 (1)). K-7-OLD shares K-7's KTP without NPWP
 // and has no YTD. Company KTP has another K-4 with the same KTP: not merged.
 func seedTaxKTP(t *testing.T) {
 	t.Helper()

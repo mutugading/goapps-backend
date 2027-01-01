@@ -14,7 +14,7 @@ import (
 	"github.com/mutugading/goapps-backend/services/payroll/internal/infrastructure/etl"
 )
 
-const backfillNPWPKindUsage = "       sync backfill-npwp-kind -dsn <payroll_etl dsn> -company N [-apply]  (isi pe_npwp_kind 15/16 dari pe_npwp_enc, D-134 (1); default dry-run: hanya hitung; kunci PAYROLL_PII_KEY/PAYROLL_PII_HMAC_KEY; T248)"
+const backfillNPWPKindUsage = "       sync backfill-npwp-kind -dsn <payroll_etl dsn> -company N [-apply [-skip-bad]]  (isi pe_npwp_kind 15/16 dari pe_npwp_enc, D-134 (1); default dry-run: hanya hitung; kunci PAYROLL_PII_KEY/PAYROLL_PII_HMAC_KEY; -skip-bad: tulis yang valid, lewati tidak terbaca/tidak cocok, exit ≠ 0; T248, T248a)"
 
 // backfillNPWPKind fills pe_npwp_kind for rows that predate migration 20270101044646 (the migration itself fills only
 // NPWP hash = KTP hash, it cannot decrypt). Without -apply it only counts. Output is counts only: no NPWP, hash or key.
@@ -23,6 +23,7 @@ func backfillNPWPKind(args []string) error {
 	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")
 	company := fs.Int("company", 0, "pyr_company.pco_company_id (wajib)")
 	apply := fs.Bool("apply", false, "tulis jenis NPWP (default: dry-run, hanya hitung)")
+	skipBad := fs.Bool("skip-bad", false, "dengan -apply: tulis baris valid walau ada yang tidak terbaca/tidak cocok (exit tetap ≠ 0)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -43,7 +44,7 @@ func backfillNPWPKind(args []string) error {
 	defer closeDB(db)
 	rep, err := etl.BackfillNPWPKind(context.Background(), db, etl.BackfillNPWPKindOptions{
 		CompanyID: int16(*company), //nolint:gosec // -company checked to 1..MaxInt16 above
-		Apply:     *apply, EncKey: encKey, HMACKey: hmacKey,
+		Apply:     *apply, SkipBad: *skipBad, EncKey: encKey, HMACKey: hmacKey,
 	})
 	fmt.Printf("backfill-npwp-kind %s company=%d\n", backfillMode(*apply), *company)
 	fmt.Printf("  karyawan ber-hash NPWP=%d | akan diisi 15 digit=%d | 16 digit=%d | sudah terisi=%d | bukan 15/16 digit=%d\n",

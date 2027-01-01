@@ -159,6 +159,18 @@ func TestCheckReady_Negative(t *testing.T) {
 			}
 		})
 	}
+	// T248a (b): an NPWP hash without pe_npwp_kind (not backfilled) is a data FAIL with counts only.
+	t.Run("npwp kind unknown", func(t *testing.T) {
+		t.Cleanup(func() {
+			mustExec(ownDB, `UPDATE payroll.pyr_employee SET pe_npwp_hash = NULL WHERE pe_npwp_hash = '\xfeed'`)
+		})
+		mustExec(ownDB, `UPDATE payroll.pyr_employee SET pe_npwp_hash = '\xfeed', pe_npwp_kind = NULL
+		  WHERE pe_id = (SELECT min(pe_id) FROM payroll.pyr_employee WHERE pe_npwp_hash IS NULL)`)
+		f := failLines(runCheckReady(t, v))
+		if len(f) != 1 || !strings.HasPrefix(f[0], "FAIL npwp_kind 1 dari ") || !strings.Contains(f[0], "backfill-npwp-kind") {
+			t.Fatalf("want one FAIL npwp_kind, got %v", f)
+		}
+	})
 	// Restored state is clean again.
 	if f := failLines(runCheckReady(t, v)); len(f) != 0 {
 		t.Fatalf("after restore: %v", f)

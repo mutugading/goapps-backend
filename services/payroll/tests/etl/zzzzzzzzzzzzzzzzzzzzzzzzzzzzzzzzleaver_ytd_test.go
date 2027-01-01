@@ -22,7 +22,7 @@ import (
 //   - pair A (D-108 (2)): LV-A-OLD and LV-A-NEW have no NPWP and the same KTP: YTD merges through pe_ktp_hash.
 //   - pair B (D-108 (b) revised): LV-B-OLD has a 15-digit NPWP (hash ≠ KTP), LV-B-NEW has no NPWP, same KTP and
 //     pe_prev_employee_id → LV-B-OLD: merges through the chain and, since D-134 (1), through the shared KTP too; a 15-digit
-//     NPWP next to a KTP never raises YTD_NPWP_CONFLICT.
+//     NPWP next to a KTP never raises YTD_ID_CONFLICT.
 //
 // OLD: T1 10.000.000/month, joined 2040, resigns 10 June 2045 (period 204506, its last tax month, D-80 (4a)).
 // NEW: T1 12.000.000/month, joins 11 June 2045 (same period 204506), works through December.

@@ -70,6 +70,8 @@ var allowedKeys = toSet(
 	"item", "asal", "alasan", "terkirim", "tertunda", "run", "run_aktif",
 	// 1721-A1 export (T231, D-127 (3)(6)): months not CLOSED and subjects wider than the run YTD (counts), map signed off (flag)
 	"bulan_belum_closed", "subjek_lebih_luas", "peta_disetujui",
+	// 1721-A1 rows split off a conflicting tax subject (T248a, D-134 (5)): count only
+	"konflik_identitas",
 )
 
 // deniedKeys document the PII fields of audited structs that are masked on purpose

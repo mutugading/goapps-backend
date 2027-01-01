@@ -129,7 +129,8 @@ fexp(fname, allowed) AS (VALUES
   ('fn_in_scope', 'payroll_app,payroll_ro'), ('fn_ytd_out_of_scope', 'payroll_app,payroll_ro'),
   ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app'),
   ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app'),
-  ('fn_purge_slip_pdf', 'payroll_etl'), ('fn_ytd_members', 'payroll_app,payroll_ro'), ('fn_ytd_ids_out_of_scope', 'payroll_app,payroll_ro')
+  ('fn_purge_slip_pdf', 'payroll_etl'), ('fn_ytd_members', 'payroll_app,payroll_ro'), ('fn_ytd_ids_out_of_scope', 'payroll_app,payroll_ro'),
+  ('fn_ytd_subject', 'payroll_app,payroll_ro'), ('fn_ytd_conflicts', 'payroll_app,payroll_ro')
 ),
 fn AS (
   SELECT f.fname, r.role, p.oid AS poid,
@@ -170,9 +171,24 @@ secdef AS (
                                            'fn_purge_idempotency', 'fn_component_in_use', 'fn_employee_tax_hist',
                                            'fn_correct_employee_tax', 'fn_gl_final_exists', 'fn_purge_emp_sync_run',
                                            'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf',
-                                           'fn_ytd_ids_out_of_scope']) w(name)
+                                           'fn_ytd_ids_out_of_scope', 'fn_ytd_conflicts']) w(name)
            WHERE NOT EXISTS (SELECT 1 FROM pg_proc q WHERE q.proname = w.name AND q.pronamespace = 'payroll'::regnamespace AND q.prosecdef)) AS missing
   FROM pg_proc p WHERE p.pronamespace IN ('payroll'::regnamespace, 'payroll_stg'::regnamespace) AND p.prosecdef
+),
+-- ---- data: jenis NPWP (D-134 (1), T248a) ----
+-- pe_npwp_kind NULL di samping hash = jenis belum diketahui; YTD menghitungnya NPWP 16 digit (sisi ketat), sehingga NPWP 15
+-- digit lama bisa memecah subjek (YTD_ID_CONFLICT, D-134 (5)). FAIL sampai `sync backfill-npwp-kind -apply` dijalankan
+-- (sebelum run F2 pertama); sisa baris = NPWP bukan 15/16 digit, perbaiki master.
+-- Dibaca lewat query_to_xml (seperti `ver`) supaya hak SELECT yang dicabut hanya membuat acl_tabel FAIL, bukan skrip gagal.
+npwp_kind AS (
+  SELECT (xpath('/row/hashed/text()', q.x))[1]::text::bigint AS hashed,
+         (xpath('/row/unknown/text()', q.x))[1]::text::bigint AS unknown
+  FROM (SELECT has_table_privilege('payroll.pyr_employee', 'SELECT') AS ok) p
+  LEFT JOIN LATERAL (
+    SELECT query_to_xml('SELECT count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL) AS hashed,
+      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL) AS unknown FROM payroll.pyr_employee',
+      false, true, '') AS x WHERE p.ok
+  ) q ON true
 ),
 -- ---- role ----
 rl AS (
@@ -244,5 +260,13 @@ results(ord, status, name, detail) AS (
               WHEN bad > 0 THEN bad || ' tanpa search_path=payroll,pg_catalog ' || detail
               ELSE n || ' fungsi, search_path terkunci' END
   FROM secdef
+  UNION ALL
+  -- data
+  SELECT 60, CASE WHEN coalesce(unknown, 0) = 0 THEN 'OK' ELSE 'FAIL' END, 'npwp_kind',
+         CASE WHEN unknown IS NULL THEN 'tidak dicek (tanpa SELECT pyr_employee, lihat acl_tabel)'
+              WHEN unknown > 0 THEN unknown || ' dari ' || hashed
+                || ' karyawan ber-hash NPWP tanpa pe_npwp_kind (dihitung 16 digit di YTD); jalankan sync backfill-npwp-kind -company N -apply sebelum run F2 pertama'
+              ELSE hashed || ' karyawan ber-hash NPWP, jenis terisi' END
+  FROM npwp_kind
 )
 SELECT status || ' ' || name || ' ' || detail FROM results ORDER BY ord, name;

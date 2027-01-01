@@ -17,9 +17,12 @@ import (
 const ActionBackfillNPWPKind = "ETL_BACKFILL_NPWP_KIND" //nolint:gosec // audit action name, not a credential
 
 // BackfillNPWPKindOptions configures BackfillNPWPKind. Apply=false is a dry run: it classifies and counts, writes nothing.
+// SkipBad (with Apply) writes the valid rows even when some are Unreadable or Mismatch, then still returns
+// ErrBackfillNPWPKindPartial so the CLI exits non-zero (T248a (c)); without it one bad row refuses the whole write.
 type BackfillNPWPKindOptions struct {
 	CompanyID int16
 	Apply     bool
+	SkipBad   bool
 	EncKey    string // PAYROLL_PII_KEY (bind parameter only, D-17)
 	HMACKey   string // PAYROLL_PII_HMAC_KEY: the stored hash is checked against HMAC(NPWP) before the kind is trusted
 }
@@ -38,6 +41,9 @@ type BackfillNPWPKindReport struct {
 	Applied    bool // the write transaction committed
 }
 
+// ErrBackfillNPWPKindPartial reports an -apply -skip-bad run that wrote the valid rows but left Unreadable/Mismatch rows NULL.
+var ErrBackfillNPWPKindPartial = errors.New("backfill-npwp-kind: sebagian ditulis, baris tidak terbaca/tidak cocok dilewati")
+
 type kindFill struct {
 	id   int64
 	hash []byte
@@ -49,7 +55,7 @@ type kindFill struct {
 // connection (same keys as backfill-ktp-hash and rotate-pii). Only NULL kinds are written, guarded by `pe_npwp_kind IS NULL
 // AND pe_npwp_hash = scanned hash`, in one transaction with one audit row (counts only). pe_version and updated_* stay
 // untouched (a derived column, like rotate-pii), so UI ETags do not go stale. Apply refuses before any write on an
-// unreadable ciphertext or a mismatch.
+// unreadable ciphertext or a mismatch, unless SkipBad: then the valid rows are written and ErrBackfillNPWPKindPartial returned.
 func BackfillNPWPKind(ctx context.Context, db *sql.DB, o BackfillNPWPKindOptions) (BackfillNPWPKindReport, error) {
 	var rep BackfillNPWPKindReport
 	if o.EncKey == "" || o.HMACKey == "" {
@@ -62,7 +68,8 @@ func BackfillNPWPKind(ctx context.Context, db *sql.DB, o BackfillNPWPKindOptions
 	if !o.Apply {
 		return rep, nil
 	}
-	if rep.Unreadable > 0 || rep.Mismatch > 0 {
+	bad := rep.Unreadable > 0 || rep.Mismatch > 0
+	if bad && !o.SkipBad {
 		return rep, fmt.Errorf("backfill-npwp-kind: dibatalkan, tidak ada yang ditulis (tidak terbaca=%d, tidak cocok=%d); cek PAYROLL_PII_KEY dan PAYROLL_PII_HMAC_KEY",
 			rep.Unreadable, rep.Mismatch)
 	}
@@ -70,6 +77,10 @@ func BackfillNPWPKind(ctx context.Context, db *sql.DB, o BackfillNPWPKindOptions
 		return rep, err
 	}
 	rep.Applied = true
+	if bad {
+		return rep, fmt.Errorf("%w (tidak terbaca=%d, tidak cocok=%d); cek PAYROLL_PII_KEY/PAYROLL_PII_HMAC_KEY atau perbaiki NPWP baris itu, lalu jalankan ulang",
+			ErrBackfillNPWPKindPartial, rep.Unreadable, rep.Mismatch)
+	}
 	return rep, nil
 }
 
@@ -170,6 +181,7 @@ WHERE pe_id = $2 AND pe_company_id = $3 AND pe_npwp_kind IS NULL AND pe_npwp_has
 	b, err := json.Marshal(map[string]int{
 		"total": rep.Total, "filled": rep.Filled, "filled_15": rep.ToFill15, "filled_16": rep.ToFill16,
 		"already_set": rep.AlreadySet, "unknown": rep.Unknown, "changed_skipped": rep.Changed,
+		"unreadable_skipped": rep.Unreadable, "mismatch_skipped": rep.Mismatch,
 	})
 	if err != nil {
 		return err

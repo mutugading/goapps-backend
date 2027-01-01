@@ -62,7 +62,7 @@ func TestBuildA1_GroupsRoundsAndRejects(t *testing.T) {
 	in.Adj = []a1Adj{{EmpID: 1, Type: typeTunjangan, Amount: dec("2.5")}, {EmpID: 1, Type: typePotongan, Amount: dec("4")}}
 
 	d := buildA1(in)
-	if !d.Draft || len(d.Rows) != 2 || len(d.Rejected) != 2 {
+	if !d.Draft || len(d.Rows) != 3 || len(d.Rejected) != 1 {
 		t.Fatalf("draft=%v rows=%+v rejected=%+v", d.Draft, d.Rows, d.Rejected)
 	}
 	a := d.Rows[0]
@@ -89,10 +89,14 @@ func TestBuildA1_GroupsRoundsAndRejects(t *testing.T) {
 	if b := d.Rows[1]; b.NIKs[0] != "B (SOLO)" || b.TaxIDSource != "KTP" || b.TaxID != "************0001" || b.Lines[0].String() != "500" {
 		t.Fatalf("KTP subject: %+v", b)
 	}
-	if r := d.Rejected[0]; r.NIKs[0] != "C1 (SOLO)" || len(r.NIKs) != 2 || r.Reasons[0] != A1RejectConflict {
-		t.Fatalf("conflict: %+v", r)
+	// D-134 (5): C1 + C2 (two NPWP16) are split per placement, not rejected; C2 has no data, so no row
+	if c := d.Rows[2]; strings.Join(c.NIKs, ",") != "C1 (SOLO)" || !c.IDConflict || c.WiderThanYTD || c.Lines[0].String() != "1" {
+		t.Fatalf("conflict split: %+v", c)
 	}
-	if r := d.Rejected[1]; r.NIKs[0] != "D (SOLO)" || r.Reasons[0] != A1RejectOutOfScope {
+	if d.Rows[0].IDConflict || d.Rows[1].IDConflict || d.Conflicts() != 1 {
+		t.Fatalf("conflict flags: %+v", d.Rows)
+	}
+	if r := d.Rejected[0]; r.NIKs[0] != "D (SOLO)" || r.Reasons[0] != A1RejectOutOfScope {
 		t.Fatalf("out of scope: %+v", r)
 	}
 
@@ -256,7 +260,7 @@ func TestA1SplitMonths(t *testing.T) {
 func TestWriteA1_DraftLabel(t *testing.T) {
 	in := a1Fixture()
 	in.Salary = []a1Salary{{EmpID: 3, YYMM: 202701, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec("500")},
-		{EmpID: 4, YYMM: 202701, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec("1")}}
+		{EmpID: 6, YYMM: 202701, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec("1")}}
 	for _, signed := range []bool{false, true} {
 		in.Signed = signed
 		var buf bytes.Buffer
@@ -278,7 +282,7 @@ func TestWriteA1_DraftLabel(t *testing.T) {
 				t.Errorf("signed=%v sheet %s A1 = %q", signed, sh, v)
 			}
 		}
-		if v, _ := wb.GetCellValue(SheetA1Rejected, "A5"); v != "C1 (SOLO), C2 (SOLO)" { //nolint:errcheck // compared
+		if v, _ := wb.GetCellValue(SheetA1Rejected, "A5"); v != "D (SOLO)" { //nolint:errcheck // compared
 			t.Errorf("rejected row = %q", v)
 		}
 		// T234 (c): the Reduced column header names the line it lowers (8)
@@ -321,7 +325,7 @@ func TestWriteA1_DraftLabel(t *testing.T) {
 }
 
 // D-134 (1): conflict = two 16-digit NPWP hashes or two KTP hashes; two 15-digit NPWPs (no NPWP16 hash) with one KTP are one
-// subject. The tax id follows NPWP 16 → KTP → NPWP 15.
+// subject (a1Conflict, the recheck on the union; split per placement, D-134 (5)). The tax id follows NPWP 16 → KTP → NPWP 15.
 func TestA1_IdentityUnionRules(t *testing.T) {
 	for name, tc := range map[string]struct {
 		ms       []*a1Emp
@@ -332,9 +336,8 @@ func TestA1_IdentityUnionRules(t *testing.T) {
 		"two ktp":                 {[]*a1Emp{{NIK: "A", KTPHash: "k1"}, {NIK: "B", KTPHash: "k2"}}, true},
 		"npwp16 = other ktp":      {[]*a1Emp{{NIK: "A", NPWP16Hash: "k", KTPHash: "k"}, {NIK: "B", KTPHash: "k"}}, false},
 	} {
-		_, reasons := a1Members(tc.ms, nil)
-		if got := len(reasons) == 1 && reasons[0] == A1RejectConflict; got != tc.conflict {
-			t.Errorf("%s: reasons %v, want conflict=%v", name, reasons, tc.conflict)
+		if got := a1Conflict(tc.ms); got != tc.conflict {
+			t.Errorf("%s: conflict=%v, want %v", name, got, tc.conflict)
 		}
 	}
 	for name, tc := range map[string]struct {
@@ -350,5 +353,79 @@ func TestA1_IdentityUnionRules(t *testing.T) {
 		if r.TaxID != tc.id || r.TaxIDSource != tc.source {
 			t.Errorf("%s: %q %q, want %q %q", name, r.TaxID, r.TaxIDSource, tc.id, tc.source)
 		}
+	}
+}
+
+// T248a (D-134 (5)): a root that fn_ytd_subject marks conflicting keeps only itself (edge (root, root)) and every placement of
+// the union group becomes its own row with IDConflict, each with its own sums. Two subjects that do not conflict alone but
+// share an old placement (R1 and R2 both point to OLD) conflict once joined: split too, OLD keeps its own data.
+func TestBuildA1_IDConflictSplit(t *testing.T) {
+	in := a1Input{CompanyID: 1, Year: 2027, Divisions: []string{"SOLO"}, Map: map[a1Key]string{{typeTunjangan, 1}: "1"},
+		Emps: map[int64]*a1Emp{
+			1: {ID: 1, NIK: "H", Div: "SOLO", KTPHash: "k1", HasData: true, First: 202701, Last: 202712},
+			2: {ID: 2, NIK: "W", Div: "SOLO", KTPHash: "k2", HasData: true, First: 202701, Last: 202712},
+			3: {ID: 3, NIK: "R1", Div: "SOLO", KTPHash: "r1", HasData: true, First: 202701, Last: 202712},
+			4: {ID: 4, NIK: "R2", Div: "SOLO", KTPHash: "r2", HasData: true, First: 202701, Last: 202712},
+			5: {ID: 5, NIK: "OLD", Div: "SOLO", HasData: true, First: 202701, Last: 202701},
+		},
+		Edges:    [][2]int64{{1, 1}, {2, 2}, {3, 3}, {3, 5}, {4, 4}, {4, 5}, {5, 5}},
+		Conflict: map[int64]bool{1: true, 2: true},
+	}
+	for i, id := range []int64{1, 2, 3, 4, 5} {
+		in.Salary = append(in.Salary, a1Salary{EmpID: id, YYMM: 202701, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec(fmt.Sprint(10 * (i + 1)))})
+	}
+	d := buildA1(in)
+	if len(d.Rows) != 5 || len(d.Rejected) != 0 || d.Conflicts() != 5 || d.Wider() != 0 {
+		t.Fatalf("rows=%+v rejected=%+v", d.Rows, d.Rejected)
+	}
+	want := map[string]string{"H (SOLO)": "10", "W (SOLO)": "20", "R1 (SOLO)": "30", "R2 (SOLO)": "40", "OLD (SOLO)": "50"}
+	for _, r := range d.Rows {
+		if len(r.NIKs) != 1 || want[r.NIKs[0]] != r.Lines[0].String() || !r.IDConflict {
+			t.Errorf("row %+v: line 1 = %s, want %s", r.NIKs, r.Lines[0], want[r.NIKs[0]])
+		}
+	}
+	var buf bytes.Buffer
+	if _, err := WriteA1(d, &buf); err != nil {
+		t.Fatal(err)
+	}
+	f, err := excelize.OpenReader(&buf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := f.GetRows(SheetA1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := rows[len(rows)-1]
+	if hdr := rows[3]; hdr[len(hdr)-1] != "Konflik identitas" || last[len(last)-1] != A1WiderFlag {
+		t.Fatalf("CEK TAX column: hdr=%v last=%v", rows[3], last)
+	}
+}
+
+// T248a: the old placement a conflicting root points to (C-OLD) has a subject of its own that does not conflict; it is not
+// split, it keeps its group with the placement that merges it without conflict (C-SIB), and its row is flagged CEK TAX.
+func TestBuildA1_InConflictMemberFlagged(t *testing.T) {
+	in := a1Input{CompanyID: 1, Year: 2027, Divisions: []string{"SOLO"}, Map: map[a1Key]string{{typeTunjangan, 1}: "1"},
+		Emps: map[int64]*a1Emp{
+			1: {ID: 1, NIK: "C-OLD", Div: "SOLO", HasData: true, First: 202701, Last: 202701},
+			2: {ID: 2, NIK: "C-NEW", Div: "SOLO", NPWP16Hash: "n2", HasData: true, First: 202702, Last: 202712},
+			3: {ID: 3, NIK: "C-SIB", Div: "SOLO", HasData: true, First: 202702, Last: 202712},
+			4: {ID: 4, NIK: "E", Div: "SOLO", HasData: true, First: 202701, Last: 202712},
+		},
+		Edges:      [][2]int64{{1, 1}, {2, 2}, {3, 3}, {3, 1}, {4, 4}},
+		Conflict:   map[int64]bool{2: true},
+		InConflict: map[int64]bool{1: true, 2: true},
+	}
+	for _, id := range []int64{1, 2, 3, 4} {
+		in.Salary = append(in.Salary, a1Salary{EmpID: id, YYMM: 202702, Type: typeTunjangan, ID: 1, Tax2: true, Amount: dec("5")})
+	}
+	d := buildA1(in)
+	got := map[string]string{}
+	for _, r := range d.Rows {
+		got[strings.Join(r.NIKs, ",")] = fmt.Sprintf("%s/%v", r.Lines[0], r.IDConflict)
+	}
+	want := map[string]string{"C-NEW (SOLO)": "5/true", "C-OLD (SOLO),C-SIB (SOLO)": "10/true", "E (SOLO)": "5/false"}
+	if fmt.Sprint(got) != fmt.Sprint(want) || d.Conflicts() != 2 {
+		t.Fatalf("rows = %v, want %v", got, want)
 	}
 }

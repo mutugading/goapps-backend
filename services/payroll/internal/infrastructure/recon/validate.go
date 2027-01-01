@@ -54,6 +54,25 @@ type UnmappedComponent struct {
 	Aliased bool `json:"aliased_d36"`
 }
 
+// NPWPKindGap counts, per division, the employees with an NPWP hash and those whose pe_npwp_kind is still NULL (T248a (b),
+// D-134 (1)): the YTD counts a NULL kind as 16 digits, so an old 15-digit NPWP next to a new NPWP16=KTP splits the subject
+// (YTD_ID_CONFLICT, D-134 (5)) until `sync backfill-npwp-kind -apply`. Informational here (legacy parity is not affected);
+// deploy/check_ready.sql FAILs on it before the first F2 run. Counts only.
+type NPWPKindGap struct {
+	Division string `json:"division"`
+	Hashed   int64  `json:"hashed"`
+	KindNull int64  `json:"kind_null"`
+}
+
+// KindNull sums NPWPKindGap.KindNull.
+func (r Report) KindNull() int64 {
+	var n int64
+	for _, g := range r.NPWPKind {
+		n += g.KindNull
+	}
+	return n
+}
+
 // BirthDateGap counts employees without pe_birth_date per division (08§6, derived from PE_PASSWORD by the ETL).
 type BirthDateGap struct {
 	Division      string `json:"division"`
@@ -92,6 +111,7 @@ type Report struct {
 	UnmappedComponents  []UnmappedComponent `json:"unmapped_components"`
 	AliasedD36          []UnmappedComponent `json:"aliased_d36_components"` // covered via D-36 alias (informational)
 	BirthDate           []BirthDateGap      `json:"birth_date"`
+	NPWPKind            []NPWPKindGap       `json:"npwp_kind"`             // informational (T248a (b)); check_ready FAILs on kind_null > 0
 	PlaintextPII        []PlainPIIColumn    `json:"plaintext_pii_columns"` // must be empty
 	Failures            []string            `json:"failures"`              // violated "must" rules; empty = OK
 	// DumpCompare is set by CompareDump (`-dump`, T032b): DB aggregates against the PSV dump; any diff is a failure.
@@ -110,6 +130,7 @@ type raw struct {
 	unmapped  []UnmappedComponent
 	aliased   []UnmappedComponent
 	birth     []BirthDateGap
+	npwpKind  []NPWPKindGap
 	pii       []PlainPIIColumn
 }
 
@@ -136,7 +157,7 @@ type key struct {
 // build merges the raw rows into the report: one PeriodAgg per (yymm, division), grand totals, failure list.
 func build(q Query, r raw) Report {
 	rep := Report{CompanyID: q.CompanyID, YYMMFrom: q.YYMMFrom, YYMMTo: q.YYMMTo, Divisions: r.divisions,
-		ActiveByLevel: r.levels, UnmappedComponents: r.unmapped, AliasedD36: r.aliased, BirthDate: r.birth, PlaintextPII: r.pii}
+		ActiveByLevel: r.levels, UnmappedComponents: r.unmapped, AliasedD36: r.aliased, BirthDate: r.birth, NPWPKind: r.npwpKind, PlaintextPII: r.pii}
 	idx := map[key]*PeriodAgg{}
 	get := func(y int, d string) *PeriodAgg {
 		k := key{y, d}

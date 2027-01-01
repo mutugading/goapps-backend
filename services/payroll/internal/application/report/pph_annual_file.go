@@ -20,6 +20,7 @@ var pphMonthNames = [pphMonths]string{"Jan", "Feb", "Mar", "Apr", "Mei", "Jun", 
 const (
 	hdrTotal       = "Total"
 	notePlacement  = "ada penempatan lain (tidak digabung, D-92 (6a))"
+	noteIDConflict = "CEK TAX: NPWP/KTP bentrok dengan penempatan lain (dua NPWP 16 digit atau KTP berbeda), dihitung per penempatan (D-134 (5))"
 	pphNoEstimate  = "Hanya data aktual: bulan yang belum CLOSED dibiarkan kosong, tanpa estimasi (D-87 (4))"
 	pphRoundingTxt = "Nilai dibulatkan ke rupiah per baris sebelum dijumlah (D-87 (6c))"
 )
@@ -144,7 +145,10 @@ func (s *sheetWriter) pphSummary(d PPHAnnualData) {
 			}
 		}
 		var note any
-		if e.OtherPlacement {
+		switch {
+		case e.IDConflict:
+			note = noteIDConflict
+		case e.OtherPlacement:
 			note = notePlacement
 		}
 		s.put(append(row, e.ThrGross, e.ThrPPh, e.BonusGross, e.BonusPPh, e.AdjEarn, e.AdjDeduct,
