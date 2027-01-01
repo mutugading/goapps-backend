@@ -337,6 +337,17 @@ func (s EmployeeSecrets) validate() error {
 			return validation(f, f+" tidak boleh berisi nilai mask")
 		}
 	}
+	// NPWP must be 15/16 digits (empsync.CleanNPWP, the ETL/sync rule): the hash is stored only for a valid NPWP, so a row with a hash
+	// and no pe_npwp_kind cannot be born here (D-134 (6)). Empty stays allowed (update: keep the stored value).
+	if strings.TrimSpace(s.NPWP) != "" {
+		d, bad := empsync.CleanNPWP(s.NPWP)
+		if bad == "" && d == "" {
+			bad = "NPWP tanpa angka"
+		}
+		if bad != "" {
+			return validation("npwp", "NPWP tidak valid: "+bad)
+		}
+	}
 	return nil
 }
 

@@ -111,7 +111,7 @@ type Report struct {
 	UnmappedComponents  []UnmappedComponent `json:"unmapped_components"`
 	AliasedD36          []UnmappedComponent `json:"aliased_d36_components"` // covered via D-36 alias (informational)
 	BirthDate           []BirthDateGap      `json:"birth_date"`
-	NPWPKind            []NPWPKindGap       `json:"npwp_kind"`             // informational (T248a (b)); check_ready FAILs on kind_null > 0
+	NPWPKind            []NPWPKindGap       `json:"npwp_kind"`             // informational (T248a (b)); check_ready FAILs on active kind_null > 0 (inactive = WARN, D-134 (6))
 	PlaintextPII        []PlainPIIColumn    `json:"plaintext_pii_columns"` // must be empty
 	Failures            []string            `json:"failures"`              // violated "must" rules; empty = OK
 	// DumpCompare is set by CompareDump (`-dump`, T032b): DB aggregates against the PSV dump; any diff is a failure.

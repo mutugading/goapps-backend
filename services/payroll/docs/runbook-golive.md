@@ -54,6 +54,12 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
    kubectl logs -n <NS> job/payroll-migrate --all-containers
    ```
    Gagal di grants karena `lock_timeout`: hapus Job lalu jalankan ulang (migrate up jadi no-op).
+   **3b. Backfill `pe_npwp_kind`** (hanya deploy yang membawa migrasi `20270101054013`/T248 pada DB yang sudah berisi karyawan; D-134 (1)(6),
+   detail dan arti keluaran di bagian "Backfill `pe_npwp_kind`" di bawah). Lewat Job `payroll-sync` (pola 2.3) dengan kunci production,
+   per company `<CID>`: dry-run dulu (`["backfill-npwp-kind","-dsn","$(PAYROLL_ETL_DSN)","-company","<CID>"]`), baca hitungan "bukan 15/16
+   digit" dan "tidak terbaca" (harus 0; kalau tidak, berhenti dan perbaiki master/kunci), baru `-apply`. **Dry-run production juga dijalankan
+   sebelum tanggal deploy**, supaya sisa NPWP bukan 15/16 digit sudah diperbaiki HR sebelum deploy. `check_ready` (langkah 5) FAIL bila masih
+   ada karyawan **aktif** (`pe_sts_payroll`=2) ber-hash NPWP tanpa jenis; karyawan nonaktif hanya WARN (D-134 (6)).
 4. **PgBouncer** (kalau `pgbouncer.ini`/userlist berubah, wajib sebelum rollout):
    `kubectl rollout restart deploy/pgbouncer-vps -n database && kubectl rollout status deploy/pgbouncer-vps -n database`
 5. **check_ready** (read-only, image membawa `/app/deploy/check_ready.sql`):

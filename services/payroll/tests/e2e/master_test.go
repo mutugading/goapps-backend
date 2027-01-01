@@ -345,6 +345,52 @@ func TestEmployeeActivationNeedsTaxIdentity(t *testing.T) {
 	}
 }
 
+// T248b (D-134 (6)): Create/UpdateEmployee reject an NPWP that is not 15/16 digits (VALIDATION, field npwp); an empty NPWP
+// stays allowed and a valid one stores its kind, so no pe_npwp_hash row without pe_npwp_kind is born from the master.
+func TestEmployeeRejectsNPWPNot15Or16Digits(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	for i, bad := range []string{"12345678901234", "33720101010100011", "abc", "0000000000000000"} {
+		in := input("NPWP buruk")
+		in.Npwp = bad
+		nik := fmt.Sprintf("NPB%02d", i)
+		if _, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in}); err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("create with NPWP %q: want VALIDATION, got %v", bad, err)
+		}
+		var n int
+		if err := ownDB.QueryRow(`SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik=$1`, nik).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("create with NPWP %q left %d rows (err %v)", bad, n, err)
+		}
+	}
+	// update: a bad NPWP is rejected and the stored value and version stay
+	e := mustCreate(t, "NPB90", "NPWP valid")
+	in := input("NPWP valid")
+	in.Npwp = "12345678901234"
+	if _, err := handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()}); err == nil || code(t, err) != apperr.CodeValidation {
+		t.Fatalf("update with a 14-digit NPWP: want VALIDATION, got %v", err)
+	}
+	var kind sql.NullInt16
+	var hashed bool
+	if err := ownDB.QueryRow(`SELECT pe_npwp_kind, pe_npwp_hash IS NOT NULL FROM payroll.pyr_employee WHERE pe_id=$1`, e.GetId()).Scan(&kind, &hashed); err != nil {
+		t.Fatal(err)
+	}
+	if !hashed || !kind.Valid || kind.Int16 != 15 {
+		t.Fatalf("stored NPWP after the rejected update: hashed=%v kind=%+v, want hashed kind 15", hashed, kind)
+	}
+	// empty NPWP is allowed on create (no hash, no kind)
+	in = input("Tanpa NPWP")
+	in.Npwp = ""
+	r, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: "NPB91", Input: in})
+	if err != nil {
+		t.Fatalf("create with an empty NPWP: %v", err)
+	}
+	if err := ownDB.QueryRow(`SELECT pe_npwp_kind, pe_npwp_hash IS NOT NULL FROM payroll.pyr_employee WHERE pe_id=$1`, r.GetData().GetId()).Scan(&kind, &hashed); err != nil {
+		t.Fatal(err)
+	}
+	if hashed || kind.Valid {
+		t.Fatalf("empty NPWP: hashed=%v kind=%+v, want neither", hashed, kind)
+	}
+}
+
 func TestUpdateStaleIfMatchIs412(t *testing.T) {
 	e := mustCreate(t, "E200", "Siti")
 	ctx := ctxFor(t, userRW, permsRW...)

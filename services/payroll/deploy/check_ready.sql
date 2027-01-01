@@ -4,8 +4,8 @@
 --   psql "postgres://payroll_recon:...@host:5432/payroll_db?sslmode=require" -v ON_ERROR_STOP=1 \
 --        -v expect_version=49 [-v expect_policies=248] -f deploy/check_ready.sql | grep -v '^OK'
 --
--- Keluaran: satu baris `OK|FAIL <cek> <detail>` per cek, tanpa nama karyawan/nominal (I25; hanya nama objek DB).
--- psql keluar 0 walau ada FAIL: pemanggil membaca baris FAIL (mis. `grep -c '^FAIL'`).
+-- Keluaran: satu baris `OK|WARN|FAIL <cek> <detail>` per cek, tanpa nama karyawan/nominal (I25; hanya nama objek DB).
+-- psql keluar 0 walau ada FAIL: pemanggil membaca baris FAIL (mis. `grep -c '^FAIL'`); WARN tidak menolak deploy.
 --   expect_version   WAJIB: versi migrasi terakhir di image (tanpa ini cek `version` FAIL).
 --   expect_policies  opsional: jumlah policy RLS yang diharapkan (tanpa ini hanya diperiksa tiap tabel ber-RLS punya policy).
 --
@@ -177,16 +177,20 @@ secdef AS (
 ),
 -- ---- data: jenis NPWP (D-134 (1), T248a) ----
 -- pe_npwp_kind NULL di samping hash = jenis belum diketahui; YTD menghitungnya NPWP 16 digit (sisi ketat), sehingga NPWP 15
--- digit lama bisa memecah subjek (YTD_ID_CONFLICT, D-134 (5)). FAIL sampai `sync backfill-npwp-kind -apply` dijalankan
--- (sebelum run F2 pertama); sisa baris = NPWP bukan 15/16 digit, perbaiki master.
+-- digit lama bisa memecah subjek (YTD_ID_CONFLICT, D-134 (5)). FAIL bila karyawan AKTIF (pe_sts_payroll = 2) masih punya hash tanpa
+-- jenis, sampai `sync backfill-npwp-kind -apply` dijalankan (sebelum run F2 pertama); sisa baris = NPWP bukan 15/16 digit, perbaiki
+-- master. Karyawan nonaktif/draft (sts <> 2) tidak dibayar run, jadi hanya WARN (D-134 (6)).
 -- Dibaca lewat query_to_xml (seperti `ver`) supaya hak SELECT yang dicabut hanya membuat acl_tabel FAIL, bukan skrip gagal.
 npwp_kind AS (
   SELECT (xpath('/row/hashed/text()', q.x))[1]::text::bigint AS hashed,
-         (xpath('/row/unknown/text()', q.x))[1]::text::bigint AS unknown
+         (xpath('/row/unknown/text()', q.x))[1]::text::bigint AS unknown,
+         (xpath('/row/unknown_active/text()', q.x))[1]::text::bigint AS unknown_active
   FROM (SELECT has_table_privilege('payroll.pyr_employee', 'SELECT') AS ok) p
   LEFT JOIN LATERAL (
     SELECT query_to_xml('SELECT count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL) AS hashed,
-      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL) AS unknown FROM payroll.pyr_employee',
+      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL) AS unknown,
+      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL AND pe_sts_payroll = 2) AS unknown_active
+      FROM payroll.pyr_employee',
       false, true, '') AS x WHERE p.ok
   ) q ON true
 ),
@@ -262,10 +266,12 @@ results(ord, status, name, detail) AS (
   FROM secdef
   UNION ALL
   -- data
-  SELECT 60, CASE WHEN coalesce(unknown, 0) = 0 THEN 'OK' ELSE 'FAIL' END, 'npwp_kind',
+  SELECT 60, CASE WHEN coalesce(unknown_active, 0) > 0 THEN 'FAIL' WHEN coalesce(unknown, 0) > 0 THEN 'WARN' ELSE 'OK' END, 'npwp_kind',
          CASE WHEN unknown IS NULL THEN 'tidak dicek (tanpa SELECT pyr_employee, lihat acl_tabel)'
-              WHEN unknown > 0 THEN unknown || ' dari ' || hashed
-                || ' karyawan ber-hash NPWP tanpa pe_npwp_kind (dihitung 16 digit di YTD); jalankan sync backfill-npwp-kind -company N -apply sebelum run F2 pertama'
+              WHEN unknown_active > 0 THEN unknown_active || ' karyawan aktif (dari ' || hashed
+                || ' ber-hash NPWP) tanpa pe_npwp_kind (dihitung 16 digit di YTD); jalankan sync backfill-npwp-kind -company N -apply sebelum run F2 pertama'
+                || CASE WHEN unknown > unknown_active THEN '; ' || (unknown - unknown_active) || ' nonaktif juga tanpa jenis (WARN)' ELSE '' END
+              WHEN unknown > 0 THEN unknown || ' karyawan nonaktif (dari ' || hashed || ' ber-hash NPWP) tanpa pe_npwp_kind; tidak menolak deploy, rapikan master bila ingin'
               ELSE hashed || ' karyawan ber-hash NPWP, jenis terisi' END
   FROM npwp_kind
 )
