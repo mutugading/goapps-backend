@@ -109,7 +109,8 @@ func (p Plan) ForDivision(div string) Plan {
 		}
 	}
 	for _, it := range p.Report {
-		if it.Division == div {
+		// Items without a division (e.g. MB_LIST_EMPTY) concern every division, so a per-division run keeps them (T257).
+		if it.Division == div || it.Division == "" {
 			out.Report = append(out.Report, it)
 		}
 	}
