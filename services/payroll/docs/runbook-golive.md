@@ -78,7 +78,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
    adm() {  # adm '<args JSON>': satu perintah payroll-admin sebagai Job; log ke stdout; gagal = exit non-nol
      kubectl delete job -n <NS> payroll-admin --ignore-not-found --wait=true
      kustomize build services/payroll-service/overlays/<ENV>/jobs/templates | sed "s|IMAGE_TAG|<TAG>|" \
-       | yq "select(.metadata.name == \"payroll-report\") | .metadata.name = \"payroll-admin\"
+       | yq "select(.kind == \"Job\" and .metadata.name == \"payroll-report\") | .metadata.name = \"payroll-admin\"
              | del(.spec.template.spec.containers[0].envFrom)
              | .spec.template.spec.containers[0].command = [\"/app/payroll-admin\"]
              | .spec.template.spec.containers[0].args = $1" | kubectl apply -f -
@@ -212,8 +212,19 @@ kubectl delete job -n <NS> payroll-sync              # emptyDir (berisi dump gaj
 ```
 Limit memori 4Gi khusus initial load: `salary-legacy` memuat seluruh MAIN/DETAIL (±2,4 jt baris) dan kena OOMKilled pada limit template 1Gi (gladi T028i2a).
 `DONE.LST` (ditulis spool paling akhir) harus tersalin **terakhir**: kalau ragu, salin dulu tanpa DONE.LST lalu `kubectl exec ... touch /out/dump/DONE.LST`.
-Kalau ada `EXCEPTION`: catat jumlah per tabel dan berhenti. `-allow-exceptions` pada `thr-legacy`/`salary-legacy`/`fx-rate` belum
-punya keputusan, jadi jangan dipakai.
+**Exception ETL = berhenti, kecuali tepat tiga jumlah `yymm kotor` di dump sesudah close 202612 (D-137 (1)):**
+`MGT_PAYROLL_ATTD_DAYS` 1, `MGT_PAYROLL_ADDITION` 9, `MGT_PAYROLL_ATT_REKAP` 1 (kolom YYMM sumber berisi bukan yymm, mis. `2027`,
+`102026`, `1`; ETL melewati barisnya, exit 0, load lanjut). `MGT_PAYROLL_SETUP` dikecualikan (dijaga `gl-seed` di bawah). Hitung dari log:
+```sh
+awk '/^  EXCEPTION /{t=$2; if (t!="MGT_PAYROLL_SETUP") c[t]++} END{for (t in c) print t"="c[t]}' /tmp/initial-load.log | LC_ALL=C sort
+#   harus persis: MGT_PAYROLL_ADDITION=9 / MGT_PAYROLL_ATTD_DAYS=1 / MGT_PAYROLL_ATT_REKAP=1 (tiga baris, tanpa tabel lain)
+grep -Ec '^  EXCEPTION MGT_PAYROLL_(ATTD_DAYS|ADDITION|ATT_REKAP) baris [0-9]+: [A-Z_]+ ".*" bukan yymm$' /tmp/initial-load.log   # harus 11
+```
+(skrip gladi memakai gate yang sama, ditambah ringkasan `exc=<N>` per tabel). Tabel lain yang punya exception, jumlah tiga tabel itu
+berbeda (kurang maupun lebih), atau pesan selain `bukan yymm` = **berhenti**. Arti berhenti: langkah ETL yang sudah selesai tetap
+ter-commit (runbook ini tidak punya prosedur rollback per langkah); **jangan** lanjut ke §2.4, §3, run 202701, atau GL, laporkan
+jumlah per tabel (tanpa NIK) ke pemilik proyek, dan ikuti keputusannya. `-allow-exceptions`
+pada `thr-legacy`/`salary-legacy`/`fx-rate` belum punya keputusan, jadi jangan dipakai.
 
 **`gl-seed` dan 4 baris Potongan 74 JAKARTA (D-133 (3), D-114 (2), D-132).** Tanpa flag: guard di kode menerima **tepat** 1335 baris
 dan tepat 4 exception `komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map` (Staff HO, Driver HO, Solo Asmen,
@@ -244,24 +255,24 @@ psql "postgres://payroll_recon@<HOST>:5432/payroll_db?sslmode=require" -v ON_ERR
 -- (d) karyawan aktif tanpa grup biaya: laporan GL gagal GL_COSTGROUP_MISSING
 SELECT pe_division, count(*) AS aktif_tanpa_cost_group FROM payroll.pyr_employee
  WHERE pe_company_id = <CID> AND pe_sts_payroll = 2 AND coalesce(pe_cost_group, '') = '' GROUP BY 1;
--- (e) D-133 (5)/D-132: CONTRACT aktif dengan P34/T57 (attachment aktif atau nilai ≠ 0 di run ACTIVE >= 202611); setup CONTRACT
---     untuk P34/T57 sudah tidak ada, jadi setiap orang di sini membuat laporan GL 202701 gagal seluruh run
+-- (e) D-133 (5)/D-132, D-137 (2): CONTRACT aktif dengan attachment aktif P34/T57 (pyr_employee_component frz_flag 2); setup CONTRACT
+--     untuk P34/T57 sudah tidak ada, jadi setiap orang di sini membuat laporan GL 202701 gagal seluruh run.
+--     Dicocokkan lewat pec_component_sysid -> pyr_component_legacy_map: pec_type/pec_id nullable sejak migrasi 000023 dan tidak diisi
+--     aplikasi (AttachmentRepository.Upsert), sedangkan sysid selalu terisi (baris ETL juga), jadi tidak perlu cabang type/id
 SELECT e.pe_division, count(*) AS contract_p34_t57 FROM payroll.pyr_employee e
  WHERE e.pe_company_id = <CID> AND e.pe_sts_payroll = 2 AND e.pe_cost_group = 'CONTRACT'
-   AND (EXISTS (SELECT 1 FROM payroll.pyr_employee_component c
-                 WHERE c.pec_company_id = e.pe_company_id AND c.pec_nik = e.pe_nik AND c.pec_division = e.pe_division
-                   AND c.pec_frz_flag = 2 AND ((c.pec_type = 'Potongan' AND c.pec_id = 34) OR (c.pec_type = 'Tunjangan' AND c.pec_id = 57)))
-     OR EXISTS (SELECT 1 FROM payroll.pyr_salary_detail d JOIN payroll.pyr_run r ON r.pr_id = d.psd_run_id
-                 WHERE r.pr_company_id = e.pe_company_id AND r.pr_division = e.pe_division AND r.pr_status = 'ACTIVE'
-                   AND r.pr_yymm >= 202611 AND d.psd_nik = e.pe_nik AND coalesce(d.psd_amount, 0) <> 0
-                   AND ((d.psd_type = 'Potongan' AND d.psd_id = 34) OR (d.psd_type = 'Tunjangan' AND d.psd_id = 57))))
+   AND EXISTS (SELECT 1 FROM payroll.pyr_employee_component c
+                WHERE c.pec_company_id = e.pe_company_id AND c.pec_nik = e.pe_nik AND c.pec_division = e.pe_division AND c.pec_frz_flag = 2
+                  AND c.pec_component_sysid IN (SELECT m.pclm_sysid FROM payroll.pyr_component_legacy_map m
+                       WHERE m.pclm_company_id = e.pe_company_id
+                         AND ((m.pclm_legacy_type = 'Potongan' AND m.pclm_legacy_id = 34) OR (m.pclm_legacy_type = 'Tunjangan' AND m.pclm_legacy_id = 57))))
  GROUP BY 1;
 SQL2
 ```
    (d) > 0: departemen HRIS orang itu belum punya grup biaya (atau NIK tidak ditemukan di HRIS; lihat laporan `hris-emp`). Serahkan
    daftar ke HR/Finance lewat kanal internal, koreksi di HRIS atau tambahkan grup lewat 7b, lalu ulangi langkah 2–4 sampai 0.
    (e) > 0: ambil daftar NIK-nya (query yang sama, `SELECT e.pe_nik` dengan `\copy ... TO '<berkas lokal>'`), serahkan ke HR lewat
-   kanal internal, **bukan** log/tiket/repo. HR mencabut P34/T57 orang itu atau mengoreksi status kerja di HRIS, lalu ulangi langkah 2–4
+   kanal internal, **bukan** log/tiket/repo. HR menonaktifkan attachment P34/T57 orang itu atau mengoreksi status kerja di HRIS, lalu ulangi langkah 2–4
    sampai (e) = 0 sebelum run 202701 (alternatif D-133 (5): kembalikan baris setup CONTRACT lewat `payroll-admin gl-setup`, 4-eyes).
    Keluaran: hanya jumlah. Sesudah go-live, CronJob `payroll-hris-emp-dryrun` melaporkan perubahan bulanan; apply tetap manual.
 
