@@ -57,7 +57,7 @@ RUN addgroup -g 1000 appgroup && \
 
 # Copy binaries from builder.
 COPY --from=builder /bin/payroll-service /app/payroll-service
-COPY --from=builder /bin/payroll-sync /bin/payroll-report /bin/payroll-mailer /bin/payroll-recon /app/
+COPY --from=builder /bin/payroll-sync /bin/payroll-report /bin/payroll-mailer /bin/payroll-recon /bin/payroll-admin /app/
 COPY --from=builder /bin/migrate /app/migrate
 
 # Copy config (can be overridden by ConfigMap in Kubernetes).
