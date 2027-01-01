@@ -42,6 +42,8 @@ var allowedKeys = toSet(
 	// GL setup master (T243): kode akun jurnal bukan PII; pengaju/pemutus = identitas aktor yang sama dengan pal_actor
 	"change_id", "aksi", "efektif", "berlaku_dari", "lama", "baru", "hasil", "akun_main", "akun_sub", "drcr", "deskripsi",
 	"sub_dari_karyawan", "ditutup_sampai", "pengaju", "pemutus", "catatan",
+	// dept cost group master (T245): kode departemen ada di entity_key, bukan PII
+	"grup", "dibuat_oleh",
 )
 
 // deniedKeys document the PII fields of audited structs that are masked on purpose

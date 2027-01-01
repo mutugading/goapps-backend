@@ -2,6 +2,7 @@
 // as payroll_app with an explicit actor; every change is audited and needs a second person (4-eyes).
 //
 //	payroll-admin gl-setup list|pending|upsert|disable|approve|reject
+//	payroll-admin dept-cost-group list|pending|add|remove|approve|reject   (daftar departemen MB, D-133 (2), T245)
 package main
 
 import (
@@ -33,19 +34,31 @@ const usage = `usage:
   payroll-admin gl-setup disable -division SOLO -journal GAJI -group Operator [-cost ..] (-component .. | -kind PAYABLE) -effective 202701 -reason "..." -actor U -dsn ...
   payroll-admin gl-setup approve -division SOLO -id N [-note T] -actor <orang lain> -dsn ...   (4-eyes: bukan pengaju)
   payroll-admin gl-setup reject  -division SOLO -id N -note T -actor U -dsn ...
-upsert/disable hanya mengajukan; baris setup berubah setelah approve. Versi baru berlaku mulai -effective (harus sesudah periode APPROVED/CLOSED terakhir).`
+upsert/disable hanya mengajukan; baris setup berubah setelah approve. Versi baru berlaku mulai -effective (harus sesudah periode APPROVED/CLOSED terakhir).
+
+  payroll-admin dept-cost-group list    -division SOLO -actor U -dsn <payroll_app dsn>
+  payroll-admin dept-cost-group pending -division SOLO [-status PENDING|APPLIED|REJECTED] -actor U -dsn ...
+  payroll-admin dept-cost-group add     -division SOLO -dept MB -reason "..." -actor U -dsn ...
+  payroll-admin dept-cost-group remove  -division SOLO -dept MB -reason "..." -actor U -dsn ...
+  payroll-admin dept-cost-group approve -division SOLO -id N [-note T] -actor <orang lain> -dsn ...   (4-eyes: bukan pengaju)
+  payroll-admin dept-cost-group reject  -division SOLO -id N -note T -actor U -dsn ...
+add/remove hanya mengajukan; daftar MB berubah setelah approve. Grup biaya karyawan baru berubah pada sync karyawan berikutnya.`
 
 func main() {
-	if len(os.Args) < 3 || os.Args[1] != "gl-setup" {
+	if len(os.Args) < 3 || (os.Args[1] != "gl-setup" && os.Args[1] != "dept-cost-group") {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
-	if err := glSetup(context.Background(), os.Args[2], os.Args[3:], os.Stdout); err != nil {
+	cmd, run := os.Args[1], glSetup
+	if cmd == "dept-cost-group" {
+		run = deptCostGroup
+	}
+	if err := run(context.Background(), os.Args[2], os.Args[3:], os.Stdout); err != nil {
 		var ae *apperr.Error
 		if errors.As(err, &ae) {
-			fmt.Fprintf(os.Stderr, "gl-setup %s: [%s] %s %v\n", os.Args[2], ae.Code, ae.Message, ae.Details)
+			fmt.Fprintf(os.Stderr, "%s %s: [%s] %s %v\n", cmd, os.Args[2], ae.Code, ae.Message, ae.Details)
 		} else {
-			fmt.Fprintln(os.Stderr, "gl-setup "+os.Args[2]+":", err)
+			fmt.Fprintln(os.Stderr, cmd+" "+os.Args[2]+":", err)
 		}
 		os.Exit(1)
 	}

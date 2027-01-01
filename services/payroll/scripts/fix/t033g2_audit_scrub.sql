@@ -55,7 +55,8 @@ SELECT ARRAY[
   'total', 'queued', 'tanpa_email', 'email_ganda', 'sent', 'failed', 'blocked', 'pending', 'jumlah', 'tujuan',
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif',
   'change_id', 'aksi', 'efektif', 'berlaku_dari', 'lama', 'baru', 'hasil', 'akun_main', 'akun_sub', 'drcr', 'deskripsi',
-  'sub_dari_karyawan', 'ditutup_sampai', 'pengaju', 'pemutus', 'catatan'
+  'sub_dari_karyawan', 'ditutup_sampai', 'pengaju', 'pemutus', 'catatan',
+  'grup', 'dibuat_oleh'
   -- ALLOWLIST END
 ]::text[] AS allow;
 
