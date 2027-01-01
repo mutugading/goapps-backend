@@ -77,6 +77,19 @@ func TestPlan_ForDivision(t *testing.T) {
 	if len(got.Creates) != 1 || got.Creates[0].NIK != "B2" {
 		t.Fatalf("jakarta: %+v", got)
 	}
+	p.Report = append(p.Report, Item{Category: CatMBListEmpty}, Item{Category: "X", Division: etl.DivSolo})
+	var mb, other int
+	for _, it := range p.ForDivision(etl.DivJakarta).Report {
+		switch it.Category {
+		case CatMBListEmpty:
+			mb++
+		case "X":
+			other++
+		}
+	}
+	if mb != 1 || other != 0 {
+		t.Fatalf("jakarta report: MB_LIST_EMPTY %d (want 1), SOLO item %d (want 0)", mb, other)
+	}
 }
 
 func TestPlan_JSONMasksEmailBirthDate(t *testing.T) {
