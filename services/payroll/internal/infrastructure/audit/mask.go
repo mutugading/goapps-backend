@@ -50,7 +50,7 @@ var allowedKeys = toSet(
 	// GL journal CSV (T121, D-96 (4)): sha256 of the Orion CSV written next to the xlsx by the CLI (a hash, not personal data)
 	"csv_sha256",
 	// GL setup mutation (T132, D-98): fields of report.GLSetup (accounts and group names, no personal data; pgs_legacy_row is never audited)
-	"journaltype", "glgroup", "componentsysid", "linekind", "accountmain", "accountsub", "subfromemployee", "drcr", "description",
+	"journaltype", "glgroup", "componentsysid", "linekind", "accountmain", "accountsub", "subfromemployee", "description", // drcr: blok T243 di bawah
 	// GL group map + FX rate mutation (T133, D-98/D-100): report.GLGroupMap and report.FxRate (codes, dates and the rate as text; no personal data)
 	"deptcode", "ratedate", "fromccy", "toccy", "ratetype", "rate",
 	// company holiday mutation (T207, D-116): calendar.Holiday (date, description, status, year; no personal data).
