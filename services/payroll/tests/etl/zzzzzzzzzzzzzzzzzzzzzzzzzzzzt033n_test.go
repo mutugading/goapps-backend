@@ -31,13 +31,17 @@ func TestT033n_TaxHistTriggerAndLoader(t *testing.T) {
 
 	// Trigger: INSERT → berlaku 1 Jan tahun berjalan; NULL tidak dicatat.
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee_tax_hist h JOIN payroll.pyr_employee e ON e.pe_id = h.peth_employee_id
-	  WHERE e.pe_nik = 'T33N-MARRY' AND h.peth_valid_from = date_trunc('year', CURRENT_DATE)::date AND h.peth_tax_id = 'TK' AND h.peth_source = 'INSERT'`); n != "1" {
+	  WHERE e.pe_nik = 'T33N-MARRY' AND h.peth_valid_from = date_trunc('year', now() AT TIME ZONE 'Asia/Jakarta')::date AND h.peth_tax_id = 'TK' AND h.peth_source = 'INSERT'`); n != "1" {
 		t.Fatalf("insert row = %s, want 1", n)
 	}
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee_tax_hist h JOIN payroll.pyr_employee e ON e.pe_id = h.peth_employee_id WHERE e.pe_nik = 'T33N-NONE'`); n != "0" {
 		t.Fatalf("NULL tax_id recorded: %s rows", n)
 	}
 	// UPDATE pe_tax_id → berlaku hari ini; dua kali di hari yang sama = satu baris (yang terakhir); update kolom lain tidak mencatat.
+	// T252: baris INSERT (1 Jan) digeser ke tahun 2000 supaya hasil tidak bergantung jam dinding (pada 1 Jan baris INSERT
+	// dan UPDATE jatuh di tanggal yang sama dan menyatu, D-82 (1)); kasus menyatu itu diuji terpisah di bawah.
+	mustExec(`UPDATE payroll.pyr_employee_tax_hist h SET peth_valid_from = '2000-01-01' FROM payroll.pyr_employee e
+	  WHERE e.pe_id = h.peth_employee_id AND e.pe_nik = 'T33N-MARRY' AND h.peth_source = 'INSERT'`)
 	mustExec(`UPDATE payroll.pyr_employee SET pe_tax_id = 'K0', updated_by = 'hr1' WHERE pe_nik = 'T33N-MARRY'`)
 	mustExec(`UPDATE payroll.pyr_employee SET pe_tax_id = 'K1', updated_by = 'hr2' WHERE pe_nik = 'T33N-MARRY'`)
 	mustExec(`UPDATE payroll.pyr_employee SET pe_nama = 'Menikah Juni (edit)' WHERE pe_nik = 'T33N-MARRY'`)
@@ -45,6 +49,17 @@ func TestT033n_TaxHistTriggerAndLoader(t *testing.T) {
 	  FROM payroll.pyr_employee_tax_hist h JOIN payroll.pyr_employee e ON e.pe_id = h.peth_employee_id WHERE e.pe_nik = 'T33N-MARRY'`)
 	if got != "TK/INSERT/postgres,K1/UPDATE/hr2" && got != "TK/INSERT/payroll_migrator,K1/UPDATE/hr2" {
 		t.Fatalf("history = %s", got)
+	}
+	// Perubahan di tanggal yang sama dengan baris INSERT (skenario 1 Jan, disimulasikan di tanggal apa pun): baris itu
+	// ditimpa, status yang berlaku pada tanggal itu = perubahan terakhir hari itu (D-82 (1)).
+	mustExec(`UPDATE payroll.pyr_employee_tax_hist h SET peth_valid_from = (now() AT TIME ZONE 'Asia/Jakarta')::date
+	  FROM payroll.pyr_employee e WHERE e.pe_id = h.peth_employee_id AND e.pe_nik = 'T33N-OLD' AND h.peth_source = 'INSERT'`)
+	mustExec(`UPDATE payroll.pyr_employee SET pe_tax_id = 'K2', updated_by = 'hr3' WHERE pe_nik = 'T33N-OLD'`)
+	got = scalar(t, `SELECT string_agg(h.peth_tax_id || '/' || h.peth_source || '/' || h.created_by || '/' ||
+	    (h.peth_valid_from = (now() AT TIME ZONE 'Asia/Jakarta')::date)::text, ',' ORDER BY h.peth_valid_from)
+	  FROM payroll.pyr_employee_tax_hist h JOIN payroll.pyr_employee e ON e.pe_id = h.peth_employee_id WHERE e.pe_nik = 'T33N-OLD'`)
+	if got != "K2/UPDATE/hr3/true" {
+		t.Fatalf("same-day history = %s, want K2/UPDATE/hr3/true", got)
 	}
 
 	// Skenario tahun pajak 2035 (tanggal ditanam langsung oleh owner, trigger memakai CURRENT_DATE):
@@ -123,7 +138,7 @@ func TestT033n_MigrationDownUp(t *testing.T) {
 	var n int
 	if err = tx.QueryRow(`SELECT count(*) FROM payroll.pyr_employee_tax_hist h JOIN payroll.pyr_employee e ON e.pe_id = h.peth_employee_id
 	  WHERE e.pe_nik = 'T33N-MIG' AND h.peth_tax_id = 'TK2' AND h.peth_source = 'BACKFILL'
-	    AND h.peth_valid_from = date_trunc('year', CURRENT_DATE)::date`).Scan(&n); err != nil || n != 1 {
+	    AND h.peth_valid_from = date_trunc('year', now() AT TIME ZONE 'Asia/Jakarta')::date`).Scan(&n); err != nil || n != 1 {
 		t.Fatalf("backfill row = %d (%v)", n, err)
 	}
 	var missing int
