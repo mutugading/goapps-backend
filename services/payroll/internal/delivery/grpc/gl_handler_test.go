@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/glsetup"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/scope"
@@ -401,29 +402,49 @@ type fakeGLW struct {
 	fxout report.FxRate
 	in    report.GLSetupInput
 	u     report.GLSetupUpdate
+	cl    report.GLSetupClose
 	id    int64
-	to    int
+	note  string
 	ip    string
-	out   report.GLSetup
+	out   report.GLSetupProposal
+	ch    glsetup.Change
+	list  []glsetup.Change
 	err   error
 }
 
-func (f *fakeGLW) CreateGLSetup(_ context.Context, in report.GLSetupInput, ip string) (report.GLSetup, error) {
+func (f *fakeGLW) CreateGLSetup(_ context.Context, in report.GLSetupInput, ip string) (report.GLSetupProposal, error) {
 	f.calls++
 	f.in, f.ip = in, ip
 	return f.out, f.err
 }
 
-func (f *fakeGLW) UpdateGLSetup(_ context.Context, u report.GLSetupUpdate, ip string) (report.GLSetup, error) {
+func (f *fakeGLW) UpdateGLSetup(_ context.Context, u report.GLSetupUpdate, ip string) (report.GLSetupProposal, error) {
 	f.calls++
 	f.u, f.ip = u, ip
 	return f.out, f.err
 }
 
-func (f *fakeGLW) CloseGLSetup(_ context.Context, id int64, to int, ip string) (report.GLSetup, error) {
+func (f *fakeGLW) CloseGLSetup(_ context.Context, c report.GLSetupClose, ip string) (report.GLSetupProposal, error) {
 	f.calls++
-	f.id, f.to, f.ip = id, to, ip
+	f.cl, f.ip = c, ip
 	return f.out, f.err
+}
+
+func (f *fakeGLW) ListGLSetupChanges(_ context.Context, _ int16, _, _ string) ([]glsetup.Change, error) {
+	f.calls++
+	return f.list, f.err
+}
+
+func (f *fakeGLW) ApproveGLSetupChange(_ context.Context, id int64, note string) (glsetup.Change, error) {
+	f.calls++
+	f.id, f.note = id, note
+	return f.ch, f.err
+}
+
+func (f *fakeGLW) RejectGLSetupChange(_ context.Context, id int64, note string) (glsetup.Change, error) {
+	f.calls++
+	f.id, f.note = id, note
+	return f.ch, f.err
 }
 
 func (f *fakeGLW) PutGLGroupMap(_ context.Context, in report.GLGroupMapInput, ip string) (report.GLGroupMap, error) {
@@ -445,10 +466,14 @@ func (f *fakeGLW) UpsertFxRate(_ context.Context, in report.FxRate, ip string) (
 }
 
 func TestGLSetupWrite_Mapped(t *testing.T) {
-	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate"} {
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate",
+		"ApproveGLSetupChange", "RejectGLSetupChange"} {
 		if p := rpcPermissions["/payroll.v1.PayrollService/"+m]; p != permGLSetup {
 			t.Fatalf("%s mapped to %q", m, p)
 		}
+	}
+	if p := rpcPermissions["/payroll.v1.PayrollService/ListGLSetupChanges"]; p != permReportView {
+		t.Fatalf("ListGLSetupChanges mapped to %q", p)
 	}
 }
 
@@ -460,11 +485,12 @@ func TestGLSetupWrite_Rejects(t *testing.T) {
 	reader := glCtx(t, permReportView, permGLExport, permSalaryAmount)
 	w := glCtx(t, permGLSetup)
 	create := &payrollv1.CreateGLSetupRequest{CompanyId: 1, Division: "SOLO", JournalType: "GAJI", GlGroup: "G", LineKind: "PAYABLE",
-		AccountMain: "205012", Drcr: "C", ValidFrom: 202601}
+		AccountMain: "205012", Drcr: "C", ValidFrom: 202601, Reason: "r"}
 	cp := func(mut func(*payrollv1.CreateGLSetupRequest)) *payrollv1.CreateGLSetupRequest {
 		c := &payrollv1.CreateGLSetupRequest{}
 		*c = payrollv1.CreateGLSetupRequest{CompanyId: create.CompanyId, Division: create.Division, JournalType: create.JournalType,
-			GlGroup: create.GlGroup, LineKind: create.LineKind, AccountMain: create.AccountMain, Drcr: create.Drcr, ValidFrom: create.ValidFrom}
+			GlGroup: create.GlGroup, LineKind: create.LineKind, AccountMain: create.AccountMain, Drcr: create.Drcr, ValidFrom: create.ValidFrom,
+			Reason: create.Reason}
 		mut(c)
 		return c
 	}
@@ -489,8 +515,52 @@ func TestGLSetupWrite_Rejects(t *testing.T) {
 			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.Drcr = "X" }))
 			return e
 		}, apperr.CodeValidation},
-		"create bad range": {func() error {
-			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.ValidTo = 202512 }))
+		"create with valid_to": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.ValidTo = 202612 }))
+			return e
+		}, apperr.CodeValidation},
+		"create no reason": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.Reason = " " }))
+			return e
+		}, apperr.CodeValidation},
+		"create loan kind": {func() error {
+			_, e := h.CreateGLSetup(w, cp(func(c *payrollv1.CreateGLSetupRequest) { c.LineKind = "LOAN_PRINCIPAL" }))
+			return e
+		}, apperr.CodeValidation},
+		"update no reason": {func() error {
+			_, e := h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{Id: 1, AccountMain: "1", Drcr: "D"})
+			return e
+		}, apperr.CodeValidation},
+		"update bad effective": {func() error {
+			_, e := h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{Id: 1, AccountMain: "1", Drcr: "D", Reason: "r", EffectiveYymm: 202613})
+			return e
+		}, apperr.CodeValidation},
+		"close no reason": {func() error {
+			_, e := h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 1, ValidTo: 202601})
+			return e
+		}, apperr.CodeValidation},
+		"approve no perm": {func() error {
+			_, e := h.ApproveGLSetupChange(reader, &payrollv1.ApproveGLSetupChangeRequest{Id: 1})
+			return e
+		}, apperr.CodePermissionDenied},
+		"reject no perm": {func() error {
+			_, e := h.RejectGLSetupChange(reader, &payrollv1.RejectGLSetupChangeRequest{Id: 1, Note: "n"})
+			return e
+		}, apperr.CodePermissionDenied},
+		"approve no id": {func() error {
+			_, e := h.ApproveGLSetupChange(w, &payrollv1.ApproveGLSetupChangeRequest{})
+			return e
+		}, apperr.CodeValidation},
+		"reject no note": {func() error {
+			_, e := h.RejectGLSetupChange(w, &payrollv1.RejectGLSetupChangeRequest{Id: 1, Note: " "})
+			return e
+		}, apperr.CodeValidation},
+		"list no gl perm": {func() error {
+			_, e := h.ListGLSetupChanges(glCtx(t, permReportView), &payrollv1.ListGLSetupChangesRequest{CompanyId: 1, Division: "SOLO"})
+			return e
+		}, apperr.CodePermissionDenied},
+		"list no division": {func() error {
+			_, e := h.ListGLSetupChanges(reader, &payrollv1.ListGLSetupChangesRequest{CompanyId: 1})
 			return e
 		}, apperr.CodeValidation},
 		"create division out": {func() error {
@@ -519,29 +589,57 @@ func TestGLSetupWrite_Rejects(t *testing.T) {
 	}
 }
 
-// A valid call reaches the service with the mapped fields and the row comes back in the message.
+// A valid call reaches the service with the mapped fields; the PENDING change (and the current row) come back.
 func TestGLSetupWrite_Mapped_Calls(t *testing.T) {
-	f := &fakeGLW{out: report.GLSetup{ID: 7, CompanyID: 1, Division: "SOLO", JournalType: "GAJI", GLGroup: "G", LineKind: "PAYABLE",
-		AccountMain: "205012", DrCr: "C", ValidFrom: 202601, ValidTo: 202612}}
+	ch := &glsetup.Change{ID: 11, Status: glsetup.StatusPending, RequestedBy: "u1", Proposal: glsetup.Proposal{CompanyID: 1, Action: glsetup.ActUpsert,
+		Key:     glsetup.Key{Division: "SOLO", Journal: "GAJI", Group: "G", CostGroup: "MGT", ComponentCode: "T01", Kind: "COMPONENT"},
+		Account: glsetup.Account{Main: "205012", Sub: "S", DrCr: "C", SubFromEmployee: true}, Effective: 202601, Reason: "r"}}
+	f := &fakeGLW{out: report.GLSetupProposal{Change: ch}}
 	h := (&RunHandler{}).WithGLWriter(f)
 	w := glCtx(t, permGLSetup)
 	resp, err := h.CreateGLSetup(w, &payrollv1.CreateGLSetupRequest{CompanyId: 1, Division: "SOLO", JournalType: "GAJI", GlGroup: "G",
 		CostGroup: "MGT", ComponentSysid: 5, LineKind: "COMPONENT", AccountMain: "205012", AccountSub: "S", SubFromEmployee: true,
-		Drcr: "C", Description: "d", ValidFrom: 202601, ValidTo: 202612})
-	if err != nil || resp.GetData().GetId() != 7 || resp.GetData().GetValidTo() != 202612 {
+		Drcr: "C", Description: "d", ValidFrom: 202601, Reason: "r"})
+	c := resp.GetChange()
+	if err != nil || resp.GetData() != nil || c.GetId() != 11 || c.GetStatus() != "PENDING" || c.GetComponentCode() != "T01" ||
+		c.GetDrcr() != "C" || c.GetEffectiveYymm() != 202601 || c.GetRequestedBy() != "u1" || !c.GetSubFromEmployee() {
 		t.Fatalf("create: %v %+v", err, resp)
 	}
-	if in := f.in; in.CompanyID != 1 || in.CostGroup != "MGT" || in.ComponentSysid != 5 || !in.SubFromEmployee || in.ValidTo != 202612 || in.AccountSub != "S" {
+	if in := f.in; in.CompanyID != 1 || in.CostGroup != "MGT" || in.ComponentSysid != 5 || !in.SubFromEmployee || in.Reason != "r" || in.AccountSub != "S" {
 		t.Fatalf("input %+v", in)
 	}
-	if _, err = h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{Id: 7, AccountMain: "9", Drcr: "D", Description: "x"}); err != nil || f.u.ID != 7 || f.u.AccountMain != "9" {
+	f.out.Row = report.GLSetup{ID: 7, ValidFrom: 202601}
+	if u, err := h.UpdateGLSetup(w, &payrollv1.UpdateGLSetupRequest{Id: 7, AccountMain: "9", Drcr: "D", Description: "x", EffectiveYymm: 202605, Reason: "r"}); err != nil ||
+		f.u.ID != 7 || f.u.AccountMain != "9" || f.u.Effective != 202605 || u.GetData().GetId() != 7 || u.GetChange().GetId() != 11 {
 		t.Fatalf("update: %v %+v", err, f.u)
 	}
-	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606}); err != nil || f.id != 7 || f.to != 202606 {
-		t.Fatalf("close: %v %d %d", err, f.id, f.to)
+	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606, Reason: "r"}); err != nil || f.cl != (report.GLSetupClose{ID: 7, ValidTo: 202606, Reason: "r"}) {
+		t.Fatalf("close: %v %+v", err, f.cl)
+	}
+	f.out.Change = nil // same valid_to again: no change
+	if cl, err := h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606, Reason: "r"}); err != nil || cl.GetChange() != nil || cl.GetData().GetId() != 7 {
+		t.Fatalf("close no-op: %v %+v", err, cl)
+	}
+	f.ch = *ch
+	f.ch.Status, f.ch.DecidedBy = glsetup.StatusApplied, "u2"
+	if a, err := h.ApproveGLSetupChange(w, &payrollv1.ApproveGLSetupChangeRequest{Id: 11, Note: "ok"}); err != nil || f.id != 11 || f.note != "ok" ||
+		a.GetData().GetStatus() != "APPLIED" || a.GetData().GetDecidedBy() != "u2" {
+		t.Fatalf("approve: %v %+v", err, a)
+	}
+	if _, err = h.RejectGLSetupChange(w, &payrollv1.RejectGLSetupChangeRequest{Id: 12, Note: "tidak"}); err != nil || f.id != 12 || f.note != "tidak" {
+		t.Fatalf("reject: %v", err)
+	}
+	f.list = []glsetup.Change{*ch}
+	if l, err := h.ListGLSetupChanges(glCtx(t, permReportView, permGLExport), &payrollv1.ListGLSetupChangesRequest{CompanyId: 1, Division: "SOLO"}); err != nil ||
+		len(l.GetData()) != 1 || l.GetData()[0].GetId() != 11 {
+		t.Fatalf("list: %v %+v", err, l)
+	}
+	f.err = apperr.New(apperr.CodePermissionDenied, "4-eyes", nil)
+	if _, err = h.ApproveGLSetupChange(w, &payrollv1.ApproveGLSetupChangeRequest{Id: 11}); glCode(err) != apperr.CodePermissionDenied {
+		t.Fatalf("4-eyes: %v", err)
 	}
 	f.err = apperr.New(apperr.CodeConflict, "tumpang tindih", nil)
-	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606}); glCode(err) != apperr.CodeConflict {
+	if _, err = h.CloseGLSetup(w, &payrollv1.CloseGLSetupRequest{Id: 7, ValidTo: 202606, Reason: "r"}); glCode(err) != apperr.CodeConflict {
 		t.Fatalf("conflict: %v", err)
 	}
 }
@@ -678,5 +776,15 @@ func TestUpsertFxRate_NoActorUnauthenticated(t *testing.T) {
 		if glCode(err) != apperr.CodeUnauthenticated {
 			t.Errorf("%v: got %v", e, err)
 		}
+	}
+}
+
+// T256 review: the note limit counts characters, not bytes.
+func TestGLDecideValid_Runes(t *testing.T) {
+	if err := glDecideValid(1, strings.Repeat("é", 500), true); err != nil {
+		t.Fatalf("500 characters: %v", err)
+	}
+	if glCode(fail(context.Background(), glDecideValid(1, strings.Repeat("é", 501), false))) != apperr.CodeValidation {
+		t.Fatal("501 characters must be VALIDATION")
 	}
 }

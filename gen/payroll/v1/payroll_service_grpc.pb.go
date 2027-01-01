@@ -66,6 +66,9 @@ const (
 	PayrollService_CreateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/CreateGLSetup"
 	PayrollService_UpdateGLSetup_FullMethodName            = "/payroll.v1.PayrollService/UpdateGLSetup"
 	PayrollService_CloseGLSetup_FullMethodName             = "/payroll.v1.PayrollService/CloseGLSetup"
+	PayrollService_ListGLSetupChanges_FullMethodName       = "/payroll.v1.PayrollService/ListGLSetupChanges"
+	PayrollService_ApproveGLSetupChange_FullMethodName     = "/payroll.v1.PayrollService/ApproveGLSetupChange"
+	PayrollService_RejectGLSetupChange_FullMethodName      = "/payroll.v1.PayrollService/RejectGLSetupChange"
 	PayrollService_PutGLGroupMap_FullMethodName            = "/payroll.v1.PayrollService/PutGLGroupMap"
 	PayrollService_DeleteGLGroupMap_FullMethodName         = "/payroll.v1.PayrollService/DeleteGLGroupMap"
 	PayrollService_UpsertFxRate_FullMethodName             = "/payroll.v1.PayrollService/UpsertFxRate"
@@ -180,12 +183,17 @@ type PayrollServiceClient interface {
 	ListFxRates(ctx context.Context, in *ListFxRatesRequest, opts ...grpc.CallOption) (*ListFxRatesResponse, error)
 	ListGLExports(ctx context.Context, in *ListGLExportsRequest, opts ...grpc.CallOption) (*ListGLExportsResponse, error)
 	// ---------------------------------------------------------------------------
-	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// GL write (D-98, T131): audited; setups go through a 4-eyes change (T256)
 	// ---------------------------------------------------------------------------
 	CreateGLSetup(ctx context.Context, in *CreateGLSetupRequest, opts ...grpc.CallOption) (*CreateGLSetupResponse, error)
 	UpdateGLSetup(ctx context.Context, in *UpdateGLSetupRequest, opts ...grpc.CallOption) (*UpdateGLSetupResponse, error)
 	// CloseGLSetup sets valid_to; no physical delete of setups.
 	CloseGLSetup(ctx context.Context, in *CloseGLSetupRequest, opts ...grpc.CallOption) (*CloseGLSetupResponse, error)
+	// GL setup changes (D-133 (3), T256): Create/Update/CloseGLSetup only
+	// propose; another user approves or rejects (4-eyes).
+	ListGLSetupChanges(ctx context.Context, in *ListGLSetupChangesRequest, opts ...grpc.CallOption) (*ListGLSetupChangesResponse, error)
+	ApproveGLSetupChange(ctx context.Context, in *ApproveGLSetupChangeRequest, opts ...grpc.CallOption) (*ApproveGLSetupChangeResponse, error)
+	RejectGLSetupChange(ctx context.Context, in *RejectGLSetupChangeRequest, opts ...grpc.CallOption) (*RejectGLSetupChangeResponse, error)
 	PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error)
 	DeleteGLGroupMap(ctx context.Context, in *DeleteGLGroupMapRequest, opts ...grpc.CallOption) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(ctx context.Context, in *UpsertFxRateRequest, opts ...grpc.CallOption) (*UpsertFxRateResponse, error)
@@ -736,6 +744,36 @@ func (c *payrollServiceClient) CloseGLSetup(ctx context.Context, in *CloseGLSetu
 	return out, nil
 }
 
+func (c *payrollServiceClient) ListGLSetupChanges(ctx context.Context, in *ListGLSetupChangesRequest, opts ...grpc.CallOption) (*ListGLSetupChangesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListGLSetupChangesResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ListGLSetupChanges_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) ApproveGLSetupChange(ctx context.Context, in *ApproveGLSetupChangeRequest, opts ...grpc.CallOption) (*ApproveGLSetupChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApproveGLSetupChangeResponse)
+	err := c.cc.Invoke(ctx, PayrollService_ApproveGLSetupChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *payrollServiceClient) RejectGLSetupChange(ctx context.Context, in *RejectGLSetupChangeRequest, opts ...grpc.CallOption) (*RejectGLSetupChangeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RejectGLSetupChangeResponse)
+	err := c.cc.Invoke(ctx, PayrollService_RejectGLSetupChange_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *payrollServiceClient) PutGLGroupMap(ctx context.Context, in *PutGLGroupMapRequest, opts ...grpc.CallOption) (*PutGLGroupMapResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PutGLGroupMapResponse)
@@ -1145,12 +1183,17 @@ type PayrollServiceServer interface {
 	ListFxRates(context.Context, *ListFxRatesRequest) (*ListFxRatesResponse, error)
 	ListGLExports(context.Context, *ListGLExportsRequest) (*ListGLExportsResponse, error)
 	// ---------------------------------------------------------------------------
-	// GL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133
+	// GL write (D-98, T131): audited; setups go through a 4-eyes change (T256)
 	// ---------------------------------------------------------------------------
 	CreateGLSetup(context.Context, *CreateGLSetupRequest) (*CreateGLSetupResponse, error)
 	UpdateGLSetup(context.Context, *UpdateGLSetupRequest) (*UpdateGLSetupResponse, error)
 	// CloseGLSetup sets valid_to; no physical delete of setups.
 	CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error)
+	// GL setup changes (D-133 (3), T256): Create/Update/CloseGLSetup only
+	// propose; another user approves or rejects (4-eyes).
+	ListGLSetupChanges(context.Context, *ListGLSetupChangesRequest) (*ListGLSetupChangesResponse, error)
+	ApproveGLSetupChange(context.Context, *ApproveGLSetupChangeRequest) (*ApproveGLSetupChangeResponse, error)
+	RejectGLSetupChange(context.Context, *RejectGLSetupChangeRequest) (*RejectGLSetupChangeResponse, error)
 	PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error)
 	DeleteGLGroupMap(context.Context, *DeleteGLGroupMapRequest) (*DeleteGLGroupMapResponse, error)
 	UpsertFxRate(context.Context, *UpsertFxRateRequest) (*UpsertFxRateResponse, error)
@@ -1362,6 +1405,15 @@ func (UnimplementedPayrollServiceServer) UpdateGLSetup(context.Context, *UpdateG
 }
 func (UnimplementedPayrollServiceServer) CloseGLSetup(context.Context, *CloseGLSetupRequest) (*CloseGLSetupResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CloseGLSetup not implemented")
+}
+func (UnimplementedPayrollServiceServer) ListGLSetupChanges(context.Context, *ListGLSetupChangesRequest) (*ListGLSetupChangesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGLSetupChanges not implemented")
+}
+func (UnimplementedPayrollServiceServer) ApproveGLSetupChange(context.Context, *ApproveGLSetupChangeRequest) (*ApproveGLSetupChangeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApproveGLSetupChange not implemented")
+}
+func (UnimplementedPayrollServiceServer) RejectGLSetupChange(context.Context, *RejectGLSetupChangeRequest) (*RejectGLSetupChangeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RejectGLSetupChange not implemented")
 }
 func (UnimplementedPayrollServiceServer) PutGLGroupMap(context.Context, *PutGLGroupMapRequest) (*PutGLGroupMapResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PutGLGroupMap not implemented")
@@ -2322,6 +2374,60 @@ func _PayrollService_CloseGLSetup_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PayrollService_ListGLSetupChanges_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGLSetupChangesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ListGLSetupChanges(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ListGLSetupChanges_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ListGLSetupChanges(ctx, req.(*ListGLSetupChangesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_ApproveGLSetupChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApproveGLSetupChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).ApproveGLSetupChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_ApproveGLSetupChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).ApproveGLSetupChange(ctx, req.(*ApproveGLSetupChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PayrollService_RejectGLSetupChange_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RejectGLSetupChangeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PayrollServiceServer).RejectGLSetupChange(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PayrollService_RejectGLSetupChange_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PayrollServiceServer).RejectGLSetupChange(ctx, req.(*RejectGLSetupChangeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PayrollService_PutGLGroupMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PutGLGroupMapRequest)
 	if err := dec(in); err != nil {
@@ -3106,6 +3212,18 @@ var PayrollService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CloseGLSetup",
 			Handler:    _PayrollService_CloseGLSetup_Handler,
+		},
+		{
+			MethodName: "ListGLSetupChanges",
+			Handler:    _PayrollService_ListGLSetupChanges_Handler,
+		},
+		{
+			MethodName: "ApproveGLSetupChange",
+			Handler:    _PayrollService_ApproveGLSetupChange_Handler,
+		},
+		{
+			MethodName: "RejectGLSetupChange",
+			Handler:    _PayrollService_RejectGLSetupChange_Handler,
 		},
 		{
 			MethodName: "PutGLGroupMap",

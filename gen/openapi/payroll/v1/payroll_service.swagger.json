@@ -2516,6 +2516,129 @@
         ]
       }
     },
+    "/api/v1/payroll/gl/setup-changes": {
+      "get": {
+        "summary": "GL setup changes (D-133 (3), T256): Create/Update/CloseGLSetup only\npropose; another user approves or rejects (4-eyes).",
+        "operationId": "PayrollService_ListGLSetupChanges",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGLSetupChangesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "description": "Empty = PENDING.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setup-changes/{id}:approve": {
+      "post": {
+        "operationId": "PayrollService_ApproveGLSetupChange",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ApproveGLSetupChangeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceApproveGLSetupChangeBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
+    "/api/v1/payroll/gl/setup-changes/{id}:reject": {
+      "post": {
+        "operationId": "PayrollService_RejectGLSetupChange",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RejectGLSetupChangeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PayrollServiceRejectGLSetupChangeBody"
+            }
+          }
+        ],
+        "tags": [
+          "PayrollService"
+        ]
+      }
+    },
     "/api/v1/payroll/gl/setups": {
       "get": {
         "operationId": "PayrollService_ListGLSetups",
@@ -2594,7 +2717,7 @@
         ]
       },
       "post": {
-        "summary": "---------------------------------------------------------------------------\nGL write (D-98, T131): direct writes, audited; handlers arrive in T132/T133\n---------------------------------------------------------------------------",
+        "summary": "---------------------------------------------------------------------------\nGL write (D-98, T131): audited; setups go through a 4-eyes change (T256)\n---------------------------------------------------------------------------",
         "operationId": "PayrollService_CreateGLSetup",
         "responses": {
           "200": {
@@ -2613,7 +2736,7 @@
         "parameters": [
           {
             "name": "body",
-            "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create.",
+            "description": "CreateGLSetupRequest proposes a new pyr_gl_setup row (T256). The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create.",
             "in": "body",
             "required": true,
             "schema": {
@@ -3437,6 +3560,16 @@
         }
       }
     },
+    "PayrollServiceApproveGLSetupChangeBody": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "description": "Optional."
+        }
+      },
+      "description": "ApproveGLSetupChangeRequest applies a PENDING change. The actor is the\nauthenticated caller; approving one's own change is refused\n(PERMISSION_DENIED, 4-eyes)."
+    },
     "PayrollServiceApprovePeriodBody": {
       "type": "object"
     },
@@ -3456,6 +3589,10 @@
           "type": "integer",
           "format": "int32",
           "description": "YYYYMM."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Required (T256)."
         }
       },
       "description": "CloseGLSetupRequest sets (or shortens) valid_to; it must be \u003e= valid_from.\nThere is no physical delete."
@@ -3544,6 +3681,15 @@
         }
       },
       "description": "PutEmployeeComponentsRequest replaces the attachment set of one employee.\nListed components that are not attached yet become MANUAL; attached ones keep\ntheir source. Components that are not listed are detached."
+    },
+    "PayrollServiceRejectGLSetupChangeBody": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "RejectGLSetupChangeRequest closes a PENDING change without applying it;\nthe requester may withdraw their own change. note is required."
     },
     "PayrollServiceReopenPeriodBody": {
       "type": "object",
@@ -3668,6 +3814,15 @@
         },
         "description": {
           "type": "string"
+        },
+        "effectiveYymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Period from which the new account applies (T256). 0 = the row's\nvalid_from (change in place). A later period opens a new version and\ncloses the row the month before (only for an open-ended row). It must lie\nafter the last APPROVED/CLOSED period and after any FINAL journal."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Required (T256)."
         }
       },
       "description": "UpdateGLSetupRequest changes only the mutable fields (D-98 butir 3). Every\nfield is sent in full (PUT semantics); the key and validity are not here."
@@ -3838,6 +3993,18 @@
           }
         }
       }
+    },
+    "v1ApproveGLSetupChangeResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetupChange"
+        }
+      },
+      "description": "ApproveGLSetupChangeResponse returns the change after the decision."
     },
     "v1ApprovePeriodResponse": {
       "type": "object",
@@ -4159,8 +4326,12 @@
         },
         "data": {
           "$ref": "#/definitions/v1GLSetup"
+        },
+        "change": {
+          "$ref": "#/definitions/v1GLSetupChange"
         }
-      }
+      },
+      "description": "CloseGLSetupResponse: data is the row as it is now, change the PENDING\nDISABLE change effective valid_to + 1 month (T256). Closing to the current\nvalid_to again is a no-op without change. Extending valid_to is refused."
     },
     "v1ClosePeriodResponse": {
       "type": "object",
@@ -4629,7 +4800,8 @@
           "description": "0 = none."
         },
         "lineKind": {
-          "type": "string"
+          "type": "string",
+          "description": "The validator still accepts the five pyr_gl_setup kinds (unchanged, so the\ncontract stays additive), but since T256 the handler refuses anything but\nCOMPONENT or PAYABLE (INVALID_ARGUMENT): pyr_gl_setup_change holds only\nthose two, and BuildGL reads no other kind."
         },
         "accountMain": {
           "type": "string"
@@ -4656,9 +4828,13 @@
           "type": "integer",
           "format": "int32",
           "description": "YYYYMM, 0 = open-ended; must be \u003e= valid_from."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the account is needed (T256, required): shown to the approver and\naudited. Since D-133 (3) the setup is not written directly: the request\nbecomes a PENDING GLSetupChange (UPSERT effective valid_from) that another\nuser must approve (4-eyes). valid_to must be 0 (close afterwards with\nCloseGLSetup); line_kind COMPONENT or PAYABLE only."
         }
       },
-      "description": "CreateGLSetupRequest inserts a pyr_gl_setup row. The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create."
+      "description": "CreateGLSetupRequest proposes a new pyr_gl_setup row (T256). The key (company, division,\njournal_type, gl_group, cost_group, component_sysid, line_kind, valid_from)\nis immutable afterwards (D-98 butir 3); changing it = Close + Create."
     },
     "v1CreateGLSetupResponse": {
       "type": "object",
@@ -4668,8 +4844,12 @@
         },
         "data": {
           "$ref": "#/definitions/v1GLSetup"
+        },
+        "change": {
+          "$ref": "#/definitions/v1GLSetupChange"
         }
-      }
+      },
+      "description": "CreateGLSetupResponse carries the PENDING change (T256); data stays empty\nuntil the change is approved."
     },
     "v1CreateHolidayRequest": {
       "type": "object",
@@ -5739,6 +5919,82 @@
       },
       "description": "GLSetup is one pyr_gl_setup row (pgs_legacy_row is not sent)."
     },
+    "v1GLSetupChange": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "companyId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "division": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "UPSERT, DISABLE."
+        },
+        "journalType": {
+          "type": "string"
+        },
+        "glGroup": {
+          "type": "string"
+        },
+        "costGroup": {
+          "type": "string",
+          "description": "Empty = all."
+        },
+        "componentCode": {
+          "type": "string",
+          "description": "Empty for PAYABLE."
+        },
+        "lineKind": {
+          "type": "string",
+          "description": "COMPONENT, PAYABLE."
+        },
+        "accountMain": {
+          "type": "string",
+          "description": "Empty for DISABLE."
+        },
+        "accountSub": {
+          "type": "string"
+        },
+        "subFromEmployee": {
+          "type": "boolean"
+        },
+        "drcr": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "effectiveYymm": {
+          "type": "integer",
+          "format": "int32",
+          "description": "YYYYMM."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "PENDING, APPLIED, REJECTED."
+        },
+        "requestedBy": {
+          "type": "string"
+        },
+        "decidedBy": {
+          "type": "string"
+        },
+        "decisionNote": {
+          "type": "string"
+        }
+      },
+      "description": "GLSetupChange is one pyr_gl_setup_change row (D-133 (3), T243/T256): a\nproposed UPSERT or DISABLE of a setup line that takes effect only after\nanother user approves it (4-eyes). Approval applies it as a new version\nfrom effective_yymm (the active row is closed the month before)."
+    },
     "v1GetAttSnapshotResponse": {
       "type": "object",
       "properties": {
@@ -6278,6 +6534,21 @@
         }
       }
     },
+    "v1ListGLSetupChangesResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1GLSetupChange"
+          }
+        }
+      }
+    },
     "v1ListGLSetupsResponse": {
       "type": "object",
       "properties": {
@@ -6723,6 +6994,18 @@
           "$ref": "#/definitions/v1GLGroupMap"
         }
       }
+    },
+    "v1RejectGLSetupChangeResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "data": {
+          "$ref": "#/definitions/v1GLSetupChange"
+        }
+      },
+      "description": "RejectGLSetupChangeResponse returns the change after the decision."
     },
     "v1ReopenPeriodResponse": {
       "type": "object",
@@ -7621,8 +7904,12 @@
         },
         "data": {
           "$ref": "#/definitions/v1GLSetup"
+        },
+        "change": {
+          "$ref": "#/definitions/v1GLSetupChange"
         }
-      }
+      },
+      "description": "UpdateGLSetupResponse: data is the row as it is now (unchanged), change the\nPENDING change (T256)."
     },
     "v1UpdateHolidayResponse": {
       "type": "object",

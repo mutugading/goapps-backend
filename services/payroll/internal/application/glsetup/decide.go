@@ -42,6 +42,43 @@ func (s *Service) decide(ctx context.Context, company int16, division string, id
 	})
 }
 
+// DecideCheckFunc is an extra rule of a caller (the F2 API, T256), run in the decision transaction before
+// fn_gl_setup_decide, with the change as it is before the decision.
+type DecideCheckFunc func(ctx context.Context, tx *sql.Tx, c Change) error
+
+// DecideByID approves (or rejects) change id, found through RLS (outside the caller's scope = NOT_FOUND), runs check
+// (approve only) in the same transaction and returns the change after the decision. The 4-eyes rule, the period rule,
+// the versioning and the audit stay in fn_gl_setup_decide.
+func (s *Service) DecideByID(ctx context.Context, id int64, approve bool, note string, check DecideCheckFunc) (Change, error) {
+	var out Change
+	if !approve && strings.TrimSpace(note) == "" {
+		return out, invalid("note", "catatan penolakan wajib")
+	}
+	if _, err := actor(ctx); err != nil {
+		return out, err
+	}
+	err := s.db.ScopedTx(ctx, func(tx *sql.Tx) error {
+		c, err := getChange(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if err := inScope(ctx, c.Proposal.CompanyID, c.Proposal.Key.Division); err != nil {
+			return err
+		}
+		if approve && check != nil && c.Status == StatusPending {
+			if err := check(ctx, tx, c); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.ExecContext(ctx, `SELECT payroll.fn_gl_setup_decide($1, $2, $3)`, id, approve, note); err != nil {
+			return mapDecideErr(err, id)
+		}
+		out, err = getChange(ctx, tx, id)
+		return err
+	})
+	return out, err
+}
+
 // mapDecideErr translates the SQLSTATE of fn_gl_setup_decide.
 func mapDecideErr(err error, id int64) error {
 	var pe *pgconn.PgError

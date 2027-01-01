@@ -27,6 +27,15 @@ WHERE pp_company_id = $1 AND pp_division = $2 AND pp_status IN ('APPROVED', 'CLO
 // Propose records a PENDING change after checking it against the current setup. It writes pyr_gl_setup_change and the
 // audit row only; pyr_gl_setup is untouched until another user approves.
 func (s *Service) Propose(ctx context.Context, p Proposal) (int64, error) {
+	return s.ProposeChecked(ctx, p, "", nil)
+}
+
+// CheckFunc is an extra rule of a caller (the F2 API, T256), run inside the proposal transaction after the checks of
+// Propose; cur is the version active at the effective period (nil = none).
+type CheckFunc func(ctx context.Context, tx *sql.Tx, cur *Line) error
+
+// ProposeChecked is Propose with the caller IP in the audit row and an optional extra check in the same transaction.
+func (s *Service) ProposeChecked(ctx context.Context, p Proposal, ip string, check CheckFunc) (int64, error) {
 	if err := p.Validate(); err != nil {
 		return 0, err
 	}
@@ -49,6 +58,11 @@ func (s *Service) Propose(ctx context.Context, p Proposal) (int64, error) {
 		if err != nil {
 			return err
 		}
+		if check != nil {
+			if err := check(ctx, tx, cur); err != nil {
+				return err
+			}
+		}
 		sysid, err := componentSysid(ctx, tx, p)
 		if err != nil {
 			return err
@@ -63,7 +77,7 @@ VALUES ($1,$2,$3,$4,$5,NULLIF($6,''),$7,$8,NULLIF($9,''),NULLIF($10,''),$11,NULL
 			return fmt.Errorf("insert change: %w", err)
 		}
 		return s.audit.Write(ctx, tx, audit.Entry{CompanyID: p.CompanyID, Division: p.Key.Division, Action: ActionPropose,
-			Entity: entityName, EntityKey: keyText(p.Key), Before: lineAudit(cur),
+			Entity: entityName, EntityKey: keyText(p.Key), Before: lineAudit(cur), IP: ip,
 			After: map[string]any{"change_id": id, "aksi": p.Action, "efektif": p.Effective, "alasan": p.Reason, "baru": accountAudit(p.Account)}})
 	})
 	return id, err

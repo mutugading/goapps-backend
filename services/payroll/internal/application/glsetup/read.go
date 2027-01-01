@@ -3,8 +3,11 @@ package glsetup
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 )
 
 const selectLineSQL = `
@@ -107,6 +110,25 @@ func (s *Service) Pending(ctx context.Context, company int16, division, status s
 		return rows.Err()
 	})
 	return out, err
+}
+
+// GetChange returns one change (RLS: outside the caller's scope = NOT_FOUND).
+func (s *Service) GetChange(ctx context.Context, id int64) (Change, error) {
+	var out Change
+	err := s.db.ScopedTx(ctx, func(tx *sql.Tx) error {
+		var err error
+		out, err = getChange(ctx, tx, id)
+		return err
+	})
+	return out, err
+}
+
+func getChange(ctx context.Context, tx *sql.Tx, id int64) (Change, error) {
+	c, err := scanChange(tx.QueryRowContext(ctx, changeSelect+` WHERE g.pgc_id = $1`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return c, apperr.New(apperr.CodeNotFound, fmt.Sprintf("pengajuan %d tidak ada (atau di luar scope)", id), nil)
+	}
+	return c, err
 }
 
 const changeSelect = `

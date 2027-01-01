@@ -53,6 +53,7 @@ Penugasan role ke user lewat UI IAM, bukan seed.
 
 Catatan:
 - 4-eyes (pembuat ≠ approver) dicek di API dan constraint DB, bukan oleh IAM.
+- Setup GL (T256, D-133 (3)): `Create/Update/CloseGLSetup` hanya mengajukan perubahan (`payroll.gl.setup.update`); approver memakai `ApproveGLSetupChange`/`RejectGLSetupChange` (`payroll.gl.setup.update`) dan butuh juga `payroll.gl.export.execute` + `payroll.report.data.view` untuk melihat daftar pengajuan (`ListGLSetupChanges`). Approver harus user lain dari pengaju.
 - Menu: HR > Payroll (`HR_PAYROLL`, `/hr/payroll`), dikunci `payroll.module.root.view`.
 - SUPER_ADMIN menerima semua kecuali `payroll.salary.amount.view` (spec 07: admin tidak melihat gaji).
 - Tidak ada bypass role (D-79 (4), T033q): SUPER_ADMIN lolos hanya lewat permission yang di-seed di atas, termasuk

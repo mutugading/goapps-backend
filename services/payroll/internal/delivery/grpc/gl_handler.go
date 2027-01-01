@@ -3,8 +3,11 @@ package grpc
 import (
 	"context"
 	"errors"
+	"strings"
+	"unicode/utf8"
 
 	payrollv1 "github.com/mutugading/goapps-backend/gen/payroll/v1"
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/glsetup"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/report"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/application/run"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
@@ -305,24 +308,31 @@ func (h *RunHandler) ListGLExports(ctx context.Context, r *payrollv1.ListGLExpor
 
 // GL write RPCs (D-98 (1)(2), T132/T133): CreateGLSetup, UpdateGLSetup, CloseGLSetup, PutGLGroupMap, DeleteGLGroupMap and
 // UpsertFxRate (D-100: group-map rows are addressed by dept_code too; the FX rate is global, so only the permission and an
-// identity apply). Mapped to payroll.gl.setup.update
+// identity apply), plus Approve/RejectGLSetupChange (T256). Mapped to payroll.gl.setup.update
 // (interceptor) and checked again in the handler; no nominals, so no salary.amount.view. Order: permission →
 // validation → scope (Create; Update/Close find the row through RLS: outside the scope = NOT_FOUND) → service.
+// Since T256 (D-133 (3)) the three setup RPCs only propose a PENDING change; another user approves it (4-eyes, the actor
+// is the authenticated caller in the session, never a request field). ListGLSetupChanges follows the GL read RPCs.
 
 const permGLSetup = "payroll.gl.setup.update" // D-98 (2): seeded by IAM 000102
 
 func init() {
 	const svc = "/payroll.v1.PayrollService/"
-	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate"} {
+	for _, m := range []string{"CreateGLSetup", "UpdateGLSetup", "CloseGLSetup", "PutGLGroupMap", "DeleteGLGroupMap", "UpsertFxRate",
+		"ApproveGLSetupChange", "RejectGLSetupChange"} {
 		rpcPermissions[svc+m] = permGLSetup
 	}
+	rpcPermissions[svc+"ListGLSetupChanges"] = permReportView
 }
 
 // GLWriter writes the GL setup (report.Service).
 type GLWriter interface {
-	CreateGLSetup(ctx context.Context, in report.GLSetupInput, ip string) (report.GLSetup, error)
-	UpdateGLSetup(ctx context.Context, u report.GLSetupUpdate, ip string) (report.GLSetup, error)
-	CloseGLSetup(ctx context.Context, id int64, validTo int, ip string) (report.GLSetup, error)
+	CreateGLSetup(ctx context.Context, in report.GLSetupInput, ip string) (report.GLSetupProposal, error)
+	UpdateGLSetup(ctx context.Context, u report.GLSetupUpdate, ip string) (report.GLSetupProposal, error)
+	CloseGLSetup(ctx context.Context, c report.GLSetupClose, ip string) (report.GLSetupProposal, error)
+	ListGLSetupChanges(ctx context.Context, company int16, division, status string) ([]glsetup.Change, error)
+	ApproveGLSetupChange(ctx context.Context, id int64, note string) (glsetup.Change, error)
+	RejectGLSetupChange(ctx context.Context, id int64, note string) (glsetup.Change, error)
 	PutGLGroupMap(ctx context.Context, in report.GLGroupMapInput, ip string) (report.GLGroupMap, error)
 	DeleteGLGroupMap(ctx context.Context, k report.GLGroupMapKey, ip string) (report.GLGroupMap, error)
 	UpsertFxRate(ctx context.Context, in report.FxRate, ip string) (report.FxRate, error)
@@ -345,7 +355,7 @@ func (h *RunHandler) requireGLSetup(ctx context.Context) error {
 	return nil
 }
 
-// CreateGLSetup inserts a setup row (D-98 (3)): overlap of the validity range on the same key = CONFLICT.
+// CreateGLSetup proposes a new setup row (D-98 (3), T256): overlap of the open range on the same key = CONFLICT.
 func (h *RunHandler) CreateGLSetup(ctx context.Context, r *payrollv1.CreateGLSetupRequest) (*payrollv1.CreateGLSetupResponse, error) {
 	if err := h.requireGLSetup(ctx); err != nil {
 		return nil, fail(ctx, err)
@@ -353,7 +363,7 @@ func (h *RunHandler) CreateGLSetup(ctx context.Context, r *payrollv1.CreateGLSet
 	in := report.GLSetupInput{CompanyID: i16(r.GetCompanyId()), Division: r.GetDivision(), JournalType: r.GetJournalType(),
 		GLGroup: r.GetGlGroup(), CostGroup: r.GetCostGroup(), ComponentSysid: r.GetComponentSysid(), LineKind: r.GetLineKind(),
 		AccountMain: r.GetAccountMain(), AccountSub: r.GetAccountSub(), SubFromEmployee: r.GetSubFromEmployee(), DrCr: r.GetDrcr(),
-		Description: r.GetDescription(), ValidFrom: int(r.GetValidFrom()), ValidTo: int(r.GetValidTo())}
+		Description: r.GetDescription(), ValidFrom: int(r.GetValidFrom()), ValidTo: int(r.GetValidTo()), Reason: r.GetReason()}
 	if r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767 {
 		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
 	}
@@ -361,45 +371,132 @@ func (h *RunHandler) CreateGLSetup(ctx context.Context, r *payrollv1.CreateGLSet
 		return nil, fail(ctx, err)
 	}
 	if err := run.InScope(ctx, in.CompanyID, in.Division); err != nil {
-		return nil, fail(ctx, err)
+		return nil, glWriteFail(ctx, err)
 	}
-	g, err := h.glw.CreateGLSetup(ctx, in, caller(ctx).IP)
+	p, err := h.glw.CreateGLSetup(ctx, in, caller(ctx).IP)
 	if err != nil {
-		return nil, fail(ctx, err)
+		return nil, glWriteFail(ctx, err)
 	}
-	return &payrollv1.CreateGLSetupResponse{Base: ok("setup GL dibuat"), Data: glSetupPB(g)}, nil
+	return &payrollv1.CreateGLSetupResponse{Base: ok(glProposedMsg), Change: glChangePB(p.Change)}, nil
 }
 
-// UpdateGLSetup changes the mutable fields of a setup row; refused (CONFLICT) when a FINAL journal would change.
+const glProposedMsg = "pengajuan setup GL dicatat, menunggu persetujuan user lain"
+
+// UpdateGLSetup proposes new account fields of a setup row; refused (CONFLICT) when a FINAL journal would change.
 func (h *RunHandler) UpdateGLSetup(ctx context.Context, r *payrollv1.UpdateGLSetupRequest) (*payrollv1.UpdateGLSetupResponse, error) {
 	if err := h.requireGLSetup(ctx); err != nil {
 		return nil, fail(ctx, err)
 	}
 	u := report.GLSetupUpdate{ID: r.GetId(), AccountMain: r.GetAccountMain(), AccountSub: r.GetAccountSub(),
-		SubFromEmployee: r.GetSubFromEmployee(), DrCr: r.GetDrcr(), Description: r.GetDescription()}
+		SubFromEmployee: r.GetSubFromEmployee(), DrCr: r.GetDrcr(), Description: r.GetDescription(),
+		Effective: int(r.GetEffectiveYymm()), Reason: r.GetReason()}
 	if err := u.Validate(); err != nil {
 		return nil, fail(ctx, err)
 	}
-	g, err := h.glw.UpdateGLSetup(ctx, u, caller(ctx).IP)
+	p, err := h.glw.UpdateGLSetup(ctx, u, caller(ctx).IP)
 	if err != nil {
-		return nil, fail(ctx, err)
+		return nil, glWriteFail(ctx, err)
 	}
-	return &payrollv1.UpdateGLSetupResponse{Base: ok("setup GL diubah"), Data: glSetupPB(g)}, nil
+	return &payrollv1.UpdateGLSetupResponse{Base: ok(glProposedMsg), Data: glSetupPB(p.Row), Change: glChangePB(p.Change)}, nil
 }
 
-// CloseGLSetup sets (or moves) valid_to; there is no physical delete.
+// CloseGLSetup proposes to end a row at valid_to; there is no physical delete. The same valid_to again is a no-op.
 func (h *RunHandler) CloseGLSetup(ctx context.Context, r *payrollv1.CloseGLSetupRequest) (*payrollv1.CloseGLSetupResponse, error) {
 	if err := h.requireGLSetup(ctx); err != nil {
 		return nil, fail(ctx, err)
 	}
-	if r.GetId() <= 0 {
-		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "id wajib diisi", map[string]string{keyField: "id"}))
-	}
-	g, err := h.glw.CloseGLSetup(ctx, r.GetId(), int(r.GetValidTo()), caller(ctx).IP)
-	if err != nil {
+	c := report.GLSetupClose{ID: r.GetId(), ValidTo: int(r.GetValidTo()), Reason: r.GetReason()}
+	if err := c.Validate(); err != nil {
 		return nil, fail(ctx, err)
 	}
-	return &payrollv1.CloseGLSetupResponse{Base: ok("setup GL ditutup"), Data: glSetupPB(g)}, nil
+	p, err := h.glw.CloseGLSetup(ctx, c, caller(ctx).IP)
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	msg := glProposedMsg
+	if p.Change == nil {
+		msg = "valid_to sudah sama, tidak ada pengajuan"
+	}
+	return &payrollv1.CloseGLSetupResponse{Base: ok(msg), Data: glSetupPB(p.Row), Change: glChangePB(p.Change)}, nil
+}
+
+// ListGLSetupChanges lists the changes of one company/division (GL read permissions, scope checked by the service).
+func (h *RunHandler) ListGLSetupChanges(ctx context.Context, r *payrollv1.ListGLSetupChangesRequest) (*payrollv1.ListGLSetupChangesResponse, error) {
+	if h.glw == nil {
+		return nil, fail(ctx, apperr.New(apperr.CodeInternal, "gl write is not configured", nil))
+	}
+	if err := requireGL(ctx, false); err != nil {
+		return nil, fail(ctx, err)
+	}
+	switch {
+	case r.GetCompanyId() <= 0 || r.GetCompanyId() > 32767:
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "company_id wajib diisi", map[string]string{keyField: keyCompanyID}))
+	case r.GetDivision() == "" || len(r.GetDivision()) > 30:
+		return nil, fail(ctx, apperr.New(apperr.CodeValidation, "division wajib diisi", map[string]string{keyField: "division"}))
+	}
+	out, err := h.glw.ListGLSetupChanges(ctx, i16(r.GetCompanyId()), r.GetDivision(), r.GetStatus())
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	resp := &payrollv1.ListGLSetupChangesResponse{Base: ok("OK")}
+	for i := range out {
+		resp.Data = append(resp.Data, glChangePB(&out[i]))
+	}
+	return resp, nil
+}
+
+// ApproveGLSetupChange applies a PENDING change; approving one's own change = PERMISSION_DENIED (4-eyes).
+func (h *RunHandler) ApproveGLSetupChange(ctx context.Context, r *payrollv1.ApproveGLSetupChangeRequest) (*payrollv1.ApproveGLSetupChangeResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := glDecideValid(r.GetId(), r.GetNote(), false); err != nil {
+		return nil, fail(ctx, err)
+	}
+	c, err := h.glw.ApproveGLSetupChange(ctx, r.GetId(), r.GetNote())
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	return &payrollv1.ApproveGLSetupChangeResponse{Base: ok("pengajuan setup GL disetujui dan diterapkan"), Data: glChangePB(&c)}, nil
+}
+
+// RejectGLSetupChange closes a PENDING change without applying it (note required; the requester may withdraw).
+func (h *RunHandler) RejectGLSetupChange(ctx context.Context, r *payrollv1.RejectGLSetupChangeRequest) (*payrollv1.RejectGLSetupChangeResponse, error) {
+	if err := h.requireGLSetup(ctx); err != nil {
+		return nil, fail(ctx, err)
+	}
+	if err := glDecideValid(r.GetId(), r.GetNote(), true); err != nil {
+		return nil, fail(ctx, err)
+	}
+	c, err := h.glw.RejectGLSetupChange(ctx, r.GetId(), r.GetNote())
+	if err != nil {
+		return nil, glWriteFail(ctx, err)
+	}
+	return &payrollv1.RejectGLSetupChangeResponse{Base: ok("pengajuan setup GL ditolak"), Data: glChangePB(&c)}, nil
+}
+
+func glDecideValid(id int64, note string, noteRequired bool) error {
+	switch {
+	case id <= 0:
+		return apperr.New(apperr.CodeValidation, "id wajib diisi", map[string]string{keyField: "id"})
+	case utf8.RuneCountInString(note) > 500:
+		return apperr.New(apperr.CodeValidation, "catatan maks 500 karakter", map[string]string{keyField: "note"})
+	case noteRequired && strings.TrimSpace(note) == "":
+		return apperr.New(apperr.CodeValidation, "catatan penolakan wajib", map[string]string{keyField: "note"})
+	}
+	return nil
+}
+
+func glChangePB(c *glsetup.Change) *payrollv1.GLSetupChange {
+	if c == nil {
+		return nil
+	}
+	p := c.Proposal
+	return &payrollv1.GLSetupChange{Id: c.ID, CompanyId: int32(p.CompanyID), Division: p.Key.Division, Action: p.Action,
+		JournalType: p.Key.Journal, GlGroup: p.Key.Group, CostGroup: p.Key.CostGroup, ComponentCode: p.Key.ComponentCode,
+		LineKind: p.Key.Kind, AccountMain: p.Account.Main, AccountSub: p.Account.Sub, SubFromEmployee: p.Account.SubFromEmployee,
+		Drcr: p.Account.DrCr, Description: p.Account.Description, EffectiveYymm: int32(p.Effective), //nolint:gosec // yymm
+		Reason: p.Reason, Status: c.Status, RequestedBy: c.RequestedBy, DecidedBy: c.DecidedBy, DecisionNote: c.Note}
 }
 
 // glWriteFail maps a missing identity/actor (no authenticated caller) to UNAUTHENTICATED, then fails as usual.
