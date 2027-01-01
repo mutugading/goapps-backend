@@ -253,6 +253,13 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 		eq(t, "Y-B TaxAdj.Earn", b.TaxAdj.Earn, "0")
 		eq(t, "Y-D YTD.Gross", ins["Y-D"].YTD.Gross, "600000") // NPWP target, predecessor without NPWP joins
 		// every NIK has a recap: only the chain warning and the notice of the December THR event
+		var kept []run.Issue // T249: the fixture employees carry no tax identity; MISSING_TAX_ID has its own test (TaxKTPKey)
+		for _, w := range warns {
+			if w.Code != run.CodeMissingTaxID {
+				kept = append(kept, w)
+			}
+		}
+		warns = kept
 		if len(warns) != 2 || warns[0].NIK != "Y-B" || warns[0].Code != run.CodeYTDNoNPWP || warns[1].Code != run.CodeThrNotLoaded {
 			t.Errorf("warnings: %+v", warns)
 		}
@@ -475,5 +482,45 @@ func TestRunLoader_TaxKTPKey(t *testing.T) {
 	}
 	if _, _, err := load(false, "SOLO"); !errors.Is(err, run.ErrYTDOutOfScope) {
 		t.Errorf("v2 scope SOLO: %v", err)
+	}
+
+	// T249 (D-134 (2)): MISSING_TAX_ID / NPWP16_KTP_MISMATCH warn per NIK and never fail the load. As seeded, every
+	// employee has a KTP or a 16-digit NPWP, so neither code appears.
+	_, warns, err = load(true, "SOLO", "JAKARTA")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k := range warns {
+		if strings.HasSuffix(k, run.CodeMissingTaxID) || strings.HasSuffix(k, run.CodeNPWP16KTPMismatch) {
+			t.Errorf("seeded data has an identity: unexpected %s", k)
+		}
+	}
+	for _, q := range []string{
+		`UPDATE payroll.pyr_employee SET pe_ktp_hash = NULL WHERE pe_company_id = 1 AND pe_nik IN ('K-1','K-2')`,                  // K-1: nothing left; K-2: NPWP 15 digits alone
+		`UPDATE payroll.pyr_employee SET pe_npwp_hash = '\x36aa', pe_npwp_kind = 16 WHERE pe_company_id = 1 AND pe_nik = 'K-4'`,   // NPWP16 != KTP
+		`UPDATE payroll.pyr_employee SET pe_npwp_hash = '\x36ab', pe_npwp_kind = NULL WHERE pe_company_id = 1 AND pe_nik = 'K-5'`, // hash without kind = 16 digits (strict), KTP NULL
+		`UPDATE payroll.pyr_employee SET pe_ktp_hash = NULL WHERE pe_company_id = 1 AND pe_nik = 'K-5'`,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("%v\n%s", err, q)
+		}
+	}
+	ins, warns, err = load(true, "SOLO", "JAKARTA")
+	if err != nil {
+		t.Fatalf("a tax identity warning must not fail the load: %v", err)
+	}
+	if len(ins) != 7 {
+		t.Errorf("inputs = %d, want 7 (the warnings do not drop anyone)", len(ins))
+	}
+	for _, k := range []string{"K-1/" + run.CodeMissingTaxID, "K-2/" + run.CodeMissingTaxID, "K-4/" + run.CodeNPWP16KTPMismatch} {
+		if _, ok := warns[k]; !ok {
+			t.Errorf("missing warning %s: %+v", k, warns)
+		}
+	}
+	for _, k := range []string{"K-3/" + run.CodeMissingTaxID, "K-3/" + run.CodeNPWP16KTPMismatch, "K-4/" + run.CodeMissingTaxID,
+		"K-5/" + run.CodeMissingTaxID, "K-5/" + run.CodeNPWP16KTPMismatch, "K-6/" + run.CodeMissingTaxID, "K-7/" + run.CodeMissingTaxID} {
+		if _, ok := warns[k]; ok {
+			t.Errorf("unexpected warning %s", k)
+		}
 	}
 }

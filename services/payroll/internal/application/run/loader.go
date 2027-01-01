@@ -117,7 +117,7 @@ func (l Loader) Load(ctx context.Context, tx *sql.Tx, q Query, rules Rules) (Res
 	if err != nil {
 		return Result{}, err
 	}
-	tax, taxIssues, err := loadTax(ctx, tx, q, rules.Set.LegacyCompat(), basisPeriod, annualNIKs(emps, period, rules.Set))
+	tax, taxIssues, err := loadTaxWithIdentity(ctx, tx, q, emps, rules.Set.LegacyCompat(), basisPeriod, annualNIKs(emps, period, rules.Set))
 	if err != nil {
 		return Result{}, err
 	}

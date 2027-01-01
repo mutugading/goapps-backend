@@ -285,6 +285,66 @@ func TestEmployeeTaxIDValidated(t *testing.T) {
 	}
 }
 
+// T249 (D-134 (2)): activation (pe_sts_payroll 1 -> 2) needs a 16-digit NPWP or a valid KTP; only the transition is checked.
+func TestEmployeeActivationNeedsTaxIdentity(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	draft := func(nik, npwp, ktp string) *payrollv1.Employee {
+		in := input("Draft " + nik)
+		in.StsPayroll, in.Npwp, in.Ktp = 1, npwp, ktp
+		resp, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in})
+		if err != nil {
+			t.Fatalf("create draft %s: %v", nik, err)
+		}
+		return resp.GetData()
+	}
+	activate := func(e *payrollv1.Employee, npwp, ktp string) (*payrollv1.UpdateEmployeeResponse, error) {
+		in := input(e.GetNama())
+		in.StsPayroll, in.Npwp, in.Ktp = 2, npwp, ktp
+		return handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()})
+	}
+	stsOf := func(id int64) int {
+		var v int
+		if err := ownDB.QueryRow(`SELECT pe_sts_payroll FROM payroll.pyr_employee WHERE pe_id=$1`, id).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+
+	// no identity at all, and NPWP 15 digits alone: rejected, the row stays a draft
+	for _, c := range []struct{ nik, npwp string }{{"ACT01", ""}, {"ACT02", rawNPWP}} {
+		e := draft(c.nik, c.npwp, "")
+		if _, err := activate(e, "", ""); err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("%s: want VALIDATION, got %v", c.nik, err)
+		}
+		if got := stsOf(e.GetId()); got != 1 {
+			t.Fatalf("%s: pe_sts_payroll = %d after the rejection, want 1", c.nik, got)
+		}
+	}
+	// KTP supplied with the activation, stored KTP kept (empty input), 16-digit NPWP only: accepted
+	e := draft("ACT03", "", "")
+	if _, err := activate(e, "", rawKTP); err != nil {
+		t.Fatalf("activate with KTP: %v", err)
+	}
+	e = draft("ACT04", "", rawKTP)
+	if _, err := activate(e, "", ""); err != nil {
+		t.Fatalf("activate with the stored KTP: %v", err)
+	}
+	e = draft("ACT05", "", "")
+	if _, err := activate(e, "3372010101010009", ""); err != nil {
+		t.Fatalf("activate with NPWP 16 digits: %v", err)
+	}
+	// an already active employee without identity (ETL data) is not rejected by an unrelated update
+	e = draft("ACT06", "", "")
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_sts_payroll = 2 WHERE pe_id = $1`, e.GetId()); err != nil {
+		t.Fatal(err)
+	}
+	in := input("ACT06 ganti nama")
+	in.Npwp, in.Ktp = "", ""
+	if _, err := handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()}); err != nil {
+		t.Fatalf("update of an active employee without identity must pass: %v", err)
+	}
+}
+
 func TestUpdateStaleIfMatchIs412(t *testing.T) {
 	e := mustCreate(t, "E200", "Siti")
 	ctx := ctxFor(t, userRW, permsRW...)

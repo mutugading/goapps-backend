@@ -364,11 +364,11 @@ func TestRunLoader_OutOfPeriodAndSnapshot(t *testing.T) {
 	})
 }
 
-// perNIKWarnings drops the component-level informational warning TAX_CLASS_MISMATCH (T033f, empty NIK).
+// perNIKWarnings drops the component-level informational warning TAX_CLASS_MISMATCH (T033f, empty NIK) and MISSING_TAX_ID (T249).
 func perNIKWarnings(ws []run.Issue) []run.Issue {
 	var out []run.Issue
 	for _, w := range ws {
-		if w.Code != run.CodeTaxClassMismatch {
+		if w.Code != run.CodeTaxClassMismatch && w.Code != run.CodeMissingTaxID { // fixtures carry no tax identity (T249)
 			out = append(out, w)
 		}
 	}
