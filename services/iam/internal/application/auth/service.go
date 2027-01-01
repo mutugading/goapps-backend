@@ -114,7 +114,7 @@ func (s *Service) Login(ctx context.Context, input domainAuth.LoginInput) (*doma
 	s.cacheSession(ctx, sess.ID(), u.ID())
 
 	fullName := s.getFullName(ctx, u)
-	s.logAudit(ctx, u.ID(), "LOGIN", "User logged in", input.IPAddress, input.UserAgent)
+	s.logAudit(ctx, u.ID(), u.Username(), fullName, audit.EventTypeLogin, input.IPAddress, input.UserAgent)
 
 	return &domainAuth.LoginResult{
 		AccessToken:  tokenPair.AccessToken,
@@ -228,14 +228,19 @@ func (s *Service) cacheSession(ctx context.Context, sessID, userID uuid.UUID) {
 }
 
 func (s *Service) getFullName(ctx context.Context, u *user.User) string {
-	detail, err := s.userRepo.GetDetailByUserID(ctx, u.ID())
+	return s.fullNameByID(ctx, u.ID(), u.Username())
+}
+
+// fullNameByID returns the user's detail full name, falling back to username.
+func (s *Service) fullNameByID(ctx context.Context, userID uuid.UUID, username string) string {
+	detail, err := s.userRepo.GetDetailByUserID(ctx, userID)
 	if err != nil {
-		log.Warn().Err(err).Msg("failed to get user detail for login")
+		log.Warn().Err(err).Msg("failed to get user detail")
 	}
-	if detail != nil {
+	if detail != nil && detail.FullName() != "" {
 		return detail.FullName()
 	}
-	return u.Username()
+	return username
 }
 
 // Logout invalidates a user session.
@@ -256,7 +261,7 @@ func (s *Service) Logout(ctx context.Context, refreshToken string) error {
 	if parseErr != nil {
 		log.Warn().Err(parseErr).Msg("failed to parse user ID on logout")
 	}
-	s.logAudit(ctx, userID, "LOGOUT", "User logged out", "", "")
+	s.logAudit(ctx, userID, claims.Username, s.fullNameByID(ctx, userID, claims.Username), audit.EventTypeLogout, "", "")
 
 	return nil
 }
@@ -279,11 +284,7 @@ func (s *Service) RefreshToken(ctx context.Context, refreshToken string) (*domai
 
 	// Check idle timeout: reject refresh if user has been inactive too long
 	if s.securityCfg.SessionIdleTimeout > 0 && sess.IsIdle(s.securityCfg.SessionIdleTimeout) {
-		sess.Revoke()
-		if updateErr := s.sessionRepo.Update(ctx, sess); updateErr != nil {
-			log.Warn().Err(updateErr).Msg("failed to revoke idle session")
-		}
-		s.blacklistToken(ctx, claims.ID, claims.ExpiresAt.Unix())
+		s.revokeSession(ctx, sess, claims.ID, claims.ExpiresAt.Unix())
 		return nil, shared.ErrSessionExpired
 	}
 
@@ -294,6 +295,11 @@ func (s *Service) RefreshToken(ctx context.Context, refreshToken string) (*domai
 	u, err := s.userRepo.GetByID(ctx, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user: %w", err)
+	}
+	// Not CanLogin: a temporary login lockout must not end existing sessions.
+	if !u.IsActive() {
+		s.revokeSession(ctx, sess, claims.ID, claims.ExpiresAt.Unix())
+		return nil, user.ErrInactive
 	}
 
 	roleNames, permNames, err := s.getUserRolePermNames(ctx, u.ID())
@@ -321,6 +327,15 @@ func (s *Service) RefreshToken(ctx context.Context, refreshToken string) (*domai
 		RefreshToken: tokenPair.RefreshToken,
 		ExpiresIn:    s.jwtService.GetAccessTTLSeconds(),
 	}, nil
+}
+
+// revokeSession ends a session whose refresh is refused.
+func (s *Service) revokeSession(ctx context.Context, sess *session.Session, tokenID string, expiresAtUnix int64) {
+	sess.Revoke()
+	if err := s.sessionRepo.Update(ctx, sess); err != nil {
+		log.Warn().Err(err).Msg("failed to revoke session")
+	}
+	s.blacklistToken(ctx, tokenID, expiresAtUnix)
 }
 
 func (s *Service) checkTokenBlacklist(ctx context.Context, tokenID string) error {
@@ -373,9 +388,19 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) (expiresIn i
 		return 0, fmt.Errorf("failed to get user: %w", err)
 	}
 
-	// Reject if email not verified (prevent reset on unverified accounts).
+	// No reset on unverified accounts; the response is the same as for an unknown email.
 	if !u.IsEmailVerified() {
-		return 0, shared.ErrEmailNotVerified
+		log.Info().Str("userID", u.ID().String()).Msg("password reset skipped: email not verified")
+		return int(s.securityCfg.OTPExpiry.Seconds()), nil
+	}
+
+	// One code per cooldown. The response stays the same, so it does not reveal that the account exists.
+	started, err := s.otpCache.StartOTPCooldown(ctx, u.ID())
+	if err != nil {
+		return 0, fmt.Errorf("failed to start OTP cooldown: %w", err)
+	}
+	if !started {
+		return int(s.securityCfg.OTPExpiry.Seconds()), nil
 	}
 
 	// Generate OTP
@@ -394,7 +419,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) (expiresIn i
 		log.Warn().Str("otp", otp).Str("email", u.Email()).Msg("Email service not configured, OTP logged for development")
 	}
 
-	s.logAudit(ctx, u.ID(), "FORGOT_PASSWORD", "Password reset requested", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventTypePasswordReset, "", "")
 
 	return int(s.securityCfg.OTPExpiry.Seconds()), nil
 }
@@ -408,7 +433,11 @@ func (s *Service) VerifyResetOTP(ctx context.Context, email, otpCode string) (re
 
 	u, err := s.userRepo.GetByEmail(ctx, email)
 	if err != nil {
-		return "", shared.ErrInvalidCredentials
+		// Same error as a wrong code (prevent email enumeration).
+		if errors.Is(err, shared.ErrNotFound) {
+			return "", shared.ErrInvalidOTP
+		}
+		return "", fmt.Errorf("failed to get user: %w", err)
 	}
 
 	// Verify OTP — this MUST always be checked
@@ -430,6 +459,11 @@ func (s *Service) VerifyResetOTP(ctx context.Context, email, otpCode string) (re
 func (s *Service) ResetPassword(ctx context.Context, resetToken, newPassword string) error {
 	if s.otpCache == nil {
 		return errors.New("password reset service unavailable")
+	}
+
+	// Validate first: reading the reset token consumes it.
+	if err := password.Validate(newPassword, password.DefaultPolicy()); err != nil {
+		return err
 	}
 
 	userID, err := s.otpCache.GetResetToken(ctx, resetToken)
@@ -456,13 +490,23 @@ func (s *Service) ResetPassword(ctx context.Context, resetToken, newPassword str
 		return fmt.Errorf("failed to update user: %w", err)
 	}
 
-	s.logAudit(ctx, u.ID(), "RESET_PASSWORD", "Password reset completed", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventTypePasswordReset, "", "")
+
+	// The password is already saved; report the failure so the user can reset again.
+	if err := s.sessionRepo.RevokeAllForUser(ctx, u.ID()); err != nil {
+		return fmt.Errorf("password updated but sessions not revoked: %w", err)
+	}
 
 	return nil
 }
 
-// UpdatePassword changes the user's password.
-func (s *Service) UpdatePassword(ctx context.Context, userID uuid.UUID, currentPassword, newPassword string) error {
+// UpdatePassword changes the user's password and revokes the user's other sessions.
+// sessionTokenID identifies the caller's session; when empty, every session is revoked.
+func (s *Service) UpdatePassword(ctx context.Context, userID uuid.UUID, sessionTokenID, currentPassword, newPassword string) error {
+	if err := password.Validate(newPassword, password.DefaultPolicy()); err != nil {
+		return err
+	}
+
 	u, err := s.userRepo.GetByID(ctx, userID)
 	if err != nil {
 		return fmt.Errorf("failed to get user: %w", err)
@@ -487,7 +531,11 @@ func (s *Service) UpdatePassword(ctx context.Context, userID uuid.UUID, currentP
 		return fmt.Errorf("failed to update user: %w", err)
 	}
 
-	s.logAudit(ctx, u.ID(), "CHANGE_PASSWORD", "Password changed", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventTypePasswordChange, "", "")
+
+	if err := s.sessionRepo.RevokeOthersForUser(ctx, u.ID(), sessionTokenID); err != nil {
+		return fmt.Errorf("password updated but other sessions not revoked: %w", err)
+	}
 
 	return nil
 }
@@ -607,7 +655,7 @@ func (s *Service) Verify2FA(ctx context.Context, userID uuid.UUID, totpCode stri
 		log.Warn().Err(err).Msg("failed to clean up 2FA setup from cache")
 	}
 
-	s.logAudit(ctx, u.ID(), "ENABLE_2FA", "Two-factor authentication enabled", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventType2FAEnabled, "", "")
 
 	return nil
 }
@@ -649,7 +697,7 @@ func (s *Service) Disable2FA(ctx context.Context, userID uuid.UUID, pwd, verific
 		log.Warn().Err(err).Msg("failed to delete recovery codes")
 	}
 
-	s.logAudit(ctx, u.ID(), "DISABLE_2FA", "Two-factor authentication disabled", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventType2FADisabled, "", "")
 
 	return nil
 }
@@ -661,6 +709,8 @@ func (s *Service) Disable2FA(ctx context.Context, userID uuid.UUID, pwd, verific
 const emailVerifyExpiry = 15 * time.Minute
 
 // SendEmailVerification sends a verification code to the authenticated user's email.
+// The verification page calls it on every load, so during the cooldown it succeeds without
+// sending: the code sent before stays valid.
 func (s *Service) SendEmailVerification(ctx context.Context, userID uuid.UUID) (*domainAuth.EmailVerificationResult, error) {
 	if s.otpCache == nil {
 		return nil, errors.New("email verification service unavailable")
@@ -675,7 +725,11 @@ func (s *Service) SendEmailVerification(ctx context.Context, userID uuid.UUID) (
 		return nil, shared.ErrEmailAlreadyVerified
 	}
 
-	return s.sendVerificationCode(ctx, u)
+	res, err := s.sendVerificationCode(ctx, u)
+	if errors.Is(err, shared.ErrVerificationCooldown) {
+		return verificationResult(u), nil
+	}
+	return res, err
 }
 
 // VerifyEmail consumes a verification code and marks the user's email as verified.
@@ -703,7 +757,7 @@ func (s *Service) VerifyEmail(ctx context.Context, userID uuid.UUID, code string
 		return fmt.Errorf("failed to update user email verification: %w", err)
 	}
 
-	s.logAudit(ctx, userID, "EMAIL_VERIFIED", "User verified email address", "", "")
+	s.logAudit(ctx, userID, u.Username(), s.getFullName(ctx, u), audit.EventTypeEmailVerified, "", "")
 	return nil
 }
 
@@ -711,15 +765,6 @@ func (s *Service) VerifyEmail(ctx context.Context, userID uuid.UUID, code string
 func (s *Service) ResendEmailVerification(ctx context.Context, userID uuid.UUID) (*domainAuth.EmailVerificationResult, error) {
 	if s.otpCache == nil {
 		return nil, errors.New("email verification service unavailable")
-	}
-
-	// Check cooldown.
-	onCooldown, err := s.otpCache.IsEmailVerifyCooldown(ctx, userID)
-	if err != nil {
-		log.Warn().Err(err).Msg("failed to check email verify cooldown")
-	}
-	if onCooldown {
-		return nil, shared.ErrVerificationCooldown
 	}
 
 	u, err := s.userRepo.GetByID(ctx, userID)
@@ -736,18 +781,18 @@ func (s *Service) ResendEmailVerification(ctx context.Context, userID uuid.UUID)
 
 // sendVerificationCode generates, stores, and sends a 6-digit verification code.
 func (s *Service) sendVerificationCode(ctx context.Context, u *user.User) (*domainAuth.EmailVerificationResult, error) {
+	started, err := s.otpCache.StartEmailVerifyCooldown(ctx, u.ID())
+	if err != nil {
+		return nil, fmt.Errorf("failed to start verification cooldown: %w", err)
+	}
+	if !started {
+		return nil, shared.ErrVerificationCooldown
+	}
+
 	code := generateOTP(6)
 	if err := s.otpCache.StoreEmailVerificationOTP(ctx, u.ID(), code, emailVerifyExpiry); err != nil {
 		return nil, fmt.Errorf("failed to store verification code: %w", err)
 	}
-
-	// Set cooldown to prevent resend spam.
-	if err := s.otpCache.SetEmailVerifyCooldown(ctx, u.ID()); err != nil {
-		log.Warn().Err(err).Msg("failed to set email verify cooldown")
-	}
-
-	// Mask email for display (e.g., "j***@example.com").
-	maskedEmail := maskEmail(u.Email())
 
 	if s.emailService != nil {
 		expiryMin := int(emailVerifyExpiry.Minutes())
@@ -759,12 +804,16 @@ func (s *Service) sendVerificationCode(ctx context.Context, u *user.User) (*doma
 		log.Warn().Str("code", code).Str("email", u.Email()).Msg("Email service not configured, verification code logged for development")
 	}
 
-	s.logAudit(ctx, u.ID(), "EMAIL_VERIFICATION_SENT", "Email verification code sent", "", "")
+	s.logAudit(ctx, u.ID(), u.Username(), s.getFullName(ctx, u), audit.EventTypeEmailVerificationSent, "", "")
 
+	return verificationResult(u), nil
+}
+
+func verificationResult(u *user.User) *domainAuth.EmailVerificationResult {
 	return &domainAuth.EmailVerificationResult{
-		Message:   fmt.Sprintf("Verification code sent to %s", maskedEmail),
+		Message:   fmt.Sprintf("Verification code sent to %s", maskEmail(u.Email())),
 		ExpiresIn: int(emailVerifyExpiry.Seconds()),
-	}, nil
+	}
 }
 
 // maskEmail masks an email address for display (e.g., "john@example.com" → "j***@example.com").
@@ -832,15 +881,15 @@ func (s *Service) recordFailedLogin(ctx context.Context, username string) {
 	}
 }
 
-func (s *Service) logAudit(ctx context.Context, userID uuid.UUID, action, description, ipAddress, userAgent string) {
+func (s *Service) logAudit(ctx context.Context, userID uuid.UUID, username, fullName string, eventType audit.EventType, ipAddress, userAgent string) {
 	if s.auditRepo != nil {
 		entry := audit.NewLog(
-			audit.EventType(action),
+			eventType,
 			"mst_user",
 			&userID,
 			&userID,
-			"", // username - will be populated if needed
-			description,
+			username,
+			fullName,
 			ipAddress,
 			userAgent,
 			"iam",

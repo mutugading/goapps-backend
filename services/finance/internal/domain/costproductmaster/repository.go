@@ -29,11 +29,13 @@ type ProductUpsertResult struct {
 
 // Filter for List query.
 type Filter struct {
-	Search         string  // matches product_code OR product_name OR erp_item_code OR oracle sys id (flex_02)
-	ProductTypeID  int32   // 0 = no filter (legacy single-type filter)
-	ProductTypeIDs []int32 // additional type filter, unioned with ProductTypeID; empty = no filter
-	ShadeCode      string
-	ActiveFilter   string // "all" | "active" | "inactive" | ""
+	Search         string   // matches product_code OR product_name OR erp_item_code OR oracle sys id (flex_02) OR ORION_ITEM OR shade code/name
+	ProductTypeID  int32    // 0 = no filter (legacy single-type filter)
+	ProductTypeIDs []int32  // additional type filter, unioned with ProductTypeID; empty = no filter
+	ShadeCode      string   // legacy single shade, unioned with ShadeCodes
+	ShadeCodes     []string // exact shade codes; empty = no filter
+	RMGroupCodes   []string // RM groups used directly by the product's own route; empty = no filter
+	ActiveFilter   string   // "all" | "active" | "inactive" | ""
 	Page           int
 	PageSize       int
 	SortBy         string
@@ -75,6 +77,27 @@ type Repository interface {
 	// exactly like a freshly-created product. Mirrors the product-cloning step Fork
 	// (CostRouteService.DuplicateRoute) already performs.
 	DuplicateProduct(ctx context.Context, in DuplicateInput) (DuplicateOutput, error)
+	// CopyParams upserts the source's applicable params (CAPP) and values (CPP) onto an existing
+	// target in one transaction. Params only the target has are kept. ORION_ITEM values are never
+	// copied; MB source values are not copied when the shade codes differ.
+	CopyParams(ctx context.Context, in CopyParamsInput) (CopyParamsOutput, error)
+	// Delete permanently removes a product with its own routes, params and overrides. It returns
+	// ErrInUse (wrapped with the reasons) when any other data refers to the product.
+	Delete(ctx context.Context, productSysID int64) error
+}
+
+// CopyParamsInput copies params from SourceProductSysID onto ProductSysID (the target).
+type CopyParamsInput struct {
+	ProductSysID       int64
+	SourceProductSysID int64
+	ActorUserID        string
+}
+
+// CopyParamsOutput reports what was written on the target.
+type CopyParamsOutput struct {
+	ApplicableCount   int64
+	ValueCount        int64
+	SkippedParamCodes []string // codes the source has a value for that was not copied
 }
 
 // DuplicateInput is F2's request: clone one product master, optionally with its CAPP/CPP rows.

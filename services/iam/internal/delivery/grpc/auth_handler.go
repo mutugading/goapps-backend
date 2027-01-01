@@ -200,6 +200,9 @@ func (h *AuthHandler) RefreshToken(ctx context.Context, req *iamv1.RefreshTokenR
 	}, nil
 }
 
+// resetRequestedMessage is the same for every outcome, so it does not reveal whether an account exists.
+const resetRequestedMessage = "If the email exists, an OTP has been sent"
+
 // ForgotPassword initiates password reset flow.
 func (h *AuthHandler) ForgotPassword(ctx context.Context, req *iamv1.ForgotPasswordRequest) (*iamv1.ForgotPasswordResponse, error) {
 	if baseResp := h.validationHelper.ValidateRequest(req); baseResp != nil {
@@ -210,13 +213,13 @@ func (h *AuthHandler) ForgotPassword(ctx context.Context, req *iamv1.ForgotPassw
 	if err != nil {
 		// Don't reveal whether email exists — always return success.
 		return &iamv1.ForgotPasswordResponse{ //nolint:nilerr // error returned in response body
-			Base:      SuccessResponse("If the email exists, an OTP has been sent"),
+			Base:      SuccessResponse(resetRequestedMessage),
 			ExpiresIn: 300,
 		}, nil
 	}
 
 	return &iamv1.ForgotPasswordResponse{
-		Base:      SuccessResponse("OTP sent to your email"),
+		Base:      SuccessResponse(resetRequestedMessage),
 		ExpiresIn: safeconv.IntToInt32(expiresIn),
 	}, nil
 }
@@ -264,7 +267,9 @@ func (h *AuthHandler) UpdatePassword(ctx context.Context, req *iamv1.UpdatePassw
 		return &iamv1.UpdatePasswordResponse{Base: UnauthorizedResponse("not authenticated")}, nil //nolint:nilerr // error returned in response body
 	}
 
-	if err := h.authService.UpdatePassword(ctx, userID, req.GetCurrentPassword(), req.GetNewPassword()); err != nil {
+	// Tokens issued before the session link existed have none; then every session is revoked.
+	sessionTokenID, _ := ctx.Value(SessionTokenIDKey).(string) //nolint:errcheck // empty when missing
+	if err := h.authService.UpdatePassword(ctx, userID, sessionTokenID, req.GetCurrentPassword(), req.GetNewPassword()); err != nil {
 		return &iamv1.UpdatePasswordResponse{Base: domainErrorToBaseResponse(err)}, nil //nolint:nilerr // error returned in response body
 	}
 

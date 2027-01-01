@@ -161,11 +161,12 @@ func (r *SessionRepository) GetByTokenID(ctx context.Context, tokenID string) (*
 }
 
 // Update updates a session.
+// A revoked session is never updated, so a parallel refresh cannot reactivate it.
 func (r *SessionRepository) Update(ctx context.Context, s *session.Session) error {
 	query := `
 		UPDATE user_sessions SET
 			refresh_token_hash = $2, expires_at = $3, revoked_at = $4, last_activity_at = $5
-		WHERE session_id = $1
+		WHERE session_id = $1 AND revoked_at IS NULL
 	`
 	result, err := r.db.ExecContext(ctx, query,
 		s.ID(), s.RefreshTokenHash(), s.ExpiresAt(), s.RevokedAt(), s.LastActivityAt(),
@@ -210,6 +211,15 @@ func (r *SessionRepository) RevokeAllForUser(ctx context.Context, userID uuid.UU
 	_, err := r.db.ExecContext(ctx, query, userID, time.Now())
 	if err != nil {
 		return fmt.Errorf("failed to revoke all sessions: %w", err)
+	}
+	return nil
+}
+
+// RevokeOthersForUser revokes all sessions for a user except the one with keepTokenID (JTI).
+func (r *SessionRepository) RevokeOthersForUser(ctx context.Context, userID uuid.UUID, keepTokenID string) error {
+	query := `UPDATE user_sessions SET revoked_at = $3 WHERE user_id = $1 AND refresh_token_hash <> $2 AND revoked_at IS NULL`
+	if _, err := r.db.ExecContext(ctx, query, userID, hashToken(keepTokenID), time.Now()); err != nil {
+		return fmt.Errorf("failed to revoke other sessions: %w", err)
 	}
 	return nil
 }

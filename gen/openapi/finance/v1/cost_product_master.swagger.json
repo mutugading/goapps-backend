@@ -36,7 +36,7 @@
         "parameters": [
           {
             "name": "search",
-            "description": "matches product_code OR product_name OR erp_item_code OR oracle sys id (flex_02)",
+            "description": "matches product code, name, item code, oracle sys id (flex_02), shade code or shade name",
             "in": "query",
             "required": false,
             "type": "string"
@@ -97,6 +97,28 @@
             "items": {
               "type": "integer",
               "format": "int32"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "shadeCodes",
+            "description": "Shade code multi-select filter, unioned with shade_code (empty = no filter).",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "rmGroupCodes",
+            "description": "RM group multi-select filter (empty = no filter). A product matches when a\nGROUP raw material on its own route uses one of these group codes.",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
             },
             "collectionFormat": "multi"
           }
@@ -321,6 +343,86 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/CostProductMasterServiceUpdateCostProductMasterBody"
+            }
+          }
+        ],
+        "tags": [
+          "CostProductMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/cost-product-master/{productSysId}/copy-params": {
+      "post": {
+        "summary": "CopyProductParams copies applicable params and values from another product onto an existing product.",
+        "operationId": "CostProductMasterService_CopyProductParams",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CopyProductParamsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "productSysId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CostProductMasterServiceCopyProductParamsBody"
+            }
+          }
+        ],
+        "tags": [
+          "CostProductMasterService"
+        ]
+      }
+    },
+    "/api/v1/finance/cost-product-master/{productSysId}/delete": {
+      "post": {
+        "summary": "DeleteCostProductMaster permanently deletes a product that has no cost history and is not used elsewhere.\nProducts that are in use must be deactivated instead.",
+        "operationId": "CostProductMasterService_DeleteCostProductMaster",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteCostProductMasterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "productSysId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CostProductMasterServiceDeleteCostProductMasterBody"
             }
           }
         ],
@@ -800,6 +902,20 @@
     }
   },
   "definitions": {
+    "CostProductMasterServiceCopyProductParamsBody": {
+      "type": "object",
+      "properties": {
+        "sourceProductSysId": {
+          "type": "string",
+          "format": "int64"
+        }
+      },
+      "description": "CopyProductParamsRequest copies params from source_product_sys_id onto product_sys_id (the target)."
+    },
+    "CostProductMasterServiceDeleteCostProductMasterBody": {
+      "type": "object",
+      "description": "DeleteCostProductMasterRequest identifies the product to delete permanently."
+    },
     "CostProductMasterServiceDuplicateProductBody": {
       "type": "object",
       "properties": {
@@ -1036,6 +1152,30 @@
       },
       "description": "BaseResponse is the standard response wrapper for all API responses."
     },
+    "v1CopyProductParamsResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        },
+        "applicableCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "valueCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "skippedParamCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Param codes left untouched on the target (item code; MB params when the shades differ)."
+        }
+      },
+      "description": "CopyProductParamsResponse reports how many params and values were written on the target."
+    },
     "v1CostProductMaster": {
       "type": "object",
       "properties": {
@@ -1140,6 +1280,10 @@
           "type": "number",
           "format": "double",
           "description": "Fixed-cost floor per kg (migration 000615): unset = auto (machine default), 0 = off, \u003e 0 = floor."
+        },
+        "itemCode": {
+          "type": "string",
+          "description": "Item code for display, from the ORION_ITEM param; read-only. Empty when the param has no value,\nexcept MB products, which fall back to erp_item_code. erp_item_code stays the ERP link key."
         }
       }
     },
@@ -1313,6 +1457,15 @@
           "$ref": "#/definitions/v1BaseResponse"
         }
       }
+    },
+    "v1DeleteCostProductMasterResponse": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "$ref": "#/definitions/v1BaseResponse"
+        }
+      },
+      "description": "DeleteCostProductMasterResponse is the result of a permanent delete."
     },
     "v1DeleteRMDenierOverrideResponse": {
       "type": "object",

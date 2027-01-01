@@ -24,7 +24,9 @@ func NewCostProductMasterRepository(db *DB) *CostProductMasterRepository {
 
 var _ costproductmaster.Repository = (*CostProductMasterRepository)(nil)
 
-const cpmColumns = `
+// cpmColumns is the shared select list. Its last column is the display item code: the
+// ORION_ITEM param value; only MB products fall back to the header cpm_erp_item_code.
+var cpmColumns = `
 	cpm_product_sys_id,cpm_product_code,cpm_product_type_id,cpm_product_name,
 	cpm_shade_code,cpm_grade_code,cpm_description,
 	cpm_erp_item_code,cpm_erp_grade_code_1,cpm_erp_grade_code_2,
@@ -37,7 +39,12 @@ const cpmColumns = `
 	COALESCE(cpm_erp_item_type,''),cpm_erp_prd_per_day,
 	COALESCE(cpm_rm_ratio_mode,''),
 	COALESCE(cpm_rm_ratio_mode,(SELECT cpt_rm_ratio_mode FROM cost_product_type WHERE cpt_type_id = cpm_product_type_id),''),
-	cpm_fixcost_min_threshold`
+	cpm_fixcost_min_threshold,
+	COALESCE(` + orionItemValueSQL("cost_product_master.cpm_product_sys_id") + `,
+		(SELECT NULLIF(BTRIM(cost_product_master.cpm_erp_item_code),'')
+		   FROM cost_product_type
+		  WHERE cpt_type_id = cost_product_master.cpm_product_type_id AND cpt_type_code = 'MB'),
+		'')`
 
 // Create inserts the product. product_code is generated atomically via generate_cost_product_code()
 // inside the same INSERT, returning the new sys_id and code.
@@ -242,37 +249,19 @@ func cpmEffectiveTypeIDs(f costproductmaster.Filter) []int64 {
 }
 
 // List returns a filtered paginated list.
-func (r *CostProductMasterRepository) List(ctx context.Context, f costproductmaster.Filter) ([]*costproductmaster.CostProductMaster, int64, error) { //nolint:gocognit // filter + sort + pagination builder
-	where := "FROM cost_product_master WHERE 1=1"
+func (r *CostProductMasterRepository) List(ctx context.Context, f costproductmaster.Filter) ([]*costproductmaster.CostProductMaster, int64, error) {
+	return r.list(ctx, f, 200)
+}
+
+func (r *CostProductMasterRepository) list(ctx context.Context, f costproductmaster.Filter, maxPageSize int) ([]*costproductmaster.CostProductMaster, int64, error) {
 	args := []any{}
-	idx := 1
-	if f.Search != "" {
-		where += fmt.Sprintf(` AND (LOWER(cpm_product_code) LIKE LOWER($%d) OR LOWER(cpm_product_name) LIKE LOWER($%d) OR LOWER(COALESCE(cpm_erp_item_code,'')) LIKE LOWER($%d) OR LOWER(COALESCE(cpm_flex_02,'')) LIKE LOWER($%d))`, idx, idx, idx, idx)
-		args = append(args, "%"+f.Search+"%")
-		idx++
+	next := func(v any) string {
+		args = append(args, v)
+		return fmt.Sprintf("$%d", len(args))
 	}
-	typeIDs := cpmEffectiveTypeIDs(f)
-	switch {
-	case len(typeIDs) == 1:
-		where += fmt.Sprintf(` AND cpm_product_type_id=$%d`, idx)
-		args = append(args, typeIDs[0])
-		idx++
-	case len(typeIDs) > 1:
-		where += fmt.Sprintf(` AND cpm_product_type_id = ANY($%d)`, idx)
-		args = append(args, pq.Array(typeIDs))
-		idx++
-	}
-	if f.ShadeCode != "" {
-		where += fmt.Sprintf(` AND cpm_shade_code=$%d`, idx)
-		args = append(args, f.ShadeCode)
-		idx++
-	}
-	switch f.ActiveFilter {
-	case filterActive:
-		where += ` AND cpm_is_active=TRUE`
-	case filterInactive:
-		where += ` AND cpm_is_active=FALSE`
-	}
+	var cond strings.Builder
+	writeCPMFilter(&cond, "cost_product_master", f, next)
+	where := "FROM cost_product_master WHERE 1=1" + cond.String()
 
 	var total int64
 	if err := r.db.QueryRowContext(ctx, "SELECT COUNT(*) "+where, args...).Scan(&total); err != nil {
@@ -284,11 +273,10 @@ func (r *CostProductMasterRepository) List(ctx context.Context, f costproductmas
 	if pageSize < 1 {
 		pageSize = 20
 	}
-	pageSize = min(pageSize, 200)
+	pageSize = min(pageSize, maxPageSize)
 	offset := (page - 1) * pageSize
 
-	q := `SELECT ` + cpmColumns + ` ` + where + fmt.Sprintf(` ORDER BY %s LIMIT $%d OFFSET $%d`, cpmOrderBy(f.SortBy, f.SortOrder), idx, idx+1)
-	args = append(args, pageSize, offset)
+	q := `SELECT ` + cpmColumns + ` ` + where + fmt.Sprintf(` ORDER BY %s LIMIT %s OFFSET %s`, cpmOrderBy(f.SortBy, f.SortOrder), next(pageSize), next(offset))
 
 	rows, err := r.db.QueryContext(ctx, q, args...)
 	if err != nil {
@@ -587,7 +575,7 @@ type mbTypeQuerier interface {
 func (r *CostProductMasterRepository) ListAll(ctx context.Context, f costproductmaster.Filter) ([]*costproductmaster.CostProductMaster, error) {
 	f.Page = 1
 	f.PageSize = 100000
-	items, _, err := r.List(ctx, f)
+	items, _, err := r.list(ctx, f, f.PageSize)
 	return items, err
 }
 
@@ -668,6 +656,7 @@ type cpmRow struct {
 	effectiveRMRatioMode string
 	// 000615 per-product fixed-cost minimum threshold (NULL = auto by machine).
 	fixcostMinThreshold sql.NullFloat64
+	itemCode            string // display item code, see cpmColumns
 }
 
 func (r *CostProductMasterRepository) scanRow(row *sql.Row) (*costproductmaster.CostProductMaster, error) {
@@ -683,6 +672,7 @@ func (r *CostProductMasterRepository) scanRow(row *sql.Row) (*costproductmaster.
 		&d.source, &d.locked,
 		&d.erpFgType, &d.erpChpItemCode, &d.erpMsBatchItem, &d.erpItemType, &d.erpPrdPerDay,
 		&d.rmRatioModeOverride, &d.effectiveRMRatioMode, &d.fixcostMinThreshold,
+		&d.itemCode,
 	); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, costproductmaster.ErrNotFound
@@ -705,6 +695,7 @@ func (r *CostProductMasterRepository) scanRows(rows *sql.Rows) (*costproductmast
 		&d.source, &d.locked,
 		&d.erpFgType, &d.erpChpItemCode, &d.erpMsBatchItem, &d.erpItemType, &d.erpPrdPerDay,
 		&d.rmRatioModeOverride, &d.effectiveRMRatioMode, &d.fixcostMinThreshold,
+		&d.itemCode,
 	); err != nil {
 		return nil, fmt.Errorf("scan cost_product_master row: %w", err)
 	}
@@ -744,6 +735,7 @@ func cpmFromRow(d cpmRow) *costproductmaster.CostProductMaster {
 		ItemType: d.erpItemType, PrdPerDay: d.erpPrdPerDay,
 	})
 	p.RestoreRMRatioMode(d.rmRatioModeOverride, d.effectiveRMRatioMode)
+	p.RestoreItemCode(d.itemCode)
 	if d.fixcostMinThreshold.Valid {
 		v := d.fixcostMinThreshold.Float64
 		p.RestoreFixCostMinThreshold(&v)

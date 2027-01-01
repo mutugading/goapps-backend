@@ -126,6 +126,10 @@ type ComputeInput struct {
 	// back to rmcost's historical CR->SR->PR order in resolveRMUnitCost,
 	// preserving pre-Task-C behavior for callers that do not supply it.
 	RMRateOrder []string
+	// GroupRMUseCostVal: true = GROUP RMs cost from rates.CostVal (cost_val /
+	// cost_mark / cost_sim per calc type, spec 000452 F_MB_RM_COST). Set only by
+	// mbbatch. false = the RMRateOrder cascade (yarn).
+	GroupRMUseCostVal bool
 	// RMLandedOrder is the calc-type-keyed GROUP-RM landed-cost cascade
 	// config (first non-zero of CL/SL/FL/PP for ACTUAL, SP/PP/FP for
 	// FORECAST/SELLING), loaded once per chunk from F_YARN_RM_LANDED's
@@ -942,22 +946,48 @@ func resolveRMUnitCost(in ComputeInput, rm *costroute.Rm) (float64, error) {
 		if !ok {
 			return 0, fmt.Errorf("%w: group %s", costcalcdom.ErrMissingRMCost, rm.RmGroupCode)
 		}
+		if in.GroupRMUseCostVal {
+			return groupCostVal(in.CalcType, in.RMRateOrder, rates), nil
+		}
 		// GROUP-type RMs use the first non-zero of cr_rate, sr_rate, pr_rate,
 		// in the order F_YARN_RM_RATE configures (migration 000518;
 		// in.RMRateOrder, see loader.LoadRMRateOrder). When all are zero, fall
-		// back to rates.CostVal, which is calc-type selected (cost_val /
+		// back to yarnCostVal, which is calc-type selected (cost_val /
 		// cost_mark / cost_sim): this is how manually priced groups
 		// (marketing_default_value -> FP, landed FL) reach MB/yarn. Zero is a
 		// valid "no rate yet" state, not an error -- only a missing row (!ok
 		// above) is.
 		cost, _ := rmcost.FirstNonZeroWithLabel(rmRateCandidates(in.RMRateOrder, rates))
 		if cost == 0 {
-			cost = rates.CostVal
+			cost = yarnCostVal(in.CalcType, rates)
 		}
 		return cost, nil
 	default:
 		return 0, fmt.Errorf("unknown RM type %q", rm.RmType)
 	}
+}
+
+// yarnCostVal is the calc-type-selected price of a GROUP RM for yarn costing:
+// rates.CostVal, except that SELLING with no Selling price (cost_sim = 0) takes
+// the group's Forecast price (cost_mark). MB costing uses groupCostVal instead.
+func yarnCostVal(calcType costcalcdom.CalculationType, rates RMCostRates) float64 {
+	if rates.CostVal == 0 && calcType == costcalcdom.CalcTypeSelling {
+		return rates.CostMark
+	}
+	return rates.CostVal
+}
+
+// groupCostVal resolves a GROUP RM for MB costing (spec 000452): CostVal is
+// already the valuation cascade result. ACTUAL keeps 0 (no fallback to CR, which
+// lacks freight/duty, and 0 must stay visible to Finance for the ERP push).
+// FORECAST/SELLING fall back to the CR->SR->PR cascade, since cost_mark/cost_sim
+// are often unset and that is today's behavior.
+func groupCostVal(calcType costcalcdom.CalculationType, order []string, rates RMCostRates) float64 {
+	if rates.CostVal != 0 || calcType == costcalcdom.CalcTypeActual {
+		return rates.CostVal
+	}
+	cost, _ := rmcost.FirstNonZeroWithLabel(rmRateCandidates(order, rates))
+	return cost
 }
 
 // resolveRMLandedCost picks the per-unit RM_LANDED_COST for a single RM

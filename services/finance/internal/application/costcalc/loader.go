@@ -360,7 +360,8 @@ func NewProductLoader(db *sql.DB) ProductLoader {
 // LoadProducts
 // =============================================================================
 
-// LoadProducts hydrates cost_product_master rows for the given sys IDs.
+// LoadProducts hydrates cost_product_master rows for the given sys IDs. ItemCode
+// carries the ORION_ITEM param only (no header fallback).
 func (l *productLoader) LoadProducts(ctx context.Context, ids []int64) (map[int64]*costproductmaster.CostProductMaster, error) {
 	defer observeLoad(loaderKindProducts, time.Now())
 	out := map[int64]*costproductmaster.CostProductMaster{}
@@ -375,7 +376,12 @@ func (l *productLoader) LoadProducts(ctx context.Context, ids []int64) (map[int6
 		       cpm_is_active,
 		       cpm_created_at, cpm_created_by, cpm_updated_at, COALESCE(cpm_updated_by, ''),
 		       COALESCE(cpm_shade_name,''), COALESCE(cpm_flex_01,''), COALESCE(cpm_flex_02,''), COALESCE(cpm_flex_03,''),
-		       COALESCE(cpm_source,''), cpm_is_locked
+		       COALESCE(cpm_source,''), cpm_is_locked,
+		       COALESCE((SELECT BTRIM(cpp.cpp_value_text)
+		                   FROM cost_product_parameter cpp
+		                   JOIN mst_parameter mp ON mp.id = cpp.cpp_param_id
+		                  WHERE cpp.cpp_product_sys_id = cost_product_master.cpm_product_sys_id
+		                    AND mp.param_code = 'ORION_ITEM' AND mp.deleted_at IS NULL), '')
 		FROM cost_product_master
 		WHERE cpm_product_sys_id = ANY($1)`
 	rows, err := l.db.QueryContext(ctx, q, pq.Array(ids))
@@ -410,13 +416,14 @@ func (l *productLoader) LoadProducts(ctx context.Context, ids []int64) (map[int6
 			flex03       string
 			source       string
 			locked       bool
+			itemCode     string
 		)
 		if scanErr := rows.Scan(
 			&sysID, &code, &typeID, &name, &shade, &grade, &desc,
 			&erpItem, &erpG1, &erpG2, &erpAt, &erpBy,
 			&active, &createdAt, &createdBy, &updatedAt, &updatedBy,
 			&shadeName, &flex01, &flex02, &flex03,
-			&source, &locked,
+			&source, &locked, &itemCode,
 		); scanErr != nil {
 			return nil, fmt.Errorf("scan product row: %w", scanErr)
 		}
@@ -432,6 +439,7 @@ func (l *productLoader) LoadProducts(ctx context.Context, ids []int64) (map[int6
 			shadeName, flex01, flex02, flex03,
 			source, locked,
 		)
+		out[sysID].RestoreItemCode(itemCode)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate product rows: %w", err)
@@ -1263,15 +1271,18 @@ func topoSortFormulas(fs []Formula) ([]Formula, error) { //nolint:gocognit,gocyc
 // resolveRMLandedCost).
 type RMCostRates struct {
 	CostVal float64
-	CrRate  float64
-	SrRate  float64
-	PrRate  float64
-	ClRate  float64
-	SlRate  float64
-	FlRate  float64
-	SpRate  float64
-	PpRate  float64
-	FpRate  float64
+	// CostMark is the Forecast price (cost_mark) whatever the calc type; see
+	// yarnCostVal.
+	CostMark float64
+	CrRate   float64
+	SrRate   float64
+	PrRate   float64
+	ClRate   float64
+	SlRate   float64
+	FlRate   float64
+	SpRate   float64
+	PpRate   float64
+	FpRate   float64
 }
 
 // LoadRMCosts returns the landed cost per RM identity. The returned map key is
@@ -1295,6 +1306,7 @@ func (l *productLoader) LoadRMCosts(ctx context.Context, itemCodes []string, per
 		           WHEN 'SELLING'  THEN COALESCE(cost_sim,  0)
 		           ELSE COALESCE(cost_val, 0)
 		       END,
+		       COALESCE(cost_mark, 0),
 		       COALESCE(cr_rate, 0), COALESCE(sr_rate, 0), COALESCE(pr_rate, 0),
 		       COALESCE(cl_rate, 0), COALESCE(sl_rate, 0), COALESCE(fl_rate, 0),
 		       COALESCE(sp_rate, 0), COALESCE(pp_rate, 0), COALESCE(fp_rate, 0)
@@ -1316,7 +1328,7 @@ func (l *productLoader) LoadRMCosts(ctx context.Context, itemCodes []string, per
 			itemCode string
 			rates    RMCostRates
 		)
-		if err := rows.Scan(&rmCode, &itemCode, &rates.CostVal,
+		if err := rows.Scan(&rmCode, &itemCode, &rates.CostVal, &rates.CostMark,
 			&rates.CrRate, &rates.SrRate, &rates.PrRate,
 			&rates.ClRate, &rates.SlRate, &rates.FlRate,
 			&rates.SpRate, &rates.PpRate, &rates.FpRate); err != nil {
