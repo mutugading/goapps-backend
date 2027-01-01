@@ -203,36 +203,112 @@ func TestFrozenP4AllPPhPaths(t *testing.T) {
 
 // T016b3 (D-28d): legacy does not filter FRZ_FLAG on the P14/P18 (PPH.sql 253/289/436,
 // PPH_COMPANY.sql 100/263/588/811) and P22/P23 (PPH.sql 436/502) subqueries either. A frozen
-// row still lowers the December PKP but is no detail line. Dump: P14 frozen 13, P18 frozen 25,
-// P22/P23 none (loader keeps them in the list anyway).
+// row is no detail line. Dump: P14 frozen 13, P18 frozen 25, P22/P23 none (loader keeps them).
+// T254 (D-137 (3), Oracle FNC_MGT_PAYROLL_PPH v2): in December a frozen P14/P18 no longer lowers the
+// annual PKP, and neither do the (always frozen here) P22/P23, as Oracle v2 filters all four.
 func TestFrozenAnnualDeductions(t *testing.T) {
 	// bruto 72.000.000, BJ 3.600.000, PTKP 54 jt, pengurang YTD 2.160.000: PKP 12.240.000 × 5 % = 612.000.
 	// TETAP 6.000.000: P14 1 % = 60.000, P18 1 % = 60.000 (BPJS, Amount = tarif); P22 50.000, P23 30.000
-	// (addition). Pengurang +200.000: PKP 12.040.000 × 5 % = 602.000.
+	// (addition, beku). P14/P18 aktif: pengurang +120.000 (P22/P23 beku dilewati) → PKP 12.120.000 → 606.000.
+	// P14/P18 juga beku: tanpa pengurang bulan ini → PKP 12.240.000 → 612.000.
 	for _, legacy := range []bool{true, false} {
-		in := decInput(legacy, "TK", "6000000", "66000000", "2160000", "0",
-			frozenP(14, "0.01"), frozenP(18, "0.01"), frozenP(22, "0"), frozenP(23, "0"))
-		in.Rules = tRules{rules{legacy: legacy}}
+		for _, frozen := range []bool{false, true} {
+			comp := pComp
+			if frozen {
+				comp = func(id int, amt, _ string, _ bool) EmpComponent { return frozenP(id, amt) }
+			}
+			in := decInput(legacy, "TK", "6000000", "66000000", "2160000", "0",
+				comp(14, "0.01", "F", false), comp(18, "0.01", "F", false), frozenP(22, "0"), frozenP(23, "0"))
+			in.Rules = tRules{rules{legacy: legacy}}
+			in.Additions = map[CompKey][]Addition{{CompP, 22}: {{Amount: d("50000")}}, {CompP, 23}: {{Amount: d("30000")}}}
+			res, err := Calculate(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, detail := "606000", map[CompKey]bool{{CompP, 14}: true, {CompP, 18}: true}
+			if frozen {
+				want, detail = "612000", map[CompKey]bool{}
+			}
+			var p1 string
+			for _, l := range res.Lines {
+				switch l.Key {
+				case CompKey{CompP, 22}, CompKey{CompP, 23}:
+					t.Fatalf("beku muncul sebagai baris detail: %+v", l)
+				case CompKey{CompP, 14}, CompKey{CompP, 18}:
+					if !detail[l.Key] {
+						t.Fatalf("beku muncul sebagai baris detail: %+v", l)
+					}
+				case CompKey{CompP, 1}:
+					p1 = amountStr(l)
+				}
+			}
+			if p1 != want {
+				t.Errorf("legacy=%v beku=%v: P1 = %q, want %s", legacy, frozen, p1, want)
+			}
+			wantTot := map[bool]string{false: "726000", true: "612000"}[frozen] // P1 (+ P14/P18 aktif); beku tidak ikut header
+			if res.Header.TotPotongan.String() != wantTot {
+				t.Errorf("legacy=%v beku=%v: tot_potongan = %s, want %s", legacy, frozen, res.Header.TotPotongan, wantTot)
+			}
+		}
+	}
+}
+
+// T254: pengecekan per ID (P14 beku, P18 + P22 aktif, P23 beku): pengurang 60.000 + 50.000 → PKP 12.130.000
+// → 606.500. Desember sebelum 202612 (Oracle v1, tanpa filter frz): semua beku tetap pengurang → 602.000.
+func TestFrozenAnnualDeductionsMixedAndBefore202612(t *testing.T) {
+	run := func(yymm int, comps ...EmpComponent) string {
+		t.Helper()
+		in := decInput(false, "TK", "6000000", "66000000", "2160000", "0", comps...)
+		if yymm != 202612 {
+			in.Period = periodYM(yymm)
+		}
+		in.Rules = tRules{rules{}}
 		in.Additions = map[CompKey][]Addition{{CompP, 22}: {{Amount: d("50000")}}, {CompP, 23}: {{Amount: d("30000")}}}
 		res, err := Calculate(in)
 		if err != nil {
 			t.Fatal(err)
 		}
-		var p1 string
 		for _, l := range res.Lines {
-			switch l.Key {
-			case CompKey{CompP, 14}, CompKey{CompP, 18}, CompKey{CompP, 22}, CompKey{CompP, 23}:
-				t.Fatalf("beku muncul sebagai baris detail: %+v", l)
-			case CompKey{CompP, 1}:
-				p1 = amountStr(l)
+			if l.Key == (CompKey{CompP, 1}) {
+				return amountStr(l)
 			}
 		}
-		if p1 != "602000" {
-			t.Errorf("legacy=%v: P1 = %q, want 602000", legacy, p1)
-		}
-		if res.Header.TotPotongan.String() != "602000" { // hanya P1; baris beku tidak ikut
-			t.Errorf("legacy=%v: tot_potongan = %s, want 602000", legacy, res.Header.TotPotongan)
-		}
+		return ""
+	}
+	if got := run(202612, frozenP(14, "0.01"), pComp(18, "0.01", "F", false), pComp(22, "0", "F", false), frozenP(23, "0")); got != "606500" {
+		t.Errorf("campuran 202612: P1 = %q, want 606500", got)
+	}
+	if got := run(202512, frozenP(14, "0.01"), frozenP(18, "0.01"), frozenP(22, "0"), frozenP(23, "0")); got != "602000" {
+		t.Errorf("beku 202512: P1 = %q, want 602000", got)
+	}
+}
+
+// T254: di luar Desember (masa pajak terakhir leaver, pajak v2) P14/P18 beku tetap pengurang (D-28d).
+// Resign Juni: bruto 60 jt, BJ 3 jt, PTKP 54 jt; tanpa pengurang PKP 3.000.000 → 150.000 − 1.000.000 = −850.000.
+// P14/P18 beku 1 % × 10 jt = 200.000 → PKP 2.800.000 → 140.000 − 1.000.000 = −860.000.
+func TestFrozenAnnualDeductionsLeaverKept(t *testing.T) {
+	in := decInput(true, "TK", "10000000", "50000000", "0", "1000000", frozenP(14, "0.01"), frozenP(18, "0.01"))
+	in.Period = periodYM(202606)
+	in.Emp.JoinDate = date(2019, time.April, 1)
+	in.Emp.ResignDate = date(2026, time.June, 10)
+	in.YTD.Months = 5
+	in = withTaxV2From(in, 202606)
+	if l := lineOf(t, in, CompKey{CompP, 1}); amountStr(l) != "-860000" {
+		t.Errorf("P1 leaver = %q, want -860000 (remark %q)", amountStr(l), l.Remark)
+	}
+}
+
+// T254: P5 Desember (FNC_MGT_PAYROLL_PPH_COMPANY, tidak diubah Oracle v2) tetap memakai P14/P18 beku.
+func TestFrozenP14CompanyDecemberKept(t *testing.T) {
+	mk := func(p14 EmpComponent) Input {
+		in := decInput(false, "TK", "5400000", "0", "0", "0", paidT(73, "600000"), pComp(5, "0", "F", false), p14)
+		in.YTDCompany = YTDCompanyTax{Gross: d("114200000"), CompanyPaid: d("6600000")}
+		return in
+	}
+	beku, aktif := lineOf(t, mk(frozenP(14, "0.01")), keyP5), lineOf(t, mk(pComp(14, "0.01", "F", false)), keyP5)
+	tanpa := lineOf(t, mk(pComp(14, "0", "F", false)), keyP5)
+	if amountStr(beku) != amountStr(aktif) || amountStr(beku) == amountStr(tanpa) {
+		t.Errorf("P5 beku %q, aktif %q, tanpa %q: beku harus = aktif ≠ tanpa", amountStr(beku), amountStr(aktif), amountStr(tanpa))
 	}
 }
 

@@ -33,7 +33,8 @@ const (
 	CodeTaxClassMismatch  = "TAX_CLASS_MISMATCH" // T033f: pec_tax disagrees with pc_tax_class (informational)
 
 	// Legacy COMPNT_EMP subqueries of PPh ignore FRZ_FLAG for P4/P8 and P14/P18/P22/P23 (D-28d),
-	// so a frozen row still reduces the gross / annual deduction (loadComponents).
+	// so a frozen row still reduces the gross / annual deduction (loadComponents). The December P1 engine
+	// leaves a frozen P14/P18 out of the annual deduction (D-137 (3), T254).
 	idAbsen           = 4
 	idDeductionImpact = 8
 	idGapok           = 1

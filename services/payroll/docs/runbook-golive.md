@@ -2,7 +2,9 @@
 
 Bahan T028i/T028j (D-62 hibrida). Hanya perintah dan placeholder: **tanpa** NIK, nama, nominal, atau password.
 Password diambil dari password manager (`goapps/<env>/postgres/<role>`), bukan diketik di berkas.
-Setiap baris `payroll-sync|report|mailer|recon <sub> -flag` di berkas ini sudah dicocokkan dengan `-h` CLI (T028v).
+Setiap baris `payroll-sync|report|mailer|recon|admin <sub> -flag` di berkas ini sudah dicocokkan dengan `-h` CLI (T028v, T244).
+`payroll-admin` (T243/T245) = master yang hidup di GoApps tanpa UI (`gl-setup`, `dept-cost-group`), DSN `payroll_app`, `-actor` wajib
+`user_id` yang terdaftar di `pyr_user_scope` dengan scope divisinya (T247), pengaju ≠ penyetuju (4-eyes).
 
 Placeholder: `<ENV>` (staging|production), `<NS>` (namespace), `<TAG>` (tag image payroll), `<CID>` (company id
 MGT di DB target), `<DUMP>` (folder spool lokal IT), `<N_*>` (jumlah baris dari `check_spool.sh`), `<HOST>`.
@@ -14,8 +16,12 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 
 - Branch payroll sudah di `main` (T028n), image `ghcr.io/mutugading/payroll-service:<TAG>` ada, staging hijau (T028h).
 - `<TAG>` sama untuk Deployment dan semua Job CLI (Job membawa `deploy/grants.sql` + `check_ready.sql` dari image).
-- `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`).
+- `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`; branch F2 per 2027-01-01:
+  `20270101054013`). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
 - DB dev/kind yang sudah di versi F2 lama (migration 61, 62, 65-68 bernomor 6 digit) wajib di-reset atau `migrate force` ke 64: versi baru F2 berformat timestamp UTC (`2026121801115x`) dan dijalankan ulang (D-115 (4)); production/staging belum punya payroll, tidak terdampak.
+- Sesudah merge go-live → F2 (T255): migration go-live `000065`–`000068` (T242/T243/T245/T245a, 6 digit, D-115 (1)) lebih kecil dari
+  versi timestamp F2. DB baru menjalankan semuanya berurutan; DB dev F2 yang sudah di versi timestamp akan **melewati** 000065–000068 tanpa
+  pesan, jadi wajib di-reset (drop DB lalu migrate up dari kosong) oleh pemiliknya (D-115 (4)).
 - HRIS: karyawan JAKARTA `sts_payroll=1` (D-59 (1), tindakan tim HRIS). Cek sebelum `sync att` JAKARTA.
 - **Dua akun API: maker ≠ checker (D-80 (5), T033o).** Pengguna yang meng-commit run tidak boleh approve/close periode yang
   sama, juga bukan admin: API menjawab 403 `PERMISSION_DENIED` dengan `details.reason = maker_checker` dan menulis audit
@@ -73,6 +79,28 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 7. **Data referensi** (sekali, API `payroll.*` admin): `POST /api/v1/payroll/currencies` (IDR),
    `POST /api/v1/payroll/companies` (MGT → catat `<CID>`), `POST /api/v1/payroll/companies/<CID>/divisions` (SOLO, JAKARTA).
    Scope user IT/HR di `pyr_user_scope` diisi admin payroll (D-05/T006a), minimal `<CID>:SOLO`, `<CID>:JAKARTA`.
+7b. **Daftar departemen MB (D-133 (2), T245; sesudah langkah 7, sebelum §2.4).** Seed migrasi 000065 tidak jalan di environment
+   baru (company dibuat sesudah migrate), dan sync karyawan dengan daftar kosong tidak menebak grup Permanent (`MB_LIST_EMPTY`).
+   Isi sekali lewat `payroll-admin` (audit + 4-eyes), isi awal = dump 2026-12-22: SOLO `MB`. `<USER_A>` (pengaju) dan `<USER_B>`
+   (penyetuju) = dua `user_id` IAM berbeda yang punya scope `<CID>:SOLO` di `pyr_user_scope`. Job = template `payroll-report` dengan
+   command diganti (DSN `payroll_app`; secret laporan dibuang):
+   ```sh
+   adm() {  # adm '<args JSON>': satu perintah payroll-admin sebagai Job; log ke stdout; gagal = exit non-nol
+     kubectl delete job -n <NS> payroll-admin --ignore-not-found --wait=true
+     kustomize build services/payroll-service/overlays/<ENV>/jobs/templates | sed "s|IMAGE_TAG|<TAG>|" \
+       | yq "select(.kind == \"Job\" and .metadata.name == \"payroll-report\") | .metadata.name = \"payroll-admin\"
+             | del(.spec.template.spec.containers[0].envFrom)
+             | .spec.template.spec.containers[0].command = [\"/app/payroll-admin\"]
+             | .spec.template.spec.containers[0].args = $1" | kubectl apply -f -
+     kubectl wait -n <NS> --for=jsonpath='{.status.conditions[0].status}'=True job/payroll-admin --timeout=5m
+     kubectl logs -n <NS> job/payroll-admin
+     [ "$(kubectl get job -n <NS> payroll-admin -o jsonpath='{.status.succeeded}')" = 1 ]
+   }
+   adm '["dept-cost-group","add","-company","<CID>","-division","SOLO","-dept","MB","-reason","seed D-133 (2) dump 2026-12-22","-actor","<USER_A>"]'
+   adm '["dept-cost-group","approve","-company","<CID>","-division","SOLO","-id","<ID dari baris pengajuan #ID>","-actor","<USER_B>"]'
+   adm '["dept-cost-group","list","-company","<CID>","-division","SOLO","-actor","<USER_A>"]'    # harus "SOLO MB MB ..." + "1 departemen"
+   ```
+   Akun jurnal GL (`pyr_gl_setup`) **tidak** diisi di sini: seed sekali dari dump lewat `sync gl-seed` di skrip §2.3 (D-133 (3)).
 8. **Akun email + Reply-To HR per divisi** (T028g4, D-69; sesudah langkah 7 karena butuh `<CID>`; sebelum email slip/uji).
    Sebagai `payroll_migrator` (`payroll_app` hanya SELECT pada `pyr_mail_account`, D-62). Alamat nyata dari HR/IT
    lewat variabel, tidak ada di repo. `secret_ref` = NAMA secret SMTP, bukan kredensialnya. Idempoten: ulang = update
@@ -96,14 +124,14 @@ Dump **staging** (gladi) memakai dump yang sudah ada s.d. 202610, sehingga 20261
 berisi `spool_one.sql`:
 ```sh
 sqlplus -s <oracle_ro>@<ezconnect> @scripts/oracle-spool/spool_recon_open.sql   # EMP, COMPNT_*, input, IM_VS_STATIC_VALUE (PAYROLLSETUP/EMPTAX), MAIN/DETAIL, rekap, THR, DONE
-sqlplus -s <oracle_ro>@<ezconnect> @scripts/oracle-spool/spool_t009d2_e2.sql    # + MGT_PAYROLL_SETUP, FM_EXCHANGE_RATE, FM_DEPARTMENT
+sqlplus -s <oracle_ro>@<ezconnect> @scripts/oracle-spool/spool_t009d2_e2.sql    # + MGT_PAYROLL_SETUP, FM_EXCHANGE_RATE (FM_DEPARTMENT ikut ter-spool, tidak dipakai)
 scripts/oracle-spool/check_spool.sh <DUMP> open             # semua OK, tanpa KOLOM-RUSAK; catat baris=<N_*>
-for t in MGT_PAYROLL_SETUP FM_EXCHANGE_RATE FM_DEPARTMENT IM_VS_STATIC_VALUE; do echo "$t $(( $(wc -l < <DUMP>/$t.psv) - 1 ))"; done
+for t in MGT_PAYROLL_SETUP FM_EXCHANGE_RATE IM_VS_STATIC_VALUE; do echo "$t $(( $(wc -l < <DUMP>/$t.psv) - 1 ))"; done
 ```
-`fx-rate`/`cost-group` membandingkan `-expect-rows` dengan baris **terpilih** (IDR→USD BOOK; ber-`DEPT_FIELD_01`),
-bukan seluruh berkas: hitung dulu (`awk -F'|'` pada kolom itu) atau jalankan tanpa flag, lalu cocokkan keluaran.
+`fx-rate` membandingkan `-expect-rows` dengan baris **terpilih** (IDR→USD BOOK), bukan seluruh berkas: hitung dulu
+(`awk -F'|'` pada kolom itu) atau jalankan tanpa flag, lalu cocokkan keluaran. `FM_DEPARTMENT` tidak dimuat lagi (D-133).
 Spool SQL*Plus Windows ber-CRLF: buang `\r` dulu (`awk -F'|' '{sub(/\r$/,"")} ...'`), kalau tidak kolom terakhir (`DEPT_FIELD_01`)
-tidak cocok dan hitungan salah. Cara hitung yang teruji: `infra/scripts/local/payroll-initload-gladi.sh` (`N_FX_BOOK`, `N_DEPT`).
+tidak cocok dan hitungan salah. Cara hitung yang teruji: `infra/scripts/local/payroll-initload-gladi.sh` (`N_FX_BOOK`).
 
 ### 2.2 Urutan load (dependensi di kode, diuji `tests/etl`)
 
@@ -116,19 +144,22 @@ tidak cocok dan hitungan salah. Cara hitung yang teruji: `infra/scripts/local/pa
 | 5 | `salary-legacy` (run LEGACY + periode CLOSED) | 1, 4 | `TestETL_SalaryLegacyRuns` |
 | 6 | `att-legacy-fail` (PF/BF dari DETAIL) | 4, 5 | usage "setelah salary-legacy"; `TestETL_AttLegacyFailSkipsPeriodWithActiveRun` |
 | 7 | `thr-legacy` | 1, 2 | THR head → `pyr_employee`; `TestETL_ThrLegacy` |
-| 8 | `gl-setup` | 1 | `TestETL_GlSetup` |
+| 8 | `gl-seed` (seed sekali `pyr_gl_setup` dari dump 2026-12-22, D-133 (3)) | 1 | guard tetap 1335 baris + 4 exception P74; `TestETL_GlSetup*` |
 | 9 | `fx-rate` | — | `TestETL_FxRate` |
-| 10 | `cost-group` | 2 | UPDATE `pyr_employee.pe_cost_group`; `TestETL_CostGroup` |
+| — | `hris-emp` (status kerja + `pe_cost_group`, D-133 (1)) | 2, §1 langkah 7b | **di luar skrip** (baca HRIS live): §2.4; `TestSyncHRISEmp_EmploymentAndCostGroup` |
+
+`sync gl-setup` dan `sync cost-group` (baca ulang `MGT_PAYROLL_SETUP`/`FM_DEPARTMENT`) **tidak** dipakai go-live: alat seed/arsip saja
+(D-133 (3)). Sesudah seed, akun jurnal diubah lewat `payroll-admin gl-setup` (4-eyes) dan daftar MB lewat `payroll-admin dept-cost-group`.
 
 Catatan T033h/T033h3:
 - **`grants.sql` wajib di-apply (Job `migrate`) sebelum** `salary-legacy`/`thr-legacy` versi ini: ETL membaca
   `pr_input_hash`/`ptr_input_hash` (checksum sumber per periode/event). Re-run dengan sumber berbeda = exception per periode.
 - `att-legacy-fail` wajib `-company`. BF dibalik dengan nominal beras **periode itu** (`PD_BASIS_AMOUNT`), bukan
   COMPNT_EMP saat dump; baris tanpa basis memakai COMPNT_EMP dan dihitung di "A dari COMPNT_EMP" (harus 0 pada dump produksi).
-- `gl-setup`: baris Salary/THR Payables tidak lagi dikunci per `MPS_DEPT` (legacy join hanya jabatan+divisi). Beda akun
+- `gl-seed`/`gl-setup`: baris Salary/THR Payables tidak lagi dikunci per `MPS_DEPT` (legacy join hanya jabatan+divisi). Beda akun
   antar dept dalam satu grup = exception. Migrasi 000051 menghapus baris PAYABLE ETL lama yang ber-cost group, dan ekspor GL
-  hanya membaca PAYABLE tanpa cost group. Jadi di DB yang sudah pernah dimuat: deploy, lalu **jalankan ulang `gl-setup`**
-  sebelum ekspor GL (kalau tidak, hasilnya `GL_PAYABLE_UNMAPPED`).
+  hanya membaca PAYABLE tanpa cost group. Environment baru tidak terpengaruh (`gl-seed` sekali). DB lama (staging) yang dimuat
+  sebelum 000051: `sync gl-seed` dari dump 2026-12-22 sebelum ekspor GL (kalau tidak, hasilnya `GL_PAYABLE_UNMAPPED`).
 - Selama `sync att`/`att-snapshot`/`dummy-*` berjalan pada satu periode, approve/close/reopen/Commit periode itu
   gagal cepat `RUN_IN_PROGRESS` (run lock): ulangi sesudah sync selesai.
 - `att-snapshot` menolak jendela harian yang tanggal terakhirnya < 25. Untuk divisi yang memang tanpa jadwal tanggal 25,
@@ -153,14 +184,16 @@ Rotasi kunci PII (`PAYROLL_PII_KEY`/HMAC) sesudah go-live: `P/docs/runbook-pii-r
   attachment ETL (walau di bawah 50; mis. HR sah menghapus semua komponen satu NIK di Oracle): periksa daftarnya, lalu `-allow-prune`.
 - Audit `ETL_PRUNE_COMPNT_EMP` menyimpan jumlah + sampel ≤10 `nik/sysid` (`pal_after`); daftar lengkap hanya di keluaran WARN, simpan lognya.
 - `sync employees` tidak boleh jalan bersamaan dengan commit run gaji/THR: DELETE tidak memakai advisory lock run (belum ada).
-- `check_ready`: policy `pyr_employee_component` 1 → 4 (`p_etl_sel/ins/upd/del`), `expect_policies` naik +3 bila dipakai.
+- `check_ready`: policy `pyr_employee_component` 1 → 4 (`p_etl_sel/ins/upd/del`). `expect_policies` tidak dipakai di runbook ini
+  (jumlahnya berubah tiap migrasi; gladi 2027-01-01 di migrasi 68 mencatat 198).
 Semua langkah idempoten (ulang = no-op/sumber harus sama); setiap langkah satu transaksi, gagal = rollback langkah itu saja.
 
 ### 2.3 Menjalankan di cluster
 
 Job `payroll-sync` membawa `PAYROLL_ETL_DSN` + kunci PII; root filesystem read-only, hanya `/out` yang bisa ditulis.
-Render dengan `command` diganti skrip yang menunggu dump disalin lalu menjalankan langkah 1–10 berurutan (`set -e`:
-berhenti pada error pertama):
+Render dengan `command` diganti skrip yang menunggu dump disalin lalu menjalankan langkah 1–9 §2.2 berurutan (`set -e`:
+berhenti pada error pertama). `<DUMP>` = dump sesudah close Oracle 202612; `MGT_PAYROLL_SETUP` di dalamnya harus 1335 baris (isi
+dump 2026-12-22, D-132). Jumlah lain: `gl-seed` berhenti (guard tetap) → **berhenti dan tanya** (jangan menukar berkas di `<DUMP>` sendiri).
 ```sh
 cat > /tmp/initial-load.sh <<'EOF'
 set -eu
@@ -173,9 +206,8 @@ $S att-legacy      -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-rekap <N_
 $S salary-legacy   -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-main <N_MAIN> -expect-detail <N_DETAIL>
 $S att-legacy-fail -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C
 $S thr-legacy      -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-main <N_THR_MAIN> -expect-detail <N_THR_DETAIL>
-$S gl-setup        -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-rows <N_SETUP>
+$S gl-seed         -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C
 $S fx-rate         -dir $D -dsn "$PAYROLL_ETL_DSN" -expect-rows <N_FX_BOOK>
-$S cost-group      -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-rows <N_DEPT_FIELD01>
 echo INITIAL-LOAD-OK
 EOF
 kustomize build services/payroll-service/overlays/<ENV>/jobs | sed "s|IMAGE_TAG|<TAG>|" \
@@ -191,36 +223,69 @@ kubectl delete job -n <NS> payroll-sync              # emptyDir (berisi dump gaj
 ```
 Limit memori 4Gi khusus initial load: `salary-legacy` memuat seluruh MAIN/DETAIL (±2,4 jt baris) dan kena OOMKilled pada limit template 1Gi (gladi T028i2a).
 `DONE.LST` (ditulis spool paling akhir) harus tersalin **terakhir**: kalau ragu, salin dulu tanpa DONE.LST lalu `kubectl exec ... touch /out/dump/DONE.LST`.
-Kalau ada `EXCEPTION`: catat jumlah per tabel dan berhenti. Satu-satunya pengecualian yang diputuskan adalah `gl-setup` (paragraf
-D-114 di bawah). `-allow-exceptions` pada `thr-legacy`/`cost-group`/`salary-legacy`/`fx-rate` belum punya keputusan, jadi jangan dipakai.
+**Exception ETL = berhenti, kecuali tepat tiga jumlah `yymm kotor` di dump sesudah close 202612 (D-137 (1)):**
+`MGT_PAYROLL_ATTD_DAYS` 1, `MGT_PAYROLL_ADDITION` 9, `MGT_PAYROLL_ATT_REKAP` 1 (kolom YYMM sumber berisi bukan yymm, mis. `2027`,
+`102026`, `1`; ETL melewati barisnya, exit 0, load lanjut). `MGT_PAYROLL_SETUP` dikecualikan (dijaga `gl-seed` di bawah). Hitung dari log:
+```sh
+awk '/^  EXCEPTION /{t=$2; if (t!="MGT_PAYROLL_SETUP") c[t]++} END{for (t in c) print t"="c[t]}' /tmp/initial-load.log | LC_ALL=C sort
+#   harus persis: MGT_PAYROLL_ADDITION=9 / MGT_PAYROLL_ATTD_DAYS=1 / MGT_PAYROLL_ATT_REKAP=1 (tiga baris, tanpa tabel lain)
+grep -Ec '^  EXCEPTION MGT_PAYROLL_(ATTD_DAYS|ADDITION|ATT_REKAP) baris [0-9]+: [A-Z_]+ ".*" bukan yymm$' /tmp/initial-load.log   # harus 11
+```
+(skrip gladi memakai gate yang sama, ditambah ringkasan `exc=<N>` per tabel). Tabel lain yang punya exception, jumlah tiga tabel itu
+berbeda (kurang maupun lebih), atau pesan selain `bukan yymm` = **berhenti**. Arti berhenti: langkah ETL yang sudah selesai tetap
+ter-commit (runbook ini tidak punya prosedur rollback per langkah); **jangan** lanjut ke §2.4, §3, run 202701, atau GL, laporkan
+jumlah per tabel (tanpa NIK) ke pemilik proyek, dan ikuti keputusannya. `-allow-exceptions`
+pada `thr-legacy`/`salary-legacy`/`fx-rate` belum punya keputusan, jadi jangan dipakai.
 
-**`gl-setup` dan 4 baris Potongan 74 JAKARTA (D-114 (3)).** Guard ada di kode: tanpa flag, exception apa pun membuat seluruh
-`gl-setup` di-rollback dan exit non-nol. `-allow-exceptions` saja ditolak. Flag itu hanya diterima bersama
-`-expect-exceptions N`, `-allow-exception-match '<teks>'` (teks persis sesudah `baris N: `), dan `-expect-rows`. Kalau jumlah
-atau satu pesan saja berbeda, tetap rollback + exit non-nol. Pilih cabang sesuai isi Oracle saat dump:
-- **(a) 4 baris P74 masih ada di Oracle.** Langkah verifikasi:
-  1. Jalankan `gl-setup` **tanpa** flag (skrip di atas apa adanya). Hasil yang diharapkan: exit non-nol, `exc=4` (rollback).
-  2. Periksa log: tepat 4 baris `EXCEPTION`, semuanya `MGT_PAYROLL_SETUP baris <n>: komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map`
-     (Staff HO, Driver HO, Solo Asmen, Staff Bandung). Exception lain, misalnya `akun tidak terurai` (3 baris D-114 (1) belum diisi Finance) = **berhenti**.
-  3. `-expect-rows` = jumlah baris dump, termasuk 4 baris P74 (1338 pada dump 2026-11-17).
-  4. Ganti baris `gl-setup` di skrip dengan:
-     ```sh
-     $S gl-setup        -dir $D -dsn "$PAYROLL_ETL_DSN" -company $C -expect-rows <N_SETUP> -allow-exceptions -expect-exceptions 4 \
-                        -allow-exception-match 'komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map'
-     ```
-     Keluaran yang benar: `exc=4`, baris `DIIZINKAN 4 exception sesuai D-114 (3a)`, exit 0.
-  Syarat D-114 (2), `salary-legacy` `exc=0` (bukti P74 tanpa transaksi), sudah dijaga: `salary-legacy` jalan lebih dulu dan
-  exception-nya menghentikan skrip (`set -eu`). Cek di log bahwa barisnya memang `exc=0`.
-  Flag cabang (a) pada dump tanpa P74 (cabang b) ikut ditolak (0 ≠ 4): hapus flag-nya.
-- **(b) 4 baris P74 sudah dihapus di Oracle.** Skrip apa adanya, tanpa flag. Hasil: `exc=0`, `-expect-rows` = jumlah dump (1334 pada dump 2026-11-17).
-
-Simpan log `gl-setup` (baris EXCEPTION + DIIZINKAN) sebagai bukti cabang yang dipakai.
+**`gl-seed` dan 4 baris Potongan 74 JAKARTA (D-133 (3), D-114 (2), D-132).** Tanpa flag: guard di kode menerima **tepat** 1335 baris
+dan tepat 4 exception `komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map` (Staff HO, Driver HO, Solo Asmen,
+Staff Bandung). Keluaran yang benar: `MGT_PAYROLL_SETUP src=1335 ... exc=4`, empat baris `EXCEPTION` P74, lalu
+`seed selesai; 4 exception P74 JAKARTA dilewati`, exit 0. Jumlah baris atau exception lain (mis. `akun tidak terurai`) = rollback penuh +
+exit non-nol = **berhenti**. Ulang = no-op (idempoten); ditolak bila master sudah diubah lewat `payroll-admin gl-setup` (APPLIED).
+Syarat D-114 (2), `salary-legacy` `exc=0` (P74 tanpa transaksi), dijaga urutan skrip (`set -eu`): cek barisnya di log.
+Simpan log `gl-seed` sebagai bukti seed.
 Perilaku ETL yang perlu diketahui operator (T033h4):
 - `inputs`: rule subsidi ETL yang tak lagi diturunkan dari MPSP (YN jadi N, baris hilang, spool terpotong) **membuat load gagal + rollback**; kosong total juga gagal. Pakai `-allow-retire` hanya setelah memastikan perubahannya memang di sumber.
-- `cost-group`: dept yang hilang total dari `FM_DEPARTMENT` hanya warning, `pe_cost_group` lama dibiarkan (hanya dept ber-group kosong/tak valid/konflik yang di-NULL-kan). Ada exception → rollback kecuali `-allow-exceptions`.
 - `thr-legacy`: baris DETAIL dengan `TD_YYMM`/`TD_TYPE`/`TD_DIVISION` rusak bersifat wildcard pada bagian kuncinya: semua event **baru** NIK itu ditahan (exception) sampai sumber diperbaiki. Event yang sudah dimuat (CLOSED) tidak terpengaruh.
 - Level template yang pernah disunting di aplikasi tercatat di `pyr_component_template_owner` dan **tidak lagi diisi ETL**; tidak ada jalur melepasnya lewat ETL (ubah di aplikasi).
 Langkah gagal → perbaiki penyebab, ulangi seluruh skrip (langkah yang sudah sukses jadi no-op).
+
+### 2.4 Status kerja HRIS dan grup biaya (D-133 (1)(5), sesudah `INITIAL-LOAD-OK` dan §1 langkah 7b, sebelum run 202701)
+
+`pe_cost_group` tidak lagi dari `FM_DEPARTMENT`: `sync hris-emp` mengisi `pe_employment_status` dari HRIS live dan menurunkan grup
+(CONTRACT bila status Contract, MB bila dept ada di daftar MB, selain itu MGT). Job `payroll-sync` (akun Oracle `oracle-credentials`):
+1. Pra-cek daftar MB (read-only `payroll_recon`): `SELECT count(*) FROM payroll.pyr_dept_cost_group WHERE pdcg_company_id = <CID> AND
+   pdcg_division = 'SOLO';` harus ≥ 1. 0 = kerjakan §1 langkah 7b dulu (sync melaporkan `MB_LIST_EMPTY` dan grup Permanent tidak diisi).
+2. Dry-run: args `["hris-emp","-company","<CID>","-out","/out/hris-emp-dry.json"]`. Catat `update=<U> draft=<D>` dari ringkasan.
+3. Apply dengan batas **eksplisit**: sync pertama mengisi `pe_employment_status` ±1.000 karyawan, default `-max-update 50` pasti gagal
+   + rollback. `["hris-emp","-company","<CID>","-out","/out/hris-emp.json","-apply","-max-update","<U+D dari dry-run>"]`. Angka jauh
+   di atas jumlah karyawan aktif (±1.070) = berhenti dan periksa laporan dulu.
+4. Cek pasca-sync (read-only `payroll_recon`), keduanya **harus 0**:
+```sh
+psql "postgres://payroll_recon@<HOST>:5432/payroll_db?sslmode=require" -v ON_ERROR_STOP=1 <<'SQL2'
+-- (d) karyawan aktif tanpa grup biaya: laporan GL gagal GL_COSTGROUP_MISSING
+SELECT pe_division, count(*) AS aktif_tanpa_cost_group FROM payroll.pyr_employee
+ WHERE pe_company_id = <CID> AND pe_sts_payroll = 2 AND coalesce(pe_cost_group, '') = '' GROUP BY 1;
+-- (e) D-133 (5)/D-132, D-137 (2): CONTRACT aktif dengan attachment aktif P34/T57 (pyr_employee_component frz_flag 2); setup CONTRACT
+--     untuk P34/T57 sudah tidak ada, jadi setiap orang di sini membuat laporan GL 202701 gagal seluruh run.
+--     Dicocokkan lewat pec_component_sysid -> pyr_component_legacy_map: pec_type/pec_id nullable sejak migrasi 000023 dan tidak diisi
+--     aplikasi (AttachmentRepository.Upsert), sedangkan sysid selalu terisi (baris ETL juga), jadi tidak perlu cabang type/id
+SELECT e.pe_division, count(*) AS contract_p34_t57 FROM payroll.pyr_employee e
+ WHERE e.pe_company_id = <CID> AND e.pe_sts_payroll = 2 AND e.pe_cost_group = 'CONTRACT'
+   AND EXISTS (SELECT 1 FROM payroll.pyr_employee_component c
+                WHERE c.pec_company_id = e.pe_company_id AND c.pec_nik = e.pe_nik AND c.pec_division = e.pe_division AND c.pec_frz_flag = 2
+                  AND c.pec_component_sysid IN (SELECT m.pclm_sysid FROM payroll.pyr_component_legacy_map m
+                       WHERE m.pclm_company_id = e.pe_company_id
+                         AND ((m.pclm_legacy_type = 'Potongan' AND m.pclm_legacy_id = 34) OR (m.pclm_legacy_type = 'Tunjangan' AND m.pclm_legacy_id = 57))))
+ GROUP BY 1;
+SQL2
+```
+   (d) > 0: departemen HRIS orang itu belum punya grup biaya (atau NIK tidak ditemukan di HRIS; lihat laporan `hris-emp`). Serahkan
+   daftar ke HR/Finance lewat kanal internal, koreksi di HRIS atau tambahkan grup lewat 7b, lalu ulangi langkah 2–4 sampai 0.
+   (e) > 0: ambil daftar NIK-nya (query yang sama, `SELECT e.pe_nik` dengan `\copy ... TO '<berkas lokal>'`), serahkan ke HR lewat
+   kanal internal, **bukan** log/tiket/repo. HR menonaktifkan attachment P34/T57 orang itu atau mengoreksi status kerja di HRIS, lalu ulangi langkah 2–4
+   sampai (e) = 0 sebelum run 202701 (alternatif D-133 (5): kembalikan baris setup CONTRACT lewat `payroll-admin gl-setup`, 4-eyes).
+   Keluaran: hanya jumlah. Sesudah go-live, CronJob `payroll-hris-emp-dryrun` melaporkan perubahan bulanan; apply tetap manual.
 
 ## 3. Cek pasca-load (read-only, `payroll_recon`)
 

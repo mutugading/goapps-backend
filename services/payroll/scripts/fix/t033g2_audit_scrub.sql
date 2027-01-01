@@ -74,7 +74,11 @@ SELECT ARRAY[
   'item', 'asal', 'alasan', 'terkirim', 'tertunda', 'run', 'run_aktif',
   'bulan_belum_closed', 'subjek_lebih_luas', 'peta_disetujui',
   -- T248a (D-134 (5)): A1 rows split off a conflicting tax subject (count). Keep in sync with audit/mask.go.
-  'konflik_identitas'
+  'konflik_identitas',
+  -- T243/T245: GL setup master and dept cost group master keys. Keep in sync with audit/mask.go.
+  'change_id', 'aksi', 'efektif', 'berlaku_dari', 'lama', 'baru', 'hasil', 'akun_main', 'akun_sub', 'drcr', 'deskripsi',
+  'sub_dari_karyawan', 'ditutup_sampai', 'pengaju', 'pemutus', 'catatan',
+  'grup_biaya', 'dibuat_oleh'
   -- ALLOWLIST END
 ]::text[] AS allow;
 

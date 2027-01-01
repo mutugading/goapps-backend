@@ -36,6 +36,7 @@ var commands = map[string]func([]string) error{
 	"rotate-pii":         rotatePII,
 	"verify-pii":         verifyPII,
 	"gl-setup":           glSetup,
+	"gl-seed":            glSeed,
 	"fx-rate":            fxRate,
 	"cost-group":         costGroup,
 	"migration-log":      migrationLog,
@@ -58,6 +59,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       sync thr-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 14918 -expect-detail 62246] [-allow-exceptions]  (setelah employees; D-56)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy-fail -dir <psv dir> -dsn <payroll_etl dsn>  (setelah salary-legacy; isi premi_fail/beras_fail dari DETAIL T40/T74, D-33)")
 		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions -expect-exceptions 4 -allow-exception-match '<teks>']  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
+		fmt.Fprintln(os.Stderr, "       sync gl-seed -dir <psv dir> -dsn <payroll_etl dsn> [-company 1]  (seed sekali dump 2026-12-22: guard tetap 1335 baris + 4 exception P74; idempoten; ditolak bila master sudah diubah lewat payroll-admin, D-133 (3))")
 		fmt.Fprintln(os.Stderr, "       sync cost-group -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 41] [-allow-exceptions]  (FM_DEPARTMENT.DEPT_FIELD_01 → pyr_employee.pe_cost_group per dept; sesudah employees, D-63/T028q)")
 		fmt.Fprintln(os.Stderr, "       sync fx-rate -dir <psv dir> -dsn <payroll_etl dsn> [-expect-rows 297] [-allow-exceptions]  (FM_EXCHANGE_RATE IDR→USD BOOK → pyr_fx_rate; spool dengan SET NUMWIDTH 40, D-63)")
 		fmt.Fprintln(os.Stderr, "       sync migration-log -report <validate.json dari recon validate -dump -out> -dsn <payroll_etl dsn> [-company N]  (catat hasil validasi 08§6 ke pyr_migration_log, idempoten; D-88 (6a), T081)")
@@ -356,6 +358,51 @@ func glSetup(args []string) error {
 	if len(r.Exceptions) > 0 {
 		fmt.Printf("  DIIZINKAN %d exception sesuai D-114 (3a)\n", len(r.Exceptions))
 	}
+	return nil
+}
+
+// Seed once from the 2026-12-22 dump (D-133 (3), T243): the guards are fixed constants, not flags (row count + exactly the 4 P74
+// exceptions; they do not checksum the contents, the operator confirms the dump file).
+const (
+	glSeedRows       = 1335
+	glSeedExceptions = 4
+	glSeedExcMessage = "komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map"
+)
+
+// glSeed loads MGT_PAYROLL_SETUP into pyr_gl_setup exactly once (idempotent upsert; refuses after the first change applied
+// through payroll-admin). After go-live the master lives in GoApps; this command is a seed/archive tool only.
+func glSeed(args []string) error {
+	fs := flag.NewFlagSet("gl-seed", flag.ExitOnError)
+	dir := fs.String("dir", "", "folder .psv dump 2026-12-22: MGT_PAYROLL_SETUP (1335 baris)")
+	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")
+	company := fs.Int("company", 1, "pyr_company.pco_company_id")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *dir == "" || *dsn == "" {
+		return fmt.Errorf("-dir dan -dsn (atau PAYROLL_ETL_DSN) wajib")
+	}
+	db, err := sql.Open("pgx", *dsn)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := db.Close(); cerr != nil {
+			fmt.Fprintln(os.Stderr, "close:", cerr)
+		}
+	}()
+	r, err := etl.RunGlSetup(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.GlSetupOptions{
+		CompanyID: int16(*company), ExpectRows: glSeedRows, //nolint:gosec // flag range checked by FK
+		AcceptExceptions: etl.ExceptionGuard{Count: glSeedExceptions, Message: glSeedExcMessage}.Check,
+	})
+	if err != nil && !errors.Is(err, etl.ErrGlSetupExceptions) {
+		return err
+	}
+	printGlSetupReport(r)
+	if err != nil {
+		return fmt.Errorf("%w (rollback; D-133 (3))", err)
+	}
+	fmt.Printf("  seed selesai; %d exception P74 JAKARTA dilewati (D-114 (2)). Selanjutnya kelola lewat payroll-admin gl-setup\n", len(r.Exceptions))
 	return nil
 }
 

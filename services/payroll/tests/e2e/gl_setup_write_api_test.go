@@ -19,6 +19,7 @@ import (
 const glSetupFinalYYMM = 205101
 
 func TestGLSetupWriteAPI(t *testing.T) {
+	t.Skip("T256: payroll_app tidak lagi menulis pyr_gl_setup langsung (REVOKE D-133 (3), T243); API dipindah ke pengajuan + 4-eyes")
 	seedReportRun(t, glSetupFinalYYMM, "APPROVED")
 	for _, q := range []string{
 		`INSERT INTO payroll.pyr_gl_export (pge_run_id, pge_journal_type, pge_status, pge_total_debit, pge_total_credit, pge_generated_by)
