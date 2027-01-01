@@ -16,11 +16,11 @@ func a1Fixture() a1Input {
 		CompanyID: 1, Year: 2027, Divisions: []string{"SOLO"},
 		Map: map[a1Key]string{{typeTunjangan, 1}: "1", {typeTunjangan, 2}: "3", {typeTunjangan, 11}: "5", {typePotongan, 14}: "10"},
 		Emps: map[int64]*a1Emp{
-			1: {ID: 1, NIK: "A-OLD", Div: "SOLO", Nama: "Ani Lama", NPWPHash: "aa", NPWP: "01.234.567.8-901.000"},
+			1: {ID: 1, NIK: "A-OLD", Div: "SOLO", Nama: "Ani Lama", NPWP16Hash: "aa", NPWP: "01.234.567.8-901.000"},
 			2: {ID: 2, NIK: "A-NEW", Div: "SOLO", Nama: "Ani"},
 			3: {ID: 3, NIK: "B", Div: "SOLO", Nama: "Budi", KTP: "3372010101010001"},
-			4: {ID: 4, NIK: "C1", Div: "SOLO", NPWPHash: "c1"},
-			5: {ID: 5, NIK: "C2", Div: "SOLO", NPWPHash: "c2"},
+			4: {ID: 4, NIK: "C1", Div: "SOLO", NPWP16Hash: "c1"},
+			5: {ID: 5, NIK: "C2", Div: "SOLO", NPWP16Hash: "c2"},
 			6: {ID: 6, NIK: "D", Div: "SOLO"},
 		},
 		// fn_ytd_members gives (root, member): the chain link is only seen from the new NIK
@@ -171,7 +171,7 @@ func TestBuildA1_WiderThanYTD(t *testing.T) {
 	base := func(edges [][2]int64) A1Data {
 		in := a1Input{CompanyID: 1, Year: 2027, Divisions: []string{"SOLO"}, Map: map[a1Key]string{{typeTunjangan, 1}: "1"},
 			Emps: map[int64]*a1Emp{
-				1: {ID: 1, NIK: "A", Div: "SOLO", NPWPHash: "h", HasData: true},
+				1: {ID: 1, NIK: "A", Div: "SOLO", NPWP16Hash: "h", HasData: true},
 				2: {ID: 2, NIK: "B", Div: "SOLO", HasData: true},
 				3: {ID: 3, NIK: "C", Div: "SOLO", HasData: true},
 			}, Edges: edges}
@@ -317,5 +317,38 @@ func TestWriteA1_DraftLabel(t *testing.T) {
 	}
 	if v, _ := wb.GetCellValue(SheetA1, "B1"); !strings.Contains(v, A1DraftOpenMonths) || !strings.Contains(v, A1DraftNotSigned) { //nolint:errcheck // compared
 		t.Errorf("draft reasons = %q", v)
+	}
+}
+
+// D-134 (1): conflict = two 16-digit NPWP hashes or two KTP hashes; two 15-digit NPWPs (no NPWP16 hash) with one KTP are one
+// subject. The tax id follows NPWP 16 → KTP → NPWP 15.
+func TestA1_IdentityUnionRules(t *testing.T) {
+	for name, tc := range map[string]struct {
+		ms       []*a1Emp
+		conflict bool
+	}{
+		"npwp15 differ, same ktp": {[]*a1Emp{{NIK: "A", KTPHash: "k"}, {NIK: "B", KTPHash: "k"}}, false},
+		"two npwp16":              {[]*a1Emp{{NIK: "A", NPWP16Hash: "x"}, {NIK: "B", NPWP16Hash: "y"}}, true},
+		"two ktp":                 {[]*a1Emp{{NIK: "A", KTPHash: "k1"}, {NIK: "B", KTPHash: "k2"}}, true},
+		"npwp16 = other ktp":      {[]*a1Emp{{NIK: "A", NPWP16Hash: "k", KTPHash: "k"}, {NIK: "B", KTPHash: "k"}}, false},
+	} {
+		_, reasons := a1Members(tc.ms, nil)
+		if got := len(reasons) == 1 && reasons[0] == A1RejectConflict; got != tc.conflict {
+			t.Errorf("%s: reasons %v, want conflict=%v", name, reasons, tc.conflict)
+		}
+	}
+	for name, tc := range map[string]struct {
+		ms         []*a1Emp
+		id, source string
+	}{
+		"npwp16 first":      {[]*a1Emp{{NPWP: "3372010101900001"}, {NPWP: "01.234.567.8-901.000", KTP: "3372010101900002"}}, "3372010101900001", "NPWP"},
+		"ktp before npwp15": {[]*a1Emp{{KTP: "3372010101900003"}, {NPWP: "01.234.567.8-901.000"}}, "3372010101900003", "KTP"},
+		"npwp15 last":       {[]*a1Emp{{NPWP: "01.234.567.8-901.000"}}, "01.234.567.8-901.000", "NPWP"},
+	} {
+		var r A1Row
+		a1Identity(&r, tc.ms, true)
+		if r.TaxID != tc.id || r.TaxIDSource != tc.source {
+			t.Errorf("%s: %q %q, want %q %q", name, r.TaxID, r.TaxIDSource, tc.id, tc.source)
+		}
 	}
 }

@@ -502,8 +502,8 @@ WHERE pta_company_id = $1 AND pta_division = $2 AND pta_yymm BETWEEN $3 AND $4`,
 }
 
 // loadPPHIdent reads the name of every NIK of the year and whether it has another placement visible in scope (the
-// pe_prev_employee_id chain one step either way, or the same effective key COALESCE(pe_npwp_hash, pe_ktp_hash), the key
-// of the YTD loader: run.TaxKeyE, D-108 (2)(b)), which ytdSQL would merge (D-92 (6a)). The report row stays per NIK.
+// tax subject of payroll.fn_ytd_members, the same members ytdSQL merges (D-92 (6a), D-134 (1)), or a later placement whose
+// pe_prev_employee_id points to it). The report row stays per NIK.
 func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error {
 	seen := map[string]struct{}{}
 	var niks []string
@@ -525,13 +525,15 @@ func loadPPHIdent(ctx context.Context, tx *sql.Tx, q Query, in *pphInput) error 
 	if len(niks) == 0 {
 		return nil
 	}
-	//nolint:gosec // G202: only the constant column expressions run.TaxKeyE/O are concatenated
-	rows, err := tx.QueryContext(ctx, `SELECT e.pe_nik, e.pe_nama, EXISTS (SELECT 1 FROM payroll.pyr_employee o
-  WHERE o.pe_company_id = e.pe_company_id AND o.pe_id <> e.pe_id
-    AND (o.pe_id = e.pe_prev_employee_id OR o.pe_prev_employee_id = e.pe_id
-      OR (`+run.TaxKeyE+` IS NOT NULL AND `+run.TaxKeyO+` = `+run.TaxKeyE+`)))
-FROM payroll.pyr_employee e
-WHERE e.pe_company_id = $1 AND e.pe_division = $2 AND e.pe_nik = ANY($3::text[])`, q.CompanyID, q.Division, textArray(niks))
+	rows, err := tx.QueryContext(ctx, `WITH t AS (
+  SELECT e.pe_id, e.pe_nik, e.pe_nama FROM payroll.pyr_employee e
+  WHERE e.pe_company_id = $1 AND e.pe_division = $2 AND e.pe_nik = ANY($3::text[])
+), k AS (
+  SELECT DISTINCT root_id FROM payroll.fn_ytd_members($1::smallint, ARRAY(SELECT pe_id FROM t), $4, true) WHERE m_id <> root_id
+)
+SELECT t.pe_nik, t.pe_nama, EXISTS (SELECT 1 FROM k WHERE k.root_id = t.pe_id)
+  OR EXISTS (SELECT 1 FROM payroll.pyr_employee o WHERE o.pe_company_id = $1 AND o.pe_prev_employee_id = t.pe_id)
+FROM t`, q.CompanyID, q.Division, textArray(niks), a1Depth)
 	if err != nil {
 		return fmt.Errorf("read employees: %w", err)
 	}

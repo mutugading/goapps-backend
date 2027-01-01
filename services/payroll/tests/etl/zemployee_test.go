@@ -57,6 +57,10 @@ func TestETL_Employees(t *testing.T) {
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='1001' AND pe_npwp_hash IS NOT NULL`); n != "1" {
 		t.Errorf("npwp_hash 1001 kosong")
 	}
+	// D-134 (1): pe_npwp_kind ikut diisi (15/16 digit) bersama hash.
+	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='1001' AND pe_npwp_kind IN (15,16)`); n != "1" {
+		t.Errorf("npwp_kind 1001 kosong")
+	}
 	// D-108 (2)(a): pe_ktp_hash = HMAC(KTP valid), sama kunci dengan NPWPHash; NPWP tidak ikut diisi dari KTP.
 	if n := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='1001' AND pe_ktp_hash = '\x`+hexOf(postgres.KTPHash([]byte(o.HMACKey), "3372010101900001"))+`'::bytea`); n != "1" {
 		t.Errorf("ktp_hash 1001 tidak sesuai: %s", n)

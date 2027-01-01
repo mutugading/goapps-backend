@@ -21,7 +21,8 @@ import (
 // Two NIK-change pairs with identical amounts, so both merge paths must give the same numbers:
 //   - pair A (D-108 (2)): LV-A-OLD and LV-A-NEW have no NPWP and the same KTP: YTD merges through pe_ktp_hash.
 //   - pair B (D-108 (b) revised): LV-B-OLD has a 15-digit NPWP (hash ≠ KTP), LV-B-NEW has no NPWP, same KTP and
-//     pe_prev_employee_id → LV-B-OLD: merges through the chain; the KTP never raises YTD_NPWP_CONFLICT/YTD_KTP_SPLIT.
+//     pe_prev_employee_id → LV-B-OLD: merges through the chain and, since D-134 (1), through the shared KTP too; a 15-digit
+//     NPWP next to a KTP never raises YTD_NPWP_CONFLICT.
 //
 // OLD: T1 10.000.000/month, joined 2040, resigns 10 June 2045 (period 204506, its last tax month, D-80 (4a)).
 // NEW: T1 12.000.000/month, joins 11 June 2045 (same period 204506), works through December.
@@ -243,7 +244,8 @@ func TestLeaverYTD_TrueUpAndDecemberNewNIK(t *testing.T) {
 		}
 	}
 
-	// Merge path per pair (D-108 (b)): A through the KTP, B through the chain; neither splits nor conflicts.
+	// Merge path per pair (D-108 (b), D-134 (1)): A through the KTP, B through the chain (and the KTP); no conflict (the load
+	// would fail).
 	codes := func(m int, nik, code string) (run.Issue, bool) {
 		for _, w := range warns[m] {
 			if w.NIK == nik && w.Code == code {
@@ -255,13 +257,6 @@ func TestLeaverYTD_TrueUpAndDecemberNewNIK(t *testing.T) {
 	for nik, via := range map[string]string{"LV-A-NEW": "lewat KTP", "LV-B-NEW": "rantai"} {
 		if w, ok := codes(12, nik, run.CodeYTDNoNPWP); !ok || !strings.Contains(w.Message, via) {
 			t.Errorf("Dec %s %s: %+v, want %q", nik, run.CodeYTDNoNPWP, w, via)
-		}
-	}
-	for _, m := range []int{lvResignM, 12} {
-		for _, nik := range []string{"LV-A-OLD", "LV-A-NEW", "LV-B-OLD", "LV-B-NEW"} {
-			if w, ok := codes(m, nik, run.CodeYTDKTPSplit); ok {
-				t.Errorf("month %d: unexpected %+v", m, w)
-			}
 		}
 	}
 }

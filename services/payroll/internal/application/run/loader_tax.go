@@ -16,8 +16,9 @@ import (
 // T024c (D-56): December YTD also sums the THR/Bonus of CLOSED events (v_pyr_thr_detail). Input.Thr
 // stays empty until B-THR (D-28c): the THR/Bonus of the run month itself only reaches P5 (ThrBonus).
 
-// ErrYTDNPWPConflict rejects a run whose YTD chain mixes two NPWPs (13§3.3).
-var ErrYTDNPWPConflict = errors.New("run: YTD_NPWP_CONFLICT: pe_prev_employee_id chain has a different NPWP")
+// ErrYTDNPWPConflict rejects a run whose tax subject holds two different 16-digit NPWPs or two different KTPs (13§3.3,
+// D-134 (1)).
+var ErrYTDNPWPConflict = errors.New("run: YTD_NPWP_CONFLICT: tax subject has two different 16-digit NPWPs or KTPs")
 
 // ErrYTDOutOfScope rejects a v2 run whose YTD would miss placements in divisions outside the scope.
 var ErrYTDOutOfScope = errors.New("run: YTD_PLACEMENT_OUT_OF_SCOPE: YTD placement in a division outside app.scopes")
@@ -31,9 +32,6 @@ const (
 	CodeYTDOutOfScope = "YTD_PLACEMENT_OUT_OF_SCOPE"
 	// CodeYTDNoNPWP warns that the YTD of an employee without NPWP follows pe_prev_employee_id (13§3.3).
 	CodeYTDNoNPWP = "YTD_NO_NPWP" //nolint:gosec // issue code, not a credential
-	// CodeYTDKTPSplit warns that another placement in the company shares the KTP but has another effective key
-	// (e.g. an old 15-digit NPWP) and YTD in the tax year: not merged, HR has to complete the NPWP (D-108 (2)(b)).
-	CodeYTDKTPSplit = "YTD_KTP_SPLIT"
 
 	ytdChainDepth = 20 // guard against a cyclic pe_prev_employee_id chain
 )
@@ -143,25 +141,20 @@ func (t *taxInput) apply(in *engine.Input) {
 	in.Subsidy.Locked, in.Subsidy.LockedYYMM = t.locked, t.lockedYYMM
 }
 
-// Effective tax-subject key of a pyr_employee row (D-108 (2)(b)): the NPWP hash, else the KTP hash (NULL when neither is
-// known). Constants (not a function) so the SQL built from them stays a compile-time string. The YTD loader (ytdSQL,
-// alias e) and the PPHSLIP01 other-placement note (report, aliases e and o) share them.
-const (
-	TaxKeyE = "COALESCE(e.pe_npwp_hash, e.pe_ktp_hash)" //nolint:gosec // column names, not a credential
-	TaxKeyO = "COALESCE(o.pe_npwp_hash, o.pe_ktp_hash)" //nolint:gosec // column names, not a credential
-)
+// NPWP16HashE is pe_npwp_hash of the pyr_employee alias e when it is a 16-digit NPWP (D-134 (1)), else NULL. A NULL
+// pe_npwp_kind next to a hash (not backfilled yet, sync backfill-npwp-kind) counts as 16 digits: the strict side of
+// YTD_NPWP_CONFLICT. Shared by the YTD loader (ytdSQL) and the 1721-A1 report, so both read the NPWP kind the same way.
+const NPWP16HashE = "CASE WHEN COALESCE(e.pe_npwp_kind, 16) = 16 THEN e.pe_npwp_hash END" //nolint:gosec // column names, not a credential
 
-// ytdSQL aggregates January up to the previous period per target NIK over every placement of the
-// same tax subject in the company (13§3.3, D-N4): the pe_prev_employee_id chain plus every placement
-// sharing an effective key of that chain. The members come from payroll.fn_ytd_members (migration 20261219065438, D-125
-// (2)), the one source of the YTD key shared with fn_ytd_out_of_scope and the 1721-A1 report (D-124 (2)). The effective key is COALESCE(pe_npwp_hash, pe_ktp_hash) (D-108 (2)(b)):
-// a 16-digit NPWP equal to the KTP gives the same hash, so a placement without NPWP joins through its KTP. A chain may
-// carry several effective keys (old NIK with a 15-digit NPWP, new NIK with only its KTP): all of them merge. The conflict
-// counts real pe_npwp_hash values only: two different non-null NPWPs in one chain; a KTP never conflicts. A placement
-// with the same pe_ktp_hash but another effective key (old 15-digit NPWP) outside the chain is not merged: it only feeds
-// YTD_KTP_SPLIT when it has YTD in the range. In-scope placements only: every employee join
-// filters fn_in_scope (same rows as RLS for payroll_app; for payroll_ro, which reads across divisions since T033g2, the
-// app.scopes set by cmd/recon), so a placement in a division outside the scope is not summed (legacy sums per NIK + division too).
+// ytdSQL aggregates January up to the previous period per target NIK over every placement of the same tax subject in the
+// company (13§3.3, D-N4, D-134 (1)). The members come from payroll.fn_ytd_members (migration 20270101044646), the one source
+// of the subject shared with fn_ytd_out_of_scope, the 1721-A1 report and the PPh annual report: the pe_prev_employee_id chain
+// of the target closed transitively over every placement that shares any identity hash (NPWP 16 or 15 digits, KTP; a 16-digit
+// NPWP equal to a KTP hashes the same) or is the pe_prev_employee_id of a member. The conflict counts the whole subject: two
+// different 16-digit NPWP hashes (NPWP16HashE) or two different KTP hashes; two different 15-digit NPWPs alone never conflict.
+// In-scope placements only: every employee join filters fn_in_scope (same rows as RLS for payroll_app; for payroll_ro,
+// which reads across divisions since T033g2, the app.scopes set by cmd/recon), so a placement in a division outside the
+// scope is not summed (legacy sums per NIK + division too).
 // Compositions (D-29 P1, D-31 P5, D-56 THR/Bonus of CLOSED events, matched by pe_id, not component sysid):
 //
 //	YTD.Gross    = Σ tax=2 tax_paid_company=N id<>75 − Σ P4, P8 + Σ THR/Bonus Tunjangan ≠ 0 (Jan..prev)
@@ -181,21 +174,6 @@ const ytdSQL = `WITH tgt AS (
   FROM tgt t
   JOIN payroll.fn_ytd_members($1::smallint, ARRAY(SELECT id FROM tgt), $6::int, true) k ON k.root_id = t.id
   JOIN payroll.pyr_employee e ON e.pe_id = k.m_id
-), split AS (
-  SELECT k.nik, string_agg(DISTINCT o.pe_nik, ', ') niks
-  FROM (SELECT DISTINCT m.nik, e.pe_ktp_hash k FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id
-        WHERE e.pe_ktp_hash IS NOT NULL) k
-  JOIN payroll.pyr_employee o ON o.pe_company_id = $1 AND o.pe_ktp_hash = k.k
-   AND payroll.fn_in_scope(o.pe_company_id, o.pe_division)
-  WHERE NOT EXISTS (SELECT 1 FROM mem m WHERE m.nik = k.nik AND m.m_id = o.pe_id)
-    AND (EXISTS (SELECT 1 FROM payroll.pyr_run r
-           JOIN payroll.pyr_salary_detail d ON d.psd_run_id = r.pr_id AND d.psd_nik = o.pe_nik
-           WHERE r.pr_company_id = $1 AND r.pr_division = o.pe_division AND r.pr_status = 'ACTIVE'
-             AND r.pr_parent_run_id IS NULL AND r.pr_yymm BETWEEN $3 AND $4)
-      OR EXISTS (SELECT 1 FROM payroll.pyr_addition a
-           WHERE a.pa_company_id = $1 AND a.pa_division = o.pe_division AND a.pa_nik = o.pe_nik
-             AND a.pa_type = 'Potongan' AND a.pa_id = 7 AND a.pa_yymm BETWEEN $3 AND $4))
-  GROUP BY k.nik
 ), det AS (
   SELECT m.nik, r.pr_yymm yymm, d.psd_type::text typ, d.psd_id id, COALESCE(d.psd_tax, 0) = 2 tax,
          COALESCE(d.psd_tax_paid_company, 'N') = 'Y' tpc, d.psd_amount amt
@@ -231,17 +209,15 @@ const ytdSQL = `WITH tgt AS (
   GROUP BY m.nik
 )
 SELECT t.nik, t.no_npwp,
-  (SELECT count(DISTINCT e.pe_npwp_hash) FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id
-   WHERE m.nik = t.nik AND m.in_chain) > 1,
+  (SELECT count(DISTINCT ` + NPWP16HashE + `) > 1 OR count(DISTINCT e.pe_ktp_hash) > 1
+   FROM mem m JOIN payroll.pyr_employee e ON e.pe_id = m.m_id WHERE m.nik = t.nik),
   (SELECT count(*) FROM mem m WHERE m.nik = t.nik AND m.in_chain) > 1,
   (SELECT count(*) FROM mem m WHERE m.nik = t.nik AND NOT m.in_chain) > 0,
-  COALESCE(sp.niks, ''),
   (COALESCE(a.gross, 0) + COALESCE(thr.gross, 0))::text, COALESCE(a.deduct, 0)::text,
   (COALESCE(a.p1, 0) + COALESCE(p7.amt, 0) + COALESCE(thr.paid, 0))::text,
   COALESCE(a.c_gross, 0)::text, COALESCE(a.c_paid, 0)::text, COALESCE(a.c_deduct, 0)::text, COALESCE(a.p5, 0)::text,
   COALESCE(thr.year_gross, 0)::text, COALESCE(a.months, 0)
 FROM tgt t LEFT JOIN agg a ON a.nik = t.nik LEFT JOIN p7 ON p7.nik = t.nik LEFT JOIN thr ON thr.nik = t.nik
-LEFT JOIN split sp ON sp.nik = t.nik
 ORDER BY t.nik`
 
 // loadYTD fills YTD and YTDCompany (1 query). A NPWP conflict fails the load (13§3.3).
@@ -255,11 +231,11 @@ func loadYTD(ctx context.Context, tx *sql.Tx, q Query, get func(string) *taxInpu
 	var issues []Issue
 	var conflicts []string
 	for rows.Next() {
-		var nik, split string
+		var nik string
 		var noNPWP, conflict, byChain, byKey bool
 		var v [8]string
 		var months int
-		if err := rows.Scan(&nik, &noNPWP, &conflict, &byChain, &byKey, &split,
+		if err := rows.Scan(&nik, &noNPWP, &conflict, &byChain, &byKey,
 			&v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &months); err != nil {
 			return nil, fmt.Errorf("scan YTD: %w", err)
 		}
@@ -275,10 +251,6 @@ func loadYTD(ctx context.Context, tx *sql.Tx, q Query, get func(string) *taxInpu
 		}
 		if noNPWP {
 			issues = append(issues, Issue{NIK: nik, Code: CodeYTDNoNPWP, Message: noNPWPMessage(byChain, byKey)})
-		}
-		if split != "" {
-			issues = append(issues, Issue{NIK: nik, Code: CodeYTDKTPSplit, Message: "penempatan " + split +
-				" ber-KTP sama tetapi NPWP lain (mis. 15 digit) punya YTD tahun ini dan tidak digabung; lengkapi NPWP (D-108)"})
 		}
 	}
 	if err := rows.Err(); err != nil {

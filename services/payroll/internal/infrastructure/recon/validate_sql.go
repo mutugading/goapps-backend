@@ -58,11 +58,12 @@ GROUP BY 1, 2, 3 ORDER BY 3, 1, 2`
 FROM payroll.pyr_employee WHERE pe_company_id = $1 GROUP BY 1 ORDER BY 1`
 
 	// PII-looking columns (NPWP, KTP, bank account number) that are not bytea ciphertext. Descriptive names
-	// (…_name) and the HMAC (…_hash) are not PII values. Staging schema included.
+	// (…_name), the HMAC (…_hash) and the NPWP digit count pe_npwp_kind (15/16, D-134) are not PII values. Staging schema
+	// included.
 	piiSQL = `SELECT table_schema, table_name, column_name, data_type FROM information_schema.columns
 WHERE table_schema IN ('payroll', 'payroll_stg')
   AND column_name ~* '(npwp|ktp|rekening|no_rek|bank_acnt|bank_acc|acnt_no|account_no|account_number)'
-  AND column_name !~* '(_name|_hash)$' AND data_type <> 'bytea'
+  AND column_name !~* '(_name|_hash|_kind)$' AND data_type <> 'bytea'
 ORDER BY 1, 2, 3`
 )
 

@@ -190,7 +190,7 @@ func TestSyncHRISEmp(t *testing.T) {
 		fmt.Sprintf(`SELECT pe_hris_sys_id||'|'||pe_sts_bonus||'|'||pe_sts_payroll FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='E2'`, co): "HRSSLO2|2|2",
 		// N1: draft sts_payroll=1, orion_sub_acnt=NIK, level/tax NULL, NPWP digits + hash, nik_hist HRIS.
 		fmt.Sprintf(`SELECT pe_sts_payroll||'|'||pe_orion_sub_acnt||'|'||(pe_level IS NULL)||'|'||(pe_tax_id IS NULL)||'|'||payroll.pgp_sym_decrypt(pe_npwp_enc,'%s')
-			||'|'||(pe_npwp_hash IS NOT NULL)||'|'||created_by||'|'||pe_hris_sys_id FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='N1'`, hrisEncKey, co): "1|N1|true|true|012345678901001|true|SYNC_HRIS|HRSSLO9",
+			||'|'||(pe_npwp_hash IS NOT NULL)||'|'||created_by||'|'||pe_hris_sys_id||'|'||pe_npwp_kind FROM payroll.pyr_employee WHERE pe_company_id=%d AND pe_nik='N1'`, hrisEncKey, co): "1|N1|true|true|012345678901001|true|SYNC_HRIS|HRSSLO9|15",
 		fmt.Sprintf(`SELECT penh_source||'|'||penh_valid_from FROM payroll.pyr_employee_nik_hist h JOIN payroll.pyr_employee e ON e.pe_id=h.penh_employee_id
 			WHERE e.pe_company_id=%d AND e.pe_nik='N1'`, co): "HRIS|2015-03-04",
 		fmt.Sprintf(`SELECT count(*)::text FROM payroll.pyr_employee_component WHERE pec_company_id=%d`, co): "0",

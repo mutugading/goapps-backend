@@ -130,20 +130,32 @@ func TestReport_PPHAnnual(t *testing.T) {
 		t.Fatal("audit holds NIK, name, or amount")
 	}
 
-	// KTP is only a join key, never a different one: when the other placement carries its own NPWP hash its effective key
-	// differs from the KTP-only key of ZREP0002, so no note. A failing build rolls back, nothing is audited.
-	if _, err = ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_npwp_hash = decode(repeat('cd', 32), 'hex') WHERE pe_company_id=1 AND pe_nik='ZPPHKTP'`); err != nil {
+	// D-134 (1): identities are a union. ZPPHKTP gets its own 15-digit NPWP but keeps the KTP of ZREP0002: still one subject
+	// (note). With another KTP too, nothing links them: no note. A failing build rolls back, nothing is audited.
+	errStop := errors.New("stop before audit")
+	notes := func() map[string]bool {
+		other := map[string]bool{}
+		if err := svc.ExportPPHAnnual(ctx, q, func(d report.PPHAnnualData) (int, error) {
+			for _, e := range d.Emps {
+				other[e.NIK] = e.OtherPlacement
+			}
+			return 0, errStop
+		}); !errors.Is(err, errStop) {
+			t.Fatalf("export: %v", err)
+		}
+		return other
+	}
+	if _, err = ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_npwp_hash = decode(repeat('cd', 32), 'hex'), pe_npwp_kind = 15 WHERE pe_company_id=1 AND pe_nik='ZPPHKTP'`); err != nil {
 		t.Fatal(err)
 	}
-	errStop := errors.New("stop before audit")
-	var other = map[string]bool{}
-	if err = svc.ExportPPHAnnual(ctx, q, func(d report.PPHAnnualData) (int, error) {
-		for _, e := range d.Emps {
-			other[e.NIK] = e.OtherPlacement
-		}
-		return 0, errStop
-	}); !errors.Is(err, errStop) || !other["ZREP0001"] || other["ZREP0002"] {
-		t.Fatalf("effective key (NPWP else KTP): err=%v other=%v", err, other)
+	if other := notes(); !other["ZREP0001"] || !other["ZREP0002"] {
+		t.Fatalf("NPWP15 + same KTP: other=%v", other)
+	}
+	if _, err = ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_ktp_hash = decode(repeat('ef', 32), 'hex') WHERE pe_company_id=1 AND pe_nik='ZPPHKTP'`); err != nil {
+		t.Fatal(err)
+	}
+	if other := notes(); !other["ZREP0001"] || other["ZREP0002"] {
+		t.Fatalf("no shared identity: other=%v", other)
 	}
 
 	// a year without a CLOSED month, and a caller without SOLO in scope, find nothing (and audit nothing)

@@ -253,19 +253,19 @@ func employeeArgs(o EmployeeOptions, division string, c func(string) string, npw
 		nullable(c("PE_STS_BONUS")), nullable(dates[0]), nullable(dates[1]), nullable(dates[2]), nullable(c("PE_BIRTH_PLACE")), nullable(c("PE_SEX")),
 		nullable(c("PE_MARRIED_STS")), nullable(c("PE_RELIGION")), nullable(npwp), nullable(c("PE_KTP")), nullable(c("PE_BANK_ACNT")),
 		hash, nullable(c("PE_BANK")), nullable(c("PE_BANK_BRANCH")), nullable(c("PE_BANK_ACNT_NAME")), sub, nullable(c("PE_ID_MESIN")),
-		nullable(c("PE_CUTI_TAHUNAN")), sys, ktpHash}
+		nullable(c("PE_CUTI_TAHUNAN")), sys, ktpHash, postgres.NPWPKind(npwp)}
 }
 
 const upsertEmployeeSQL = `
 INSERT INTO payroll.pyr_employee (pe_company_id, pe_division, pe_nik, pe_nama, pe_email, pe_dept_id, pe_dept, pe_section_id, pe_section,
   pe_designation_id, pe_designation, pe_grade, pe_level, pe_tax_id, pe_sts_emp, pe_sts_payroll, pe_sts_bonus, pe_date_join, pe_resign_date,
   pe_birth_date, pe_birth_place, pe_sex, pe_married_sts, pe_religion, pe_npwp_enc, pe_ktp_enc, pe_bank_acnt_enc, pe_npwp_hash, pe_bank,
-  pe_bank_branch, pe_bank_acnt_name, pe_orion_sub_acnt, pe_id_mesin, pe_cuti_tahunan, pe_hris_sys_id, created_by, pe_ktp_hash)
+  pe_bank_branch, pe_bank_acnt_name, pe_orion_sub_acnt, pe_id_mesin, pe_cuti_tahunan, pe_hris_sys_id, created_by, pe_ktp_hash, pe_npwp_kind)
 VALUES ($2,$3::payroll.division,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::smallint,$17::smallint,$18::smallint,$19::date,$20::date,$21::date,$22,$23,$24,$25,
   CASE WHEN $26::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($26::text,$1::text) END,
   CASE WHEN $27::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($27::text,$1::text) END,
   CASE WHEN $28::text IS NULL THEN NULL ELSE payroll.pgp_sym_encrypt($28::text,$1::text) END,
-  $29,$30,$31,$32,$33,$34,$35::numeric,$36::varchar,'ETL',$37)
+  $29,$30,$31,$32,$33,$34,$35::numeric,$36::varchar,'ETL',$37,$38::smallint)
 ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
   pe_nama=EXCLUDED.pe_nama, pe_email=EXCLUDED.pe_email, pe_dept_id=EXCLUDED.pe_dept_id, pe_dept=EXCLUDED.pe_dept,
   pe_section_id=EXCLUDED.pe_section_id, pe_section=EXCLUDED.pe_section, pe_designation_id=EXCLUDED.pe_designation_id,
@@ -277,7 +277,7 @@ ON CONFLICT (pe_company_id, pe_nik, pe_division) DO UPDATE SET
   pe_bank_acnt_enc=EXCLUDED.pe_bank_acnt_enc, pe_npwp_hash=EXCLUDED.pe_npwp_hash, pe_bank=EXCLUDED.pe_bank,
   pe_bank_branch=EXCLUDED.pe_bank_branch, pe_bank_acnt_name=EXCLUDED.pe_bank_acnt_name,
   pe_id_mesin=EXCLUDED.pe_id_mesin, pe_cuti_tahunan=EXCLUDED.pe_cuti_tahunan, pe_ktp_hash=EXCLUDED.pe_ktp_hash,
-  pe_hris_sys_id=COALESCE(EXCLUDED.pe_hris_sys_id, payroll.pyr_employee.pe_hris_sys_id),
+  pe_npwp_kind=EXCLUDED.pe_npwp_kind, pe_hris_sys_id=COALESCE(EXCLUDED.pe_hris_sys_id, payroll.pyr_employee.pe_hris_sys_id),
   -- T033e (#3b): ETag (pe_version) naik hanya bila nilai berubah. Kolom PII terenkripsi memakai salt acak, jadi
   -- dibandingkan lewat plaintext ($26-$28), bukan ciphertext.
   pe_version=payroll.pyr_employee.pe_version + CASE WHEN

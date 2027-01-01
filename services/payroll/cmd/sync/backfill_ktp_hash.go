@@ -54,11 +54,7 @@ func backfillKTPHash(args []string) error {
 }
 
 func printBackfillKTP(rep etl.BackfillKTPReport, company int, apply bool) {
-	mode := "DRY-RUN (tambah -apply untuk menulis)"
-	if apply {
-		mode = "APPLY"
-	}
-	fmt.Printf("backfill-ktp-hash %s company=%d\n", mode, company)
+	fmt.Printf("backfill-ktp-hash %s company=%d\n", backfillMode(apply), company)
 	fmt.Printf("  karyawan dengan KTP=%d | akan diisi=%d | sudah terisi (sama)=%d | KTP tidak valid=%d\n",
 		rep.Total, rep.ToFill, rep.AlreadySet, rep.Invalid)
 	fmt.Printf("  tidak terbaca=%d | hash tidak cocok=%d | hash tanpa KTP=%d | diisi=%d | berubah saat tulis (lewati)=%d\n",

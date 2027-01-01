@@ -1,4 +1,4 @@
-// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, hris-emp, prune-emp-sync, prune-slip-pdf, backfill-ktp-hash, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group, migration-log, rotate-pii, verify-pii.
+// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, hris-emp, prune-emp-sync, prune-slip-pdf, backfill-ktp-hash, backfill-npwp-kind, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group, migration-log, rotate-pii, verify-pii.
 package main
 
 import (
@@ -23,28 +23,29 @@ import (
 
 // commands maps each subcommand to its handler.
 var commands = map[string]func([]string) error{
-	"migrate":           migrate,
-	"employees":         employees,
-	"inputs":            inputs,
-	"att":               att,
-	"snapshot":          snapshot,
-	"att-legacy":        attLegacy,
-	"salary-legacy":     salaryLegacy,
-	"thr-legacy":        thrLegacy,
-	"att-legacy-fail":   attLegacyFail,
-	"prune-excluded":    pruneExcluded,
-	"rotate-pii":        rotatePII,
-	"verify-pii":        verifyPII,
-	"gl-setup":          glSetup,
-	"fx-rate":           fxRate,
-	"cost-group":        costGroup,
-	"migration-log":     migrationLog,
-	"hris-emp":          hrisEmp,
-	"prune-emp-sync":    pruneEmpSync,
-	"prune-slip-pdf":    pruneSlipPDF,
-	"backfill-ktp-hash": backfillKTPHash,
-	"dummy-period":      dummyPeriod,
-	"dummy-janbase":     dummyJanBase,
+	"migrate":            migrate,
+	"employees":          employees,
+	"inputs":             inputs,
+	"att":                att,
+	"snapshot":           snapshot,
+	"att-legacy":         attLegacy,
+	"salary-legacy":      salaryLegacy,
+	"thr-legacy":         thrLegacy,
+	"att-legacy-fail":    attLegacyFail,
+	"prune-excluded":     pruneExcluded,
+	"rotate-pii":         rotatePII,
+	"verify-pii":         verifyPII,
+	"gl-setup":           glSetup,
+	"fx-rate":            fxRate,
+	"cost-group":         costGroup,
+	"migration-log":      migrationLog,
+	"hris-emp":           hrisEmp,
+	"prune-emp-sync":     pruneEmpSync,
+	"prune-slip-pdf":     pruneSlipPDF,
+	"backfill-ktp-hash":  backfillKTPHash,
+	"backfill-npwp-kind": backfillNPWPKind,
+	"dummy-period":       dummyPeriod,
+	"dummy-janbase":      dummyJanBase,
 }
 
 func main() {
@@ -68,6 +69,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, pruneEmpSyncUsage)
 		fmt.Fprintln(os.Stderr, pruneSlipPDFUsage)
 		fmt.Fprintln(os.Stderr, backfillKTPHashUsage)
+		fmt.Fprintln(os.Stderr, backfillNPWPKindUsage)
 		fmt.Fprintln(os.Stderr, "       sync prune-excluded -owner-dsn <payroll_owner/migrator dsn> [-company 1] [-apply]  (hapus run LEGACY di luar cakupan D-35.1; default dry-run)")
 		fmt.Fprintln(os.Stderr, "       sync rotate-pii -owner-dsn <payroll_owner/migrator dsn> -old-key -new-key [-old-hmac-key -new-hmac-key] [-actor <nama>] [-apply]  (re-enkripsi PII satu transaksi, D-75; default dry-run; semua kunci lewat env PAYROLL_PII_KEY_OLD/NEW, PAYROLL_PII_HMAC_KEY_OLD/NEW; semua service berhenti dulu, lihat docs/runbook-pii-rotation.md)")
 		fmt.Fprintln(os.Stderr, "       sync verify-pii -owner-dsn <payroll_owner/migrator dsn> -key [-hmac-key]  (baca saja; exit != 0 bila ada ciphertext/hash gagal atau koneksi bukan owner)")

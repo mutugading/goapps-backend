@@ -238,6 +238,10 @@ func TestRotatePII_HMAC(t *testing.T) {
 			t.Errorf("%s: pe_npwp_hash bukan HMAC kunci baru", nik)
 		}
 	}
+	// D-134 (1): rotasi mengisi pe_npwp_kind dari plaintext bersama hash baru.
+	if got := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik IN ('ROT-1','ROT-2','ROT-3') AND pe_npwp_kind IN (15,16)`); got != "3" {
+		t.Errorf("pe_npwp_kind terisi %s dari 3", got)
+	}
 	if got := scalar(t, `SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik='ROT-4' AND pe_npwp_hash IS NULL`); got != "1" {
 		t.Error("karyawan tanpa NPWP harus tetap tanpa hash")
 	}

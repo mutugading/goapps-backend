@@ -389,6 +389,7 @@ func piiStats(ctx context.Context, q piiQuerier, key string) ([]PIIColumnStat, e
 type employeeHash struct {
 	id      int64
 	newHash []byte
+	kind    any // NPWP only: pe_npwp_kind from the plaintext (D-134 (1)), written with the hash; nil = NULL
 }
 
 const taxIDRowsSQL = `SELECT pe_id,
@@ -443,7 +444,7 @@ func prepareNPWPHashes(ctx context.Context, tx *sql.Tx, o RotatePIIOptions) ([]e
 			bad = append(bad, id)
 			return
 		}
-		out = append(out, employeeHash{id: id, newHash: postgres.NPWPHash([]byte(o.NewHMAC), npwp)})
+		out = append(out, employeeHash{id: id, newHash: postgres.NPWPHash([]byte(o.NewHMAC), npwp), kind: postgres.NPWPKind(npwp)})
 	})
 	if err != nil {
 		return nil, err
@@ -546,13 +547,14 @@ func idList(ids []int64) string {
 }
 
 func writeNPWPHashes(ctx context.Context, tx *sql.Tx, hashes []employeeHash) error {
-	st, err := tx.PrepareContext(ctx, `UPDATE payroll.pyr_employee SET pe_npwp_hash = $1 WHERE pe_id = $2`)
+	// D-134 (1): the NPWP kind is recomputed from the plaintext with the hash (fills rows not yet backfilled).
+	st, err := tx.PrepareContext(ctx, `UPDATE payroll.pyr_employee SET pe_npwp_hash = $1, pe_npwp_kind = $3::smallint WHERE pe_id = $2`)
 	if err != nil {
 		return sanitizeDBError("rotate-pii hash", err)
 	}
 	defer closeQuiet(st)
 	for _, h := range hashes {
-		if _, err = st.ExecContext(ctx, h.newHash, h.id); err != nil {
+		if _, err = st.ExecContext(ctx, h.newHash, h.id, h.kind); err != nil {
 			return sanitizeDBError("rotate-pii hash", err)
 		}
 	}

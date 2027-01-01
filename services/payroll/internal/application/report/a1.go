@@ -13,10 +13,11 @@ import (
 )
 
 // 1721-A1 data per tax subject per company per year (T228, D-124 (2)(3)(4a), D-125). A tax subject is the group of placements
-// that payroll.fn_ytd_members links (pe_prev_employee_id chain + effective key COALESCE(pe_npwp_hash, pe_ktp_hash), D-108
-// (2)(b)): the same function as the YTD of the run, no copy of its logic (D-125 (2)). The pairs (root, member) are closed
+// that payroll.fn_ytd_members links (pe_prev_employee_id chain + union of the identity hashes NPWP 16/15 digits and KTP, D-134
+// (1)): the same function as the YTD of the run, no copy of its logic (D-125 (2)). The pairs (root, member) are closed
 // transitively here (union-find), so an old and a new NIK end up in one subject whichever side the link starts from. Another
-// company is never a member: moving company = a separate bukti potong. A subject with two different NPWP hashes, or with a
+// company is never a member: moving company = a separate bukti potong. A subject with two different 16-digit NPWP hashes or
+// two different KTP hashes (the conflict rule of run ytdSQL, D-134 (1); a 15-digit NPWP never conflicts), or with a
 // placement outside the caller scope that has income in the year (fn_ytd_ids_out_of_scope, counts only), is rejected and
 // listed, never merged silently. A year is exported only when the last period of the year of every in-scope division with runs
 // is CLOSED, with or without a run (December, or the last month of a division that stopped mid-year, D-127 (4), T233); months
@@ -231,7 +232,8 @@ type a1Key struct {
 type a1Emp struct {
 	ID             int64
 	NIK, Div, Nama string
-	NPWPHash       string // hex, "" = none
+	NPWP16Hash     string // hex of pe_npwp_hash read through run.NPWP16HashE (16-digit or unknown kind), "" = none
+	KTPHash        string // hex of pe_ktp_hash, "" = none
 	NPWP, KTP      string // decrypted, "" = none
 	DOB            *time.Time
 	HasData        bool
@@ -520,18 +522,21 @@ func a1Wider(ms []*a1Emp, groups map[int64]map[int64]bool) bool {
 // a1Members lists the members ("NIK (DIV)", sorted) and the rejection reasons of a subject.
 func a1Members(ms []*a1Emp, out map[int64]bool) ([]string, []string) {
 	niks := make([]string, 0, len(ms))
-	hashes := map[string]struct{}{}
+	npwp16, ktp := map[string]struct{}{}, map[string]struct{}{}
 	outside := false
 	for _, e := range ms {
 		niks = append(niks, e.NIK+" ("+e.Div+")")
-		if e.NPWPHash != "" {
-			hashes[e.NPWPHash] = struct{}{}
+		if e.NPWP16Hash != "" {
+			npwp16[e.NPWP16Hash] = struct{}{}
+		}
+		if e.KTPHash != "" {
+			ktp[e.KTPHash] = struct{}{}
 		}
 		outside = outside || out[e.ID]
 	}
 	sort.Strings(niks)
 	var reasons []string
-	if len(hashes) > 1 {
+	if len(npwp16) > 1 || len(ktp) > 1 {
 		reasons = append(reasons, A1RejectConflict)
 	}
 	if outside {
@@ -554,8 +559,27 @@ func a1Primary(r *A1Row, ms []*a1Emp, idm *a1Emp) {
 	}
 }
 
-// a1Identity fills name, tax id and months from the members: the name of the member with the latest month, the NPWP of the
-// newest member that has one, else its KTP.
+const (
+	a1SourceNPWP = "NPWP"
+	a1SourceKTP  = "KTP"
+)
+
+// npwpIf returns npwp when its digit count is 16 (want16) or not 16 (!want16), else "".
+func npwpIf(npwp string, want16 bool) string {
+	n := 0
+	for _, r := range npwp {
+		if r >= '0' && r <= '9' {
+			n++
+		}
+	}
+	if npwp == "" || (n == 16) != want16 {
+		return ""
+	}
+	return npwp
+}
+
+// a1Identity fills name, tax id and months from the members: the name of the member with the latest month, then the tax id in
+// the order of D-134 (1): the 16-digit NPWP of the newest member that has one, else the KTP, else a 15-digit (old) NPWP.
 func a1Identity(r *A1Row, ms []*a1Emp, unmasked bool) {
 	latest := -1
 	var idm *a1Emp
@@ -574,16 +598,16 @@ func a1Identity(r *A1Row, ms []*a1Emp, unmasked bool) {
 		}
 	}
 	a1Primary(r, ms, idm)
-	for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
-		if ms[i].NPWP != "" {
-			r.TaxID, r.TaxIDSource = ms[i].NPWP, "NPWP"
+	pick := func(source string, get func(*a1Emp) string) {
+		for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
+			if v := get(ms[i]); v != "" {
+				r.TaxID, r.TaxIDSource = v, source
+			}
 		}
 	}
-	for i := len(ms) - 1; i >= 0 && r.TaxID == ""; i-- {
-		if ms[i].KTP != "" {
-			r.TaxID, r.TaxIDSource = ms[i].KTP, "KTP"
-		}
-	}
+	pick(a1SourceNPWP, func(e *a1Emp) string { return npwpIf(e.NPWP, true) })
+	pick(a1SourceKTP, func(e *a1Emp) string { return e.KTP })
+	pick(a1SourceNPWP, func(e *a1Emp) string { return npwpIf(e.NPWP, false) })
 	if !unmasked {
 		r.TaxID = pdf.MaskNPWP(r.TaxID)
 	}

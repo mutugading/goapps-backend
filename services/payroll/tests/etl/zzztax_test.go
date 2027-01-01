@@ -341,12 +341,12 @@ func TestRunLoader_TaxInputs(t *testing.T) {
 	})
 }
 
-// seedTaxKTP builds tax year 2036 (T194, D-108 (2)(b)): effective YTD key COALESCE(pe_npwp_hash, pe_ktp_hash), no chain.
-// K-1 + K-1-OLD: no NPWP, same KTP (merged). K-2: old 15-digit NPWP, K-2-OLD: no NPWP, same KTP (split, warning).
+// seedTaxKTP builds tax year 2036 (T194, D-108 (2)(b); union of identities since D-134 (1), T248), no chain unless noted.
+// K-1 + K-1-OLD: no NPWP, same KTP (merged). K-2: old 15-digit NPWP, K-2-OLD: no NPWP, same KTP (merged since D-134).
 // K-3: 16-digit NPWP = KTP of K-3-OLD without NPWP (merged). K-4: no NPWP, nobody shares its KTP. K-5: no NPWP, the same
 // KTP placed in JAKARTA (fn_ytd_out_of_scope must see it through the KTP). K-6 (no NPWP) chains to K-6-OLD (15-digit NPWP,
-// same KTP): two effective keys in one chain merge, no YTD_NPWP_CONFLICT (only real NPWPs conflict, D-108 (2)(b)). K-7-OLD
-// shares K-7's KTP without NPWP and has no YTD: no YTD_KTP_SPLIT. Company KTP has another K-4 with the same KTP: not merged.
+// same KTP): merged, no YTD_NPWP_CONFLICT (a 15-digit NPWP never conflicts, D-134 (1)). K-7-OLD shares K-7's KTP without NPWP
+// and has no YTD. Company KTP has another K-4 with the same KTP: not merged.
 func seedTaxKTP(t *testing.T) {
 	t.Helper()
 	for _, q := range []string{
@@ -362,6 +362,9 @@ func seedTaxKTP(t *testing.T) {
 		  (1,'K-7','SOLO','K7','Staff','TK',2,'K-7','\x36f7','\x3607'), (1,'K-7-OLD','SOLO','K7 lama','Staff','TK',1,'K-7-OLD',NULL,'\x3607')`,
 		`UPDATE payroll.pyr_employee e SET pe_prev_employee_id = o.pe_id FROM payroll.pyr_employee o
 		 WHERE e.pe_company_id = 1 AND o.pe_company_id = 1 AND e.pe_nik = 'K-6' AND o.pe_nik = 'K-6-OLD'`,
+		// D-134 (1): 15-digit NPWPs (K-2, K-6-OLD, K-7), K-3's NPWP = KTP is 16 digits.
+		`UPDATE payroll.pyr_employee SET pe_npwp_kind = CASE WHEN pe_nik = 'K-3' THEN 16 ELSE 15 END
+		 WHERE pe_company_id = 1 AND pe_nik IN ('K-2','K-3','K-6-OLD','K-7')`,
 		// another company: the same KTP of K-4 with YTD there is another withholder (13§3.3), never merged.
 		`INSERT INTO payroll.pyr_company (pco_code, pco_name) VALUES ('KTP','KTP other') ON CONFLICT (pco_code) DO NOTHING`,
 		`INSERT INTO payroll.pyr_division_ref SELECT pco_company_id, 'SOLO', 'Solo' FROM payroll.pyr_company WHERE pco_code = 'KTP' ON CONFLICT DO NOTHING`,
@@ -434,7 +437,7 @@ func TestRunLoader_TaxKTPKey(t *testing.T) {
 	}
 	for nik, want := range map[string]string{
 		"K-1": "3000000", // (1) no NPWP, same KTP: merged with K-1-OLD
-		"K-2": "3000000", // (2) 15-digit NPWP vs KTP: not merged
+		"K-2": "3500000", // (2) 15-digit NPWP + KTP vs the same KTP: merged (D-134 (1))
 		"K-3": "4700000", // (3) 16-digit NPWP = KTP of K-3-OLD: merged
 		"K-4": "0",       // same KTP in another company: not merged
 		"K-5": "1000000", // JAKARTA placement in scope: summed through the KTP
@@ -443,14 +446,6 @@ func TestRunLoader_TaxKTPKey(t *testing.T) {
 	} {
 		if g := ins[nik].YTD.Gross; !g.Equal(dec(want)) {
 			t.Errorf("%s YTD.Gross = %s, want %s", nik, g, want)
-		}
-	}
-	if w, ok := warns["K-2/"+run.CodeYTDKTPSplit]; !ok || !strings.Contains(w.Message, "K-2-OLD") {
-		t.Errorf("K-2 split warning: %+v (all %+v)", w, warns)
-	}
-	for _, k := range []string{"K-1", "K-3", "K-4", "K-5", "K-6", "K-7"} { // K-7: the KTP twin has no YTD
-		if _, ok := warns[k+"/"+run.CodeYTDKTPSplit]; ok {
-			t.Errorf("%s: unexpected %s", k, run.CodeYTDKTPSplit)
 		}
 	}
 	if _, ok := warns["K-3/"+run.CodeYTDNoNPWP]; ok {

@@ -82,7 +82,7 @@ func TestA1PDFDoc_MapsRow(t *testing.T) {
 func TestA1_TwoDivisionsAndNotes(t *testing.T) {
 	in := a1Fixture()
 	in.Divisions = []string{"JAKARTA", "SOLO"}
-	in.Emps[7] = &a1Emp{ID: 7, NIK: "A-JKT", Div: "JAKARTA", NPWPHash: "aa", HasData: true, First: 202708, Last: 202712}
+	in.Emps[7] = &a1Emp{ID: 7, NIK: "A-JKT", Div: "JAKARTA", NPWP16Hash: "aa", HasData: true, First: 202708, Last: 202712}
 	in.Edges = append(in.Edges, [2]int64{7, 7}, [2]int64{7, 1})
 	for _, e := range []int64{1, 2} {
 		in.Emps[e].HasData = true

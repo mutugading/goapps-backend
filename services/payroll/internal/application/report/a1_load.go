@@ -341,8 +341,10 @@ func loadA1People(ctx context.Context, tx *sql.Tx, company int16, key string, id
 	if err := setPIIKey(ctx, tx, key); err != nil {
 		return err
 	}
+	//nolint:gosec // G202: only the constant column expression run.NPWP16HashE is concatenated
 	rows, err := tx.QueryContext(ctx, `WITH k AS (SELECT COALESCE(current_setting('app.pii_key', true), '') AS v)
-SELECT e.pe_id, e.pe_nik, e.pe_division, COALESCE(e.pe_nama, ''), COALESCE(e.pe_npwp_hash, ''::bytea), e.pe_birth_date,
+SELECT e.pe_id, e.pe_nik, e.pe_division, COALESCE(e.pe_nama, ''), COALESCE(`+run.NPWP16HashE+`, ''::bytea),
+  COALESCE(e.pe_ktp_hash, ''::bytea), e.pe_birth_date,
   CASE WHEN k.v = '' OR e.pe_npwp_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_npwp_enc, k.v) END,
   CASE WHEN k.v = '' OR e.pe_ktp_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_ktp_enc, k.v) END
 FROM k, payroll.pyr_employee e
@@ -354,9 +356,9 @@ WHERE e.pe_company_id = $1 AND e.pe_id = ANY($2::bigint[])`, company, int64Array
 	for rows.Next() {
 		var id int64
 		var nik, div, nama, npwp, ktp string
-		var hash []byte
+		var hash, ktpHash []byte
 		var dob sql.NullTime
-		if err := rows.Scan(&id, &nik, &div, &nama, &hash, &dob, &npwp, &ktp); err != nil {
+		if err := rows.Scan(&id, &nik, &div, &nama, &hash, &ktpHash, &dob, &npwp, &ktp); err != nil {
 			return redact("scan A1 PII", err, key)
 		}
 		e := in.emp(id, nik, div)
@@ -366,7 +368,10 @@ WHERE e.pe_company_id = $1 AND e.pe_id = ANY($2::bigint[])`, company, int64Array
 			e.DOB = &t
 		}
 		if len(hash) > 0 {
-			e.NPWPHash = hex.EncodeToString(hash)
+			e.NPWP16Hash = hex.EncodeToString(hash)
+		}
+		if len(ktpHash) > 0 {
+			e.KTPHash = hex.EncodeToString(ktpHash)
 		}
 	}
 	if err := rows.Err(); err != nil {
