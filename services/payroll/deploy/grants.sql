@@ -91,9 +91,9 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_component, payroll.pyr_component_leg
 -- level template yang dikelola aplikasi: ETL hanya membaca, lalu melewati level itu (000050, T033h2)
 GRANT SELECT ON payroll.pyr_component_template_owner TO payroll_etl;
 GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
--- daftar departemen grup biaya MB, dikelola di GoApps; sync karyawan hanya membaca (000065, D-133 (2))
+-- daftar departemen grup biaya MB, dikelola di GoApps; sync karyawan hanya membaca (20261217100000, D-133 (2))
 GRANT SELECT ON payroll.pyr_dept_cost_group TO payroll_etl;
--- perubahan akun jurnal beraudit (000066, T243): seed gl-seed hanya membaca untuk menolak menimpa master yang sudah dikelola
+-- perubahan akun jurnal beraudit (20261217100100, T243): seed gl-seed hanya membaca untuk menolak menimpa master yang sudah dikelola
 GRANT SELECT ON payroll.pyr_gl_setup_change TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
@@ -131,7 +131,7 @@ GRANT SELECT (ptr_id, ptr_event_id, ptr_kind, ptr_scheme_id, ptr_rule_set_id, pt
 GRANT UPDATE (ptr_status, ptr_input_hash, ptr_emp_count, ptr_tot_tunjangan, ptr_tot_potongan, ptr_finished_at)
   ON payroll.pyr_thr_run TO payroll_etl;
 
--- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 000066, 000067).
+-- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261217100100, 20261217100200).
 REVOKE ALL ON FUNCTION payroll.fn_guard_closed(), payroll.fn_guard_thr_closed(),
   payroll.fn_in_scope(smallint, varchar), payroll.fn_purge_idempotency(interval),
   payroll.fn_component_in_use(bigint), payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int),

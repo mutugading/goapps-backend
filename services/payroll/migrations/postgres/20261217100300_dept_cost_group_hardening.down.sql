@@ -1,4 +1,4 @@
--- [T245a] kembalikan fungsi 000067 (kunci audit 'grup', tanpa batas catatan) dan buang unique index satu-PENDING.
+-- [T245a] kembalikan fungsi 20261217100200 (kunci audit 'grup', tanpa batas catatan) dan buang unique index satu-PENDING.
 DROP INDEX IF EXISTS payroll.ux_pdc_one_pending;
 
 -- Keputusan atas pengajuan. Aktor = app.user_id sesi (ScopedTx), bukan parameter. Kode kesalahan: P0002 tidak ada/di luar scope,

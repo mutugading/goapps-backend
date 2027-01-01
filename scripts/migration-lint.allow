@@ -27,7 +27,7 @@ R2 services/payroll/migrations/postgres/000053_employee_tax_hist.up.sql:24  # SE
 R2 services/payroll/migrations/postgres/000054_employee_tax_correction.up.sql:26  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); koreksi status pajak mundur T033n2
 R2 services/payroll/migrations/postgres/000063_tax_correction_period_version.up.sql:13  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); koreksi pajak mundur + pp_version T164
 R2 services/payroll/migrations/postgres/000063_tax_correction_period_version.down.sql:4  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); kembali ke fungsi 000054 T164
-R2 services/payroll/migrations/postgres/000066_gl_setup_change.up.sql:59  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_gl_setup_decide 4-eyes akun jurnal T243 D-133 (3)
-R2 services/payroll/migrations/postgres/000067_dept_cost_group_change.up.sql:41  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_dept_cost_group_decide 4-eyes daftar MB T245 D-133 (2)
-R2 services/payroll/migrations/postgres/000068_dept_cost_group_hardening.up.sql:12  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_dept_cost_group_decide hardening T245a
-R2 services/payroll/migrations/postgres/000068_dept_cost_group_hardening.down.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down T245a = isi 000067
+R2 services/payroll/migrations/postgres/20261217100100_gl_setup_change.up.sql:59  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_gl_setup_decide 4-eyes akun jurnal T243 D-133 (3)
+R2 services/payroll/migrations/postgres/20261217100200_dept_cost_group_change.up.sql:41  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_dept_cost_group_decide 4-eyes daftar MB T245 D-133 (2)
+R2 services/payroll/migrations/postgres/20261217100300_dept_cost_group_hardening.up.sql:12  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); fn_dept_cost_group_decide hardening T245a
+R2 services/payroll/migrations/postgres/20261217100300_dept_cost_group_hardening.down.sql:7  # SECURITY DEFINER pin search_path = payroll, pg_catalog (D-66 C, tes I16); down T245a = isi 20261217100200

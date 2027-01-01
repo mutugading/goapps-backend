@@ -17,7 +17,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 - Branch payroll sudah di `main` (T028n), image `ghcr.io/mutugading/payroll-service:<TAG>` ada, staging hijau (T028h).
 - `<TAG>` sama untuk Deployment dan semua Job CLI (Job membawa `deploy/grants.sql` + `check_ready.sql` dari image).
 - `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`; branch go-live per 2027-01-01:
-  `000068` → `68`). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
+  `20261217100300_dept_cost_group_hardening` → `20261217100300`; versi timestamp penuh 14 digit, D-115 (1), T259). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
 - HRIS: karyawan JAKARTA `sts_payroll=1` (D-59 (1), tindakan tim HRIS). Cek sebelum `sync att` JAKARTA.
 - **Dua akun API: maker ≠ checker (D-80 (5), T033o).** Pengguna yang meng-commit run tidak boleh approve/close periode yang
   sama, juga bukan admin: API menjawab 403 `PERMISSION_DENIED` dengan `details.reason = maker_checker` dan menulis audit
@@ -69,7 +69,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 7. **Data referensi** (sekali, API `payroll.*` admin): `POST /api/v1/payroll/currencies` (IDR),
    `POST /api/v1/payroll/companies` (MGT → catat `<CID>`), `POST /api/v1/payroll/companies/<CID>/divisions` (SOLO, JAKARTA).
    Scope user IT/HR di `pyr_user_scope` diisi admin payroll (D-05/T006a), minimal `<CID>:SOLO`, `<CID>:JAKARTA`.
-7b. **Daftar departemen MB (D-133 (2), T245; sesudah langkah 7, sebelum §2.4).** Seed migrasi 000065 tidak jalan di environment
+7b. **Daftar departemen MB (D-133 (2), T245; sesudah langkah 7, sebelum §2.4).** Seed migrasi 20261217100000 tidak jalan di environment
    baru (company dibuat sesudah migrate), dan sync karyawan dengan daftar kosong tidak menebak grup Permanent (`MB_LIST_EMPTY`).
    Isi sekali lewat `payroll-admin` (audit + 4-eyes), isi awal = dump 2026-12-22: SOLO `MB`. `<USER_A>` (pengaju) dan `<USER_B>`
    (penyetuju) = dua `user_id` IAM berbeda yang punya scope `<CID>:SOLO` di `pyr_user_scope`. Job = template `payroll-report` dengan
@@ -174,7 +174,7 @@ Catatan T033h/T033h3:
 - Audit `ETL_PRUNE_COMPNT_EMP` menyimpan jumlah + sampel ≤10 `nik/sysid` (`pal_after`); daftar lengkap hanya di keluaran WARN, simpan lognya.
 - `sync employees` tidak boleh jalan bersamaan dengan commit run gaji/THR: DELETE tidak memakai advisory lock run (belum ada).
 - `check_ready`: policy `pyr_employee_component` 1 → 4 (`p_etl_sel/ins/upd/del`). `expect_policies` tidak dipakai di runbook ini
-  (jumlahnya berubah tiap migrasi; gladi 2027-01-01 di migrasi 68 mencatat 198).
+  (jumlahnya berubah tiap migrasi; gladi 2027-01-01 di migrasi 68 (sekarang `20261217100300`, T259) mencatat 198).
 Semua langkah idempoten (ulang = no-op/sumber harus sama); setiap langkah satu transaksi, gagal = rollback langkah itu saja.
 
 ### 2.3 Menjalankan di cluster

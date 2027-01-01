@@ -32,7 +32,7 @@ func (s *Service) decide(ctx context.Context, company int16, division string, id
 	if err := inScope(ctx, company, division); err != nil {
 		return err
 	}
-	// 4-eyes, periode final, penerapan versi, dan audit dikerjakan payroll.fn_gl_setup_decide (SECURITY DEFINER, 000066):
+	// 4-eyes, periode final, penerapan versi, dan audit dikerjakan payroll.fn_gl_setup_decide (SECURITY DEFINER, 20261217100100):
 	// app tidak punya DML langsung ke pyr_gl_setup, jadi jalan ini satu-satunya.
 	return s.db.ScopedTx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, `SELECT payroll.fn_gl_setup_decide($1, $2, $3)`, id, approve, note); err != nil {

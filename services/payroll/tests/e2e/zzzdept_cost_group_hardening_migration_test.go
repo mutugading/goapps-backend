@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// T245a: migration 000068 runs down → up → up cleanly (index dropped/recreated, function restored/replaced) and keeps the
+// T245a: migration 20261217100300 runs down → up → up cleanly (index dropped/recreated, function restored/replaced) and keeps the
 // EXECUTE grant of payroll_app on fn_dept_cost_group_decide. Everything in one rolled back transaction.
-func TestMigration000068_DeptCostGroupHardeningDownUp(t *testing.T) {
+func TestMigration20261217100300_DeptCostGroupHardeningDownUp(t *testing.T) {
 	bg := context.Background()
 	read := func(name string) string {
 		b, err := os.ReadFile(filepath.Join("..", "..", "migrations", "postgres", name))
@@ -47,10 +47,10 @@ func TestMigration000068_DeptCostGroupHardeningDownUp(t *testing.T) {
 		}
 	}
 	check("awal", true, "grup_biaya")
-	must(read("000068_dept_cost_group_hardening.down.sql"))
+	must(read("20261217100300_dept_cost_group_hardening.down.sql"))
 	check("down", false, "grup")
-	must(read("000068_dept_cost_group_hardening.up.sql"))
+	must(read("20261217100300_dept_cost_group_hardening.up.sql"))
 	check("up", true, "grup_biaya")
-	must(read("000068_dept_cost_group_hardening.up.sql")) // idempotent
+	must(read("20261217100300_dept_cost_group_hardening.up.sql")) // idempotent
 	check("up lagi", true, "grup_biaya")
 }
