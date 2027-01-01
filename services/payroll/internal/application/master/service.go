@@ -430,6 +430,10 @@ func (s *Service) CreateEmployee(ctx context.Context, e domain.Employee, sec Emp
 		if out, e2 = s.repo.CreateEmployee(ctx, tx, e, sec.NPWP, sec.KTP, sec.BankAcnt, actor, s.pii(cl)); e2 != nil {
 			return toAppErr(e2, "karyawan")
 		}
+		// Creating an employee straight as active is an activation too (D-134 (2)): the error rolls the insert back.
+		if e2 = s.checkActivation(ctx, tx, domain.Employee{}, out); e2 != nil {
+			return e2
+		}
 		if e2 = s.attachFromLevel(ctx, tx, out, actor); e2 != nil {
 			return e2
 		}
@@ -532,7 +536,8 @@ func (s *Service) UpdateEmployee(ctx context.Context, id int64, e domain.Employe
 const stsActive = 2
 
 // checkActivation applies requireTaxIdentity to the transition to active only (D-134 (2)): an employee that was already
-// active keeps being updatable without an identity (ETL data), and a draft (sts 1) is saved freely.
+// active keeps being updatable without an identity (ETL data), and a draft (sts 1) is saved freely. A create passes a
+// zero "before", so a new active employee is an activation.
 func (s *Service) checkActivation(ctx context.Context, tx *sql.Tx, before, after domain.Employee) error {
 	if before.StsPayroll == stsActive || after.StsPayroll != stsActive {
 		return nil

@@ -345,6 +345,45 @@ func TestEmployeeActivationNeedsTaxIdentity(t *testing.T) {
 	}
 }
 
+// T249a (D-134 (2)): CreateEmployee straight as active (pe_sts_payroll 2) is an activation too: without a 16-digit NPWP
+// or a valid KTP it is rejected (VALIDATION, field ktp, no row); with a KTP or a 16-digit NPWP it is accepted; a draft
+// (sts 1) without identity is accepted.
+func TestCreateEmployeeActiveNeedsTaxIdentity(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	create := func(nik string, sts int32, npwp, ktp string) error {
+		in := input("Create " + nik)
+		in.StsPayroll, in.Npwp, in.Ktp = sts, npwp, ktp
+		_, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in})
+		return err
+	}
+	rows := func(nik string) int {
+		var n int
+		if err := ownDB.QueryRow(`SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik=$1`, nik).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	// active without identity (nothing at all, NPWP 15 digits only): rejected and rolled back
+	for _, c := range []struct{ nik, npwp string }{{"CAC01", ""}, {"CAC02", rawNPWP}} {
+		err := create(c.nik, 2, c.npwp, "")
+		if err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("%s: want VALIDATION, got %v", c.nik, err)
+		}
+		if n := rows(c.nik); n != 0 {
+			t.Fatalf("%s: rejected create left %d rows", c.nik, n)
+		}
+	}
+	if err := create("CAC03", 2, "", rawKTP); err != nil {
+		t.Fatalf("active with KTP: %v", err)
+	}
+	if err := create("CAC04", 2, "3372010101010009", ""); err != nil {
+		t.Fatalf("active with NPWP 16 digits: %v", err)
+	}
+	if err := create("CAC05", 1, "", ""); err != nil {
+		t.Fatalf("draft without identity: %v", err)
+	}
+}
+
 // T248b (D-134 (6)): Create/UpdateEmployee reject an NPWP that is not 15/16 digits (VALIDATION, field npwp); an empty NPWP
 // stays allowed and a valid one stores its kind, so no pe_npwp_hash row without pe_npwp_kind is born from the master.
 func TestEmployeeRejectsNPWPNot15Or16Digits(t *testing.T) {
