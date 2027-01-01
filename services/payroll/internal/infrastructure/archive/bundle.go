@@ -197,8 +197,13 @@ func extract(r io.Reader, dir string) error {
 			return fmt.Errorf("%w: %q", ErrBadMember, hdr.Name)
 		}
 		seen[hdr.Name] = true
-		// hdr.Name is a flat allow-listed name (memberAllowed): no separator, no "..", so it stays inside dir.
-		if err := writeExtracted(filepath.Join(dir, hdr.Name), tr, hdr.Size); err != nil { //nolint:gosec // G305: name validated above
+		// hdr.Name is a flat allow-listed name (memberAllowed); checked again explicitly so no separator or ".." can
+		// reach the file system (zip slip, CodeQL go/zipslip).
+		name := filepath.Base(hdr.Name)
+		if name != hdr.Name || strings.Contains(name, "..") {
+			return fmt.Errorf("%w: %q", ErrBadMember, hdr.Name)
+		}
+		if err := writeExtracted(filepath.Join(dir, name), tr, hdr.Size); err != nil { //nolint:gosec // G305: name validated above
 			return err
 		}
 	}
