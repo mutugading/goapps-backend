@@ -2,7 +2,7 @@
 -- Payroll — cek kesiapan DB sesudah deploy (READ-ONLY, T028t, D-66 C). Dijalankan sebagai payroll_recon atau owner:
 --
 --   psql "postgres://payroll_recon:...@host:5432/payroll_db?sslmode=require" -v ON_ERROR_STOP=1 \
---        -v expect_version=20261217100300 [-v expect_policies=248] -f deploy/check_ready.sql | grep -v '^OK'
+--        -v expect_version=20270101054013 [-v expect_policies=248] -f deploy/check_ready.sql | grep -v '^OK'
 --
 -- Keluaran: satu baris `OK|WARN|FAIL <cek> <detail>` per cek, tanpa nama karyawan/nominal (I25; hanya nama objek DB).
 -- psql keluar 0 walau ada FAIL: pemanggil membaca baris FAIL (mis. `grep -c '^FAIL'`); WARN tidak menolak deploy.

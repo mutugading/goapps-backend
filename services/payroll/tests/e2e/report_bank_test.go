@@ -95,4 +95,12 @@ func TestReport_Bank(t *testing.T) {
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after::text LIKE '%1234567890%' OR pal_after::text LIKE '%9876543210%' OR pal_after::text LIKE '%ZREP%'`); got != "0" {
 		t.Fatal("audit holds PII")
 	}
+	// T246 (D-138): the bank file reads the cost group frozen in the run, not the live pe_cost_group (still MGT).
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_salary_head SET psh_cost_group = 'MB' WHERE psh_yymm = ` + itoa(bankYYMM) + ` AND psh_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
+	err = svc.ExportBank(ctx, q, encKey, report.MandiriBank, func(b report.BankData) (int, error) { d = b; return 0, nil })
+	if err != nil || len(d.Rows) != 1 || d.Rows[0].MGTMB != "MB" {
+		t.Fatalf("frozen cost group: %v %+v", err, d.Rows)
+	}
 }

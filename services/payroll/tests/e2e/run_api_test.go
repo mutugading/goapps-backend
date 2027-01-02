@@ -161,6 +161,17 @@ func TestRunAPI_DryCommitApproveClose(t *testing.T) {
 		t.Fatalf("dry persisted %s runs", n)
 	}
 
+	// T246 (D-138): the commit freezes pe_cost_group into psh_cost_group; no group at commit stays NULL (live fallback).
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = CASE pe_nik WHEN 'ZRUNS0001' THEN 'MB' END
+	  WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik IN ('ZRUNS0001','ZRUNS0002')`); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = NULL
+		  WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZRUNS0001'`); err != nil {
+			t.Error(err)
+		}
+	})
 	cm, err := h.CreateRun(ctx, createRun("SOLO", payrollv1.RunMode_RUN_MODE_COMMIT))
 	if err != nil {
 		t.Fatalf("commit: %v", err)
@@ -168,6 +179,10 @@ func TestRunAPI_DryCommitApproveClose(t *testing.T) {
 	id := cm.GetData().GetRunId()
 	if cm.GetData().GetCompanyId() != 1 {
 		t.Fatalf("commit company_id = %d, want 1", cm.GetData().GetCompanyId())
+	}
+	if got := scalar(t, `SELECT string_agg(psh_nik || '=' || coalesce(psh_cost_group, 'NULL'), ',' ORDER BY psh_nik)
+	  FROM payroll.pyr_salary_head WHERE psh_run_id = `+itoa(int(id))); got != "ZRUNS0001=MB,ZRUNS0002=NULL,ZRUNS0003=NULL" {
+		t.Fatalf("psh_cost_group = %s", got)
 	}
 	if id == 0 || cm.GetData().GetStatus() != "ACTIVE" || cm.GetData().GetTotalTunjangan() != "3000000.00" || cm.GetData().GetProcessDate() != "2035-01-25" {
 		t.Fatalf("commit data = %v", cm.GetData())

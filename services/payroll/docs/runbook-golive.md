@@ -19,7 +19,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 - `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`; branch F2 per 2027-01-01:
   `20270101054013`). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
 - DB dev/kind yang sudah di versi F2 lama (migration 61, 62, 65-68 bernomor 6 digit) wajib di-reset atau `migrate force` ke 64: versi baru F2 berformat timestamp UTC (`2026121801115x`) dan dijalankan ulang (D-115 (4)); production/staging belum punya payroll, tidak terdampak.
-- Sesudah merge go-live → F2 (T255, T259): migration go-live T242/T243/T245/T245a bernama `20261217100000`–`20261217100300`
+- Sesudah merge go-live → F2 (T255, T259): migration go-live T242/T243/T245/T245a/T246 bernama `20261217100000`–`20261217100400`
   (dulu `000065`–`000068`, diganti T259 karena R8, D-115 (1)); lebih kecil dari versi timestamp F2. DB baru menjalankan semuanya
   berurutan; DB dev F2 yang sudah di versi timestamp akan **melewati** `20261217100x00` tanpa pesan, dan DB yang tercatat di versi
   numerik 65–68 tidak punya berkas versi itu lagi: keduanya wajib di-reset (drop DB lalu migrate up dari kosong) atau `migrate force 64`
@@ -162,6 +162,10 @@ Catatan T033h/T033h3:
   antar dept dalam satu grup = exception. Migrasi 000051 menghapus baris PAYABLE ETL lama yang ber-cost group, dan ekspor GL
   hanya membaca PAYABLE tanpa cost group. Environment baru tidak terpengaruh (`gl-seed` sekali). DB lama (staging) yang dimuat
   sebelum 000051: `sync gl-seed` dari dump 2026-12-22 sebelum ekspor GL (kalau tidak, hasilnya `GL_PAYABLE_UNMAPPED`).
+- Grup biaya GL dibekukan per run (T246, D-138): Commit menyimpan `pe_cost_group` ke `psh_cost_group`, dan ekspor GL/bank/reco membaca
+  nilai itu. Perubahan status HRIS atau daftar MB sesudah Commit baru berlaku di run berikutnya (periode OPEN: Commit ulang), dan
+  ekspor ulang periode CLOSED tetap sama. Run LEGACY hasil ETL dan run sebelum migrasi `20261217100400` tidak punya snapshot
+  (`psh_cost_group` NULL) dan tetap membaca grup live.
 - Selama `sync att`/`att-snapshot`/`dummy-*` berjalan pada satu periode, approve/close/reopen/Commit periode itu
   gagal cepat `RUN_IN_PROGRESS` (run lock): ulangi sesudah sync selesai.
 - `att-snapshot` menolak jendela harian yang tanggal terakhirnya < 25. Untuk divisi yang memang tanpa jadwal tanggal 25,
