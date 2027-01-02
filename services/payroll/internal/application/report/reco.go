@@ -137,9 +137,10 @@ func (s *Service) ExportReco(ctx context.Context, q Query, key string, build fun
 	})
 }
 
+// D-139: GL group uses the frozen level (as the GL export); bank account and birth date stay live (master-data corrections).
 const recoSQL = `SELECT d.psd_nik, COALESCE(h.psh_nama,''), COALESCE(h.psh_dept_code,''), COALESCE(h.psh_section,''),
   COALESCE(h.psh_grade,''), COALESCE(h.psh_emp_type, e.pe_employment_status, ''), COALESCE(g.pggm_gl_group,''),
-  h.psh_date_join, e.pe_birth_date, COALESCE(e.pe_cost_group,''),
+  h.psh_date_join, e.pe_birth_date, ` + headCostGroupSQL + `,
   CASE WHEN e.pe_bank_acnt_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_bank_acnt_enc, $3::text) END,
   d.psd_id, d.psd_type::text, COALESCE(m.pcm_name, d.psd_description, ''), COALESCE(d.psd_amount::text,'0'),
   d.psd_basis_amount::text, COALESCE(d.psd_remarks,''), h.psh_division::text,
@@ -149,7 +150,7 @@ FROM payroll.pyr_salary_detail d
 JOIN payroll.pyr_salary_head h ON h.psh_run_id = d.psd_run_id AND h.psh_nik = d.psd_nik
 LEFT JOIN payroll.pyr_employee e ON e.pe_company_id = $2 AND e.pe_nik = h.psh_nik AND e.pe_division = h.psh_division
 LEFT JOIN LATERAL (SELECT x.pggm_gl_group FROM payroll.pyr_gl_group_map x
-  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = e.pe_level
+  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = COALESCE(NULLIF(h.psh_emp_type,''), e.pe_level)
     AND (x.pggm_dept_code IS NULL OR x.pggm_dept_code = h.psh_dept_code)
   ORDER BY (x.pggm_dept_code IS NULL) LIMIT 1) g ON true
 LEFT JOIN payroll.pyr_component_master m ON m.pcm_type = d.psd_type AND m.pcm_id = d.psd_id
@@ -158,7 +159,7 @@ LEFT JOIN payroll.pyr_component_legacy_map lm ON lm.pclm_company_id = $2 AND lm.
 LEFT JOIN LATERAL (SELECT x.* FROM payroll.pyr_gl_setup x
   WHERE x.pgs_company_id = $2 AND x.pgs_division = h.psh_division::text AND x.pgs_journal_type = 'GAJI'
     AND x.pgs_gl_group = g.pggm_gl_group AND x.pgs_line_kind = 'COMPONENT' AND x.pgs_component_sysid = lm.pclm_sysid
-    AND (x.pgs_cost_group IS NULL OR x.pgs_cost_group = e.pe_cost_group)
+    AND (x.pgs_cost_group IS NULL OR x.pgs_cost_group = ` + headCostGroupSQL + `)
     AND x.pgs_valid_from <= h.psh_yymm AND (x.pgs_valid_to IS NULL OR x.pgs_valid_to >= h.psh_yymm)
   ORDER BY (x.pgs_cost_group IS NULL), x.pgs_valid_from DESC LIMIT 1) s ON true
 WHERE d.psd_run_id = $1

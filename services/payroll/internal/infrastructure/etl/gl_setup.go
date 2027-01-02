@@ -235,6 +235,9 @@ func RunGlSetup(ctx context.Context, db *sql.DB, src Source, o GlSetupOptions) (
 		return rep, err
 	}
 	defer func() { _ = tx.Rollback() }() //nolint:errcheck // no-op after Commit
+	if err := guardManagedGlSetup(ctx, tx, o.CompanyID); err != nil {
+		return rep, err
+	}
 	sysids := map[string]map[sysKey]int64{}
 	groups := make([]glRow, 0, len(t.Rows))
 	byKey := map[glKey][]glRow{}
@@ -306,6 +309,23 @@ func RunGlSetup(ctx context.Context, db *sql.DB, src Source, o GlSetupOptions) (
 		return rep, err
 	}
 	return rep, nil
+}
+
+// ErrGlSetupManaged is returned when pyr_gl_setup is already managed in GoApps (D-133 (3), T243): re-running the dump would
+// overwrite accounts that were changed there (the seed upserts legacy rows by key), so the seed refuses.
+var ErrGlSetupManaged = errors.New("pyr_gl_setup sudah dikelola di GoApps (ada perubahan APPLIED), seed dari dump ditolak (D-133 (3))")
+
+// guardManagedGlSetup refuses the seed once any change was applied through the GoApps master (pyr_gl_setup_change).
+func guardManagedGlSetup(ctx context.Context, tx *sql.Tx, company int16) error {
+	var applied int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM payroll.pyr_gl_setup_change WHERE pgc_company_id = $1 AND pgc_status = 'APPLIED'`,
+		company).Scan(&applied); err != nil {
+		return fmt.Errorf("cek perubahan master GL: %w", err)
+	}
+	if applied > 0 {
+		return fmt.Errorf("%w: %d perubahan", ErrGlSetupManaged, applied)
+	}
+	return nil
 }
 
 // acceptGlExceptions returns nil when there are no exceptions or accept approves them (D-114 (3), T028i2c).

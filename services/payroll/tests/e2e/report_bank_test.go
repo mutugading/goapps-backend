@@ -94,4 +94,31 @@ func TestReport_Bank(t *testing.T) {
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after::text LIKE '%1234567890%' OR pal_after::text LIKE '%9876543210%' OR pal_after::text LIKE '%ZREP%'`); got != "0" {
 		t.Fatal("audit holds PII")
 	}
+	// T246 (D-138): the bank file reads the cost group frozen in the run, not the live pe_cost_group (still MGT).
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_salary_head SET psh_cost_group = 'MB' WHERE psh_yymm = ` + itoa(bankYYMM) + ` AND psh_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
+	err = svc.ExportBank(ctx, q, encKey, report.MandiriBank, func(b report.BankData) (int, error) { d = b; return 0, nil })
+	if err != nil || len(d.Rows) != 1 || d.Rows[0].MGTMB != "MB" {
+		t.Fatalf("frozen cost group: %v %+v", err, d.Rows)
+	}
+	// T262 (D-139): the GL group follows the level frozen in the run (psh_emp_type), not the live pe_level (Executive).
+	for _, q := range []string{
+		`INSERT INTO payroll.pyr_gl_group_map (pggm_company_id, pggm_division, pggm_level, pggm_gl_group) VALUES (1,'SOLO','ZBNK Level','ZBNK Group')
+		 ON CONFLICT DO NOTHING`,
+		`UPDATE payroll.pyr_salary_head SET psh_emp_type = 'ZBNK Level' WHERE psh_yymm = ` + itoa(bankYYMM) + ` AND psh_nik = 'ZREP0001'`,
+	} {
+		if _, err := ownDB.Exec(q); err != nil {
+			t.Fatalf("seed: %v\n%s", err, q)
+		}
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_gl_group_map WHERE pggm_level = 'ZBNK Level'`); err != nil {
+			t.Error(err)
+		}
+	})
+	err = svc.ExportBank(ctx, q, encKey, report.MandiriBank, func(b report.BankData) (int, error) { d = b; return 0, nil })
+	if err != nil || len(d.Rows) != 1 || d.Rows[0].LevelStatus != "ZBNK Group" {
+		t.Fatalf("frozen level: %v %+v", err, d.Rows)
+	}
 }

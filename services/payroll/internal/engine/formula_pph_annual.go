@@ -104,14 +104,44 @@ func pph21Annual(ctx *EvalCtx) (*decimal.Decimal, string, error) {
 	return &p, remark, nil
 }
 
-// annualDeduct sums the current-month P14/P18/P22/P23 lines; ok is false when none exists.
+// decemberFrozenSkipIDs are the annual deductions a frozen row (frz_flag <> 2) no longer feeds in December:
+// every P14/P18/P22/P23 row that has stopped, exactly as Oracle FNC_MGT_PAYROLL_PPH v2 of 29-Dec-2026 filters
+// V_JHT_CUR (D-137 (3), T254; dump: no frozen P22/P23 rows yet). P4/P8 are unchanged in v2 (D-28d).
+var decemberFrozenSkipIDs = map[int]bool{14: true, 18: true, 22: true, 23: true}
+
+// decemberFrozenSkipFrom is the first December Oracle computed with v2; replays of earlier Decembers (e.g.
+// 202512, Oracle v1 without the frz filter) keep D-28(d).
+const decemberFrozenSkipFrom = 202612
+
+// annualDeduct sums the current-month P14/P18/P22/P23 lines; ok is false when none exists. In December a
+// frozen row is left out from 202612 on (D-137 (3)); a leaver's non-December true-up keeps D-28(d). A skipped
+// row still sets ok, as before, so only its amount changes (Oracle V_JHT_CUR is NVL(SUM, 0)).
 func annualDeduct(ctx *EvalCtx) (sum decimal.Decimal, ok bool) {
+	p := ctx.In.Period
+	skipFrozen := p.IsDecember() && p.YYMM >= decemberFrozenSkipFrom
 	for _, id := range annualDeductIDs {
-		if l, found := ctx.lines[CompKey{CompP, id}]; found {
-			sum, ok = money.Add(sum, l.AmountOrZero()), true
+		k := CompKey{CompP, id}
+		l, found := ctx.lines[k]
+		if !found {
+			continue
 		}
+		ok = true
+		if skipFrozen && decemberFrozenSkipIDs[id] && frozenComponent(ctx.In, k) {
+			continue
+		}
+		sum = money.Add(sum, l.AmountOrZero())
 	}
 	return sum, ok
+}
+
+// frozenComponent reports whether the employee's row for k is a frozen COMPNT_EMP row (D-28d loader).
+func frozenComponent(in Input, k CompKey) bool {
+	for _, c := range in.Components {
+		if c.Key == k {
+			return c.Frozen
+		}
+	}
+	return false
 }
 
 // sortedLayers returns the layers ordered by Min; loaders may read TARIFxx in code order

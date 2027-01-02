@@ -53,6 +53,14 @@ REVOKE DELETE ON payroll.pyr_distribution_item FROM payroll_app;
 -- jadi tanpa REVOKE app bisa menulis dependensi/test case ke versi rumus yang dilihatnya.
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_formula_version, payroll.pyr_formula_dependency, payroll.pyr_formula_test_case,
   payroll.pyr_subsidy_rule, payroll.pyr_subsidy_override FROM payroll_app;
+-- daftar departemen MB (D-133 (2), T245): app tidak menulis pyr_dept_cost_group langsung; perubahan lewat pengajuan ADD/REMOVE
+-- (INSERT PENDING, policy p_ins) dan payroll.fn_dept_cost_group_decide (4-eyes + penerapan + audit di DB), pola pyr_gl_setup (T243).
+REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_dept_cost_group FROM payroll_app;
+REVOKE UPDATE, DELETE ON payroll.pyr_dept_cost_group_change FROM payroll_app;
+-- akun jurnal (D-133 (3), T243): app tidak menulis pyr_gl_setup langsung; perubahan lewat pengajuan (INSERT PENDING, policy p_ins)
+-- dan payroll.fn_gl_setup_decide (4-eyes + penerapan + audit di DB). Pengajuan yang sudah dibuat tidak bisa diubah/dihapus app.
+REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_gl_setup FROM payroll_app;
+REVOKE UPDATE, DELETE ON payroll.pyr_gl_setup_change FROM payroll_app;
 -- riwayat status pajak hanya ditulis trigger SECURITY DEFINER di pyr_employee (000053, T033n) dan
 -- fn_correct_employee_tax (koreksi mundur, 000054, T033n2)
 REVOKE INSERT, UPDATE, DELETE ON payroll.pyr_employee_tax_hist FROM payroll_app;
@@ -83,6 +91,10 @@ GRANT SELECT, INSERT, UPDATE ON payroll.pyr_component, payroll.pyr_component_leg
 -- level template yang dikelola aplikasi: ETL hanya membaca, lalu melewati level itu (000050, T033h2)
 GRANT SELECT ON payroll.pyr_component_template_owner TO payroll_etl;
 GRANT SELECT, INSERT ON payroll.pyr_migration_log TO payroll_etl;
+-- daftar departemen grup biaya MB, dikelola di GoApps; sync karyawan hanya membaca (20261217100000, D-133 (2))
+GRANT SELECT ON payroll.pyr_dept_cost_group TO payroll_etl;
+-- perubahan akun jurnal beraudit (20261217100100, T243): seed gl-seed hanya membaca untuk menolak menimpa master yang sudah dikelola
+GRANT SELECT ON payroll.pyr_gl_setup_change TO payroll_etl;
 -- karyawan (000026)
 GRANT SELECT, INSERT, UPDATE ON payroll.pyr_employee, payroll.pyr_employee_nik_hist,
   payroll.pyr_employee_component TO payroll_etl;
@@ -119,16 +131,19 @@ GRANT SELECT (ptr_id, ptr_event_id, ptr_kind, ptr_scheme_id, ptr_rule_set_id, pt
 GRANT UPDATE (ptr_status, ptr_input_hash, ptr_emp_count, ptr_tot_tunjangan, ptr_tot_potongan, ptr_finished_at)
   ON payroll.pyr_thr_run TO payroll_etl;
 
--- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054).
+-- 5. Fungsi milik payroll: tidak untuk PUBLIC; EXECUTE eksplisit (000007, 000016, 000021, 000024, 000035, 000036, 000039, 000053, 000054, 20261217100100, 20261217100200).
 REVOKE ALL ON FUNCTION payroll.fn_guard_closed(), payroll.fn_guard_thr_closed(),
   payroll.fn_in_scope(smallint, varchar), payroll.fn_purge_idempotency(interval),
   payroll.fn_component_in_use(bigint), payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int),
-  payroll.fn_employee_tax_hist(), payroll.fn_correct_employee_tax(bigint, varchar, date, varchar)
+  payroll.fn_employee_tax_hist(), payroll.fn_correct_employee_tax(bigint, varchar, date, varchar),
+  payroll.fn_gl_setup_decide(bigint, boolean, varchar), payroll.fn_dept_cost_group_decide(bigint, boolean, varchar)
   FROM PUBLIC, payroll_app, payroll_etl, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_in_scope(smallint, varchar) TO payroll_app, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_ytd_out_of_scope(smallint, varchar, int, int, text[], int) TO payroll_app, payroll_ro;
 GRANT EXECUTE ON FUNCTION payroll.fn_purge_idempotency(interval) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_component_in_use(bigint) TO payroll_app;
 GRANT EXECUTE ON FUNCTION payroll.fn_correct_employee_tax(bigint, varchar, date, varchar) TO payroll_app;
+GRANT EXECUTE ON FUNCTION payroll.fn_gl_setup_decide(bigint, boolean, varchar) TO payroll_app;
+GRANT EXECUTE ON FUNCTION payroll.fn_dept_cost_group_decide(bigint, boolean, varchar) TO payroll_app;
 
 COMMIT;

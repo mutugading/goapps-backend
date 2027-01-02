@@ -15,6 +15,7 @@ const (
 var colLimits = map[string]int{
 	FieldNIK: 15, FieldName: 255, FieldEmail: 255, FieldHRISSysID: 30,
 	FieldBank: 50, FieldBankAcntName: 50, FieldBankBranch: 50, "orion_sub_acnt": 30,
+	FieldEmploymentStatus: 15, FieldCostGroup: 15,
 }
 
 // tooLong returns a report note when v does not fit field ("" = fits). The note never echoes the value.
@@ -108,7 +109,8 @@ func (p Plan) ForDivision(div string) Plan {
 		}
 	}
 	for _, it := range p.Report {
-		if it.Division == div {
+		// Items without a division (e.g. MB_LIST_EMPTY) concern every division, so a per-division run keeps them (T257).
+		if it.Division == div || it.Division == "" {
 			out.Report = append(out.Report, it)
 		}
 	}

@@ -77,4 +77,66 @@ func TestReport_Reco(t *testing.T) {
 	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND (pal_after::text LIKE '%ZREP%' OR pal_after::text LIKE '%0012345678%')`); got != "0" {
 		t.Fatal("audit holds PII")
 	}
+	// T246 (D-138): the cost group frozen in the run drives both the MGT/MB column and the cost-group-specific setup row,
+	// while the live pe_cost_group stays MGT.
+	for _, s := range []string{
+		`INSERT INTO payroll.pyr_gl_setup (pgs_company_id, pgs_division, pgs_journal_type, pgs_gl_group, pgs_cost_group, pgs_component_sysid,
+		   pgs_account_main, pgs_account_sub, pgs_drcr, pgs_description, pgs_valid_from)
+		 SELECT 1,'SOLO','GAJI','Executive','MB',pc_sysid,'405400','405401','D','Gaji Rep MB',200001 FROM payroll.pyr_component WHERE pc_code='TREP901'`,
+		`UPDATE payroll.pyr_salary_head SET psh_cost_group = 'MB' WHERE psh_yymm = ` + y + ` AND psh_nik = 'ZREP0001'`,
+	} {
+		if _, err := ownDB.Exec(s); err != nil {
+			t.Fatalf("seed: %v\n%s", err, s)
+		}
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_gl_setup WHERE pgs_description = 'Gaji Rep MB'`); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := svc.ExportReco(ctx, q, encKey, func(r report.RecoData) (int, error) { d = r; return 0, nil }); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range d.Rows {
+		if r.NIK == "ZREP0001" && r.Type == "Tunjangan" && (r.MGTMB != "MB" || r.Akun != "405400-405401") {
+			t.Fatalf("frozen cost group row %+v", r)
+		}
+	}
+	// T262 (D-139): the GL group lookup uses the level frozen in the run (psh_emp_type = 'ZFrozen Level' → Executive), so a
+	// later pe_level change to an unmapped level keeps the setup row.
+	for _, s := range []string{
+		`INSERT INTO payroll.pyr_gl_group_map (pggm_company_id, pggm_division, pggm_level, pggm_gl_group) VALUES (1,'SOLO','ZFrozen Level','Executive')
+		 ON CONFLICT DO NOTHING`,
+		`UPDATE payroll.pyr_salary_head SET psh_emp_type = 'ZFrozen Level' WHERE psh_yymm = ` + y + ` AND psh_nik = 'ZREP0001'`,
+		`UPDATE payroll.pyr_employee SET pe_level = 'ZNoMap Level' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`,
+	} {
+		if _, err := ownDB.Exec(s); err != nil {
+			t.Fatalf("seed: %v\n%s", err, s)
+		}
+	}
+	t.Cleanup(func() {
+		for _, s := range []string{
+			`DELETE FROM payroll.pyr_gl_group_map WHERE pggm_level = 'ZFrozen Level'`,
+			`UPDATE payroll.pyr_employee SET pe_level = 'Executive' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`,
+		} {
+			if _, err := ownDB.Exec(s); err != nil {
+				t.Error(err)
+			}
+		}
+	})
+	if err := svc.ExportReco(ctx, q, encKey, func(r report.RecoData) (int, error) { d = r; return 0, nil }); err != nil {
+		t.Fatal(err)
+	}
+	var frozenRows int
+	for _, r := range d.Rows {
+		if r.NIK == "ZREP0001" && r.Type == "Tunjangan" {
+			frozenRows++
+			if !r.HasSetup || r.Akun != "405400-405401" {
+				t.Fatalf("frozen level row %+v", r)
+			}
+		}
+	}
+	if frozenRows != 1 {
+		t.Fatalf("frozen level rows = %d", frozenRows)
+	}
 }

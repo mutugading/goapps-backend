@@ -34,10 +34,13 @@ const sqlEmployeesFmt = `SELECT e.hmemd_sys_id,
        e.hmemd_sts_payroll,
        e.hmemd_sts_bonus,
        e.hmemd_bpjs_tk_no,
-       e.hmemd_bpjs_kes_no
+       e.hmemd_bpjs_kes_no,
+       e.hmemd_hmemps_code,
+       es.hmemps_name
 FROM   mgthris.hm_emp_data e
 LEFT   JOIN mgthris.hm_division dv ON dv.hmdiv_div_id = e.hmemd_hmdiv_div_id
 LEFT   JOIN mgthris.hm_bank     b  ON b.hmb_sys_id    = e.hmemd_hmb_sys_id
+LEFT   JOIN mgthris.hm_emp_status es ON es.hmemps_code = e.hmemd_hmemps_code
 %sORDER  BY e.hmemd_nik, e.hmemd_sys_id`
 
 var (
@@ -82,9 +85,11 @@ func scanEmp(sc scanner) (etl.HRISEmpRow, error) {
 		birth, join, resign                         sql.NullTime
 		ktp, npwp, email, bankID, bankName, acnt    sql.NullString
 		acntName, branch, stsPay, stsBonus, tk, kes sql.NullString
+		empsCode, empsName                          sql.NullString
 	)
 	if err := sc.Scan(&sys, &nik, &name, &comp, &div, &dept, &sect, &birth, &join, &resign,
-		&ktp, &npwp, &email, &bankID, &bankName, &acnt, &acntName, &branch, &stsPay, &stsBonus, &tk, &kes); err != nil {
+		&ktp, &npwp, &email, &bankID, &bankName, &acnt, &acntName, &branch, &stsPay, &stsBonus, &tk, &kes,
+		&empsCode, &empsName); err != nil {
 		return etl.HRISEmpRow{}, fmt.Errorf("scan hris employee: %w", err)
 	}
 	return etl.HRISEmpRow{
@@ -94,7 +99,7 @@ func scanEmp(sc scanner) (etl.HRISEmpRow, error) {
 		KTPNo: ktp.String, NPWP: npwp.String, Email: email.String,
 		BankSysID: bankID.String, BankName: bankName.String, BankAcnt: acnt.String, BankAcntName: acntName.String,
 		BankBranch: branch.String, StsPayroll: stsPay.String, StsBonus: stsBonus.String,
-		BPJSTKNo: tk.String, BPJSKesNo: kes.String,
+		BPJSTKNo: tk.String, BPJSKesNo: kes.String, EmpStatus: empsCode.String, EmpStatusName: empsName.String,
 	}, nil
 }
 
