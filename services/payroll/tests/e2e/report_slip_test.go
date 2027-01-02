@@ -163,6 +163,7 @@ const slipJktYYMM = 203801
 
 func TestReport_SlipJakartaStsD(t *testing.T) {
 	y := itoa(slipJktYYMM)
+	t.Cleanup(func() { dropPeriodData(t, slipJktYYMM) })
 	for _, q := range []string{
 		`INSERT INTO payroll.pyr_slip_password_policy (pspp_company_id, pspp_valid_from, pspp_policy_code, pspp_status, created_by, approved_by)
 		 VALUES (1, DATE '2020-01-01', 'DOB_DDMMYYYY', 'ACTIVE', 'test', 'system') ON CONFLICT DO NOTHING`,

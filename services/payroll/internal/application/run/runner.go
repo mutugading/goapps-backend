@@ -59,43 +59,39 @@ type Runner struct {
 // NewRunner returns a Runner using engine.Calculate and GOMAXPROCS workers.
 func NewRunner() Runner { return Runner{} }
 
+// Progress receives the progress of a run (D-122 (4)): Calc once with the number of inputs, Done once per
+// calculated NIK (called concurrently by the workers), Persist before a commit writes (an error stops the commit,
+// e.g. after an accepted cancel). The engine is not involved; results and input_hash do not depend on it.
+type Progress interface {
+	Calc(total int)
+	Done()
+	Persist() error
+}
+
 // DryRun calculates every input. Errors per NIK become warnings and that NIK is left out of Results;
 // only context cancellation fails the run. Incomplete results are excluded as well (never persisted).
 func (r Runner) DryRun(ctx context.Context, loaded Result) (DryRunResult, error) {
+	return r.DryRunWith(ctx, loaded, nil)
+}
+
+// DryRunWith is DryRun reporting to p (nil = no progress).
+func (r Runner) DryRunWith(ctx context.Context, loaded Result, p Progress) (DryRunResult, error) {
 	inputs := append([]engine.Input(nil), loaded.Inputs...)
 	sort.SliceStable(inputs, func(i, j int) bool { return inputs[i].Emp.NIK < inputs[j].Emp.NIK })
+	tracked := p != nil
+	if !tracked {
+		p = noProgress{}
+	}
+	p.Calc(len(inputs))
 
-	calc := r.Calc
-	if calc == nil {
-		calc = engine.Calculate
-	}
-	workers := r.Workers
-	if workers <= 0 {
-		workers = runtime.GOMAXPROCS(0)
-	}
-
-	type slot struct {
-		res engine.Result
-		err error
-	}
-	slots := make([]slot, len(inputs))
-	g, gctx := errgroup.WithContext(ctx)
-	g.SetLimit(workers)
-	for i := range inputs {
-		g.Go(func() error {
-			if err := gctx.Err(); err != nil {
-				return err
-			}
-			if err := inputs[i].Validate(); err != nil {
-				slots[i].err = err
-				return nil //nolint:nilerr // per-NIK error is recorded in the slot and becomes a warning (D-27)
-			}
-			slots[i].res, slots[i].err = calc(inputs[i])
-			return nil
-		})
-	}
-	if err := g.Wait(); err != nil {
+	slots, err := r.calcAll(ctx, inputs, p)
+	if err != nil {
 		return DryRunResult{}, err
+	}
+	if tracked { // a cancel accepted while the last NIKs were calculated (D-122 (3)); without progress unchanged
+		if err := ctx.Err(); err != nil {
+			return DryRunResult{}, err
+		}
 	}
 
 	out := DryRunResult{Warnings: append([]Issue(nil), loaded.Warnings...)}
@@ -119,6 +115,51 @@ func (r Runner) DryRun(ctx context.Context, loaded Result) (DryRunResult, error)
 	out.InputHash = hashInputs(inputs)
 	return out, nil
 }
+
+type calcSlot struct {
+	res engine.Result
+	err error
+}
+
+// calcAll calculates every input with the worker pool; per-NIK errors stay in the slot (D-27).
+func (r Runner) calcAll(ctx context.Context, inputs []engine.Input, p Progress) ([]calcSlot, error) {
+	calc := r.Calc
+	if calc == nil {
+		calc = engine.Calculate
+	}
+	workers := r.Workers
+	if workers <= 0 {
+		workers = runtime.GOMAXPROCS(0)
+	}
+	slots := make([]calcSlot, len(inputs))
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(workers)
+	for i := range inputs {
+		g.Go(func() error {
+			if err := gctx.Err(); err != nil {
+				return err
+			}
+			defer p.Done()
+			if err := inputs[i].Validate(); err != nil {
+				slots[i].err = err
+				return nil //nolint:nilerr // per-NIK error is recorded in the slot and becomes a warning (D-27)
+			}
+			slots[i].res, slots[i].err = calc(inputs[i])
+			return nil
+		})
+	}
+	if err := g.Wait(); err != nil {
+		return nil, err
+	}
+	return slots, nil
+}
+
+// noProgress is the Progress of a run without request_id.
+type noProgress struct{}
+
+func (noProgress) Calc(int)       {}
+func (noProgress) Done()          {}
+func (noProgress) Persist() error { return nil }
 
 func (s *Summary) add(res engine.Result) {
 	s.EmpCount++

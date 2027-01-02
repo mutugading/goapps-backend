@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# [T084d] Shim `date` untuk retire_test.sh / simulate.sh: `date +%s` = FAKE_NOW (jam DB palsu fake_sqlplus) supaya pembanding
+# @TS@ di retire.sh memakai jam yang sama dengan sqlplus palsu. Argumen lain diteruskan ke date asli. Hanya untuk tes.
+self=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+real=
+IFS=: read -ra dirs <<<"$PATH"
+for d in "${dirs[@]}"; do
+  [ "$d" = "$self" ] && continue
+  if [ -x "$d/date" ]; then
+    real="$d/date"
+    break
+  fi
+done
+[ -n "$real" ] || { echo "shim date: date asli tidak ditemukan" >&2; exit 2; }
+if [ "$#" -eq 1 ] && [ "$1" = +%s ] && [ -n "${FAKE_NOW:-}" ]; then
+  exec "$real" -d "$FAKE_NOW" +%s
+fi
+exec "$real" "$@"

@@ -57,12 +57,17 @@ GROUP BY 1, 2, 3 ORDER BY 3, 1, 2`
   count(*) FILTER (WHERE pe_birth_date IS NULL AND pe_sts_payroll = 2)
 FROM payroll.pyr_employee WHERE pe_company_id = $1 GROUP BY 1 ORDER BY 1`
 
+	// T248a (b): hash NPWP without pe_npwp_kind (counts only, no hash).
+	taxIDKindSQL = `SELECT pe_division::text, count(*), count(*) FILTER (WHERE pe_npwp_kind IS NULL)
+FROM payroll.pyr_employee WHERE pe_company_id = $1 AND pe_npwp_hash IS NOT NULL GROUP BY 1 ORDER BY 1`
+
 	// PII-looking columns (NPWP, KTP, bank account number) that are not bytea ciphertext. Descriptive names
-	// (…_name) and the HMAC (…_hash) are not PII values. Staging schema included.
+	// (…_name), the HMAC (…_hash) and the NPWP digit count pe_npwp_kind (15/16, D-134) are not PII values. Staging schema
+	// included.
 	piiSQL = `SELECT table_schema, table_name, column_name, data_type FROM information_schema.columns
 WHERE table_schema IN ('payroll', 'payroll_stg')
   AND column_name ~* '(npwp|ktp|rekening|no_rek|bank_acnt|bank_acc|acnt_no|account_no|account_number)'
-  AND column_name !~* '(_name|_hash)$' AND data_type <> 'bytea'
+  AND column_name !~* '(_name|_hash|_kind)$' AND data_type <> 'bytea'
 ORDER BY 1, 2, 3`
 )
 
@@ -116,6 +121,12 @@ func load(ctx context.Context, tx *sql.Tx, q Query, r *raw) error {
 		return b, s.Scan(&b.Division, &b.Employees, &b.Missing, &b.MissingActive)
 	}); err != nil {
 		return fmt.Errorf("birth_date: %w", err)
+	}
+	if r.npwpKind, err = queryAll(ctx, tx, taxIDKindSQL, args[:1], func(s scanner) (NPWPKindGap, error) {
+		var g NPWPKindGap
+		return g, s.Scan(&g.Division, &g.Hashed, &g.KindNull)
+	}); err != nil {
+		return fmt.Errorf("npwp_kind: %w", err)
 	}
 	if r.pii, err = queryAll(ctx, tx, piiSQL, nil, func(s scanner) (PlainPIIColumn, error) {
 		var p PlainPIIColumn

@@ -1,4 +1,4 @@
-// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, hris-emp, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group.
+// Package main is the payroll sync/ETL entry point (D-01, D-22). Subcommands: dummy-period, dummy-janbase, migrate, employees, hris-emp, prune-emp-sync, prune-slip-pdf, backfill-ktp-hash, backfill-npwp-kind, inputs, att, snapshot, att-legacy, salary-legacy, thr-legacy, att-legacy-fail, gl-setup, fx-rate, cost-group, migration-log, rotate-pii, verify-pii.
 package main
 
 import (
@@ -23,22 +23,30 @@ import (
 
 // commands maps each subcommand to its handler.
 var commands = map[string]func([]string) error{
-	"migrate":         migrate,
-	"employees":       employees,
-	"inputs":          inputs,
-	"att":             att,
-	"snapshot":        snapshot,
-	"att-legacy":      attLegacy,
-	"salary-legacy":   salaryLegacy,
-	"thr-legacy":      thrLegacy,
-	"att-legacy-fail": attLegacyFail,
-	"prune-excluded":  pruneExcluded,
-	"gl-setup":        glSetup,
-	"fx-rate":         fxRate,
-	"cost-group":      costGroup,
-	"hris-emp":        hrisEmp,
-	"dummy-period":    dummyPeriod,
-	"dummy-janbase":   dummyJanBase,
+	"migrate":            migrate,
+	"employees":          employees,
+	"inputs":             inputs,
+	"att":                att,
+	"snapshot":           snapshot,
+	"att-legacy":         attLegacy,
+	"salary-legacy":      salaryLegacy,
+	"thr-legacy":         thrLegacy,
+	"att-legacy-fail":    attLegacyFail,
+	"prune-excluded":     pruneExcluded,
+	"rotate-pii":         rotatePII,
+	"verify-pii":         verifyPII,
+	"gl-setup":           glSetup,
+	"gl-seed":            glSeed,
+	"fx-rate":            fxRate,
+	"cost-group":         costGroup,
+	"migration-log":      migrationLog,
+	"hris-emp":           hrisEmp,
+	"prune-emp-sync":     pruneEmpSync,
+	"prune-slip-pdf":     pruneSlipPDF,
+	"backfill-ktp-hash":  backfillKTPHash,
+	"backfill-npwp-kind": backfillNPWPKind,
+	"dummy-period":       dummyPeriod,
+	"dummy-janbase":      dummyJanBase,
 }
 
 func main() {
@@ -51,14 +59,22 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       sync thr-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 14918 -expect-detail 62246] [-allow-exceptions]  (setelah employees; D-56)")
 		fmt.Fprintln(os.Stderr, "       sync att-legacy-fail -dir <psv dir> -dsn <payroll_etl dsn>  (setelah salary-legacy; isi premi_fail/beras_fail dari DETAIL T40/T74, D-33)")
 		fmt.Fprintln(os.Stderr, "       sync gl-setup -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 1338] [-allow-exceptions -expect-exceptions 4 -allow-exception-match '<teks>']  (MGT_PAYROLL_SETUP → pyr_gl_setup + pyr_gl_group_map; sesudah migrate, 11§4.5)")
+		fmt.Fprintln(os.Stderr, "       sync gl-seed -dir <psv dir> -dsn <payroll_etl dsn> [-company 1]  (seed sekali dump 2026-12-22: guard tetap 1335 baris + 4 exception P74; idempoten; ditolak bila master sudah diubah lewat payroll-admin, D-133 (3))")
 		fmt.Fprintln(os.Stderr, "       sync cost-group -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-rows 41] [-allow-exceptions]  (FM_DEPARTMENT.DEPT_FIELD_01 → pyr_employee.pe_cost_group per dept; sesudah employees, D-63/T028q)")
 		fmt.Fprintln(os.Stderr, "       sync fx-rate -dir <psv dir> -dsn <payroll_etl dsn> [-expect-rows 297] [-allow-exceptions]  (FM_EXCHANGE_RATE IDR→USD BOOK → pyr_fx_rate; spool dengan SET NUMWIDTH 40, D-63)")
+		fmt.Fprintln(os.Stderr, "       sync migration-log -report <validate.json dari recon validate -dump -out> -dsn <payroll_etl dsn> [-company N]  (catat hasil validasi 08§6 ke pyr_migration_log, idempoten; D-88 (6a), T081)")
 		fmt.Fprintln(os.Stderr, "       sync dummy-period -dsn <payroll_etl dsn> -from 202610 -to 202611 -division SOLO|JAKARTA [-company 1] [-workdays-delta N] [-purge [-apply] -owner-dsn <payroll_owner/migrator dsn>]  (klon snapshot+attd_days+addition tanpa THR sebagai data uji D-64; purge default dry-run, hapus hanya dengan -apply; wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
 		fmt.Fprintln(os.Stderr, "       sync dummy-janbase -dsn <payroll_etl dsn> -yymm 202701 [-company 1]  (T901 = Σ TETAP bulan sebelumnya, valid yymm saja; D-64 (4); wajib PAYROLL_DUMMY_DB_ALLOW=<nama DB>, kosong = tolak; ditolak di production D-68)")
 		fmt.Fprintln(os.Stderr, "       sync inputs -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-addition 28464 -expect-abnormal 28550]")
 		fmt.Fprintln(os.Stderr, "       sync salary-legacy -dir <psv dir> -dsn <payroll_etl dsn> [-company 1] [-expect-main 91916 -expect-detail 2274418] [-allow-exceptions]")
 		fmt.Fprintln(os.Stderr, hrisEmpUsage)
+		fmt.Fprintln(os.Stderr, pruneEmpSyncUsage)
+		fmt.Fprintln(os.Stderr, pruneSlipPDFUsage)
+		fmt.Fprintln(os.Stderr, backfillKTPHashUsage)
+		fmt.Fprintln(os.Stderr, backfillNPWPKindUsage)
 		fmt.Fprintln(os.Stderr, "       sync prune-excluded -owner-dsn <payroll_owner/migrator dsn> [-company 1] [-apply]  (hapus run LEGACY di luar cakupan D-35.1; default dry-run)")
+		fmt.Fprintln(os.Stderr, "       sync rotate-pii -owner-dsn <payroll_owner/migrator dsn> -old-key -new-key [-old-hmac-key -new-hmac-key] [-actor <nama>] [-apply]  (re-enkripsi PII satu transaksi, D-75; default dry-run; semua kunci lewat env PAYROLL_PII_KEY_OLD/NEW, PAYROLL_PII_HMAC_KEY_OLD/NEW; semua service berhenti dulu, lihat docs/runbook-pii-rotation.md)")
+		fmt.Fprintln(os.Stderr, "       sync verify-pii -owner-dsn <payroll_owner/migrator dsn> -key [-hmac-key]  (baca saja; exit != 0 bila ada ciphertext/hash gagal atau koneksi bukan owner)")
 		os.Exit(2)
 	}
 	run := commands[os.Args[1]]
@@ -342,6 +358,51 @@ func glSetup(args []string) error {
 	if len(r.Exceptions) > 0 {
 		fmt.Printf("  DIIZINKAN %d exception sesuai D-114 (3a)\n", len(r.Exceptions))
 	}
+	return nil
+}
+
+// Seed once from the 2026-12-22 dump (D-133 (3), T243): the guards are fixed constants, not flags (row count + exactly the 4 P74
+// exceptions; they do not checksum the contents, the operator confirms the dump file).
+const (
+	glSeedRows       = 1335
+	glSeedExceptions = 4
+	glSeedExcMessage = "komponen POTONGAN 74 (JAKARTA) tanpa peta sysid di pyr_component_legacy_map"
+)
+
+// glSeed loads MGT_PAYROLL_SETUP into pyr_gl_setup exactly once (idempotent upsert; refuses after the first change applied
+// through payroll-admin). After go-live the master lives in GoApps; this command is a seed/archive tool only.
+func glSeed(args []string) error {
+	fs := flag.NewFlagSet("gl-seed", flag.ExitOnError)
+	dir := fs.String("dir", "", "folder .psv dump 2026-12-22: MGT_PAYROLL_SETUP (1335 baris)")
+	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_etl", "PAYROLL_ETL_DSN")
+	company := fs.Int("company", 1, "pyr_company.pco_company_id")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *dir == "" || *dsn == "" {
+		return fmt.Errorf("-dir dan -dsn (atau PAYROLL_ETL_DSN) wajib")
+	}
+	db, err := sql.Open("pgx", *dsn)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := db.Close(); cerr != nil {
+			fmt.Fprintln(os.Stderr, "close:", cerr)
+		}
+	}()
+	r, err := etl.RunGlSetup(context.Background(), db, etl.PSVDir{Dir: *dir}, etl.GlSetupOptions{
+		CompanyID: int16(*company), ExpectRows: glSeedRows, //nolint:gosec // flag range checked by FK
+		AcceptExceptions: etl.ExceptionGuard{Count: glSeedExceptions, Message: glSeedExcMessage}.Check,
+	})
+	if err != nil && !errors.Is(err, etl.ErrGlSetupExceptions) {
+		return err
+	}
+	printGlSetupReport(r)
+	if err != nil {
+		return fmt.Errorf("%w (rollback; D-133 (3))", err)
+	}
+	fmt.Printf("  seed selesai; %d exception P74 JAKARTA dilewati (D-114 (2)). Selanjutnya kelola lewat payroll-admin gl-setup\n", len(r.Exceptions))
 	return nil
 }
 

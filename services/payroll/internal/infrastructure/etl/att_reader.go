@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/shopspring/decimal"
+
+	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/attcol"
 )
 
 // Division values accepted by the attendance sync (D-58 (6)).
@@ -13,18 +15,11 @@ const (
 	DivJakarta = "JAKARTA"
 )
 
-// Numeric MPAR_* column names (lower case, without prefix) of VIEW_ATT_REKAP_HM, in
-// pyr_stg_att_rekap_hm order. MGT_PAYROLL_ATT_REKAP_ADD uses the subset up to "shift".
+// Numeric MPAR_* column names of VIEW_ATT_REKAP_HM: the shared list of package attcol (D-103 (5)), not a copy.
+// MGT_PAYROLL_ATT_REKAP_ADD uses the subset up to "shift".
 var (
-	RekapNumCols = []string{
-		"day_work", "lembur_1", "lembur_2",
-		"lembur_nas_1", "lembur_nas_2", "lembur_nas_3", "lembur_nas_tot",
-		"lembur_off_1", "lembur_off_2", "lembur_off_3", "lembur_off_tot",
-		"lembur_nasp_1", "lembur_nasp_2", "lembur_nasp_3", "lembur_nasp_tot",
-		"cuti", "alpa", "ijin", "pay_tot", "shift", "dayoff", "dirumahkan",
-		"sakit_75", "sakit_50", "sakit_25", "otiw_decr",
-	}
-	RekapAddNumCols = RekapNumCols[:20] // day_work .. shift (MPARA_*)
+	RekapNumCols    = attcol.Rekap
+	RekapAddNumCols = attcol.RekapAdd // day_work .. shift (MPARA_*)
 )
 
 // RekapRow is one S1/S3 row. Nums holds decimals keyed by RekapNumCols; a NULL column has

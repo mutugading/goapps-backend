@@ -2,10 +2,10 @@
 -- Payroll — cek kesiapan DB sesudah deploy (READ-ONLY, T028t, D-66 C). Dijalankan sebagai payroll_recon atau owner:
 --
 --   psql "postgres://payroll_recon:...@host:5432/payroll_db?sslmode=require" -v ON_ERROR_STOP=1 \
---        -v expect_version=49 [-v expect_policies=248] -f deploy/check_ready.sql | grep -v '^OK'
+--        -v expect_version=20270101054013 [-v expect_policies=248] -f deploy/check_ready.sql | grep -v '^OK'
 --
--- Keluaran: satu baris `OK|FAIL <cek> <detail>` per cek, tanpa nama karyawan/nominal (I25; hanya nama objek DB).
--- psql keluar 0 walau ada FAIL: pemanggil membaca baris FAIL (mis. `grep -c '^FAIL'`).
+-- Keluaran: satu baris `OK|WARN|FAIL <cek> <detail>` per cek, tanpa nama karyawan/nominal (I25; hanya nama objek DB).
+-- psql keluar 0 walau ada FAIL: pemanggil membaca baris FAIL (mis. `grep -c '^FAIL'`); WARN tidak menolak deploy.
 --   expect_version   WAJIB: versi migrasi terakhir di image (tanpa ini cek `version` FAIL).
 --   expect_policies  opsional: jumlah policy RLS yang diharapkan (tanpa ini hanya diperiksa tiap tabel ber-RLS punya policy).
 --
@@ -48,19 +48,21 @@ privs(code, name) AS (VALUES ('S','SELECT'), ('I','INSERT'), ('U','UPDATE'), ('D
 app_deny(rel, privs) AS (VALUES
   ('pyr_audit_log', 'UD'),
   ('pyr_rule_set', 'IUD'), ('pyr_rule_constant', 'IUD'), ('pyr_rule_component', 'IUD'),
-  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'),
+  ('pyr_migration_log', 'IUD'), ('pyr_user_scope', 'IUD'), ('pyr_emp_sync_run', 'IUD'), ('pyr_emp_sync_item', 'IUD'),
   ('pyr_doc_template', 'IUD'), ('pyr_slip_password_policy', 'IUD'), ('pyr_mail_account', 'IUD'), ('pyr_mail_template', 'IUD'),
-  ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'),
+  ('pyr_distribution_item', 'D'), ('pyr_employee_tax_hist', 'IUD'), ('pyr_dept_cost_group', 'IUD'),
+  ('pyr_gl_setup', 'IUD'), ('pyr_gl_setup_change', 'UD'), ('pyr_dept_cost_group_change', 'UD'),
   ('pyr_formula_version', 'IUD'), ('pyr_formula_dependency', 'IUD'), ('pyr_formula_test_case', 'IUD'), ('pyr_subsidy_rule', 'IUD'), ('pyr_subsidy_override', 'IUD'),
-  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'),
+  ('v_pyr_thr_main', 'IUD'), ('v_pyr_thr_detail', 'IUD'), ('pyr_gl_export_layout', 'IUD'), ('pyr_slip_pdf', 'UD'), ('pyr_report_division', 'D'), ('pyr_a1_line_map', 'IUD'),
   ('schema_migrations_payroll', 'IUD'), ('schema_migrations', 'IUD')
 ),
 -- payroll_etl di schema payroll: hanya daftar ini, hak tingkat tabel (grants.sql bagian 4); payroll_stg: DML penuh
 etl_allow(rel, privs) AS (VALUES
   ('pyr_company', 'S'), ('pyr_division_ref', 'S'), ('pyr_currency', 'S'),
   ('pyr_component', 'SIU'), ('pyr_component_legacy_map', 'SIU'), ('pyr_component_template', 'SIU'), ('pyr_component_template_owner', 'S'), ('pyr_level_rule', 'SIU'),
-  ('pyr_migration_log', 'SI'),
+  ('pyr_migration_log', 'SI'), ('pyr_emp_sync_run', 'SI'), ('pyr_emp_sync_item', 'SI'),
   ('pyr_employee', 'SIU'), ('pyr_employee_nik_hist', 'SIU'), ('pyr_employee_component', 'SIUD'),
+  ('pyr_dept_cost_group', 'S'), ('pyr_gl_setup_change', 'S'),
   ('pyr_static_value', 'SIU'), ('pyr_rule_set', 'SI'), ('pyr_rule_constant', 'SIU'), ('pyr_attd_days', 'SIU'),
   ('pyr_subsidi_pph', 'SIU'), ('pyr_tax_adj', 'SIU'), ('pyr_holiday', 'SIU'), ('pyr_addition', 'SIU'),
   ('pyr_abnormal_premi', 'SIU'), ('pyr_batal_premi', 'SIU'), ('pyr_subsidy_rule', 'SIU'),
@@ -125,9 +127,13 @@ seq_line AS (
 ),
 -- fungsi milik payroll (grants.sql bagian 5): siapa yang boleh EXECUTE (PUBLIC termasuk dalam has_function_privilege)
 fexp(fname, allowed) AS (VALUES
-  ('fn_guard_closed', ''), ('fn_guard_thr_closed', ''), ('fn_employee_tax_hist', ''),
+  ('fn_guard_closed', ''), ('fn_guard_thr_closed', ''), ('fn_employee_tax_hist', ''), ('fn_guard_holiday', ''),
   ('fn_in_scope', 'payroll_app,payroll_ro'), ('fn_ytd_out_of_scope', 'payroll_app,payroll_ro'),
-  ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app')
+  ('fn_purge_idempotency', 'payroll_app'), ('fn_component_in_use', 'payroll_app'), ('fn_correct_employee_tax', 'payroll_app'),
+  ('fn_gl_final_exists', 'payroll_app'), ('fn_purge_emp_sync_run', 'payroll_etl'), ('fn_update_gl_export_layout', 'payroll_app'),
+  ('fn_purge_slip_pdf', 'payroll_etl'), ('fn_ytd_members', 'payroll_app,payroll_ro'), ('fn_ytd_ids_out_of_scope', 'payroll_app,payroll_ro'),
+  ('fn_ytd_subject', 'payroll_app,payroll_ro'), ('fn_ytd_conflicts', 'payroll_app,payroll_ro'),
+  ('fn_gl_setup_decide', 'payroll_app'), ('fn_dept_cost_group_decide', 'payroll_app')
 ),
 fn AS (
   SELECT f.fname, r.role, p.oid AS poid,
@@ -145,7 +151,8 @@ fn_line AS (
 -- ---- RLS ----
 global_tables(rel) AS (VALUES
   ('payroll.pyr_batal_premi'), ('payroll.pyr_company'), ('payroll.pyr_component_master'), ('payroll.pyr_currency'),
-  ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_holiday'), ('payroll.pyr_level_rule'),
+  ('payroll.pyr_division_ref'), ('payroll.pyr_fx_rate'), ('payroll.pyr_gl_export_layout'), ('payroll.pyr_level_rule'),
+  -- pyr_holiday: per company + RLS sejak 20261218044949 (D-116 (1)), jadi tidak di sini
   -- pyr_rule_set & pyr_static_value: global tapi ber-RLS sejak 000064 (ETL hanya rule set 1, D-105), jadi tidak di sini
   -- tabel versi golang-migrate (tanpa data karyawan; app hanya SELECT, lihat grants.sql)
   ('payroll.schema_migrations_payroll'), ('payroll.schema_migrations')
@@ -165,9 +172,31 @@ secdef AS (
          left(string_agg(p.proname, ',') FILTER (WHERE NOT coalesce(p.proconfig @> ARRAY['search_path=payroll, pg_catalog'], false)), 300) AS detail,
          (SELECT count(*) FROM unnest(ARRAY['fn_guard_closed', 'fn_guard_thr_closed', 'fn_ytd_out_of_scope',
                                            'fn_purge_idempotency', 'fn_component_in_use', 'fn_employee_tax_hist',
-                                           'fn_correct_employee_tax']) w(name)
+                                           'fn_correct_employee_tax', 'fn_gl_final_exists', 'fn_purge_emp_sync_run',
+                                           'fn_guard_holiday', 'fn_update_gl_export_layout', 'fn_purge_slip_pdf',
+                                           'fn_ytd_ids_out_of_scope', 'fn_ytd_conflicts', 'fn_gl_setup_decide',
+                                           'fn_dept_cost_group_decide']) w(name)
            WHERE NOT EXISTS (SELECT 1 FROM pg_proc q WHERE q.proname = w.name AND q.pronamespace = 'payroll'::regnamespace AND q.prosecdef)) AS missing
   FROM pg_proc p WHERE p.pronamespace IN ('payroll'::regnamespace, 'payroll_stg'::regnamespace) AND p.prosecdef
+),
+-- ---- data: jenis NPWP (D-134 (1), T248a) ----
+-- pe_npwp_kind NULL di samping hash = jenis belum diketahui; YTD menghitungnya NPWP 16 digit (sisi ketat), sehingga NPWP 15
+-- digit lama bisa memecah subjek (YTD_ID_CONFLICT, D-134 (5)). FAIL bila karyawan AKTIF (pe_sts_payroll = 2) masih punya hash tanpa
+-- jenis, sampai `sync backfill-npwp-kind -apply` dijalankan (sebelum run F2 pertama); sisa baris = NPWP bukan 15/16 digit, perbaiki
+-- master. Karyawan nonaktif/draft (sts <> 2) tidak dibayar run, jadi hanya WARN (D-134 (6)).
+-- Dibaca lewat query_to_xml (seperti `ver`) supaya hak SELECT yang dicabut hanya membuat acl_tabel FAIL, bukan skrip gagal.
+npwp_kind AS (
+  SELECT (xpath('/row/hashed/text()', q.x))[1]::text::bigint AS hashed,
+         (xpath('/row/unknown/text()', q.x))[1]::text::bigint AS unknown,
+         (xpath('/row/unknown_active/text()', q.x))[1]::text::bigint AS unknown_active
+  FROM (SELECT has_table_privilege('payroll.pyr_employee', 'SELECT') AS ok) p
+  LEFT JOIN LATERAL (
+    SELECT query_to_xml('SELECT count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL) AS hashed,
+      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL) AS unknown,
+      count(*) FILTER (WHERE pe_npwp_hash IS NOT NULL AND pe_npwp_kind IS NULL AND pe_sts_payroll = 2) AS unknown_active
+      FROM payroll.pyr_employee',
+      false, true, '') AS x WHERE p.ok
+  ) q ON true
 ),
 -- ---- role ----
 rl AS (
@@ -239,5 +268,15 @@ results(ord, status, name, detail) AS (
               WHEN bad > 0 THEN bad || ' tanpa search_path=payroll,pg_catalog ' || detail
               ELSE n || ' fungsi, search_path terkunci' END
   FROM secdef
+  UNION ALL
+  -- data
+  SELECT 60, CASE WHEN coalesce(unknown_active, 0) > 0 THEN 'FAIL' WHEN coalesce(unknown, 0) > 0 THEN 'WARN' ELSE 'OK' END, 'npwp_kind',
+         CASE WHEN unknown IS NULL THEN 'tidak dicek (tanpa SELECT pyr_employee, lihat acl_tabel)'
+              WHEN unknown_active > 0 THEN unknown_active || ' karyawan aktif (dari ' || hashed
+                || ' ber-hash NPWP) tanpa pe_npwp_kind (dihitung 16 digit di YTD); jalankan sync backfill-npwp-kind -company N -apply sebelum run F2 pertama'
+                || CASE WHEN unknown > unknown_active THEN '; ' || (unknown - unknown_active) || ' nonaktif juga tanpa jenis (WARN)' ELSE '' END
+              WHEN unknown > 0 THEN unknown || ' karyawan nonaktif (dari ' || hashed || ' ber-hash NPWP) tanpa pe_npwp_kind; tidak menolak deploy, rapikan master bila ingin'
+              ELSE hashed || ' karyawan ber-hash NPWP, jenis terisi' END
+  FROM npwp_kind
 )
 SELECT status || ' ' || name || ' ' || detail FROM results ORDER BY ord, name;

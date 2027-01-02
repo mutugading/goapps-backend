@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+# [T084b] sqlplus PALSU untuk simulasi skrip retirement tanpa Oracle (pola retire.sh T084). TIDAK menjalankan SQL: membaca
+# teks skrip ASLI di folder induk lalu mengemulasi bagian yang diuji, supaya tes gagal bila teks SQL berubah/hilang:
+#   @retire_01_check.sql / @retire_02_generate.sql
+#     - SPOOL pertama skrip harus NAMES.lst dan @@retire_00_names.sql harus dipanggil sebelum SPOOL lain;
+#     - saringan nama: pola REGEXP dan daftar kind DB diambil dari retire_00_names.sql, diterapkan ke katalog fixture
+#       (setiap kind di fixture wajib ada sebagai literal di retire_00_names.sql, mis. 'SYN_TARGET'); nama aneh = baris
+#       X|NAMA-ANEH (hex) di NAMES.lst, ORA-20013, exit 1, tanpa berkas lain;
+#     - lolos: berkas keluaran disintesis dari fixture; header retire_02_revoke.sql / retire_03_drop.sql dan blok cek akhir
+#       DI-RENDER dari literal SELECT di retire_02_generate.sql (substitusi &var seperti SQL*Plus).
+#   @retire_02_revoke.sql / @retire_03_drop.sql (hasil render di atas)
+#     - DEFINE (lanjutan '-' di akhir baris perintah SQL*Plus ditiru), ACCEPT konfirmasi (env FAKE_KONFIRMASI), @RETIRE_REVOKE.DONE (tidak ada = SP2-0310, lanjut);
+#     - blok PL/SQL prasyarat: kondisi yang dikenali (DBID, DB_NAME UPPER, 24 jam, frasa, marker REVOKE) dievaluasi dengan
+#       nilai fixture + FAKE_NOW; pola yang tidak dikenali = gagal (tes harus diperbarui bersama SQL);
+#     - revoke: SPOOL RETIRE_REVOKE.DONE + SELECT marker di-render (d.dbid, SYSDATE = FAKE_NOW);
+#     - drop: berhenti sesudah blok prasyarat pertama lulus ("PRASYARAT LULUS"); DROP tidak diemulasi.
+# Env: FAKE_SCENARIO (berkas katalog dipisah ':'; berkas berikutnya menimpa kunci tunggal, NAME/TABLE/RECYCLE ditambah), FAKE_NOW (YYYY-MM-DD HH24:MI:SS, default sekarang), FAKE_KONFIRMASI.
+# [T084c] FAKE_SKIP (berkas keluaran yang tidak ditulis, dipisah ','), FAKE_INJECT_HEAD/_REVOKE/_DROP (baris sisipan di
+# berkas keluaran, escape \\n) untuk retire_test.sh; TABLE boleh punya kolom ke-4 <KOLOM:TIPE,...> (teks sidik GEN).
+# [T084d] FAKE_POST: perintah bash yang dijalankan di folder keluaran sesudah check/generate menulis berkasnya (mutasi semantik:
+# keluaran yang bentuknya sah tetapi nama/angkanya dipalsukan, seperti sqlplus/katalog yang tersusupi).
+import datetime as dt
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ORA = os.path.dirname(HERE)
+
+
+def now():
+    v = os.environ.get('FAKE_NOW')
+    return dt.datetime.strptime(v, '%Y-%m-%d %H:%M:%S') if v else dt.datetime.now().replace(microsecond=0)
+
+
+def die(msg, code=1):
+    print(msg)
+    sys.exit(code)
+
+
+def load_scenario():
+    sc = {'NAME': [], 'TABLE': [], 'RECYCLE': []}
+    for path in os.environ['FAKE_SCENARIO'].split(':'):
+      with open(path, encoding='utf-8') as f:
+        for ln in f:
+            ln = ln.rstrip('\n')
+            if not ln or ln.startswith('#'):
+                continue
+            k, rest = ln.split(' ', 1)
+            if k == 'NAME':
+                kind, nm = rest.split(' ', 1)
+                sc['NAME'].append((kind, nm.encode().decode('unicode_escape')))
+            elif k == 'TABLE':
+                sc['TABLE'].append(rest.split(' '))
+            elif k == 'RECYCLE':
+                sc['RECYCLE'].append(rest)
+            else:
+                sc[k] = rest
+    return sc
+
+
+def read(name):
+    with open(os.path.join(ORA, name), encoding='utf-8') as f:
+        return f.read()
+
+
+def scope_defines():
+    d = {}
+    for m in re.finditer(r"^DEFINE (\w+)\s*=\s*('([^']*)'|\"([^\"]*)\")\s*$", read('retire_00_scope.sql'), re.M):
+        d[m.group(1)] = m.group(3) if m.group(3) is not None else m.group(4)
+    return d
+
+
+def subst(text, defs):
+    # SQL*Plus: &name (titik sesudahnya = penyambung, ikut dibuang); nama tidak dikenal = prompt -> di sini gagal.
+    def rep(m):
+        if m.group(1) not in defs:
+            die('SP2-FAKE: substitusi &%s tidak terdefinisi' % m.group(1), 2)
+        return defs[m.group(1)]
+    return re.sub(r'&(\w+)\.?', rep, text)
+
+
+def render(expr, defs, rt):
+    """Render ekspresi SELECT berupa sambungan literal ('..', q'~..~', CHR(n), USER, d.dbid, TO_CHAR(SYSDATE, 'fmt'))."""
+    expr = subst(expr, defs)
+    out, i = [], 0
+    fmts = {'YYYYMMDD': '%Y%m%d', 'YYYY-MM-DD HH24:MI:SS': '%Y-%m-%d %H:%M:%S'}
+    while i < len(expr):
+        c = expr[i]
+        if c.isspace() or expr.startswith('||', i):
+            i += 1 if c.isspace() else 2
+            continue
+        if expr.startswith("q'~", i):
+            j = expr.index("~'", i + 3)
+            out.append(expr[i + 3:j])
+            i = j + 2
+            continue
+        if c == "'":
+            j, buf = i + 1, []
+            while True:
+                if expr[j] == "'" and expr[j + 1:j + 2] == "'":
+                    buf.append("'")
+                    j += 2
+                elif expr[j] == "'":
+                    break
+                else:
+                    buf.append(expr[j])
+                    j += 1
+            out.append(''.join(buf))
+            i = j + 1
+            continue
+        m = re.match(r"CHR\((\d+)\)|USER\b|d\.dbid\b|TO_CHAR\(SYSDATE, '([^']+)'\)", expr[i:])
+        if not m:
+            die('SP2-FAKE: token tidak dikenal di render: %r' % expr[i:i + 60], 2)
+        if m.group(1):
+            out.append(chr(int(m.group(1))))
+        elif m.group(0) == 'USER':
+            out.append(rt['user'])
+        elif m.group(0) == 'd.dbid':
+            out.append(rt['dbid'])
+        else:
+            out.append(rt['now'].strftime(fmts[m.group(2)]))
+        i += len(m.group(0))
+    return ''.join(out)
+
+
+def select_after(text, marker):
+    """Ekspresi SELECT pertama sesudah baris marker, sampai '  FROM dual;'."""
+    i = text.index(marker)
+    j = text.index('SELECT ', i)
+    k = text.index('\n  FROM dual;', j)
+    return text[j + 7:k]
+
+
+def names_filter(sc, script):
+    names = read('retire_00_names.sql')
+    body = read(script)
+    spools = re.findall(r'^SPOOL (\S+)', body, re.M)
+    if not spools or spools[0] != 'NAMES.lst':
+        die('FAKE: SPOOL pertama %s bukan NAMES.lst' % script, 2)
+    if body.index('@@retire_00_names.sql') > body.index('SPOOL ' + spools[1]):
+        die('FAKE: saringan nama dipanggil sesudah SPOOL keluaran lain', 2)
+    m_db = re.search(r"kind IN \(([^)]*)\) AND REGEXP_LIKE\(nm, '([^']*)'\)", names)
+    m_ot = re.search(r"kind NOT IN \(([^)]*)\) AND REGEXP_LIKE\(nm, '([^']*)'\)", names)
+    m_len = re.search(r'LENGTH\(nm\) > (\d+)', names)
+    if not (m_db and m_ot and m_len):
+        die('FAKE: pola saringan di retire_00_names.sql tidak dikenali', 2)
+    db_kinds = re.findall(r"'(\w+)'", m_db.group(1))
+    cat = [('DB', sc['DB_NAME']), ('DB_UNIQUE', sc['DB_UNIQUE_NAME']), ('USER', 'RETIRE_DBA'), ('OWNER', 'MGTDAT')]
+    cat += [('TABLE', t[0]) for t in sc['TABLE']] + sc['NAME']
+    bad = []
+    for kind, nm in cat:
+        if "'%s'" % kind not in names:
+            die('FAKE: kind %s tidak disaring di retire_00_names.sql' % kind, 2)
+        pat = m_db.group(2) if kind in db_kinds else m_ot.group(2)
+        if nm == '' or len(nm) > int(m_len.group(1)) or re.search(pat, nm):
+            bad.append('X|NAMA-ANEH|%s|hex=%s' % (kind, nm.encode().hex().upper()))
+    with open('NAMES.lst', 'w') as f:
+        f.write(''.join(b + '\n' for b in sorted(bad)))
+    if bad:
+        die('ORA-20013: retire: %d nama katalog di luar ^[A-Z0-9_$#]+$ (baris X|NAMA-ANEH di NAMES.lst)' % len(bad))
+
+
+def gen_defines(sc, gen):
+    d = scope_defines()
+    up = "UPPER(SYS_CONTEXT('USERENV', 'DB_NAME')) AS db_name_" in gen
+    d.update(db_name_=sc['DB_NAME'].upper() if up else sc['DB_NAME'],
+             db_uniq_=sc['DB_UNIQUE_NAME'].upper() if up else sc['DB_UNIQUE_NAME'],
+             db_id_=sc['DBID'], gen_at_=now().strftime('%Y-%m-%d %H:%M:%S'),
+             con_name_=sc.get('CON_NAME', '-'), con_dbid_=sc.get('CON_DBID', '-'))
+    return d
+
+
+def post():
+    cmd = os.environ.get('FAKE_POST')
+    if cmd:
+        subprocess.run(['bash', '-c', cmd], check=True)
+
+def run_check(sc):
+    names_filter(sc, 'retire_01_check.sql')
+    skip = os.environ.get('FAKE_SKIP', '').split(',')
+    if 'retire_01_check.txt' not in skip:
+      with open('retire_01_check.txt', 'w') as f:
+        f.write('# retire_01_check db=%s dbid=%s unique=%s con=%s con_dbid=%s user=RETIRE_DBA\nZ|SUMMARY|tabel=%d\n'
+                % (sc['DB_NAME'], sc['DBID'], sc['DB_UNIQUE_NAME'], sc.get('CON_NAME', '-').upper(), sc.get('CON_DBID', '-'),
+                   len(sc['TABLE'])))
+        for b in sc['RECYCLE']:
+            f.write('F|RECYCLEBIN|MGT_PAYROLL_OLD|TABLE|%s|droptime=2026-01-01:00:00:00\n' % b)
+        # [T084d] bagian B/E (format retire_01_check.sql): grant + synonym publik yang sama dengan keluaran run_generate.
+        for t in sc['TABLE']:
+            f.write('B|TABPRIV|APP|SELECT|%s|grantor=MGTDAT|grantable=NO\n' % t[0])
+        f.write('E|PUBLICSYN|PUBLIC.%s|->|%s|db_link=-\n' % (sc['TABLE'][0][0], sc['TABLE'][0][0]))
+    if 'FINGERPRINT.lst' not in skip:
+      with open('FINGERPRINT.lst', 'w') as f:
+        f.writelines('%s|%s|%s|DROP\n' % tuple(t[:3]) for t in sc['TABLE'])
+    if 'DONE.LST' not in skip:
+      with open('DONE.LST', 'w') as f:
+        f.write('DONE retire_01_check %s db=%s dbid=%s\n' % (now(), sc['DB_NAME'], sc['DBID']))
+    post()
+
+
+# [T084c] Teks GEN retire_00_tables.sql (cek isi per tabel, cek FK -20035 dengan sys.odcivarchar2list, DROP) ditiru dalam
+# format yang sama, supaya whitelist retire.sh diuji pada bentuk keluaran sebenarnya. Setiap fragmen di bawah wajib ada
+# persis di retire_00_tables.sql; berubah = fake gagal (exit 2) dan tes harus diperbarui bersama SQL.
+TABLES_FRAGMENTS = [
+    "'DECLARE n NUMBER; h NUMBER; BEGIN EXECUTE IMMEDIATE '''",
+    "''' INTO n, h; IF n <> ' || n || ' OR h <> ' || h",
+    "' THEN RAISE_APPLICATION_ERROR(-20036, ''isi ' || t.table_name",
+    "' berubah sejak generate: arsip ulang (T085), generate ulang, jangan lanjut''); END IF; END;'",
+    "CHR(10) || ' || CHR(124) || '",
+    "'SELECT COUNT(*), NVL(SUM(ORA_HASH(' || r || ')), 0) FROM \"&owner\".\"' || p_table || '\"'",
+    "x := 'TO_CHAR(' || x || q'~, 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')~';",
+    "x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISS', 'NLS_CALENDAR=GREGORIAN')~';",
+    "x := 'TO_CHAR(' || x || q'~, 'SYYYYMMDDHH24MISSFF9', 'NLS_CALENDAR=GREGORIAN')~';",
+    "x := 'RAWTOHEX(' || x || ')';",
+    "'DROP TABLE \"&owner\".\"' || drops(i) || '\" CASCADE CONSTRAINTS PURGE;'",
+    "'   WHERE c.constraint_type = ''R'' AND p.owner = ''&owner'' AND p.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list('",
+    "'     AND NOT (c.owner = ''&owner'' AND c.table_name IN (SELECT column_value FROM TABLE(sys.odcivarchar2list('",
+]
+NUM_FMT = ", 'TM9', 'NLS_NUMERIC_CHARACTERS=''.,''')"
+
+
+def col_expr(c, t):
+    x = '"%s"' % c
+    if t in ('VARCHAR2', 'CHAR', 'NVARCHAR2', 'NCHAR'):
+        return x
+    if t in ('NUMBER', 'FLOAT', 'BINARY_FLOAT', 'BINARY_DOUBLE'):
+        return 'TO_CHAR(' + x + NUM_FMT
+    if t == 'DATE':
+        return 'TO_CHAR(' + x + ", 'SYYYYMMDDHH24MISS', 'NLS_CALENDAR=GREGORIAN')"
+    if t.startswith('TIMESTAMP'):
+        return 'TO_CHAR(' + x + ", 'SYYYYMMDDHH24MISSFF9', 'NLS_CALENDAR=GREGORIAN')"
+    if t == 'RAW':
+        return 'RAWTOHEX(' + x + ')'
+    if t in ('CLOB', 'NCLOB'):
+        return 'TO_CHAR(DBMS_LOB.GETLENGTH(' + x + ')' + NUM_FMT + ' || CHR(58) || TO_CHAR(DBMS_LOB.SUBSTR(' + x + ', 1000, 1))'
+    if t == 'BLOB':
+        return 'TO_CHAR(DBMS_LOB.GETLENGTH(' + x + ')' + NUM_FMT
+    return die('ORA-20041: retire: tipe kolom tidak didukung %s' % t)
+
+
+def gen_tables(t_rows):
+    src = read('retire_00_tables.sql')
+    for frag in TABLES_FRAGMENTS:
+        if frag not in src:
+            die('FAKE: fragmen GEN tidak ada lagi di retire_00_tables.sql (perbarui fake_sqlplus): ' + frag, 2)
+    out, drops = [], []
+    for t in t_rows:
+        cols = [c.split(':', 1) for c in (t[3] if len(t) > 3 else 'ID:NUMBER').split(',')]
+        r = '\n || CHR(124) || '.join('ORA_HASH(%s)' % col_expr(c, ty) for c, ty in cols)
+        q = 'SELECT COUNT(*), NVL(SUM(ORA_HASH(' + r + ')), 0) FROM "MGTDAT"."' + t[0] + '"'
+        drops.append(t[0])
+        out.append('-- FP|%s|%s|%s' % tuple(t[:3]))
+        out.append("DECLARE n NUMBER; h NUMBER; BEGIN EXECUTE IMMEDIATE '" + q.replace("'", "''") + "' INTO n, h; IF n <> "
+                   + t[1] + ' OR h <> ' + t[2] + " THEN RAISE_APPLICATION_ERROR(-20036, 'isi " + t[0]
+                   + " berubah sejak generate: arsip ulang (T085), generate ulang, jangan lanjut'); END IF; END;")
+        out.append('/')
+    lst = ["     '" + d + "'" + (',' if i < len(drops) - 1 else '') for i, d in enumerate(drops)]
+    out.append('-- FK ke tabel DROP dari tabel yang tidak di-DROP (HELD/schema lain) = berhenti (CASCADE tidak boleh menghapusnya).')
+    out += ['DECLARE n NUMBER; BEGIN', '  SELECT COUNT(*) INTO n FROM dba_constraints c',
+            '    JOIN dba_constraints p ON p.owner = c.r_owner AND p.constraint_name = c.r_constraint_name',
+            "   WHERE c.constraint_type = 'R' AND p.owner = 'MGTDAT' AND p.table_name IN "
+            "(SELECT column_value FROM TABLE(sys.odcivarchar2list("]
+    out += lst + ['     )))', "     AND NOT (c.owner = 'MGTDAT' AND c.table_name IN "
+                  "(SELECT column_value FROM TABLE(sys.odcivarchar2list("]
+    out += lst + ['     ))));',
+                  "  IF n > 0 THEN RAISE_APPLICATION_ERROR(-20035, n || ' FK dari tabel DITAHAN/luar cakupan merujuk tabel DROP: "
+                  "tahan induknya juga atau alihkan FK dulu'); END IF;", 'END;', '/',
+                  '-- Semua cek isi lulus. DROP tabel (struktur + data, tidak masuk recyclebin):']
+    for i, d in enumerate(drops):
+        out.append('-- tabel %d/%d' % (i + 1, len(drops)))
+        out.append('DROP TABLE "MGTDAT"."%s" CASCADE CONSTRAINTS PURGE;' % d)
+    return '\n'.join(out) + '\n'
+
+
+def inject(env):
+    """[T084c] Baris sisipan untuk uji whitelist retire.sh (escape \\n), meniru keluaran yang tersusupi."""
+    v = os.environ.get(env, '')
+    return v.encode().decode('unicode_escape') + '\n' if v else ''
+
+
+def with_head(text):
+    """FAKE_INJECT_HEAD disisipkan sesudah baris pertama (sebelum blok prasyarat)."""
+    first, rest = text.split('\n', 1)
+    return first + '\n' + inject('FAKE_INJECT_HEAD') + rest
+
+
+def run_generate(sc):
+    names_filter(sc, 'retire_02_generate.sql')
+    gen = read('retire_02_generate.sql')
+    defs = gen_defines(sc, gen)
+    rt = {'user': 'RETIRE_DBA', 'dbid': sc['DBID'], 'now': now()}
+    skip = os.environ.get('FAKE_SKIP', '').split(',')
+    with open('RETIRE_TABLES.lst', 'w') as f:
+        f.writelines(t[0] + '\n' for t in sc['TABLE'])
+    if 'EXTDEP.lst' not in skip:
+        open('EXTDEP.lst', 'w').close()
+    with open('retire_02_revoke.sql', 'w') as f:
+        f.write(with_head(render(select_after(gen, 'SPOOL retire_02_revoke.sql'), defs, rt) + '\n'))
+        for t in sc['TABLE']:
+            f.write('-- APP SELECT %s grantor=MGTDAT\nREVOKE SELECT ON "MGTDAT"."%s" FROM "APP";\n' % (t[0], t[0]))
+        f.write('-- synonym publik -> MGTDAT.%s\nDROP PUBLIC SYNONYM "%s";\n' % (sc['TABLE'][0][0], sc['TABLE'][0][0]))
+        f.write(inject('FAKE_INJECT_REVOKE'))
+        i = gen.index("SELECT '-- Cek akhir: sisa grant")
+        f.write(render(gen[i + 7:gen.index('\n  FROM dual;', i)], defs, rt) + '\n')
+    with open('retire_03_drop.sql', 'w') as f:
+        f.write(with_head(render(select_after(gen, 'SPOOL retire_03_drop.sql'), defs, rt) + '\n'))
+        f.write(gen_tables(sc['TABLE']))
+        for b in sc['RECYCLE']:
+            f.write('-- recyclebin: dulu MGT_PAYROLL_OLD drop 2026-01-01:00:00:00\nPURGE TABLE "MGTDAT"."%s";\n' % b)
+        f.write(inject('FAKE_INJECT_DROP'))
+        i = gen.index("SELECT '-- Cek akhir (dicatat")
+        f.write(render(gen[i + 7:gen.index('\n  FROM dual;', i)], defs, rt) + '\n')
+    if 'DONE.LST' not in skip:
+        with open('DONE.LST', 'w') as f:
+            f.write('DONE retire_02_generate %s db=%s dbid=%s\n' % (defs['gen_at_'], defs['db_name_'], sc['DBID']))
+    post()
+
+
+def eval_guard(block, sc, defs):
+    """Evaluasi kondisi prasyarat yang dikenali; urutan = urutan di teks. Pola wajib: DBID + 24 jam + frasa."""
+    b = subst(block, defs)
+    t_now = now()
+    checks = []
+
+    def add(pat, fn, required=True):
+        m = re.search(pat, b, re.S)
+        if m:
+            checks.append((m.start(), m, fn))
+        elif required:
+            die('FAKE: pola prasyarat tidak dikenali: %s' % pat, 2)
+
+    add(r"OR dbid_ <> (\d+) THEN\s+RAISE_APPLICATION_ERROR\((-\d+)",
+        lambda m: m.group(1) != sc['DBID'])
+    add(r"UPPER\(SYS_CONTEXT\('USERENV', 'DB_NAME'\)\) <> '([^']+)'.*?RAISE_APPLICATION_ERROR\((-\d+)",
+        lambda m: sc['DB_NAME'].upper() != m.group(1))
+    add(r"IF SYSDATE > TO_DATE\('([^']+)', 'YYYY-MM-DD HH24:MI:SS'\) \+ 1 THEN\s+RAISE_APPLICATION_ERROR\((-\d+)",
+        lambda m: t_now > dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M:%S') + dt.timedelta(days=1))
+    add(r"IF NVL\(q'~(.*?)~', '~'\) <> '([^']+)' THEN\s+RAISE_APPLICATION_ERROR\((-\d+)",
+        lambda m: (m.group(1) or '~') != m.group(2))
+    add(r"IF NVL\(con_, '-'\) <> '([^']+)' OR NVL\(cdbid_, '-'\) <> '([^']+)' THEN\s+RAISE_APPLICATION_ERROR\((-\d+)",
+        lambda m: m.group(1) != '-' and (sc.get('CON_NAME', '-').upper() != m.group(1)
+                                         or sc.get('CON_DBID', '-') != m.group(2)),
+        required='CON_NAME' in block)
+    marker = 'revoke_at' in block
+    if marker:
+        add(r"IF NOT REGEXP_LIKE\(q'~(.*?)~', '([^']+)'\)\s+OR NOT REGEXP_LIKE\(q'~(.*?)~', '([^']+)'\) THEN\s+"
+            r"RAISE_APPLICATION_ERROR\((-\d+)",
+            lambda m: not (re.search(m.group(2), m.group(1)) and re.search(m.group(4), m.group(3))))
+        add(r"IF TO_NUMBER\(q'~(.*?)~'\) <> dbid_ OR q'~(.*?)~' <> '([^']*)' THEN\s+RAISE_APPLICATION_ERROR\((-\d+)",
+            lambda m: m.group(1) != sc['DBID'] or m.group(2) != m.group(3))
+        add(r"rv := TO_DATE\(q'~(.*?)~', 'YYYY-MM-DD HH24:MI:SS'\);\s+IF rv > SYSDATE OR SYSDATE - rv < (\d+) THEN\s+"
+            r"RAISE_APPLICATION_ERROR\((-\d+)",
+            lambda m: (lambda rv: rv > t_now or (t_now - rv) < dt.timedelta(days=int(m.group(2))))(
+                dt.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M:%S')))
+    for _, m, fn in sorted(checks, key=lambda x: x[0]):
+        if fn(m):
+            die('ORA%s: prasyarat gagal (emulasi %s)' % (m.groups()[-1], m.group(0).split('\n')[0][:70]))
+    return marker
+
+
+SQLPLUS_CMD = re.compile(r'^(DEFINE|UNDEFINE|SET|SPOOL|ACCEPT|PROMPT|COLUMN|WHENEVER|@)', re.I)
+DEFINE_RE = re.compile(r"DEFINE (\w+)\s*=\s*(?:'([^']*)'|\"([^\"]*)\"|(\S+))$")
+
+
+def join_continuations(text):
+    """Tiru SQL*Plus: perintah SQL*Plus yang berakhir '-' disambung ke baris berikutnya (tanda '-' dibuang)."""
+    out, buf = [], None
+    for ln in text.split('\n'):
+        if buf is not None:
+            ln = buf + ' ' + ln.strip()
+            buf = None
+        if SQLPLUS_CMD.match(ln.strip()) and ln.rstrip().endswith('-'):
+            buf = ln.rstrip()[:-1].rstrip()
+            continue
+        out.append(ln)
+    if buf is not None:
+        out.append(buf)
+    return out
+
+
+def apply_define(defs, ln):
+    """DEFINE nama = nilai. Nilai tanpa kutip yang memuat spasi (mis. hasil sambungan '-') = SP2-0136, tidak diset."""
+    if not ln.upper().startswith('DEFINE '):
+        return False
+    m = DEFINE_RE.match(ln)
+    if m:
+        defs[m.group(1)] = next(g for g in m.groups()[1:] if g is not None)
+    else:
+        print('SP2-0136: DEFINE requires an equal sign / nilai tidak sah: ' + ln[:80])
+    return True
+
+
+def run_output(sc, path):
+    """Jalankan berkas keluaran (retire_02_revoke.sql / retire_03_drop.sql) secara emulasi."""
+    defs = {}
+    lines = join_continuations(open(path, encoding='utf-8').read())
+    i, guarded, drop = 0, False, os.path.basename(path).startswith('retire_03')
+    while i < len(lines):
+        ln = lines[i].strip()
+        i += 1
+        if apply_define(defs, ln):
+            pass
+        elif ln.startswith('ACCEPT konfirmasi'):
+            defs['konfirmasi'] = os.environ.get('FAKE_KONFIRMASI', '')
+        elif ln.startswith('ACCEPT'):
+            die('FAKE: ACCEPT tak terduga: ' + ln, 2)
+        elif ln.startswith('@'):
+            fn = ln[1:]
+            if not os.path.exists(fn):
+                print('SP2-0310: unable to open file "%s"' % fn)
+                continue
+            for ml in join_continuations(open(fn, encoding='utf-8').read()):
+                apply_define(defs, ml.strip())
+        elif ln == 'DECLARE':
+            j = lines.index('/', i)
+            block = '\n'.join(lines[i - 1:j])
+            i = j + 1
+            if not guarded:
+                eval_guard(block, sc, defs)
+                guarded = True
+                if drop:
+                    print('PRASYARAT LULUS (DB, 24 jam, frasa, marker REVOKE); sisa skrip tidak diemulasi')
+                    return
+            elif '-20025' in block and os.environ.get('FAKE_SISA_GRANT', '0') != '0':
+                die('ORA-20025: masih ada grant (emulasi)')
+        elif ln == 'SPOOL RETIRE_REVOKE.DONE':
+            j = next(k for k in range(i, len(lines)) if lines[k].startswith('SELECT '))
+            k = next(k for k in range(j, len(lines)) if lines[k].rstrip().endswith('FROM v$database d;'))
+            expr = '\n'.join(lines[j:k + 1])[7:]
+            expr = expr[:expr.rindex(' FROM v$database d;')]
+            with open('RETIRE_REVOKE.DONE', 'w') as f:
+                f.write(render(expr, defs, {'user': 'RETIRE_DBA', 'dbid': sc['DBID'], 'now': now()}) + '\n')
+            i = k + 1
+        elif ln == 'EXIT':
+            return
+    if not guarded:
+        die('FAKE: berkas keluaran tanpa blok prasyarat', 2)
+
+
+def main():
+    sc = load_scenario()
+    script = None
+    for ln in sys.stdin:
+        ln = ln.strip()
+        if ln.startswith('@'):
+            script = ln[1:]
+    if not script:
+        die('FAKE: tidak ada @skrip di stdin', 2)
+    base = os.path.basename(script)
+    if base == 'retire_01_check.sql':
+        run_check(sc)
+    elif base == 'retire_02_generate.sql':
+        run_generate(sc)
+    elif base in ('retire_02_revoke.sql', 'retire_03_drop.sql'):
+        run_output(sc, script)
+    else:
+        die('FAKE: skrip tidak dikenal ' + base, 2)
+
+
+main()

@@ -83,3 +83,15 @@ func TestGlSetupRejectsBareAllowExceptions(t *testing.T) {
 		t.Fatalf("want D-114 refusal, got %v", err)
 	}
 }
+
+func TestPruneSlipPDFRequiresDSNAndCompany(t *testing.T) {
+	t.Setenv("PAYROLL_ETL_DSN", "")
+	if err := pruneSlipPDF([]string{"-company", "1"}); err == nil {
+		t.Fatal("tanpa -dsn harus ditolak")
+	}
+	for _, c := range []string{"0", "-1", "40000"} {
+		if err := pruneSlipPDF([]string{"-dsn", "postgres://x", "-company", c}); err == nil {
+			t.Fatalf("-company %s harus ditolak sebelum konek", c)
+		}
+	}
+}

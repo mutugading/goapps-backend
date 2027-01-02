@@ -4,6 +4,7 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"fmt"
@@ -218,6 +219,36 @@ func TestEmployeeCreateGetListUpdate(t *testing.T) {
 	if upd.GetData().GetNpwp() != rawNPWP || upd.GetData().GetKtp() != rawKTP {
 		t.Fatal("empty PII on update must keep the stored value")
 	}
+	// D-108 (2)(a): update tanpa KTP = hash lama tetap; KTP baru valid = hash baru; KTP tidak valid = NULL.
+	if !bytes.Equal(ktpHashOf(t, e.GetId()), postgres.KTPHash([]byte(hmacKey), rawKTP)) {
+		t.Fatal("update tanpa KTP harus mempertahankan pe_ktp_hash")
+	}
+	const newKTP = "3372010101010002"
+	in = input("Budi S. Updated")
+	in.Npwp, in.Ktp, in.BankAcnt = "", newKTP, ""
+	upd, err = handler.UpdateEmployee(ctxFor(t, userRW, permsRW...), &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: upd.GetData().GetEtag()})
+	if err != nil {
+		t.Fatalf("update ktp: %v", err)
+	}
+	if !bytes.Equal(ktpHashOf(t, e.GetId()), postgres.KTPHash([]byte(hmacKey), newKTP)) {
+		t.Fatal("KTP baru harus mengganti pe_ktp_hash")
+	}
+	in.Ktp = "12345"
+	if _, err = handler.UpdateEmployee(ctxFor(t, userRW, permsRW...), &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: upd.GetData().GetEtag()}); err != nil {
+		t.Fatalf("update ktp tidak valid: %v", err)
+	}
+	if ktpHashOf(t, e.GetId()) != nil {
+		t.Fatal("KTP tidak valid harus menghasilkan pe_ktp_hash NULL")
+	}
+}
+
+func ktpHashOf(t *testing.T, id int64) []byte {
+	t.Helper()
+	var h []byte
+	if err := ownDB.QueryRow(`SELECT pe_ktp_hash FROM payroll.pyr_employee WHERE pe_id=$1`, id).Scan(&h); err != nil {
+		t.Fatal(err)
+	}
+	return h
 }
 
 // T033i: tax_id harus kode EMPTAX rule set ACTIVE; kosong diizinkan (belum diketahui), typo/RETIRED ditolak.
@@ -251,6 +282,151 @@ func TestEmployeeTaxIDValidated(t *testing.T) {
 	in.Nama = "Ganti Nama Saja"
 	if _, err := handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()}); err != nil {
 		t.Fatalf("update nama, tax_id lama K/1 tetap: %v", err)
+	}
+}
+
+// T249 (D-134 (2)): activation (pe_sts_payroll 1 -> 2) needs a 16-digit NPWP or a valid KTP; only the transition is checked.
+func TestEmployeeActivationNeedsTaxIdentity(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	draft := func(nik, npwp, ktp string) *payrollv1.Employee {
+		in := input("Draft " + nik)
+		in.StsPayroll, in.Npwp, in.Ktp = 1, npwp, ktp
+		resp, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in})
+		if err != nil {
+			t.Fatalf("create draft %s: %v", nik, err)
+		}
+		return resp.GetData()
+	}
+	activate := func(e *payrollv1.Employee, npwp, ktp string) (*payrollv1.UpdateEmployeeResponse, error) {
+		in := input(e.GetNama())
+		in.StsPayroll, in.Npwp, in.Ktp = 2, npwp, ktp
+		return handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()})
+	}
+	stsOf := func(id int64) int {
+		var v int
+		if err := ownDB.QueryRow(`SELECT pe_sts_payroll FROM payroll.pyr_employee WHERE pe_id=$1`, id).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+
+	// no identity at all, and NPWP 15 digits alone: rejected, the row stays a draft
+	for _, c := range []struct{ nik, npwp string }{{"ACT01", ""}, {"ACT02", rawNPWP}} {
+		e := draft(c.nik, c.npwp, "")
+		if _, err := activate(e, "", ""); err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("%s: want VALIDATION, got %v", c.nik, err)
+		}
+		if got := stsOf(e.GetId()); got != 1 {
+			t.Fatalf("%s: pe_sts_payroll = %d after the rejection, want 1", c.nik, got)
+		}
+	}
+	// KTP supplied with the activation, stored KTP kept (empty input), 16-digit NPWP only: accepted
+	e := draft("ACT03", "", "")
+	if _, err := activate(e, "", rawKTP); err != nil {
+		t.Fatalf("activate with KTP: %v", err)
+	}
+	e = draft("ACT04", "", rawKTP)
+	if _, err := activate(e, "", ""); err != nil {
+		t.Fatalf("activate with the stored KTP: %v", err)
+	}
+	e = draft("ACT05", "", "")
+	if _, err := activate(e, "3372010101010009", ""); err != nil {
+		t.Fatalf("activate with NPWP 16 digits: %v", err)
+	}
+	// an already active employee without identity (ETL data) is not rejected by an unrelated update
+	e = draft("ACT06", "", "")
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_sts_payroll = 2 WHERE pe_id = $1`, e.GetId()); err != nil {
+		t.Fatal(err)
+	}
+	in := input("ACT06 ganti nama")
+	in.Npwp, in.Ktp = "", ""
+	if _, err := handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()}); err != nil {
+		t.Fatalf("update of an active employee without identity must pass: %v", err)
+	}
+}
+
+// T249a (D-134 (2)): CreateEmployee straight as active (pe_sts_payroll 2) is an activation too: without a 16-digit NPWP
+// or a valid KTP it is rejected (VALIDATION, field ktp, no row); with a KTP or a 16-digit NPWP it is accepted; a draft
+// (sts 1) without identity is accepted.
+func TestCreateEmployeeActiveNeedsTaxIdentity(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	create := func(nik string, sts int32, npwp, ktp string) error {
+		in := input("Create " + nik)
+		in.StsPayroll, in.Npwp, in.Ktp = sts, npwp, ktp
+		_, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in})
+		return err
+	}
+	rows := func(nik string) int {
+		var n int
+		if err := ownDB.QueryRow(`SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik=$1`, nik).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	// active without identity (nothing at all, NPWP 15 digits only): rejected and rolled back
+	for _, c := range []struct{ nik, npwp string }{{"CAC01", ""}, {"CAC02", rawNPWP}} {
+		err := create(c.nik, 2, c.npwp, "")
+		if err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("%s: want VALIDATION, got %v", c.nik, err)
+		}
+		if n := rows(c.nik); n != 0 {
+			t.Fatalf("%s: rejected create left %d rows", c.nik, n)
+		}
+	}
+	if err := create("CAC03", 2, "", rawKTP); err != nil {
+		t.Fatalf("active with KTP: %v", err)
+	}
+	if err := create("CAC04", 2, "3372010101010009", ""); err != nil {
+		t.Fatalf("active with NPWP 16 digits: %v", err)
+	}
+	if err := create("CAC05", 1, "", ""); err != nil {
+		t.Fatalf("draft without identity: %v", err)
+	}
+}
+
+// T248b (D-134 (6)): Create/UpdateEmployee reject an NPWP that is not 15/16 digits (VALIDATION, field npwp); an empty NPWP
+// stays allowed and a valid one stores its kind, so no pe_npwp_hash row without pe_npwp_kind is born from the master.
+func TestEmployeeRejectsNPWPNot15Or16Digits(t *testing.T) {
+	ctx := ctxFor(t, userRW, permsRW...)
+	for i, bad := range []string{"12345678901234", "33720101010100011", "abc", "0000000000000000"} {
+		in := input("NPWP buruk")
+		in.Npwp = bad
+		nik := fmt.Sprintf("NPB%02d", i)
+		if _, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: nik, Input: in}); err == nil || code(t, err) != apperr.CodeValidation {
+			t.Fatalf("create with NPWP %q: want VALIDATION, got %v", bad, err)
+		}
+		var n int
+		if err := ownDB.QueryRow(`SELECT count(*) FROM payroll.pyr_employee WHERE pe_nik=$1`, nik).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("create with NPWP %q left %d rows (err %v)", bad, n, err)
+		}
+	}
+	// update: a bad NPWP is rejected and the stored value and version stay
+	e := mustCreate(t, "NPB90", "NPWP valid")
+	in := input("NPWP valid")
+	in.Npwp = "12345678901234"
+	if _, err := handler.UpdateEmployee(ctx, &payrollv1.UpdateEmployeeRequest{Id: e.GetId(), Input: in, IfMatch: e.GetEtag()}); err == nil || code(t, err) != apperr.CodeValidation {
+		t.Fatalf("update with a 14-digit NPWP: want VALIDATION, got %v", err)
+	}
+	var kind sql.NullInt16
+	var hashed bool
+	if err := ownDB.QueryRow(`SELECT pe_npwp_kind, pe_npwp_hash IS NOT NULL FROM payroll.pyr_employee WHERE pe_id=$1`, e.GetId()).Scan(&kind, &hashed); err != nil {
+		t.Fatal(err)
+	}
+	if !hashed || !kind.Valid || kind.Int16 != 15 {
+		t.Fatalf("stored NPWP after the rejected update: hashed=%v kind=%+v, want hashed kind 15", hashed, kind)
+	}
+	// empty NPWP is allowed on create (no hash, no kind)
+	in = input("Tanpa NPWP")
+	in.Npwp = ""
+	r, err := handler.CreateEmployee(ctx, &payrollv1.CreateEmployeeRequest{CompanyId: 1, Division: "SOLO", Nik: "NPB91", Input: in})
+	if err != nil {
+		t.Fatalf("create with an empty NPWP: %v", err)
+	}
+	if err := ownDB.QueryRow(`SELECT pe_npwp_kind, pe_npwp_hash IS NOT NULL FROM payroll.pyr_employee WHERE pe_id=$1`, r.GetData().GetId()).Scan(&kind, &hashed); err != nil {
+		t.Fatal(err)
+	}
+	if hashed || kind.Valid {
+		t.Fatalf("empty NPWP: hashed=%v kind=%+v, want neither", hashed, kind)
 	}
 }
 
@@ -289,6 +465,10 @@ func TestPIIEncryptedAtRestAndMaskedWithoutPermission(t *testing.T) {
 	}
 	if len(hash) != 32 {
 		t.Fatalf("npwp hash length %d", len(hash))
+	}
+	// D-108 (2)(a): KTP 16 digit valid -> pe_ktp_hash = HMAC (kunci sama); bukan nilai polos.
+	if got := ktpHashOf(t, e.GetId()); !bytes.Equal(got, postgres.KTPHash([]byte(hmacKey), rawKTP)) || len(got) != 32 {
+		t.Fatal("pe_ktp_hash Create tidak sama dengan HMAC KTP")
 	}
 
 	got, err := handler.GetEmployee(ctxFor(t, userRO, permsRO...), &payrollv1.GetEmployeeRequest{Nik: "E300"})

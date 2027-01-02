@@ -1,0 +1,3 @@
+# [T084b] temuan 3: DB_NAME/DB_UNIQUE_NAME huruf kecil + titik (sah di Oracle) harus lolos.
+DB_NAME proddb
+DB_UNIQUE_NAME proddb.site1

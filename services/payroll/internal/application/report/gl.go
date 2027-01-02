@@ -20,7 +20,7 @@ import (
 const (
 	GLUnmapped         = "GL_UNMAPPED"          // line amount ≠ 0 without a pyr_gl_setup row
 	GLGroupUnmapped    = "GL_GROUP_UNMAPPED"    // employee level without pyr_gl_group_map row
-	GLCostGroupMissing = "GL_COSTGROUP_MISSING" // pe_cost_group (MGT/MB/CONTRACT) empty
+	GLCostGroupMissing = "GL_COSTGROUP_MISSING" // cost group of the head (psh_cost_group, else pe_cost_group) empty
 	GLSubacntMissing   = "GL_SUBACNT_MISSING"   // sub_from_employee and pe_orion_sub_acnt empty (no NIK fallback)
 	GLPayableUnmapped  = "GL_PAYABLE_UNMAPPED"  // no PAYABLE setup for the group
 	GLRoundingUnplaced = "GL_ROUNDING_UNPLACED" // rounding ≠ 0 but not exactly one 'Gaji <divisi>' line in the group
@@ -103,6 +103,7 @@ type GLInput struct {
 	Heads    []GLHead
 	Lines    []GLLine
 	Payables map[string]GLAccount
+	Layout   GLLayout // column order/headers of the upload sheet and CSV; empty = DefaultGLLayout (D-98 (6))
 }
 
 // GLRow is one journal line of the upload sheet.
@@ -126,6 +127,7 @@ type GLJournal struct {
 	Payables      decimal.Decimal // Σ (T − P − R) = Σ Salary Payables before D/C reversal
 	LCDebit       decimal.Decimal
 	LCCredit      decimal.Decimal
+	Layout        GLLayout // the layout the writers use (BuildGL fills it); empty = DefaultGLLayout
 }
 
 type glKey struct{ dept, group, cost, main, sub, drcr, desc string }
@@ -158,6 +160,13 @@ func (b *glBuilder) acc(k glKey, v decimal.Decimal) {
 // BuildGL aggregates the run into the journal. It never drops a line silently: every problem is collected and
 // returned as *GLError.
 func BuildGL(in GLInput) (GLJournal, error) {
+	layout := in.Layout
+	if len(layout) == 0 {
+		layout = DefaultGLLayout()
+	} else if err := layout.Validate(); err != nil {
+		return GLJournal{}, err
+	}
+	in.Layout = layout
 	if !in.Rate.IsPositive() {
 		return GLJournal{}, glFail(GLRateInvalid, "kurs BOOK IDR→USD periode tidak valid")
 	}
@@ -280,7 +289,7 @@ func (b *glBuilder) placeRounding(g glGroup, r decimal.Decimal) {
 // journal turns the sums into rows: zero sums dropped, negative sums reversed (11§4.1), LC = ROUND(FC × rate, 2).
 func (b *glBuilder) journal(net decimal.Decimal) GLJournal {
 	in := b.in
-	j := GLJournal{YYMM: in.YYMM, Rate: in.Rate, NIKCount: len(in.Heads), Payables: net}
+	j := GLJournal{YYMM: in.YYMM, Rate: in.Rate, NIKCount: len(in.Heads), Payables: net, Layout: in.Layout}
 	for _, h := range in.Heads {
 		if h.NetPay != nil {
 			j.NetPay = j.NetPay.Add(*h.NetPay)

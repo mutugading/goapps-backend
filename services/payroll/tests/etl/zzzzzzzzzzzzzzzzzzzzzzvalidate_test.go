@@ -125,6 +125,20 @@ func TestValidate_Aggregates(t *testing.T) {
 			t.Errorf("birth_date SOLO %+v", b)
 		}
 	}
+	// T248a (b): NPWP hash without pe_npwp_kind is counted per division (informational, counts only).
+	exec(`UPDATE payroll.pyr_employee SET pe_npwp_hash = decode(md5(pe_nik), 'hex'), pe_npwp_kind = CASE pe_nik WHEN 'V00001' THEN 16 END
+	 WHERE pe_company_id = 1 AND pe_nik IN ('V00001', 'V00002')`)
+	if rep, err = recon.Validate(context.Background(), raw, q); err != nil {
+		t.Fatal(err)
+	}
+	kindOK := false
+	for _, g := range rep.NPWPKind {
+		kindOK = kindOK || (g.Division == "SOLO" && g.Hashed >= 2 && g.KindNull >= 1)
+	}
+	if !kindOK || rep.KindNull() < 1 {
+		t.Errorf("npwp_kind %+v", rep.NPWPKind)
+	}
+	exec(`UPDATE payroll.pyr_employee SET pe_npwp_hash = NULL, pe_npwp_kind = NULL WHERE pe_company_id = 1 AND pe_nik IN ('V00001', 'V00002')`)
 	// D-36: alias ids 100 (T, to T70) and 201 (P, to P71) count as mapped only when T70/P71 have a map row.
 	line(solo2, "V00001", "Tunjangan", 100, "7.00")
 	line(solo2, "V00001", "Potongan", 201, "3.00")

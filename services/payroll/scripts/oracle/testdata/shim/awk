@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# [T084d] Shim `awk` untuk retire_test.sh: FAKE_AWK_FAIL=kind (whitelist check_lines, -v kind=) atau sem (check_sem, env
+# SEM_DBID) membuat panggilan itu exit 2 TANPA keluaran, meniru awk yang gagal/tidak didukung; panggilan lain = awk asli.
+self=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+real=
+IFS=: read -ra dirs <<<"$PATH"
+for d in "${dirs[@]}"; do
+  [ "$d" = "$self" ] && continue
+  if [ -x "$d/awk" ]; then
+    real="$d/awk"
+    break
+  fi
+done
+[ -n "$real" ] || { echo "shim awk: awk asli tidak ditemukan" >&2; exit 2; }
+case "${FAKE_AWK_FAIL:-}" in
+  kind) case " $* " in *" kind="*) exit 2 ;; esac ;;
+  sem) [ -n "${SEM_DBID:-}" ] && exit 2 ;;
+esac
+exec "$real" "$@"

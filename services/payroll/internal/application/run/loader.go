@@ -8,14 +8,16 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/calendar"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/engine"
 )
 
 // Loader errors.
 var (
-	ErrNoSnapshot          = errors.New("run: no attendance snapshot for the period")
+	ErrNoSnapshot = errors.New("run: no attendance snapshot for the period")
+	// ErrMissingAttdDays is no longer returned by Load since D-116 (3) (JAKARTA and v2 count system work days);
+	// kept for the 07§4 error mapping of callers.
 	ErrMissingAttdDays     = errors.New("run: MISSING_ATTD_DAYS: pyr_attd_days has no row for the period")
 	ErrMissingAttendance   = errors.New("run: MISSING_ATTENDANCE: active employee without attendance recap")
 	ErrBadComponentCode    = engine.ErrBadCompCode
@@ -31,7 +33,8 @@ const (
 	CodeTaxClassMismatch  = "TAX_CLASS_MISMATCH" // T033f: pec_tax disagrees with pc_tax_class (informational)
 
 	// Legacy COMPNT_EMP subqueries of PPh ignore FRZ_FLAG for P4/P8 and P14/P18/P22/P23 (D-28d),
-	// so a frozen row still reduces the gross / annual deduction (loadComponents).
+	// so a frozen row still reduces the gross / annual deduction (loadComponents). The December P1 engine
+	// leaves a frozen P14/P18 out of the annual deduction (D-137 (3), T254).
 	idAbsen           = 4
 	idDeductionImpact = 8
 	idGapok           = 1
@@ -84,7 +87,7 @@ func (l Loader) Load(ctx context.Context, tx *sql.Tx, q Query, rules Rules) (Res
 	if err != nil {
 		return Result{}, err
 	}
-	workdays, err := loadWorkdays(ctx, tx, q, rules.Set.LegacyCompat())
+	workdays, err := loadWorkdays(ctx, tx, q, period, rules.Set.LegacyCompat())
 	if err != nil {
 		return Result{}, err
 	}
@@ -115,7 +118,7 @@ func (l Loader) Load(ctx context.Context, tx *sql.Tx, q Query, rules Rules) (Res
 	if err != nil {
 		return Result{}, err
 	}
-	tax, taxIssues, err := loadTax(ctx, tx, q, rules.Set.LegacyCompat(), basisPeriod, annualNIKs(emps, period, rules.Set))
+	tax, taxIssues, err := loadTaxWithIdentity(ctx, tx, q, emps, rules.Set.LegacyCompat(), basisPeriod, annualNIKs(emps, period, rules.Set))
 	if err != nil {
 		return Result{}, err
 	}
@@ -227,12 +230,11 @@ func subsidyBasisPeriod(rules Rules) (int, error) {
 
 // periodOf returns the period of yymm: the 26th of the previous month to the 25th (UTC dates).
 func periodOf(yymm int) (engine.Period, error) {
-	y, m := yymm/100, yymm%100
-	if y < 1900 || m < 1 || m > 12 {
+	from, to, ok := calendar.DefaultPeriod(yymm)
+	if !ok {
 		return engine.Period{}, fmt.Errorf("%w: yymm %d", ErrBadPeriod, yymm)
 	}
-	end := time.Date(y, time.Month(m), 25, 0, 0, 0, 0, time.UTC)
-	return engine.Period{YYMM: yymm, Start: end.AddDate(0, -1, 1), End: end}, nil
+	return engine.Period{YYMM: yymm, Start: from, End: to}, nil
 }
 
 // gapokSts is the STS of T1 ("" when the employee has none).

@@ -23,6 +23,7 @@ type DryCommand struct {
 	YYMM      int
 	RuleSetID int
 	NIKs      []string
+	Progress  Progress // optional (D-122): progress + cancel registry entry; nil = previous behavior
 }
 
 // DryResult is the calculated, unsaved outcome.
@@ -54,7 +55,7 @@ func (s *Service) Dry(ctx context.Context, cmd DryCommand) (out DryResult, err e
 		if e != nil {
 			return loadErr(e)
 		}
-		res, e := s.runner.DryRun(ctx, loaded)
+		res, e := s.runner.DryRunWith(ctx, loaded, cmd.Progress)
 		if e != nil {
 			return e
 		}

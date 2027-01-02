@@ -3,6 +3,8 @@ package e2e
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"testing"
 
@@ -84,9 +86,22 @@ func TestReport_GL(t *testing.T) {
 			t.Fatalf("preview: %v", err)
 		}
 	}
+	// T246 (D-138): ZREP0001's group is frozen in the run (MGT); ZREP0002 has none frozen (run before T246) and falls
+	// back to the live pe_cost_group. After CLOSED, ZREP0001 moves to MB live: the FINAL journal must not change.
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_salary_head SET psh_cost_group = 'MGT' WHERE psh_yymm = ` + y + ` AND psh_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := ownDB.Exec(`UPDATE payroll.pyr_period SET pp_status = 'CLOSED' WHERE pp_yymm = ` + y + ` AND pp_division = 'SOLO'`); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = 'MB' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = 'MGT' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`); err != nil {
+			t.Error(err)
+		}
+	})
 	var file []byte
 	j, err := svc.ExportGL(ctx, q, func(j report.GLJournal) ([]byte, error) { b, err := write(j); file = b; return b, err })
 	if err != nil {
@@ -146,6 +161,36 @@ func TestReport_GL(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// T121 (D-96 (4)): CLI path with -csv: one ExportGL, the recorded hash stays the xlsx one, the audit row carries
+	// csv_sha256 = sha256 of the CSV (a hash only), and the CSV has the header plus one line per journal row.
+	var xlsx, csvB []byte
+	cq := q
+	cq.Extra = map[string]any{}
+	cj, err := svc.ExportGL(ctx, cq, func(j report.GLJournal) ([]byte, error) {
+		x, c, err := report.RenderGL(j, true, cq.Extra)
+		xlsx, csvB = x, c
+		return x, err
+	})
+	if err != nil {
+		t.Fatalf("export with csv: %v", err)
+	}
+	if n := bytes.Count(csvB, []byte("\r\n")); n != len(cj.Rows)+1 {
+		t.Errorf("csv lines = %d, want %d", n, len(cj.Rows)+1)
+	}
+	xs, cs := sha256.Sum256(xlsx), sha256.Sum256(csvB)
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_gl_export x JOIN payroll.pyr_run r ON r.pr_id = x.pge_run_id
+	  WHERE r.pr_yymm = `+y+` AND pge_status = 'FINAL' AND pge_file_sha256 = '`+hex.EncodeToString(xs[:])+`'`); got != "1" {
+		t.Errorf("FINAL with xlsx hash = %s", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_action='REPORT_EXPORT' AND pal_after->>'jenis'='gl'
+	  AND pal_after->>'yymm'='`+y+`' AND pal_after->>'csv_sha256'='`+hex.EncodeToString(cs[:])+`'`); got != "1" {
+		t.Errorf("audit csv_sha256 rows = %s", got)
+	}
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_gl_export x SET pge_status = 'VOID' FROM payroll.pyr_run r
+	  WHERE r.pr_id = x.pge_run_id AND r.pr_yymm = ` + y + ` AND pge_status = 'FINAL'`); err != nil {
+		t.Fatal(err)
+	}
+
 	// A line without setup fails hard (GL_UNMAPPED), nothing recorded.
 	if _, err := ownDB.Exec(`DELETE FROM payroll.pyr_gl_setup WHERE pgs_gl_group = 'ZGL Group' AND pgs_description = 'Hutang BPJS'`); err != nil {
 		t.Fatal(err)
@@ -153,7 +198,18 @@ func TestReport_GL(t *testing.T) {
 	if _, err := svc.ExportGL(ctx, q, write); !errors.Is(err, report.ErrGL) {
 		t.Fatalf("unmapped: %v", err)
 	}
-	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_gl_export x JOIN payroll.pyr_run r ON r.pr_id = x.pge_run_id WHERE r.pr_yymm = `+y); got != "4" {
+	// GLError with -csv: no csv_sha256 recorded beyond the one successful export above (the CLI then writes no file).
+	uq := q
+	uq.Extra = map[string]any{}
+	var rendered bool
+	if _, err := svc.ExportGL(ctx, uq, func(j report.GLJournal) ([]byte, error) { rendered = true; return nil, nil }); !errors.Is(err, report.ErrGL) || rendered {
+		t.Fatalf("unmapped with csv: err=%v rendered=%v", err, rendered)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_audit_log WHERE pal_after->>'jenis'='gl' AND pal_after->>'yymm'='`+y+`'
+	  AND pal_after ? 'csv_sha256'`); got != "1" {
+		t.Fatalf("csv_sha256 audit rows = %s", got)
+	}
+	if got := scalar(t, `SELECT count(*)::text FROM payroll.pyr_gl_export x JOIN payroll.pyr_run r ON r.pr_id = x.pge_run_id WHERE r.pr_yymm = `+y); got != "5" {
 		t.Fatalf("gl export rows = %s", got)
 	}
 }

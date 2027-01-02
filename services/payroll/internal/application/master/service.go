@@ -13,6 +13,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
+	"github.com/mutugading/goapps-backend/services/payroll/internal/application/empsync"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/apperr"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/audit"
 	"github.com/mutugading/goapps-backend/services/payroll/internal/domain/component"
@@ -336,6 +337,17 @@ func (s EmployeeSecrets) validate() error {
 			return validation(f, f+" tidak boleh berisi nilai mask")
 		}
 	}
+	// NPWP must be 15/16 digits (empsync.CleanNPWP, the ETL/sync rule): the hash is stored only for a valid NPWP, so a row with a hash
+	// and no pe_npwp_kind cannot be born here (D-134 (6)). Empty stays allowed (update: keep the stored value).
+	if strings.TrimSpace(s.NPWP) != "" {
+		d, bad := empsync.CleanNPWP(s.NPWP)
+		if bad == "" && d == "" {
+			bad = "NPWP tanpa angka"
+		}
+		if bad != "" {
+			return validation("npwp", "NPWP tidak valid: "+bad)
+		}
+	}
 	return nil
 }
 
@@ -417,6 +429,10 @@ func (s *Service) CreateEmployee(ctx context.Context, e domain.Employee, sec Emp
 		var e2 error
 		if out, e2 = s.repo.CreateEmployee(ctx, tx, e, sec.NPWP, sec.KTP, sec.BankAcnt, actor, s.pii(cl)); e2 != nil {
 			return toAppErr(e2, "karyawan")
+		}
+		// Creating an employee straight as active is an activation too (D-134 (2)): the error rolls the insert back.
+		if e2 = s.checkActivation(ctx, tx, domain.Employee{}, out); e2 != nil {
+			return e2
 		}
 		if e2 = s.attachFromLevel(ctx, tx, out, actor); e2 != nil {
 			return e2
@@ -507,10 +523,57 @@ func (s *Service) UpdateEmployee(ctx context.Context, id int64, e domain.Employe
 		if out, e2 = s.repo.UpdateEmployee(ctx, tx, id, e, sec.NPWP, sec.KTP, sec.BankAcnt, actor, ifMatch, s.pii(cl)); e2 != nil {
 			return toAppErr(e2, "karyawan")
 		}
+		if e2 = s.checkActivation(ctx, tx, before, out); e2 != nil {
+			return e2
+		}
 		return s.audit.Write(ctx, tx, audit.Entry{CompanyID: out.CompanyID, Division: out.Division, Action: actUpdate,
 			Entity: entEmployee, EntityKey: strconv.FormatInt(id, 10), Before: before, After: out, IP: cl.IP})
 	})
 	return out, err
+}
+
+// stsActive is pe_sts_payroll of an employee paid by the run (1 = draft from the HRIS sync, D-109 (6)).
+const stsActive = 2
+
+// checkActivation applies requireTaxIdentity to the transition to active only (D-134 (2)): an employee that was already
+// active keeps being updatable without an identity (ETL data), and a draft (sts 1) is saved freely. A create passes a
+// zero "before", so a new active employee is an activation.
+func (s *Service) checkActivation(ctx context.Context, tx *sql.Tx, before, after domain.Employee) error {
+	if before.StsPayroll == stsActive || after.StsPayroll != stsActive {
+		return nil
+	}
+	return s.requireTaxIdentity(ctx, tx, after.ID)
+}
+
+// requireTaxIdentity rejects the activation (pe_sts_payroll -> 2) of an employee that, after the update, has neither a
+// 16-digit NPWP nor a valid KTP (D-134 (2)). It reads the stored values after the UPDATE, so an empty PII field that
+// keeps the stored ciphertext counts. The check runs inside the update transaction: the error rolls the update back.
+// Same normalization as the HRIS sync (empsync.CleanNPWP/CleanKTP); a stored ciphertext is not an identity (D-111).
+func (s *Service) requireTaxIdentity(ctx context.Context, tx *sql.Tx, id int64) error {
+	cur, err := s.repo.GetEmployeeByID(ctx, tx, id, domain.PII{EncKey: s.enc, HMACKey: s.hmac, Reveal: true})
+	if err != nil {
+		return toAppErr(err, "karyawan")
+	}
+	if HasTaxIdentity(cur.NPWP, cur.KTP) {
+		return nil
+	}
+	return validation("ktp", "aktivasi karyawan butuh NPWP 16 digit atau KTP 16 digit yang valid (D-134): isi KTP atau NPWP 16 digit terlebih dahulu")
+}
+
+// HasTaxIdentity reports whether npwp is a valid 16-digit NPWP or ktp a valid 16-digit KTP (a 15-digit NPWP is only a
+// fallback key and does not count, D-134 (1)(2)).
+func HasTaxIdentity(npwp, ktp string) bool {
+	if !empsync.IsEncryptedID(npwp) {
+		if d, _ := empsync.CleanNPWP(npwp); len(d) == 16 {
+			return true
+		}
+	}
+	if !empsync.IsEncryptedID(ktp) {
+		if d, _ := empsync.CleanKTP(ktp); d != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func actorOf(ctx context.Context) string {

@@ -1,5 +1,5 @@
 // Package main is the payslip mailer CLI (D-62 butir 5, 16§2.5). Run by IT on the server as payroll_app with an
-// explicit scope. Subcommands: create, send, resend, cancel, report. SMTP settings come from PAYROLL_SMTP_*.
+// explicit scope. Subcommands: create, send, send-due, resend, cancel, report. SMTP settings come from PAYROLL_SMTP_*.
 package main
 
 import (
@@ -29,7 +29,8 @@ import (
 
 const usage = `usage:
   mailer create -yymm 202701 -division SOLO [-company 1] [-allow-open] [-allow-dup-email] [-actor cli-mailer] -dsn <payroll_app dsn>
-  mailer send   -batch ID -yymm 202701 -division SOLO [-company 1] [-allow-open] [-test-to addr] [-limit N] [-wait] [-yes] [-actor cli-mailer] [-pii-key K | PAYROLL_PII_KEY] -dsn <dsn>   (SMTP: PAYROLL_SMTP_*; kunci PII wajib, utamakan env; logo/teks: PAYROLL_REPORT_LOGO, PAYROLL_SLIP_PERHATIAN, PAYROLL_SLIP_CONTACT_IT)
+  mailer send   -batch ID -yymm 202701 -division SOLO [-company 1] [-allow-open] [-test-to addr] [-limit N] [-wait] [-yes] [-actor cli-mailer] [-pii-key K | PAYROLL_PII_KEY] -dsn <dsn>   (SMTP: PAYROLL_SMTP_*; kunci PII wajib, utamakan env; logo/teks: PAYROLL_REPORT_LOGO, PAYROLL_SLIP_PERHATIAN, PAYROLL_SLIP_CONTACT_IT; salinan PDF: PAYROLL_SLIP_RETAIN_PDF)
+  mailer send-due -yes [-company 1] [-division SOLO] [-limit N] [-actor cli-mailer] [-pii-key K | PAYROLL_PII_KEY] -dsn <dsn>   (CronJob D-123: kirim semua batch DRAFT/RUNNING yang jatuh tempo; tanpa -yes ditolak; DSN langsung, bukan PgBouncer; SMTP: PAYROLL_SMTP_*)
   mailer resend -batch ID -yymm 202701 -division SOLO -nik N -reason "..." [-allow-dup-email] [-company 1] [-allow-open] [-actor cli-mailer] -dsn <dsn>
   mailer cancel -batch ID -yymm 202701 -division SOLO -reason "..." [-company 1] [-actor cli-mailer] -dsn <dsn>   (batch CANCELLED; send/resend ditolak; batch baru boleh dibuat)
   mailer report -batch ID -yymm 202701 -division SOLO -out x.xlsx [-company 1] [-actor cli-mailer] -dsn <dsn>`
@@ -94,7 +95,7 @@ func anyEmpty(vals ...string) bool {
 func main() { os.Exit(realMain()) }
 
 func realMain() int {
-	cmds := map[string]func(context.Context, []string) error{"create": create, "send": send, "resend": resend, "cancel": cancel, "report": batchReport}
+	cmds := map[string]func(context.Context, []string) error{"create": create, "send": send, "send-due": sendDue, "resend": resend, "cancel": cancel, "report": batchReport}
 	var fn func(context.Context, []string) error
 	if len(os.Args) >= 2 {
 		fn = cmds[os.Args[1]]
@@ -187,6 +188,101 @@ func send(ctx context.Context, args []string) error {
 	res, err := svc.Send(ctx, distribution.SendOptions{BatchID: *batch, Query: q, TestTo: *testTo, Limit: *limit, Wait: *wait, SlipConfig: slipCfg})
 	fmt.Printf("terkirim=%d gagal=%d gagal_final=%d uji=%d menunggu_retry=%d\n", res.Sent, res.Failed, res.FinalFailed, res.Test, res.Waiting)
 	return err
+}
+
+// sendDue sends every due slip batch of one company (D-123 (2)), meant for a CronJob: no prompt, so -yes is mandatory.
+func sendDue(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("send-due", flag.ContinueOnError)
+	company := fs.Int("company", 1, "pyr_company.pco_company_id")
+	division := fs.String("division", "", "batasi ke satu divisi (default: semua divisi perusahaan)")
+	limit := fs.Int("limit", 0, "maksimum email dalam satu jalan, semua batch (0 = semua)")
+	actor := fs.String("actor", "cli-mailer", "identitas aktor untuk audit")
+	yes := fs.Bool("yes", false, "wajib: kirim email sungguhan tanpa konfirmasi (non-interaktif)")
+	dsn := cliutil.SecretString(fs, "dsn", "DSN role payroll_app (koneksi langsung)", "PAYROLL_APP_DSN")
+	key := cliutil.SecretString(fs, "pii-key", "kunci PII (dekripsi NPWP dan rekening di slip)", "PAYROLL_PII_KEY")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if !*yes {
+		return errors.New("-yes wajib: send-due mengirim email sungguhan dan tidak interaktif")
+	}
+	if *limit < 0 {
+		return errors.New("-limit tidak boleh negatif")
+	}
+	if *dsn == "" {
+		*dsn = os.Getenv("PAYROLL_APP_DSN")
+	}
+	if *key == "" {
+		*key = os.Getenv("PAYROLL_PII_KEY")
+	}
+	if anyEmpty(*dsn, *actor) || strings.TrimSpace(*key) == "" {
+		return errors.New("-dsn (PAYROLL_APP_DSN), -actor, dan -pii-key (PAYROLL_PII_KEY) wajib")
+	}
+	if err := config.ValidatePIIKey(config.EnvFromOS(), "-pii-key (PAYROLL_PII_KEY)", *key); err != nil {
+		return err
+	}
+	slipCfg, err := report.SlipConfigFromEnv(*key)
+	if err != nil {
+		return err
+	}
+	cfg, err := config.LoadSMTP()
+	if err != nil {
+		return err
+	}
+	raw, err := sql.Open("pgx", *dsn)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := raw.Close(); cerr != nil {
+			fmt.Fprintln(os.Stderr, "close:", cerr)
+		}
+	}()
+	db := postgres.NewDBFromSQL(raw)
+	scopes, err := companyScopes(ctx, db, *company, *division)
+	if err != nil {
+		return err
+	}
+	ctx = scope.WithIdentity(ctx, scope.Identity{UserID: *actor, Scopes: scopes})
+	svc := distribution.NewService(db, audit.NewWriter(), smtp.NewClient(cfg), cfg)
+	results, err := svc.SendDue(ctx, distribution.DueOptions{CompanyID: int16(*company), Division: *division, Limit: *limit, SlipConfig: slipCfg}) //nolint:gosec // range checked by FK
+	for _, r := range results {
+		fmt.Println(r.Line())
+	}
+	fmt.Printf("batch_diproses=%d\n", len(results))
+	return err
+}
+
+// companyScopes lists the scopes the job may read: every division of the company in pyr_division_ref (or just -division).
+// pyr_division_ref is reference data without RLS, as read by the scope resolver.
+func companyScopes(ctx context.Context, db *postgres.DB, company int, division string) ([]scope.Scope, error) {
+	if company <= 0 {
+		return nil, errors.New("-company tidak valid")
+	}
+	var out []scope.Scope
+	err := db.Transaction(ctx, func(tx *sql.Tx) error {
+		rows, err := tx.QueryContext(ctx, `SELECT pdr_code FROM payroll.pyr_division_ref WHERE pdr_company_id=$1 AND ($2='' OR pdr_code=$2) ORDER BY 1`, company, division)
+		if err != nil {
+			return fmt.Errorf("divisi perusahaan: %w", err)
+		}
+		defer func() { _ = rows.Close() }() //nolint:errcheck // read-only
+		for rows.Next() {
+			var code string
+			if err := rows.Scan(&code); err != nil {
+				return err
+			}
+			sc, err := scope.New(int16(company), code) //nolint:gosec // range checked by FK
+			if err != nil {
+				return err
+			}
+			out = append(out, sc)
+		}
+		return rows.Err()
+	})
+	if err == nil && len(out) == 0 {
+		err = errors.New("tidak ada divisi untuk perusahaan/divisi itu")
+	}
+	return out, err
 }
 
 func limitText(limit int) string {

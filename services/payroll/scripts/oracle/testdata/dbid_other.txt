@@ -1,0 +1,2 @@
+# [T084b] berkas dijalankan di DB lain (DBID beda) = harus ditolak.
+DBID 555

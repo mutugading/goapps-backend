@@ -60,6 +60,10 @@ func validateCmd(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "dump periode=%d cocok=%d selisih=%d skip_d35_1=%d sintetis_d35_2=%d\n", //nolint:errcheck // informational
 			c.DumpPeriods, c.MatchedPeriods, len(c.Diffs), len(c.SkippedD351), len(c.SyntheticD352))
 	}
+	if n := rep.KindNull(); n > 0 {
+		_, _ = fmt.Fprintf(stderr, "PERINGATAN: %d karyawan ber-hash NPWP tanpa pe_npwp_kind (dihitung NPWP 16 digit di YTD, bisa memecah subjek YTD_ID_CONFLICT); jalankan sync backfill-npwp-kind -company %d -apply sebelum run F2 pertama\n", //nolint:errcheck // informational
+			n, rep.CompanyID)
+	}
 	_, _ = fmt.Fprintf(stderr, "validate company=%d %d..%d periode=%d unmapped=%d plaintext_pii=%d ok=%t\n", //nolint:errcheck // informational
 		rep.CompanyID, rep.YYMMFrom, rep.YYMMTo, len(rep.Periods), rep.UnmappedLegacyLines, len(rep.PlaintextPII), rep.OK())
 	if !rep.OK() {

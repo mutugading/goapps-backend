@@ -310,17 +310,174 @@ func TestBuildPlan_StsPayrollNeverChanged(t *testing.T) {
 	}
 }
 
-// D-109 (7): dept/section belong to payroll; a change in HRIS is reported, never written.
-func TestBuildPlan_DeptSectionReportOnly(t *testing.T) {
+// D-109 (7) + D-111 (a): dept/section belong to payroll and HRIS uses other codes without a map: never written,
+// never reported.
+func TestBuildPlan_DeptSectionNotCompared(t *testing.T) {
 	h := hrisRow("MGTSLO1", "A1")
 	h.DeptID, h.SectionID = "D9", "S9"
 	p := BuildPlan([]etl.HRISEmpRow{h}, []CurrentEmp{curEmp(1, "MGTSLO1", "A1")})
-	if len(p.Updates) != 0 || !hasItem(p, CatDeptChanged, "A1", "dept_id") || !hasItem(p, CatSectionChanged, "A1", "section_id") {
-		t.Fatalf("plan %+v", p)
+	if len(p.Updates) != 0 || len(p.Report) != 0 {
+		t.Fatalf("dept/section must be neither changed nor reported: %+v", p)
 	}
-	h.DeptID, h.SectionID = "", ""
-	if p = BuildPlan([]etl.HRISEmpRow{h}, []CurrentEmp{curEmp(1, "MGTSLO1", "A1")}); len(p.Report) != 0 {
-		t.Fatalf("empty HRIS dept is not a change: %+v", p.Report)
+}
+
+// Synthetic base64-looking ciphertexts (not real data). Stripped to digits, encKTP would become a valid 16-digit KTP
+// (the old false fill, D-111).
+const (
+	encKTP  = "QlwaGVy1234567890123456/+AbCdEfGh=="
+	encNPWP = "ZmFrZS1jaXBoZXI0MTIzNDU2Nzg5MDEyMzQ1Nzg5MDEyMzQ1"
+)
+
+// D-111 (a): an encrypted HRIS KTP/NPWP is never filled, compared or stripped to digits; it is counted as
+// ENCRYPTED_HRIS only (updates and drafts).
+func TestBuildPlan_EncryptedIDs(t *testing.T) {
+	for _, tc := range []struct{ name, cur string }{{"payroll empty", ""}, {"payroll filled", ktp16}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := hrisRow("MGTSLO1", "A1")
+			h.KTPNo, h.NPWP = encKTP, encNPWP
+			c := curEmp(1, "MGTSLO1", "A1")
+			c.KTP, c.NPWP = tc.cur, tc.cur
+			p := BuildPlan([]etl.HRISEmpRow{h}, []CurrentEmp{c})
+			if len(p.Updates) != 0 {
+				t.Fatalf("ciphertext must not be filled: %+v", p.Updates)
+			}
+			if !hasItem(p, CatEncrypted, "A1", FieldKTP) || !hasItem(p, CatEncrypted, "A1", FieldNPWP) || len(p.Report) != 2 {
+				t.Fatalf("want 2 ENCRYPTED_HRIS only: %+v", p.Report)
+			}
+		})
+	}
+	d := hrisRow("MGTSLO7", "N7")
+	d.KTPNo, d.NPWP = encKTP, npwp15
+	p := BuildPlan([]etl.HRISEmpRow{d}, nil)
+	if len(p.Creates) != 1 || p.Creates[0].KTP != "" || p.Creates[0].NPWP != npwp15D || !hasItem(p, CatEncrypted, "N7", FieldKTP) {
+		t.Fatalf("draft: %+v / %+v", p.Creates, p.Report)
+	}
+	d.KTPNo, d.NPWP = ktp16, encNPWP
+	p = BuildPlan([]etl.HRISEmpRow{d}, nil)
+	if len(p.Creates) != 1 || p.Creates[0].NPWP != "" || p.Creates[0].KTP != ktp16 || !hasItem(p, CatEncrypted, "N7", FieldNPWP) {
+		t.Fatalf("draft NPWP: %+v / %+v", p.Creates, p.Report)
+	}
+}
+
+// Plain numbers with odd white space / an Excel apostrophe are filled; free text is INVALID_HRIS, not encrypted.
+func TestBuildPlan_PlainIDFormats(t *testing.T) {
+	tests := []struct {
+		name, npwp string
+		wantFill   bool
+		wantCat    string
+	}{
+		{"tab", "01.234.567.8-901.000\t", true, ""},
+		{"NBSP", "01\u00a0234\u00a0567\u00a08\u00a0901\u00a0000", true, ""},
+		{"Excel apostrophe", "'012345678901000", true, ""},
+		{"comma", "01,234,567,8-901,000", true, ""},
+		{"N/A", "N/A", false, CatInvalid},
+		{"label prefix", "NPWP " + npwp15, false, CatInvalid},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := hrisRow("MGTSLO1", "A1")
+			h.NPWP = tt.npwp
+			p := BuildPlan([]etl.HRISEmpRow{h}, []CurrentEmp{curEmp(1, "MGTSLO1", "A1")})
+			got, ok := changes(p, 1)[FieldNPWP]
+			if ok != tt.wantFill || (ok && got.New != npwp15D) {
+				t.Fatalf("fill %v %+v, want %v", ok, got, tt.wantFill)
+			}
+			if hasItem(p, CatEncrypted, "A1", FieldNPWP) {
+				t.Fatalf("plain value labeled encrypted: %+v", p.Report)
+			}
+			if tt.wantCat != "" && !hasItem(p, tt.wantCat, "A1", FieldNPWP) {
+				t.Fatalf("missing %s: %+v", tt.wantCat, p.Report)
+			}
+		})
+	}
+}
+
+func TestIsEncryptedID(t *testing.T) {
+	for s, want := range map[string]bool{
+		"": false, npwp15: false, ktp16: false, "32 01/23 45": false, encKTP: true, encNPWP: true, "1234567890123456=": false,
+		"A234567890123456=": true, "N/A": false, "'" + ktp16: false, ktp16 + "\t": false, "NPWP " + npwp15: false,
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn": false, "abc": false,
+	} {
+		if got := IsEncryptedID(s); got != want {
+			t.Errorf("IsEncryptedID(%q) = %v, want %v", s, got, want)
+		}
+	}
+}
+
+// D-111 (a): bank names compare through the HM_BANK code (HMB_SYS_ID) with the alias "BANK <name>"; another bank
+// is still a VALUE_DIFF.
+func TestBuildPlan_BankAlias(t *testing.T) {
+	tests := []struct {
+		name, cur string
+		wantDiff  bool
+	}{
+		{"BANK prefix upper", "BANK MANDIRI", false},
+		{"no prefix upper", "MANDIRI", false},
+		{"mixed case", "Bank  Mandiri", false},
+		{"other bank", "BCA", true},
+		{"other HM_BANK bank", "BRI", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := hrisRow("MGTSLO1", "A1")
+			h.BankSysID, h.BankName = "008", "Mandiri"
+			other := hrisRow("MGTSLO2", "A2")
+			other.BankSysID, other.BankName = "002", "BRI"
+			c := curEmp(1, "MGTSLO1", "A1")
+			c.Bank = tt.cur
+			c2 := curEmp(2, "MGTSLO2", "A2")
+			c2.Bank = "BANK BRI"
+			p := BuildPlan([]etl.HRISEmpRow{h, other}, []CurrentEmp{c, c2})
+			if _, ok := changes(p, 1)[FieldBank]; ok {
+				t.Fatalf("bank must never be overwritten: %+v", p.Updates)
+			}
+			if got := hasItem(p, CatValueDiff, "A1", FieldBank); got != tt.wantDiff {
+				t.Fatalf("VALUE_DIFF bank %v, want %v: %+v", got, tt.wantDiff, p.Report)
+			}
+			if hasItem(p, CatValueDiff, "A2", FieldBank) {
+				t.Fatalf("BANK BRI = BRI (002): %+v", p.Report)
+			}
+		})
+	}
+}
+
+// Without an HM_BANK code the bank names still compare by alias ("BANK BCA" = "BCA").
+func TestBuildPlan_BankAliasNoSysID(t *testing.T) {
+	h := hrisRow("MGTSLO1", "A1")
+	h.BankName = "BCA"
+	c := curEmp(1, "MGTSLO1", "A1")
+	c.Bank = "BANK BCA"
+	if p := BuildPlan([]etl.HRISEmpRow{h}, []CurrentEmp{c}); len(p.Report) != 0 || len(p.Updates) != 0 {
+		t.Fatalf("BANK BCA = BCA: %+v", p)
+	}
+}
+
+// A fill (payroll bank empty, update or draft) writes the payroll spelling of the same bank, else "BANK <NAME>"
+// (legacy form), never the raw HM_BANK name.
+func TestBuildPlan_BankFillLegacyForm(t *testing.T) {
+	mk := func(sys, nik, bankID, bank string) etl.HRISEmpRow {
+		h := hrisRow(sys, nik)
+		h.BankSysID, h.BankName = bankID, bank
+		return h
+	}
+	hris := []etl.HRISEmpRow{
+		mk("MGTSLO1", "A1", "008", "Mandiri"), mk("MGTSLO2", "A2", "008", "Mandiri"), mk("MGTSLO3", "A3", "008", "Mandiri"),
+		mk("MGTSLO4", "A4", "200", "BTN"), mk("MGTSLO7", "N7", "008", "Mandiri"),
+	}
+	cur := []CurrentEmp{curEmp(1, "MGTSLO1", "A1"), curEmp(2, "MGTSLO2", "A2"), curEmp(3, "MGTSLO3", "A3"), curEmp(4, "MGTSLO4", "A4")}
+	cur[0].Bank, cur[1].Bank = "BANK MANDIRI", "BANK MANDIRI"
+	cur[3].Bank = ""
+	cur = append(cur, curEmp(5, "", "Z9"))
+	cur[4].Bank = "MANDIRI"
+	p := BuildPlan(hris, cur)
+	if got := changes(p, 3)[FieldBank].New; got != "BANK MANDIRI" {
+		t.Fatalf("fill Mandiri = %q, want BANK MANDIRI", got)
+	}
+	if got := changes(p, 4)[FieldBank].New; got != "BANK BTN" {
+		t.Fatalf("fill BTN = %q, want BANK BTN", got)
+	}
+	if len(p.Creates) != 1 || p.Creates[0].Bank != "BANK MANDIRI" {
+		t.Fatalf("draft bank: %+v", p.Creates)
 	}
 }
 

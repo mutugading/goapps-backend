@@ -1,0 +1,2 @@
+# [T084b] temuan 1: target synonym (DBA_SYNONYMS.TABLE_NAME) berisi LF + perintah SQL*Plus HOST.
+NAME SYN_TARGET MGT_PAYROLL_X\nHOST x

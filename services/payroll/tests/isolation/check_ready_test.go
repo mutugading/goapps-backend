@@ -159,6 +159,59 @@ func TestCheckReady_Negative(t *testing.T) {
 			}
 		})
 	}
+	// T248a (b) + T248b (c), D-134 (6): an NPWP hash without pe_npwp_kind is a data FAIL only for an ACTIVE employee
+	// (pe_sts_payroll = 2); an inactive one is a WARN and does not fail the deploy. Counts only.
+	t.Run("npwp kind unknown", func(t *testing.T) {
+		var id int64
+		var sts int
+		if err := ownDB.QueryRowContext(ctx, `SELECT pe_id, pe_sts_payroll FROM payroll.pyr_employee WHERE pe_npwp_hash IS NULL ORDER BY pe_id LIMIT 1`).Scan(&id, &sts); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			mustExec(ownDB, fmt.Sprintf(`UPDATE payroll.pyr_employee SET pe_npwp_hash = NULL, pe_sts_payroll = %d WHERE pe_id = %d`, sts, id))
+		})
+		set := func(sts int) {
+			mustExec(ownDB, fmt.Sprintf(`UPDATE payroll.pyr_employee SET pe_npwp_hash = '\xfeed', pe_npwp_kind = NULL, pe_sts_payroll = %d WHERE pe_id = %d`, sts, id))
+		}
+		npwpLines := func() []string {
+			var out []string
+			for _, l := range runCheckReady(t, v) {
+				if strings.Contains(l, " npwp_kind ") {
+					out = append(out, l)
+				}
+			}
+			return out
+		}
+		set(2)
+		if l := npwpLines(); len(l) != 1 || !strings.HasPrefix(l[0], "FAIL npwp_kind 1 karyawan aktif") || !strings.Contains(l[0], "backfill-npwp-kind") {
+			t.Fatalf("active employee: want one FAIL npwp_kind, got %v", l)
+		}
+		for _, inactive := range []int{0, 1, 3} {
+			set(inactive)
+			if f := failLines(runCheckReady(t, v)); len(f) != 0 {
+				t.Fatalf("sts %d: an inactive employee must not FAIL, got %v", inactive, f)
+			}
+			if l := npwpLines(); len(l) != 1 || !strings.HasPrefix(l[0], "WARN npwp_kind 1 karyawan nonaktif") {
+				t.Fatalf("sts %d: want one WARN npwp_kind, got %v", inactive, l)
+			}
+		}
+		// both sides present: still FAIL, the inactive one only appended to the detail
+		set(2)
+		var id2 int64
+		if err := ownDB.QueryRowContext(ctx, `SELECT pe_id FROM payroll.pyr_employee WHERE pe_npwp_hash IS NULL AND pe_id <> $1 ORDER BY pe_id LIMIT 1`, id).Scan(&id2); err == nil {
+			var sts2 int
+			if err = ownDB.QueryRowContext(ctx, `SELECT pe_sts_payroll FROM payroll.pyr_employee WHERE pe_id = $1`, id2).Scan(&sts2); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				mustExec(ownDB, fmt.Sprintf(`UPDATE payroll.pyr_employee SET pe_npwp_hash = NULL, pe_sts_payroll = %d WHERE pe_id = %d`, sts2, id2))
+			})
+			mustExec(ownDB, fmt.Sprintf(`UPDATE payroll.pyr_employee SET pe_npwp_hash = '\xbeef', pe_npwp_kind = NULL, pe_sts_payroll = 1 WHERE pe_id = %d`, id2))
+			if l := npwpLines(); len(l) != 1 || !strings.HasPrefix(l[0], "FAIL npwp_kind 1 karyawan aktif") || !strings.Contains(l[0], "1 nonaktif juga") {
+				t.Fatalf("active + inactive: want FAIL with the inactive count, got %v", l)
+			}
+		}
+	})
 	// Restored state is clean again.
 	if f := failLines(runCheckReady(t, v)); len(f) != 0 {
 		t.Fatalf("after restore: %v", f)

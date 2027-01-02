@@ -36,6 +36,27 @@ func TestSplitBankPreChecks(t *testing.T) {
 	}
 }
 
+// D-117: the issues keep the input order (bankSQL sorts by NIK) and carry the employee name, never the account name.
+func TestSplitBankIssuesOrderAndName(t *testing.T) {
+	r1 := bankRow("S0001", "", "x", "Bank Mandiri", "10")
+	r1.Nama, r1.AccountName = "Ani", "REKENING ANI"
+	r2 := bankRow("S0002", "1234567890", "x", "BCA", "10")
+	r2.Nama, r2.AccountName = "Budi", "REKENING BUDI"
+	ok := bankRow("S0003", "1234567890", "Cici", "Bank Mandiri", "10")
+	d := SplitBank(202701, []BankRow{r1, ok, r2}, MandiriBank)
+	if len(d.Issues) != 2 || d.Issues[0].NIK != "S0001" || d.Issues[1].NIK != "S0002" {
+		t.Fatalf("issues = %+v, want S0001 then S0002", d.Issues)
+	}
+	if d.Issues[0].Nama != "Ani" || d.Issues[1].Nama != "Budi" {
+		t.Fatalf("issue names = %q, %q, want the employee names", d.Issues[0].Nama, d.Issues[1].Nama)
+	}
+	for _, i := range d.Issues {
+		if strings.Contains(i.Reason, "REKENING") || strings.Contains(i.Reason, "1234567890") {
+			t.Fatalf("issue leaks account data: %+v", i)
+		}
+	}
+}
+
 func TestWriteBankFormulasAndTotals(t *testing.T) {
 	d := BankData{YYMM: 202701, Rows: []BankRow{
 		bankRow("A", "1234567890", "Aa", "MANDIRI", "1500000"),
