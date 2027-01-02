@@ -102,4 +102,41 @@ func TestReport_Reco(t *testing.T) {
 			t.Fatalf("frozen cost group row %+v", r)
 		}
 	}
+	// T262 (D-139): the GL group lookup uses the level frozen in the run (psh_emp_type = 'ZFrozen Level' → Executive), so a
+	// later pe_level change to an unmapped level keeps the setup row.
+	for _, s := range []string{
+		`INSERT INTO payroll.pyr_gl_group_map (pggm_company_id, pggm_division, pggm_level, pggm_gl_group) VALUES (1,'SOLO','ZFrozen Level','Executive')
+		 ON CONFLICT DO NOTHING`,
+		`UPDATE payroll.pyr_salary_head SET psh_emp_type = 'ZFrozen Level' WHERE psh_yymm = ` + y + ` AND psh_nik = 'ZREP0001'`,
+		`UPDATE payroll.pyr_employee SET pe_level = 'ZNoMap Level' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`,
+	} {
+		if _, err := ownDB.Exec(s); err != nil {
+			t.Fatalf("seed: %v\n%s", err, s)
+		}
+	}
+	t.Cleanup(func() {
+		for _, s := range []string{
+			`DELETE FROM payroll.pyr_gl_group_map WHERE pggm_level = 'ZFrozen Level'`,
+			`UPDATE payroll.pyr_employee SET pe_level = 'Executive' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`,
+		} {
+			if _, err := ownDB.Exec(s); err != nil {
+				t.Error(err)
+			}
+		}
+	})
+	if err := svc.ExportReco(ctx, q, encKey, func(r report.RecoData) (int, error) { d = r; return 0, nil }); err != nil {
+		t.Fatal(err)
+	}
+	var frozenRows int
+	for _, r := range d.Rows {
+		if r.NIK == "ZREP0001" && r.Type == "Tunjangan" {
+			frozenRows++
+			if !r.HasSetup || r.Akun != "405400-405401" {
+				t.Fatalf("frozen level row %+v", r)
+			}
+		}
+	}
+	if frozenRows != 1 {
+		t.Fatalf("frozen level rows = %d", frozenRows)
+	}
 }

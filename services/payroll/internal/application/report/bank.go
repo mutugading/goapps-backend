@@ -126,6 +126,7 @@ func SplitBank(yymm int, all []BankRow, bank string) BankData {
 	return d
 }
 
+// D-139: the GL group uses the level frozen in the run (as the GL export); bank account stays live (transfer goes to the latest one).
 const bankSQL = `SELECT h.psh_nik, COALESCE(h.psh_nama,''), COALESCE(h.psh_dept_code,''),
   COALESCE(h.psh_emp_type, e.pe_employment_status, ''), COALESCE(g.pggm_gl_group,''), ` + headCostGroupSQL + `,
   COALESCE(e.pe_bank,''), COALESCE(e.pe_bank_acnt_name,''),
@@ -134,7 +135,7 @@ const bankSQL = `SELECT h.psh_nik, COALESCE(h.psh_nama,''), COALESCE(h.psh_dept_
 FROM payroll.pyr_salary_head h
 LEFT JOIN payroll.pyr_employee e ON e.pe_company_id = $2 AND e.pe_nik = h.psh_nik AND e.pe_division = h.psh_division
 LEFT JOIN LATERAL (SELECT x.pggm_gl_group FROM payroll.pyr_gl_group_map x
-  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = e.pe_level
+  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = COALESCE(NULLIF(h.psh_emp_type,''), e.pe_level)
     AND (x.pggm_dept_code IS NULL OR x.pggm_dept_code = h.psh_dept_code)
   ORDER BY (x.pggm_dept_code IS NULL) LIMIT 1) g ON true
 WHERE h.psh_run_id = $1

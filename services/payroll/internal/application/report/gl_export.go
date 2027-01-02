@@ -158,8 +158,12 @@ const glGroupSQL = `LEFT JOIN LATERAL (SELECT x.pggm_gl_group FROM payroll.pyr_g
     AND (x.pggm_dept_code IS NULL OR x.pggm_dept_code = h.psh_dept_code)
   ORDER BY (x.pggm_dept_code IS NULL) LIMIT 1) g ON true`
 
+// headOrionSubSQL is the employee sub-account of a head: frozen in the run (psh_orion_sub_acnt, T262/D-139), NULL (runs
+// before T262, LEGACY ETL) falls back to the live pe_orion_sub_acnt.
+const headOrionSubSQL = `COALESCE(h.psh_orion_sub_acnt, e.pe_orion_sub_acnt, '')`
+
 const glHeadSQL = `SELECT h.psh_nik, COALESCE(h.psh_dept_code,''), COALESCE(g.pggm_gl_group,''), ` + headCostGroupSQL + `,
-  COALESCE(e.pe_orion_sub_acnt,''), h.psh_tot_tunjangan::text, h.psh_tot_potongan::text, h.psh_rounding::text,
+  ` + headOrionSubSQL + `, h.psh_tot_tunjangan::text, h.psh_tot_potongan::text, h.psh_rounding::text,
   h.psh_net_pay::text
 FROM payroll.pyr_salary_head h
 LEFT JOIN payroll.pyr_employee e ON e.pe_company_id = h.psh_company_id AND e.pe_nik = h.psh_nik AND e.pe_division = h.psh_division

@@ -172,11 +172,24 @@ func TestRunAPI_DryCommitApproveClose(t *testing.T) {
 			t.Error(err)
 		}
 	})
+	// T262 (D-139): the commit also freezes pe_orion_sub_acnt into psh_orion_sub_acnt; a blank sub-account stays NULL.
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_orion_sub_acnt = '' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZRUNS0002'`); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_orion_sub_acnt = 'ZRSOLO2' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZRUNS0002'`); err != nil {
+			t.Error(err)
+		}
+	})
 	cm, err := h.CreateRun(ctx, createRun("SOLO", payrollv1.RunMode_RUN_MODE_COMMIT))
 	if err != nil {
 		t.Fatalf("commit: %v", err)
 	}
 	id := cm.GetData().GetRunId()
+	if got := scalar(t, `SELECT string_agg(psh_nik || '=' || coalesce(psh_orion_sub_acnt, 'NULL'), ',' ORDER BY psh_nik)
+	  FROM payroll.pyr_salary_head WHERE psh_run_id = `+itoa(int(id))); got != "ZRUNS0001=ZRSOLO1,ZRUNS0002=NULL,ZRUNS0003=ZRSOLO3" {
+		t.Fatalf("psh_orion_sub_acnt = %s", got)
+	}
 	if got := scalar(t, `SELECT string_agg(psh_nik || '=' || coalesce(psh_cost_group, 'NULL'), ',' ORDER BY psh_nik)
 	  FROM payroll.pyr_salary_head WHERE psh_run_id = `+itoa(int(id))); got != "ZRUNS0001=MB,ZRUNS0002=NULL,ZRUNS0003=NULL" {
 		t.Fatalf("psh_cost_group = %s", got)

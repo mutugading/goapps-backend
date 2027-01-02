@@ -17,7 +17,7 @@ dengan absensi dummy (D-64); recon 202701 di **DB salinan** production. `sync du
 - Branch payroll sudah di `main` (T028n), image `ghcr.io/mutugading/payroll-service:<TAG>` ada, staging hijau (T028h).
 - `<TAG>` sama untuk Deployment dan semua Job CLI (Job membawa `deploy/grants.sql` + `check_ready.sql` dari image).
 - `expect_version` = nomor migrasi terakhir di image (`ls services/payroll/migrations/postgres | tail -1`; branch go-live per 2027-01-01:
-  `20261217100400_salary_head_cost_group` → `20261217100400`; versi timestamp penuh 14 digit, D-115 (1), T259, T246). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
+  `20270102100000_salary_head_orion_sub_acnt` → `20270102100000`; versi timestamp penuh 14 digit, D-115 (1), T259, T262). `check_ready` juga mewajibkan fungsi SECURITY DEFINER `fn_gl_setup_decide` (T243) dan `fn_dept_cost_group_decide` (T245).
 - HRIS: karyawan JAKARTA `sts_payroll=1` (D-59 (1), tindakan tim HRIS). Cek sebelum `sync att` JAKARTA.
 - **Dua akun API: maker ≠ checker (D-80 (5), T033o).** Pengguna yang meng-commit run tidak boleh approve/close periode yang
   sama, juga bukan admin: API menjawab 403 `PERMISSION_DENIED` dengan `details.reason = maker_checker` dan menulis audit
@@ -154,6 +154,7 @@ Catatan T033h/T033h3:
   nilai itu. Perubahan status HRIS atau daftar MB sesudah Commit baru berlaku di run berikutnya (periode OPEN: Commit ulang), dan
   ekspor ulang periode CLOSED tetap sama. Run LEGACY hasil ETL dan run sebelum migrasi `20261217100400` tidak punya snapshot
   (`psh_cost_group` NULL) dan tetap membaca grup live.
+- Sub-akun Orion karyawan dibekukan per run (T262, D-139): Commit menyimpan `pe_orion_sub_acnt` ke `psh_orion_sub_acnt` (migrasi `20270102100000`), dan ekspor GL membaca nilai itu; head lama/LEGACY = NULL = sub-akun live. Level grup GL di bank/reco sama dengan GL (`psh_emp_type`). Rekening bank dan tanggal lahir tetap live.
 - Selama `sync att`/`att-snapshot`/`dummy-*` berjalan pada satu periode, approve/close/reopen/Commit periode itu
   gagal cepat `RUN_IN_PROGRESS` (run lock): ulangi sesudah sync selesai.
 - `att-snapshot` menolak jendela harian yang tanggal terakhirnya < 25. Untuk divisi yang memang tanpa jadwal tanggal 25,

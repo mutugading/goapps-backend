@@ -137,6 +137,7 @@ func (s *Service) ExportReco(ctx context.Context, q Query, key string, build fun
 	})
 }
 
+// D-139: GL group uses the frozen level (as the GL export); bank account and birth date stay live (master-data corrections).
 const recoSQL = `SELECT d.psd_nik, COALESCE(h.psh_nama,''), COALESCE(h.psh_dept_code,''), COALESCE(h.psh_section,''),
   COALESCE(h.psh_grade,''), COALESCE(h.psh_emp_type, e.pe_employment_status, ''), COALESCE(g.pggm_gl_group,''),
   h.psh_date_join, e.pe_birth_date, ` + headCostGroupSQL + `,
@@ -149,7 +150,7 @@ FROM payroll.pyr_salary_detail d
 JOIN payroll.pyr_salary_head h ON h.psh_run_id = d.psd_run_id AND h.psh_nik = d.psd_nik
 LEFT JOIN payroll.pyr_employee e ON e.pe_company_id = $2 AND e.pe_nik = h.psh_nik AND e.pe_division = h.psh_division
 LEFT JOIN LATERAL (SELECT x.pggm_gl_group FROM payroll.pyr_gl_group_map x
-  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = e.pe_level
+  WHERE x.pggm_company_id = $2 AND x.pggm_division = h.psh_division::text AND x.pggm_level = COALESCE(NULLIF(h.psh_emp_type,''), e.pe_level)
     AND (x.pggm_dept_code IS NULL OR x.pggm_dept_code = h.psh_dept_code)
   ORDER BY (x.pggm_dept_code IS NULL) LIMIT 1) g ON true
 LEFT JOIN payroll.pyr_component_master m ON m.pcm_type = d.psd_type AND m.pcm_id = d.psd_id
