@@ -153,10 +153,10 @@ func (p persistRun) insertHeads(ctx context.Context, tx *sql.Tx, runID int64) er
 	return insertJSON(ctx, tx, rows, `INSERT INTO payroll.pyr_salary_head (psh_run_id, psh_company_id, psh_nik, psh_yymm, psh_division,
   psh_nama, psh_dept, psh_dept_code, psh_section, psh_grade, psh_jabatan, psh_emp_type, psh_pembayaran, psh_date_join, psh_pay_date,
   psh_tax_code, psh_basic_pay, psh_tunj_jabatan, psh_tunj_rumah, psh_tunj_kesejahteraan, psh_tunj_transport, psh_rate_perjam,
-  psh_tot_tunjangan, psh_tot_potongan, psh_rounding, psh_day_pay, psh_jam_lembur, psh_remarks)
+  psh_tot_tunjangan, psh_tot_potongan, psh_rounding, psh_day_pay, psh_jam_lembur, psh_remarks, psh_cost_group)
 SELECT $2, $3, x.nik, $4, $5, e.pe_nama, e.pe_dept, e.pe_dept_id, e.pe_section, e.pe_grade, e.pe_designation, e.pe_level, 'Gaji',
   e.pe_date_join, $6, e.pe_tax_id, x.basic_pay, x.tunj_jabatan, x.tunj_rumah, x.tunj_kesejahteraan, x.tunj_transport, x.rate_perjam,
-  x.tot_t, x.tot_p, x.rounding, NULL, x.jam_lembur, NULLIF(x.remarks, '')
+  x.tot_t, x.tot_p, x.rounding, NULL, x.jam_lembur, NULLIF(x.remarks, ''), NULLIF(btrim(e.pe_cost_group), '')
 FROM jsonb_to_recordset($1::jsonb) AS x(nik text, basic_pay numeric, tunj_jabatan numeric, tunj_rumah numeric,
   tunj_kesejahteraan numeric, tunj_transport numeric, rate_perjam numeric, tot_t numeric, tot_p numeric, rounding numeric,
   jam_lembur jsonb, remarks text)

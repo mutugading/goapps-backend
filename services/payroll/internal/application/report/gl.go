@@ -20,7 +20,7 @@ import (
 const (
 	GLUnmapped         = "GL_UNMAPPED"          // line amount ≠ 0 without a pyr_gl_setup row
 	GLGroupUnmapped    = "GL_GROUP_UNMAPPED"    // employee level without pyr_gl_group_map row
-	GLCostGroupMissing = "GL_COSTGROUP_MISSING" // pe_cost_group (MGT/MB/CONTRACT) empty
+	GLCostGroupMissing = "GL_COSTGROUP_MISSING" // cost group of the head (psh_cost_group, else pe_cost_group) empty
 	GLSubacntMissing   = "GL_SUBACNT_MISSING"   // sub_from_employee and pe_orion_sub_acnt empty (no NIK fallback)
 	GLPayableUnmapped  = "GL_PAYABLE_UNMAPPED"  // no PAYABLE setup for the group
 	GLRoundingUnplaced = "GL_ROUNDING_UNPLACED" // rounding ≠ 0 but not exactly one 'Gaji <divisi>' line in the group

@@ -84,9 +84,22 @@ func TestReport_GL(t *testing.T) {
 			t.Fatalf("preview: %v", err)
 		}
 	}
+	// T246 (D-138): ZREP0001's group is frozen in the run (MGT); ZREP0002 has none frozen (run before T246) and falls
+	// back to the live pe_cost_group. After CLOSED, ZREP0001 moves to MB live: the FINAL journal must not change.
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_salary_head SET psh_cost_group = 'MGT' WHERE psh_yymm = ` + y + ` AND psh_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := ownDB.Exec(`UPDATE payroll.pyr_period SET pp_status = 'CLOSED' WHERE pp_yymm = ` + y + ` AND pp_division = 'SOLO'`); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = 'MB' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := ownDB.Exec(`UPDATE payroll.pyr_employee SET pe_cost_group = 'MGT' WHERE pe_company_id = 1 AND pe_division = 'SOLO' AND pe_nik = 'ZREP0001'`); err != nil {
+			t.Error(err)
+		}
+	})
 	var file []byte
 	j, err := svc.ExportGL(ctx, q, func(j report.GLJournal) ([]byte, error) { b, err := write(j); file = b; return b, err })
 	if err != nil {

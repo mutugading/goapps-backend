@@ -127,7 +127,7 @@ func SplitBank(yymm int, all []BankRow, bank string) BankData {
 }
 
 const bankSQL = `SELECT h.psh_nik, COALESCE(h.psh_nama,''), COALESCE(h.psh_dept_code,''),
-  COALESCE(h.psh_emp_type, e.pe_employment_status, ''), COALESCE(g.pggm_gl_group,''), COALESCE(e.pe_cost_group,''),
+  COALESCE(h.psh_emp_type, e.pe_employment_status, ''), COALESCE(g.pggm_gl_group,''), ` + headCostGroupSQL + `,
   COALESCE(e.pe_bank,''), COALESCE(e.pe_bank_acnt_name,''),
   CASE WHEN e.pe_bank_acnt_enc IS NULL THEN '' ELSE payroll.pgp_sym_decrypt(e.pe_bank_acnt_enc, $3::text) END,
   h.psh_net_pay::text
